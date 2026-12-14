@@ -2,7 +2,7 @@
 
 import type { FullAssessmentResult, FullObligation, ReviewLevel, StepVerdict } from "@aag/engine";
 import * as m from "motion/react-m";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { dutySide, factById, provision, ruleTitle, type Flow } from "../lib/flow";
 import { Octagram } from "./Octagram";
 import { Report } from "./Report";
@@ -45,10 +45,38 @@ interface Props {
   flow: Flow;
   result: FullAssessmentResult;
   onChange: (id: string) => void;
+  onAskExpert: () => void;
 }
 
-export function Result({ flow, result, onChange }: Props) {
+/** Sends a result that needs an expert to their queue, and says whether it arrived. */
+function useExpertQueue(flow: Flow, needed: boolean) {
+  const [sent, setSent] = useState<"sending" | "sent" | "failed">("sending");
+  useEffect(() => {
+    if (!needed) return;
+    const abort = new AbortController();
+    void fetch("/api/cases", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(flow),
+      signal: abort.signal,
+    }).then(
+      (response) => setSent(response.ok ? "sent" : "failed"),
+      () => !abort.signal.aborted && setSent("failed"),
+    );
+    return () => abort.abort();
+  }, [flow, needed]);
+  return sent;
+}
+
+const SENT = {
+  sending: "Sending this to an expert…",
+  sent: "Sent to an expert, with your answers, company and tool name.",
+  failed: "This could not be sent to an expert. Download the report and share it yourself.",
+} as const;
+
+export function Result({ flow, result, onChange, onAskExpert }: Props) {
   const { tool, order: answered } = flow;
+  const sent = useExpertQueue(flow, result.review.level !== "automatic");
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   const ordered = GROUPS.flatMap(([verdict]) =>
@@ -78,7 +106,18 @@ export function Result({ flow, result, onChange }: Props) {
               <li key={rule.ruleId}>{rule.reason}</li>
             ))}
           </ul>
+          <p className="small" role="status">
+            {SENT[sent]}
+          </p>
         </aside>
+      )}
+      {result.review.level === "automatic" && (
+        <p>
+          <button type="button" className="quiet" onClick={onAskExpert}>
+            Talk to an expert
+          </button>{" "}
+          <span className="muted small">Sends your answers, company and tool name.</span>
+        </p>
       )}
       {/* The star shows what needs attention; the rest is listed below. */}
       <Octagram obligations={ordered.filter((o) => o.verdict !== "does-not-apply")} tool={tool} />

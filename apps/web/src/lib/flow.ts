@@ -34,6 +34,8 @@ export interface Flow {
   readonly reading: boolean;
   /** Facts the three readings disagreed on: a reason for expert review. */
   readonly disagreed: readonly string[];
+  /** The person asked for an expert (D5.11, D13.4). */
+  readonly expertRequested: boolean;
   /** Why nothing is suggested, when a page or description was given. */
   readonly note: string;
 }
@@ -50,6 +52,7 @@ export const EMPTY_FLOW: Flow = {
   hints: [],
   reading: false,
   disagreed: [],
+  expertRequested: false,
   note: "",
 };
 
@@ -65,6 +68,7 @@ function contextOf(flow: Flow): ReviewContext {
   const differs = (h: Hint) =>
     flow.answers[h.factId] !== undefined && flow.answers[h.factId] !== h.value;
   return {
+    expertRequested: flow.expertRequested,
     disagreements: flow.disagreed,
     unresolvedContradictions: flow.hints.filter(differs).map((h) => h.factId),
   };
@@ -145,6 +149,7 @@ export function restore(saved: string | null): Flow {
       description: String(data.description ?? ""),
       hints: (data.hints ?? []).filter(isHint),
       disagreed: knownFacts(data.disagreed),
+      expertRequested: data.expertRequested === true,
       // A reload during a reading loses it, and says so.
       note: data.reading === true ? NOTES.failed! : String(data.note ?? ""),
     };

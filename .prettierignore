@@ -8,3 +8,5 @@ reports
 design-system
 .claude/worktrees
 *.md
+packages/db/migrations
+.data

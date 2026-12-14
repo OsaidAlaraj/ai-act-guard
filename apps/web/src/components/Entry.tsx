@@ -142,7 +142,8 @@ export function Entry({ onStart, returned, ready }: Props) {
         <p className="fine">
           Invented details only. A page or description you add is sent to this app’s server and read
           by an AI model. Your answers stay in your browser until you download the PDF; then they
-          are sent to the server to make it.
+          are sent to the server to make it. If your result needs an expert’s check, they are stored
+          there for the expert.
         </p>
       </m.form>
       <m.section className="example" aria-label="Example result" {...rise(0.25)}>

@@ -896,3 +896,55 @@ legend {
     transition: none !important;
   }
 }
+
+/* Expert dashboard: dense queue on the left, the case on the right. */
+.expert-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 800px) {
+  .expert-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.queue ul {
+  list-style: none;
+  padding: 0;
+}
+.queue a {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+.queue a:hover,
+.queue a[aria-current] {
+  background: var(--paper);
+}
+.expert article .card {
+  margin-top: 16px;
+}
+.expert textarea {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  font: inherit;
+}
+.sign-in {
+  max-width: 420px;
+  margin: 24px auto;
+}
+.sign-in input {
+  display: block;
+  width: 100%;
+  font: inherit;
+}
+.sign-in button {
+  margin-top: 12px;
+}

@@ -1,13 +1,6 @@
-import { configFromEnv, createModelGateway } from "@aag/gateway";
-import type { ModelPort } from "@aag/engine";
 import { fetchPage } from "../../../server/fetch-page";
-import {
-  callCap,
-  createCallBudget,
-  readLimited,
-  readPage,
-  type ReadInput,
-} from "../../../server/read-page";
+import { readLimited, readPage, type ReadInput } from "../../../server/read-page";
+import { configuredModel } from "../../../server/model";
 import { MAX_FILE_BYTES } from "../../../server/read-document";
 
 /** Readings at the same time; each can fetch a page and hold the model. */
@@ -17,16 +10,7 @@ const MAX_BODY = 20_000 + Math.ceil(MAX_FILE_BYTES / 3) * 4;
 /** A reading that takes longer gives up, so its slot is freed. */
 const DEADLINE_MS = 240_000;
 
-let model: ModelPort | undefined;
 let running = 0;
-
-/** The configured model behind its call budget; undefined until a model is set up. */
-function configuredModel(): ModelPort | undefined {
-  if (model || !process.env.AAG_MODEL_PROVIDER) return model;
-  const cap = callCap(process.env.AAG_MODEL_CALL_CAP);
-  model = createCallBudget(createModelGateway(configFromEnv(process.env)), cap);
-  return model;
-}
 
 function parse(body: string): ReadInput | undefined {
   try {
