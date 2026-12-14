@@ -1,17 +1,16 @@
-import { LEGAL_TEST_STEPS } from "@aag/engine";
+import { Assessment } from "../components/Assessment";
 
-// Scaffold placeholder. The start screen is built from the design brief (Decision Path §3A)
-// by its own ticket.
 export default function HomePage() {
   return (
-    <main>
-      <h1>AI Act Guard</h1>
-      <p>Indicative assessment, not legal advice.</p>
-      <ol aria-label="Steps of the legal test">
-        {LEGAL_TEST_STEPS.map((step) => (
-          <li key={step}>{step}</li>
-        ))}
-      </ol>
-    </main>
+    <div className="page">
+      <header className="brand">AI Act Guard</header>
+      <main>
+        <Assessment />
+      </main>
+      <footer>
+        <span>AI-generated indicative assessment. Not legal advice.</span>
+        <span>No account required</span>
+      </footer>
+    </div>
   );
 }

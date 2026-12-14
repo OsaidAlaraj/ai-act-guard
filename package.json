@@ -14,12 +14,17 @@
     "lint": "eslint . --max-warnings=0",
     "arch": "depcruise apps packages --config .dependency-cruiser.cjs",
     "test": "vitest run",
+    "e2e": "node scripts/e2e.mjs",
+    "e2e:negative": "node scripts/e2e.mjs --negative-control",
+    "bench": "node bench/lighthouse.mjs",
     "test:mutation": "stryker run",
     "dev": "pnpm --filter @aag/web dev",
     "build": "pnpm --filter @aag/web build"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@next/eslint-plugin-next": "16.4.6",
+    "@playwright/test": "^1.66.0",
     "@stryker-mutator/core": "10.1.1",
     "@stryker-mutator/vitest-runner": "10.1.1",
     "@types/node": "26.6.6",
