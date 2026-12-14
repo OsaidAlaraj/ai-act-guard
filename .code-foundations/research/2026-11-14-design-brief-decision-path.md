@@ -128,7 +128,8 @@ Tokens (contrast measured with the WCAG formula, `node -e` script, 2026-11-14):
 | `ink-muted` | `#5d6976` | secondary text, step notes | 4.94 on `bg`, 5.60 on `surface` |
 | `action` | `#3c5875` | buttons, current step, labels | 6.51 on `bg`; white on it 7.38 |
 | `action-tint` | `#eaf0f6` | current-step pill, info panels | `action` on it 6.43 |
-| `line` | `#dfe4ea` | input borders, row dividers inside cards (decorative) | — |
+| `line` | `#dfe4ea` | row dividers inside cards (decorative) | — |
+| `line-input` | `#7b8794` | input and control borders | 3.66 on `surface`, 3.23 on `bg` |
 | `line-state` | `#7b8794` | step-node outlines, dashed connectors (they carry state) | 3.23 on `bg`, 3.66 on `surface` |
 | `shadow-rest` | `0 1 2 rgba(31,41,56,.05), 0 6 18 rgba(31,41,56,.07)` | a card at rest | — |
 | `shadow-lift` | `0 2 4 rgba(31,41,56,.06), 0 18 40 rgba(31,41,56,.12)` | a card in motion | — |
@@ -166,11 +167,11 @@ outcome, E1/E2 depth variants. E3 chosen; A refined superseded (section renamed 
   customer data." Not public yet swaps the URL field for a description field in the same card.
 - **Right:** the **example card**, "What you get · example with invented data": Support
   Assistant · Northstar Support Ltd · you use it (deployer), with one row per verdict type:
-  - Applies — AI literacy · Article 4 — "Staff who run the tool need enough AI literacy."
+  - Applies — AI literacy · Article 4 — "Take measures to help the staff who run the tool build AI literacy."
   - Does not apply — Telling people they talk to AI · Article 50(1) — "That duty is the
     provider's. Ask your vendor how it is shown."
   - Can't tell yet — Disclosing AI-written text you publish · Article 50(4) — "Depends on whether
-    you publish its text to inform the public. One question settles it."
+    you publish its text to inform the public, and on how it is reviewed."
   - Footer line: "Each verdict links to its evidence and source. Indicative, not legal advice."
   The example is static and must stay consistent with the engine's rules for a deployer. Verdict
   symbols here are placeholders until the icon set is decided (§8 later page).
