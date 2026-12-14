@@ -49,18 +49,21 @@ export function Entry({ onStart, returned, ready }: Props) {
   const [attempt, setAttempt] = useState(0);
   const still = useReducedMotion();
   const field = (name: "company" | "tool", label: string, placeholder: string) => (
-    <span className="field">
+    <label className="field">
       <input
         name={name}
-        aria-label={label}
         aria-invalid={missing.includes(name) || undefined}
         aria-describedby={missing.includes(name) ? "entry-error" : undefined}
         placeholder={placeholder}
         autoComplete="off"
         maxLength={80}
+        onChange={(event) => {
+          // A filled field stops being wrong as soon as it is filled.
+          if (event.target.value.trim()) setMissing((now) => now.filter((m) => m !== name));
+        }}
       />
-      <small aria-hidden="true">{label}</small>
-    </span>
+      <small>{label}</small>
+    </label>
   );
   const rise = (delay: number) => ({
     initial: { y: still ? 0 : 24 },

@@ -313,3 +313,14 @@ test("the answers panel closes on Escape", async ({ page }) => {
   await page.keyboard.press("Escape");
   await expect(page.locator(".persona details")).not.toHaveAttribute("open");
 });
+
+test("a field's name focuses it, and typing clears its error", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start" }).click();
+  const company = page.getByLabel("Company name");
+  await page.getByText("Tool name", { exact: true }).click();
+  await expect(page.getByLabel("Tool name")).toBeFocused();
+  await company.fill("Northstar");
+  await expect(company).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("form [role=alert]")).toHaveText("Enter a tool name.");
+});
