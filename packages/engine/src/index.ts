@@ -69,3 +69,11 @@ export {
   type NextFullStep,
 } from "./full/assessment";
 export { FULL_SCENARIOS, type FullScenario } from "./full/scenarios";
+export {
+  NOT_READ_FROM_A_PAGE,
+  PAGE_FACTS,
+  PAGE_TEXT_LIMIT,
+  readFacts,
+  type Hint,
+  type PageReading,
+} from "./reading";

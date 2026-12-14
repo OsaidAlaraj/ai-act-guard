@@ -20,7 +20,7 @@ describe("configFromEnv", () => {
 
   it("rejects an unknown provider instead of silently picking one", () => {
     expect(() => configFromEnv({ AAG_MODEL_PROVIDER: "gemini", AAG_MODEL_ID: "m-1" })).toThrow(
-      'AAG_MODEL_PROVIDER must be one of anthropic, openai, mistral; got "gemini"',
+      'AAG_MODEL_PROVIDER must be one of anthropic, openai, mistral, ollama; got "gemini"',
     );
   });
 
@@ -119,5 +119,15 @@ describe("createModelGatewayFor", () => {
     });
     const response = await createModelGatewayFor(model, config).complete(request);
     expect(response.usage).toEqual({ inputTokens: 0, outputTokens: 0 });
+  });
+});
+
+describe("ollama", () => {
+  it("takes a local server address from the environment, only for itself", () => {
+    const env = { AAG_MODEL_ID: "qwen2.5:7b", OLLAMA_BASE_URL: "http://localhost:9999/v1" };
+    expect(configFromEnv({ ...env, AAG_MODEL_PROVIDER: "ollama" }).baseUrl).toBe(
+      "http://localhost:9999/v1",
+    );
+    expect(configFromEnv({ ...env, AAG_MODEL_PROVIDER: "openai" })).not.toHaveProperty("baseUrl");
   });
 });

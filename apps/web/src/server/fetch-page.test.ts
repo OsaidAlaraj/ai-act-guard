@@ -1,0 +1,121 @@
+import { createServer, type RequestListener, type Server } from "node:http";
+import { afterEach, describe, expect, it } from "vitest";
+import { MAX_PAGE_BYTES, fetchPage } from "./fetch-page";
+
+let server: Server | undefined;
+afterEach(() => {
+  server?.close();
+  server = undefined;
+});
+
+/** A local page server. Its origin is the one address the guard is told to let through. */
+async function serve(handler: RequestListener) {
+  server = createServer(handler);
+  await new Promise<void>((done) => server!.listen(0, "127.0.0.1", done));
+  return `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+}
+
+const html = (body: string): RequestListener => {
+  return (_request, response) => {
+    response.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+    response.end(`<html><head><title>T</title></head><body>${body}</body></html>`);
+  };
+};
+
+const ARTICLE = `<nav>Menu</nav><main><h1>Northstar Reply</h1><p>${"It writes new answers for customers. ".repeat(8)}</p></main>`;
+
+describe("fetchPage", () => {
+  it("returns the readable text of an allowed page", async () => {
+    const origin = await serve(html(ARTICLE));
+    const page = await fetchPage(`${origin}/`, { testOrigin: origin });
+    expect(page).toMatchObject({ ok: true });
+    expect(page.ok && page.text).toContain("writes new answers");
+  });
+
+  it.each([
+    "http://127.0.0.1/",
+    "http://localhost/",
+    "http://2130706433/",
+    "http://[::1]/",
+    "http://[::ffff:127.0.0.1]/",
+    "http://169.254.169.254/latest/meta-data",
+    "http://10.0.0.1/",
+    "http://192.168.1.1/",
+  ])("refuses the private address %s", async (url) => {
+    expect(await fetchPage(url)).toEqual({ ok: false, reason: "blocked" });
+  });
+
+  it("refuses a private address even while a test origin is allowed", async () => {
+    const origin = await serve(html(ARTICLE));
+    const other = origin.replace("127.0.0.1", "localhost");
+    // Another host is not the test origin, so even its port is refused.
+    expect(await fetchPage(other, { testOrigin: origin })).toEqual({
+      ok: false,
+      reason: "bad-address",
+    });
+  });
+
+  it("refuses a redirect into a private address", async () => {
+    const origin = await serve((_request, response) => {
+      response.writeHead(302, { location: "http://169.254.169.254/" });
+      response.end();
+    });
+    expect(await fetchPage(origin, { testOrigin: origin })).toEqual({
+      ok: false,
+      reason: "blocked",
+    });
+  });
+
+  it.each(["file:///etc/passwd", "ftp://example.com/", "nonsense", "http://a:b@example.com/"])(
+    "refuses %s",
+    async (url) => {
+      expect(await fetchPage(url)).toEqual({ ok: false, reason: "bad-address" });
+    },
+  );
+
+  it("refuses an unusual port", async () => {
+    expect(await fetchPage("http://example.com:22/")).toEqual({
+      ok: false,
+      reason: "bad-address",
+    });
+  });
+
+  it("gives up on a page that is too large", async () => {
+    const origin = await serve(html("x".repeat(MAX_PAGE_BYTES + 1)));
+    expect(await fetchPage(origin, { testOrigin: origin })).toEqual({
+      ok: false,
+      reason: "too-large",
+    });
+  });
+
+  it("refuses something that is not HTML", async () => {
+    const origin = await serve((_request, response) => {
+      response.writeHead(200, { "content-type": "application/pdf" });
+      response.end("%PDF");
+    });
+    expect(await fetchPage(origin, { testOrigin: origin })).toEqual({
+      ok: false,
+      reason: "not-html",
+    });
+  });
+
+  it("gives up on a server that never answers", async () => {
+    const origin = await serve(() => {});
+    expect(await fetchPage(origin, { testOrigin: origin, timeoutMs: 100 })).toEqual({
+      ok: false,
+      reason: "unreachable",
+    });
+  });
+
+  it("follows robots.txt", async () => {
+    const origin = await serve((request, response) => {
+      if (request.url !== "/robots.txt") return html(ARTICLE)(request, response);
+      response.writeHead(200, { "content-type": "text/plain" });
+      response.end("User-agent: *\nDisallow: /");
+    });
+    expect(await fetchPage(origin, { testOrigin: origin })).toEqual({
+      ok: false,
+      reason: "not-allowed",
+    });
+  });
+});
