@@ -65,7 +65,7 @@ export function Entry({ onStart, returned }: Props) {
         Which AI Act rules apply to your AI tool?
       </m.h1>
       <p className="muted">
-        Only the questions that change the answer. Every rule with its source.
+        A few plain questions. You get each rule that applies, why, and where the law says it.
       </p>
       <m.form onSubmit={submit} noValidate {...rise(0.1)}>
         <div className="sentence">

@@ -4,6 +4,7 @@ import type { Fact } from "@aag/engine";
 import { useIsPresent, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { useEffect, useRef, useState, type Ref } from "react";
+import { answerText } from "../lib/copy";
 import { STEP_NAMES, type StepState } from "../lib/flow";
 
 interface Props {
@@ -31,11 +32,25 @@ export function Question({ fact, number, steps, remaining, onAnswer, onBack, ref
       className="card"
       // A card on its way out takes no input and is skipped by screen readers.
       inert={!present}
-      initial={still ? { opacity: 0 } : { opacity: 0, y: 44, scale: 0.94, rotate: 2.5 }}
-      animate={{ opacity: 1, y: 0, scale: 1, rotate: 0 }}
-      // Thrown off the deck to the left.
-      exit={{ opacity: 0, x: -220, rotate: -9, transition: { duration: 0.45, ease: "easeIn" } }}
-      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      // Both cards stay solid: the answered one slides off the top, so no text shows through.
+      style={{ zIndex: present ? 1 : 2 }}
+      initial={still ? { opacity: 0 } : { y: 18, scale: 0.965 }}
+      animate={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
+      exit={
+        still
+          ? { opacity: 0, transition: { duration: 0 } }
+          : {
+              x: "-115%",
+              rotate: -10,
+              opacity: 0,
+              transition: {
+                duration: 0.5,
+                ease: [0.4, 0, 1, 1],
+                opacity: { delay: 0.38, duration: 0.12 },
+              },
+            }
+      }
+      transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
       onSubmit={(event) => {
         event.preventDefault();
         if (value) onAnswer(value);
@@ -49,7 +64,8 @@ export function Question({ fact, number, steps, remaining, onAnswer, onBack, ref
           ))}
       </div>
       <p className="label">
-        Question {String(number).padStart(2, "0")} · {STEP_NAMES[fact.step]}
+        Question {String(number).padStart(2, "0")} · {STEP_NAMES[fact.step]} · about {remaining}{" "}
+        more
       </p>
       <fieldset>
         <legend>
@@ -61,23 +77,26 @@ export function Question({ fact, number, steps, remaining, onAnswer, onBack, ref
           <summary>Why we ask</summary>
           <p>{fact.why}</p>
         </details>
-        {fact.options.map((option) => (
-          <label className="option" key={option.value}>
-            <input
-              type="radio"
-              name={fact.id}
-              value={option.value}
-              checked={value === option.value}
-              onChange={() => setValue(option.value)}
-            />
-            <span>{option.label}</span>
-          </label>
-        ))}
+        {fact.options.map((option) => {
+          const { title, detail } = answerText(fact.id, option);
+          return (
+            <label className="option" key={option.value}>
+              <input
+                type="radio"
+                name={fact.id}
+                value={option.value}
+                checked={value === option.value}
+                onChange={() => setValue(option.value)}
+              />
+              <span>
+                <strong>{title}</strong>
+                {detail && <small>{detail}</small>}
+              </span>
+            </label>
+          );
+        })}
       </fieldset>
       <div className="actions">
-        <span className="muted">
-          About {remaining} more {remaining === 1 ? "question" : "questions"}
-        </span>
         {onBack && (
           <button type="button" className="quiet" onClick={onBack}>
             Back

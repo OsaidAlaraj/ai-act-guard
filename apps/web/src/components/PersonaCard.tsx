@@ -1,5 +1,6 @@
 "use client";
 
+import { answerText } from "../lib/copy";
 import { factById, roleName, type Flow } from "../lib/flow";
 
 /** Who is being checked, as a pill that opens to the answers so far. */
@@ -22,7 +23,12 @@ export function PersonaCard({ flow }: { flow: Flow }) {
               return (
                 <li key={id}>
                   <span>{fact.question}</span>
-                  {fact.options.find((o) => o.value === flow.answers[id])?.label}
+                  {
+                    answerText(
+                      id,
+                      fact.options.find((o) => o.value === flow.answers[id])!,
+                    ).title
+                  }
                 </li>
               );
             })}

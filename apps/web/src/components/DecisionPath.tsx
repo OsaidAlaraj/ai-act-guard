@@ -20,7 +20,13 @@ export function DecisionPath({ answers }: { answers: Answers }) {
   const move = { duration: 0.8, ease: [0.22, 1, 0.36, 1] } as const;
 
   return (
-    <nav className="dial" aria-label="Decision path">
+    <m.nav
+      className="dial"
+      aria-label="Decision path"
+      initial={{ x: -40, opacity: 0 }}
+      animate={{ x: 0, opacity: 1 }}
+      transition={move}
+    >
       <m.svg
         className="ring"
         viewBox="0 0 840 840"
@@ -68,6 +74,6 @@ export function DecisionPath({ answers }: { answers: Answers }) {
           </m.li>
         ))}
       </ol>
-    </nav>
+    </m.nav>
   );
 }

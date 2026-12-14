@@ -2,7 +2,7 @@
 
 import { AnimatePresence, LazyMotion, MotionConfig } from "motion/react";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   EMPTY_FLOW,
   answer,
@@ -54,6 +54,19 @@ export function Assessment() {
   }, []);
 
   const current = view(flow);
+
+  // Every new screen starts at its top: a button at the bottom must not leave the next heading
+  // above the window.
+  const screen = current.kind === "question" ? current.fact.id : current.kind;
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    if (!loaded) return;
+    if (shown.current !== null && shown.current !== screen) {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    }
+    shown.current = screen;
+  }, [screen, loaded]);
   const last = flow.order.at(-1);
   const back = last ? () => setFlow(editFrom(flow, last)) : undefined;
 
@@ -68,7 +81,7 @@ export function Assessment() {
         ) : (
           <>
             <div className="top">
-              <PersonaCard flow={flow} />
+              <PersonaCard key={screen} flow={flow} />
               <button
                 type="button"
                 className="quiet"
@@ -103,7 +116,14 @@ export function Assessment() {
                     onConfirm={() => setFlow({ ...flow, confirmed: true })}
                   />
                 )}
-                {current.kind === "result" && <Result result={current.result} tool={flow.tool} />}
+                {current.kind === "result" && (
+                  <Result
+                    result={current.result}
+                    tool={flow.tool}
+                    answered={flow.order}
+                    onChange={(id) => setFlow(editFrom(flow, id))}
+                  />
+                )}
               </div>
             </div>
           </>
