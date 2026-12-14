@@ -26,3 +26,7 @@ Thumbs.db
 
 # Impeccable runtime cache
 .impeccable/hook.cache.json
+
+# Playwright output
+test-results/
+playwright-report/

@@ -1,0 +1,160 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import {
+  FACTS,
+  SCENARIOS,
+  findBannedWording,
+  runScripted,
+  type Scenario,
+} from "../packages/engine/src/index";
+
+const VERDICT = {
+  applies: "● Applies",
+  "does-not-apply": "○ Does not apply",
+  "cannot-tell": "◐ Can’t tell yet",
+} as const;
+
+test.beforeEach(async ({ page }) => {
+  if (!process.env.E2E_NEGATIVE) return;
+  // Planted fault: the page misspells a verdict.
+  await page.addInitScript(() => {
+    new MutationObserver(() => {
+      for (const p of document.querySelectorAll("p.verdict")) {
+        if (p.textContent?.includes("Applies")) p.textContent = "● Applie";
+      }
+    }).observe(document, { subtree: true, childList: true });
+  });
+});
+
+async function start(page: Page) {
+  await page.goto("/");
+  await page.getByLabel("Company name").fill("Northstar Support Ltd");
+  await page.getByLabel("Tool name").fill("Support Assistant");
+  await page.getByRole("button", { name: "Start" }).click();
+}
+
+const questionForm = (page: Page) => page.locator("form:not([inert]):has(fieldset)");
+
+async function answerOne(page: Page, scenario: Scenario): Promise<string> {
+  const form = questionForm(page);
+  const text = await form.getByRole("heading", { level: 1 }).innerText();
+  const fact = FACTS.find((f) => f.question === text)!;
+  const label = fact.options.find((o) => o.value === scenario.facts[fact.id])!.label;
+  await form.getByRole("radio", { name: label, exact: true }).check();
+  await form.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: text })).toHaveCount(0);
+  return fact.id;
+}
+
+async function answerAll(page: Page, scenario: Scenario): Promise<string[]> {
+  const asked: string[] = [];
+  const check = page.getByRole("heading", { name: "Check your details" });
+  while (!(await check.isVisible())) asked.push(await answerOne(page, scenario));
+  return asked;
+}
+
+async function accessible(page: Page) {
+  await page.waitForTimeout(1500); // let entrances finish: mid-fade text fails contrast
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
+  expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
+}
+
+for (const scenario of SCENARIOS.slice(0, 2)) {
+  test(`${scenario.id} ${scenario.title}: entry to result`, async ({ page }) => {
+    await start(page);
+    expect(await answerAll(page, scenario)).toEqual(runScripted(scenario.facts).questionsAsked);
+    await page.getByRole("button", { name: "Looks right, show my result" }).click();
+    const expected = runScripted(scenario.facts).result.obligations;
+    await expect(page.locator("p.verdict")).toHaveText(expected.map((o) => VERDICT[o.verdict]));
+    for (const card of await page.locator("ul.duties > li").all()) {
+      await card.getByText("Sources").click();
+      await expect(card.getByRole("link").first()).toHaveAttribute("href", /^https?:/);
+    }
+    await expect(page.getByText("Not assessed in this version:")).toBeVisible();
+  });
+}
+
+test("every screen passes axe and has no banned wording", async ({ page }) => {
+  await page.goto("/");
+  await accessible(page);
+  await start(page);
+  await accessible(page);
+  await answerAll(page, SCENARIOS[0]!);
+  await accessible(page);
+  await page.getByRole("button", { name: "Looks right, show my result" }).click();
+  await accessible(page);
+});
+
+test("keyboard only, then back, change and reload keep the answers right", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Company name").focus();
+  await page.keyboard.type("Northstar");
+  await page.keyboard.press("Tab");
+  await page.keyboard.type("A".repeat(80));
+  await page.keyboard.press("Enter");
+  const first = FACTS[0]!.question;
+  await expect(page.getByRole("heading", { level: 1, name: first })).toBeFocused();
+  await page.keyboard.press("Tab"); // why we ask
+  await page.keyboard.press("Tab"); // first option
+  await page.keyboard.press("Space");
+  await page.keyboard.press("Tab"); // continue
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: FACTS[1]!.question })).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: FACTS[1]!.question })).toBeVisible();
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(questionForm(page).getByRole("heading", { level: 1 })).toHaveText(first);
+
+  await page.evaluate(() => sessionStorage.setItem("aag-flow", '{"order":["usesAi"]}'));
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+});
+
+test("reduced motion removes travel, and answers land while cards move", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await start(page);
+  await expect(questionForm(page)).toHaveCSS("transform", "none");
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await start(page);
+  const scenario = SCENARIOS[0]!;
+  await answerOne(page, scenario);
+  // The next card is still arriving: it must take the answer anyway.
+  const form = questionForm(page);
+  await form.getByRole("radio").nth(1).check({ force: true });
+  await expect(form.getByRole("button", { name: "Continue" })).toBeEnabled();
+});
+
+test("next question appears fast and no frame stalls while cards fly", async ({ page }) => {
+  await start(page);
+  await page.waitForTimeout(1500);
+  const form = questionForm(page);
+  await form.getByRole("radio").first().check();
+  const measured = await page.evaluate(async () => {
+    const before = document.querySelector("form:not([inert]) h1")!.textContent;
+    const frames: number[] = [];
+    let last = performance.now();
+    const t0 = last;
+    let shown = 0;
+    document.querySelector<HTMLButtonElement>("form button[type=submit]")!.click();
+    await new Promise<void>((done) => {
+      const tick = (now: number) => {
+        frames.push(now - last);
+        last = now;
+        const heading = document.querySelector("form:not([inert]) h1")?.textContent;
+        if (!shown && heading && heading !== before) shown = now - t0;
+        if (now - t0 < 900) requestAnimationFrame(tick);
+        else done();
+      };
+      requestAnimationFrame(tick);
+    });
+    return { shown, worst: Math.max(...frames.slice(1)) };
+  });
+  expect(measured.shown).toBeGreaterThan(0);
+  expect(measured.shown).toBeLessThan(200);
+  // Shared CI runners stall frames on their own, so the frame budget is judged locally.
+  if (!process.env.CI) expect(measured.worst).toBeLessThan(50);
+});
