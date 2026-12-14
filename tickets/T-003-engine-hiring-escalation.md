@@ -113,3 +113,10 @@ Art. 6(3), duties per role), escalation rulebook v1, confidence on every finding
 3-run extraction comparison, hiring law and guidance in the knowledge base. Transparency track
 behaviour unchanged. **Not verified:** no lawyer has checked the legal mapping; no screen uses the
 full track yet; the draft high-risk guidelines may change; other Annex III areas are not assessed.
+
+## Mutation job run time (after PR opened)
+
+The CI mutation job ran about 37 minutes and was cancelled. Cause: size, not a looping mutant.
+Question wording (`full/facts.ts`) and the test sample helper (`full/testing.ts`) are now excluded,
+and the job has `timeout-minutes: 60`. Local rehearsal: `pnpm exec stryker run --concurrency 3`
+finished in 18 min 32 s, score 78.78 % (break threshold 60 %).

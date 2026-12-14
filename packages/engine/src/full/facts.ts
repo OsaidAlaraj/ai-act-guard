@@ -1,3 +1,4 @@
+// Stryker disable all: question wording and catalogue data. Each mutant here reruns the whole suite.
 // The full-track catalogue (adr-006): every transparency fact plus the Art. 5 screen, scope, role
 // change, Annex III, Art. 6(3) and provider product questions. The order is the order of asking.
 import { FACTS, type Fact, type FactOption } from "../facts";

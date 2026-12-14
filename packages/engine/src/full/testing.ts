@@ -1,3 +1,4 @@
+// Stryker disable all: a test helper, not product code.
 // Deterministic answer samples for property tests: the full catalogue is too large to enumerate.
 import type { Answers } from "../facts";
 import { FULL_FACTS } from "./facts";
