@@ -1,6 +1,6 @@
 import { BANNED_WORDING, type ModelPort } from "@aag/engine";
 import { describe, expect, it } from "vitest";
-import { createCallBudget, readPage } from "./read-page";
+import { callCap, createCallBudget, readLimited, readPage } from "./read-page";
 
 const TEXT = "Northstar Reply is an AI assistant that writes new answers.";
 
@@ -50,5 +50,22 @@ describe("readPage", () => {
     expect(first.status).toBe("ok");
     const second = await readPage({ description: TEXT }, { model: budget, fetch });
     expect(second).toEqual({ status: "capped" });
+  });
+});
+
+describe("limits", () => {
+  it.each(["sixty", "-1", "1.5", ""])("allows no calls for the cap setting %j", (setting) => {
+    expect(callCap(setting)).toBe(0);
+  });
+
+  it("takes a whole number, and a default when unset", () => {
+    expect(callCap("5")).toBe(5);
+    expect(callCap(undefined)).toBeGreaterThan(0);
+  });
+
+  it("stops reading a body at the limit, and reads one under it", async () => {
+    const post = (body: string) => new Request("http://x/", { method: "POST", body });
+    expect(await readLimited(post("abc"), 3)).toBe("abc");
+    expect(await readLimited(post("abcd"), 3)).toBeUndefined();
   });
 });
