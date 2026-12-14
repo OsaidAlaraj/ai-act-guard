@@ -37,7 +37,7 @@ export type FullRuleId =
   | "6-2"
   | "6-3"
   | "6-4"
-  | `Art${9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 26 | 27}`
+  | `Art${9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 26 | 27 | 86}`
   | "49-1"
   | "49-3";
 
@@ -57,6 +57,7 @@ export interface FullObligation extends ObligationResult<FullRuleId> {
 const ANNEX_III_FROM = "2027-12-02";
 const IN_FORCE = "2025-02-02";
 const NEW_PROHIBITIONS_FROM = "2026-12-02";
+const PUBLIC_AUTHORITIES_BY = "2030-08-02";
 
 type FullOutcome = Outcome & { readonly variant?: string };
 
@@ -98,8 +99,11 @@ function classify(a: Answers): Classification {
   };
   if (["recruitment", "workforce", "both"].includes(a.hiringUse ?? "")) {
     if (a.profiling === "yes" || a.taskType === "material") return { kind: "high" };
+    if (other) return outside;
     if (answered(a, "taskType") && a.profiling === "no") {
-      return other ? outside : { kind: "exempt" };
+      return a.otherAnnexIII === "no"
+        ? { kind: "exempt" }
+        : { kind: "open", missing: ["otherAnnexIII"] };
     }
     return { kind: "open", missing: unanswered(a, "taskType", "profiling") };
   }
@@ -125,8 +129,9 @@ function prohibited(id: ProhibitedId): (a: Answers) => FullOutcome {
       );
     }
     if (value === "medical-safety") {
-      return not(
-        `You use it only for medical or safety reasons, which ${point} excepts. Keep evidence of that purpose.`,
+      return open(
+        [factId],
+        `We can’t tell yet: ${point} excepts medical or safety uses only, read narrowly (protecting life and health, not general stress or wellbeing monitoring). A lawyer has to check yours.`,
       );
     }
     return answered(a, factId)
@@ -188,11 +193,12 @@ function roleChange(a: Answers): FullOutcome {
 
 /** Who carries a high-risk duty, once the tool is classified. */
 function duty(a: Answers, side: AppliesTo, text: string): FullOutcome {
+  const c = classify(a);
   const otherRole = not(
     side === "provider"
       ? "Doesn’t apply to you: this is a duty of the tool’s provider."
       : "Doesn’t apply to you: this is a duty of the business that uses the tool (its deployer).",
-    side === "provider" && a.role === "deployer"
+    side === "provider" && a.role === "deployer" && c.kind === "high"
       ? {
           vendorQuestion:
             "Your tool is used for decisions about people’s work. How are you preparing to meet the provider duties for high-risk AI systems before 2 December 2027?",
@@ -202,7 +208,6 @@ function duty(a: Answers, side: AppliesTo, text: string): FullOutcome {
   const excluded =
     side === "provider" ? a.role === "deployer" && a.changedTool === "no" : a.role === "provider";
   if (excluded) return otherRole;
-  const c = classify(a);
   if (c.kind === "not" || c.kind === "exempt") return not(NOT_HIGH_RISK);
   if (c.kind === "open") return open(c.missing, c.reason);
   const mine = side === "provider" ? providerRole(a) || changed(a) : deployerRole(a);
@@ -212,20 +217,42 @@ function duty(a: Answers, side: AppliesTo, text: string): FullOutcome {
   return otherRole;
 }
 
-/** Art. 111(2): what a tool already on the market changes, stated rather than decided. */
-function transition(a: Answers, side: AppliesTo): { note: string; variant: string } | undefined {
-  if (a.onMarketHighRisk !== "yes-unchanged") return undefined;
+const ON_MARKET =
+  "Article 111(2): a high-risk tool already on the market before 2 December 2027 is covered only if its design changes significantly from that date";
+const AUTHORITIES =
+  "where public authorities are meant to use it, the necessary steps are due by 2 August 2030 in any case";
+
+/** Art. 111(2): a tool already on the market is not covered just because it is high-risk. */
+function transition(a: Answers, side: AppliesTo, duty: FullOutcome): FullOutcome {
+  const market = a.onMarketHighRisk;
+  if (market === "no" || market === "changing") return duty;
+  const publicFact = side === "provider" ? "publicCustomers" : "publicSector";
   const forAuthorities =
     side === "provider" ? a.publicCustomers === "yes" : a.publicSector === "authority";
-  return forAuthorities
-    ? {
-        variant: "public-2030",
-        note: " As the tool is meant for public authorities, Article 111(2) requires the necessary steps by 2 August 2030 even if its design does not change.",
-      }
-    : {
-        variant: "transition",
-        note: " Under Article 111(2), a high-risk tool already on the market before 2 December 2027 is covered only once its design changes significantly. Have a lawyer confirm whether that is your case.",
-      };
+  const open2030 = !answered(a, publicFact);
+  const unresolved = (missing: string[], reason: string): FullOutcome => ({
+    verdict: "cannot-tell",
+    reason: `${duty.reason} ${reason}`,
+    missingFacts: [...new Set([...duty.missingFacts, ...missing])],
+  });
+  if (market !== "yes-unchanged") {
+    return unresolved(
+      ["onMarketHighRisk"],
+      `We can’t tell yet whether this reaches you. ${ON_MARKET}; ${AUTHORITIES}.`,
+    );
+  }
+  if (forAuthorities) {
+    return {
+      ...duty,
+      appliesFrom: PUBLIC_AUTHORITIES_BY,
+      variant: [duty.variant, "public-2030"].filter(Boolean).join("+"),
+      reason: `${duty.reason} As the tool is meant for public authorities, Article 111(2) requires the necessary steps by 2 August 2030 even if its design does not change.`,
+    };
+  }
+  return unresolved(
+    open2030 ? [publicFact] : ["onMarketHighRisk"],
+    `We can’t tell yet whether this reaches you. ${ON_MARKET}${open2030 ? `; ${AUTHORITIES}` : ""}. Have a lawyer confirm your case.`,
+  );
 }
 
 interface Definition extends FullRule {
@@ -249,17 +276,17 @@ function dutyRule(
     id,
     step: "verdict",
     appliesTo: side,
-    provisionIds: [provision, "AIA-Art6-2", "AIA-Art111-2", "AIA-Art113"],
+    provisionIds: [
+      provision,
+      ...(id === "Art16" ? ["AIA-Art22"] : []),
+      "AIA-Art6-2",
+      "AIA-Art111-2",
+      "AIA-Art113",
+    ],
     judgement: DUTY_JUDGEMENT,
     evaluate: (a) => {
       const outcome = narrow(a, duty(a, side, text));
-      const late = outcome.verdict === "applies" ? transition(a, side) : undefined;
-      if (!late) return outcome;
-      return {
-        ...outcome,
-        reason: outcome.reason + late.note,
-        variant: [outcome.variant, late.variant].filter(Boolean).join("+"),
-      };
+      return outcome.verdict === "applies" ? transition(a, side, outcome) : outcome;
     },
   };
 }
@@ -388,7 +415,7 @@ const DEFINITIONS: readonly Definition[] = [
     "Art16",
     "AIA-Art16",
     "provider",
-    "As its provider, you also carry the duties listed in Article 16, among them a quality management system, keeping documentation and logs, the assessment procedure in Article 43, the declaration and marking in Articles 47 and 48, registration and corrective action.",
+    "As its provider, you also carry the duties listed in Article 16, among them a quality management system, keeping documentation and logs, the assessment procedure in Article 43, the declaration and marking in Articles 47 and 48, registration and corrective action. If you are established outside the EU, you must also appoint an authorised representative in the EU before the tool is made available (Article 22).",
   ),
   {
     id: "6-4",
@@ -401,7 +428,7 @@ const DEFINITIONS: readonly Definition[] = [
       const c = classify(a);
       if (c.kind === "open") return open(c.missing, c.reason);
       if (c.kind !== "exempt") return not("You are not relying on an Article 6(3) exception.");
-      if (providerRole(a) || changed(a)) {
+      if (providerRole(a)) {
         return applies(
           "As its provider, you must document why the tool is not high-risk before it is placed on the market or put into service, and register it in the EU database (Articles 6(4) and 49(2)).",
           ANNEX_III_FROM,
@@ -420,7 +447,13 @@ const DEFINITIONS: readonly Definition[] = [
     "Art26",
     "AIA-Art26",
     "deployer",
-    "As its deployer, you must use it as its instructions say, give trained people oversight, check the input data you control, monitor it, keep its logs for at least six months, tell workers and their representatives before using it at work, and tell people when it is used in decisions about them (Article 26).",
+    "As its deployer, you must use it as its instructions say, give trained people oversight, check the input data you control, monitor it, keep its logs for at least six months, tell workers and their representatives before using it at work, and tell people when it is used in decisions about them. If it may present a risk, tell the provider and the authority and stop using it; report any serious incident (Article 26).",
+  ),
+  dutyRule(
+    "Art86",
+    "AIA-Art86",
+    "deployer",
+    "As its deployer, when a decision based on its output has legal or similarly significant effects on someone, you must be able to explain to them on request the role of the tool and the main elements of the decision (Article 86).",
   ),
   dutyRule(
     "Art27",
@@ -473,7 +506,7 @@ export function evaluateFullRules(answers: Answers): FullObligation[] {
       ...outcome,
       confidence: confidenceFor({
         ...outcome,
-        judgement: rule.judgement.some((id) => answered(answers, id)),
+        judgement: answers.usesAi === "no" || rule.judgement.some((id) => answered(answers, id)),
         indicator: rule.step === "prohibited",
       }),
     };

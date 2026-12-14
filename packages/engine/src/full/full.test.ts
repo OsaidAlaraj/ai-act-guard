@@ -76,6 +76,11 @@ describe("C1: citations and steps", () => {
         dated += 1;
         // Art. 111(4) states its date only in its text (same exclusion as rules.test.ts).
         if (o.ruleId === "50-2" && o.appliesFrom === "2026-12-02") continue;
+        if (o.appliesFrom === "2030-08-02") {
+          expect(byId.get("AIA-Art111-2")?.text).toContain("by 2 August 2030");
+          expect(o.citations).toContain("AIA-Art111-2");
+          continue;
+        }
         expect(
           o.citations.map((id) => byId.get(id)?.appliesFrom),
           `${o.ruleId} ${o.appliesFrom}`,
@@ -114,7 +119,7 @@ describe("C5: provider questions, confidence, memo, wording", () => {
   const EXTRAS = ["publicCustomers", "trainsModels"];
 
   it("asks providers the extra product questions, and deployers never", () => {
-    expect(run("H2").questionsAsked).toEqual(expect.arrayContaining(EXTRAS));
+    expect(run("H3").questionsAsked).toEqual(expect.arrayContaining(EXTRAS));
     for (const id of EXTRAS) expect(run("H1").questionsAsked, id).not.toContain(id);
   });
 
@@ -194,5 +199,129 @@ describe("C5: provider questions, confidence, memo, wording", () => {
 
   it("refuses to compare anything but three runs", () => {
     expect(() => compareExtractions([{ usesAi: "yes" }])).toThrow();
+  });
+});
+
+describe("review findings (T-003)", () => {
+  const onMarket = {
+    usesAi: "yes",
+    euLink: "yes",
+    hiringUse: "recruitment",
+    taskType: "material",
+    onMarketHighRisk: "yes-unchanged",
+  };
+  const find = (answers: Answers, id: string) =>
+    evaluateFullRules(answers).find((o) => o.ruleId === id);
+
+  it.each([
+    { role: "provider", fact: "publicCustomers", id: "Art16" },
+    { role: "deployer", fact: "publicSector", id: "Art26" },
+  ])("keeps the 2030 date open when $fact is unknown", ({ role, fact, id }) => {
+    const duty = find({ ...onMarket, role, [fact]: "unknown" }, id);
+    expect(duty?.missingFacts).toContain(fact);
+    expect(duty?.reason).toMatch(/2 August 2030/);
+  });
+
+  it("says the date is open when it is unknown whether the tool is on the market", () => {
+    const duty = find({ ...onMarket, role: "provider", onMarketHighRisk: "unknown" }, "Art16");
+    expect(duty?.missingFacts).toContain("onMarketHighRisk");
+  });
+
+  it("never calls a deployer the provider of a tool that is not high-risk", () => {
+    const answers = {
+      usesAi: "yes",
+      euLink: "yes",
+      role: "deployer",
+      hiringUse: "recruitment",
+      otherAnnexIII: "no",
+      taskType: "narrow",
+      profiling: "no",
+      changedTool: "purpose",
+    };
+    expect(find(answers, "6-4")?.verdict).toBe("does-not-apply");
+  });
+
+  it("keeps the Article 6(3) exception open while other high-risk areas are unknown", () => {
+    const answers = {
+      usesAi: "yes",
+      euLink: "yes",
+      role: "provider",
+      hiringUse: "recruitment",
+      otherAnnexIII: "unknown",
+      taskType: "narrow",
+      profiling: "no",
+    };
+    expect(find(answers, "6-2")?.verdict).toBe("cannot-tell");
+  });
+
+  it("orders its questions by the legal test's steps", () => {
+    const positions = FULL_FACTS.map((f) => LEGAL_TEST_STEPS.indexOf(f.step));
+    expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  it("treats 'not an AI system' as a point of judgement", () => {
+    expect(find({ usesAi: "no" }, "6-2")?.confidence.level).toBe("medium");
+  });
+});
+
+describe("legal review findings (T-003)", () => {
+  const hiring = {
+    usesAi: "yes",
+    euLink: "yes",
+    hiringUse: "recruitment",
+    otherAnnexIII: "no",
+    taskType: "material",
+  };
+  const find = (answers: Answers, id: string) =>
+    evaluateFullRules({ ...hiring, ...answers }).find((o) => o.ruleId === id);
+
+  it("cannot tell for an unchanged tool already on the market (Art. 111(2))", () => {
+    const duty = find(
+      { role: "provider", onMarketHighRisk: "yes-unchanged", publicCustomers: "no" },
+      "Art16",
+    );
+    expect(duty?.verdict).toBe("cannot-tell");
+    expect(duty?.missingFacts).toEqual(["onMarketHighRisk"]);
+    expect(duty?.appliesFrom).toBeUndefined();
+  });
+
+  it("dates an unchanged tool for public authorities from 2 August 2030", () => {
+    const duty = find(
+      { role: "provider", onMarketHighRisk: "yes-unchanged", publicCustomers: "yes" },
+      "Art16",
+    );
+    expect(duty?.verdict).toBe("applies");
+    expect(duty?.appliesFrom).toBe("2030-08-02");
+  });
+
+  it("dates Article 6(1) / Annex I from 2 August 2028", () => {
+    expect(byId.get("AIA-Art6-1")?.appliesFrom).toBe("2028-08-02");
+  });
+
+  it("asks the vendor about hiring duties only when the tool is high-risk", () => {
+    const answers = { role: "deployer", changedTool: "" };
+    expect(find({ ...answers, hiringUse: "no" }, "Art9")?.vendorQuestion).toBeUndefined();
+    expect(find(answers, "Art9")?.vendorQuestion).toBeDefined();
+  });
+
+  it("does not let a medical or safety claim close the emotion prohibition", () => {
+    const finding = find({ p5Emotion: "medical-safety" }, "5-1-f");
+    expect(finding?.verdict).toBe("cannot-tell");
+    expect(finding?.reason).toMatch(/narrow/);
+  });
+
+  it("describes task allocation as Annex III 4(b) does", () => {
+    const fact = FULL_FACTS.find((f) => f.id === "hiringUse");
+    const label = fact?.options.find((o) => o.value === "workforce")?.label;
+    expect(label).toMatch(/based on individual behaviour or personal traits/);
+  });
+
+  it("lists the explanation right, the authorised representative and suspension duties", () => {
+    const deployer = { role: "deployer", changedTool: "no", onMarketHighRisk: "no" };
+    expect(find(deployer, "Art86")?.verdict).toBe("applies");
+    expect(find(deployer, "Art26")?.reason).toMatch(/serious incident/);
+    expect(find({ role: "provider", onMarketHighRisk: "no" }, "Art16")?.reason).toMatch(
+      /authorised representative/,
+    );
   });
 });

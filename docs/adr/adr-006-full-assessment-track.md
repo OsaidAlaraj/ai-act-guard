@@ -26,6 +26,8 @@ enumerates every combination of `FACTS` (10 facts, about 59 000 runs; 20 more fa
 - Nothing renamed or removed; T-001/T-002 behaviour is unchanged.
 - Two catalogues exist until the web app uses only the full track; a later ticket can then retire the
   transparency track and its tests.
+- The transparency track's `review` covers only what that track assesses: it never screens Art. 5 or
+  high-risk, so its `automatic` is not a clearance. The product flow must use the full track.
 - **Invariant:** legal rules shared by both tracks are defined once (`RULES`), never copied.
 
 ## Alternatives considered

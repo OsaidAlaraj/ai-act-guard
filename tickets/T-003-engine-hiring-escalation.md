@@ -4,7 +4,7 @@
 
 | Started    | Completed |
 | ---------- | --------- |
-| 2026-12-14 |           |
+| 2026-12-14 | 2026-12-14 |
 
 ## Goal
 
@@ -65,6 +65,29 @@ final version was listed on the Commission's library page on 2026-12-14.
 
 ## Evidence
 
+```
+$ pnpm verify   (with core.hooksPath=scripts/hooks for this process; see Decisions)
+✔ no dependency violations found
+ Test Files  9 passed (9)
+      Tests  128 passed (128)
+
+$ git diff origin/main --name-status -- '*.test.ts'        (C4: no existing test changed)
+A	packages/engine/src/escalation.test.ts
+A	packages/engine/src/full/full.test.ts
+```
+
+C1, C2, C5: `full/full.test.ts`. C3: `escalation.test.ts` "over the whole rule set" (30 000 seeded
+answer sets; asserts every Art. 5, Art. 6(2) and Art. 6(3) rule was exercised).
+
+**Reviews** (one pass each, on the first three commits):
+
+- `correctness-reviewer`: not approved, 3 findings (unknown public/on-market answers gave definite
+  duties; deployer told "as its provider" on an exempt tool; questions out of D13 order) and two
+  questions. All fixed with tests; transparency-track limitation recorded in adr-006.
+- `legal-claims-reviewer`: not approved, 7 findings (Art. 111(2) verdict and 2030 date; Art. 6(1)
+  date 2 August 2028; vendor question before classification; Annex III 4(b) wording; Art. 5(1)(f)
+  medical exception; Arts 22, 26(5), 86 missing). All fixed with tests; not re-reviewed.
+
 ## Decisions
 
 - Separate full track instead of appending to `FACTS`/`RULES` (adr-006).
@@ -75,4 +98,18 @@ final version was listed on the Commission's library page on 2026-12-14.
 - The legal-content version stays `2026.11` although content was added (an existing test asserts the
   value). Bump it when that test may change.
 
+- A tool already on the market and not expected to change gives "can't tell yet" for its high-risk
+  duties (Art. 111(2)), or a 2 August 2030 date where public authorities are meant to use it.
+  **For the lawyer to confirm**, with the Art. 86 date (treated like Art. 49).
+- Quoted law text contains words the product must not use in its own voice ("compliant",
+  "conformity assessment", "CE"). The report must show it as a quotation and not as our claim.
+- Worktree config pointed `core.hooksPath` at the main checkout; commits used a per-process override
+  to run this worktree's identical hook. No config was changed.
+
 ## Outcome
+
+Full assessment track for chatbot and hiring (Art. 5 screen, role incl. Art. 25, Annex III(4),
+Art. 6(3), duties per role), escalation rulebook v1, confidence on every finding, review levels,
+3-run extraction comparison, hiring law and guidance in the knowledge base. Transparency track
+behaviour unchanged. **Not verified:** no lawyer has checked the legal mapping; no screen uses the
+full track yet; the draft high-risk guidelines may change; other Annex III areas are not assessed.

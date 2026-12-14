@@ -113,35 +113,11 @@ export const FULL_FACTS: readonly Fact[] = [
       ],
       [
         "workforce",
-        "Managing workers: terms, promotion, dismissal, task allocation, monitoring or evaluation",
+        "Managing workers: decisions on terms, promotion or dismissal, allocating tasks based on individual behaviour or personal traits, or monitoring and evaluating people",
       ],
       ["both", "Both of these"],
       ["no", "Neither"],
     ),
-  },
-  {
-    id: "taskType",
-    step: "exemption",
-    question: "What does the tool do in that process?",
-    why: "A listed tool is not high-risk if it only does one of a few limited tasks and does not materially influence decisions (Article 6(3)). The exceptions are read narrowly.",
-    options: options(
-      ["material", "It scores, ranks, filters, recommends or decides about people"],
-      ["narrow", "Only a narrow procedural step, such as sorting files or changing format"],
-      ["improve", "Only improves the result of work a person has already finished"],
-      [
-        "patterns",
-        "Only flags departures from a person’s earlier decision patterns, with proper human review",
-      ],
-      ["preparatory", "Only a preparatory task before a person’s own assessment"],
-    ),
-  },
-  {
-    id: "profiling",
-    step: "exemption",
-    question:
-      "Does the tool use personal data to evaluate people, for example their skills, performance, behaviour or reliability?",
-    why: "A listed tool that profiles people is always high-risk (Article 6(3)).",
-    options: yesNo,
   },
   {
     id: "otherAnnexIII",
@@ -170,6 +146,30 @@ export const FULL_FACTS: readonly Fact[] = [
       ["purpose", "We use it for a purpose its maker did not intend"],
       ["no", "No"],
     ),
+  },
+  {
+    id: "taskType",
+    step: "exemption",
+    question: "What does the tool do in that process?",
+    why: "A listed tool is not high-risk if it only does one of a few limited tasks and does not materially influence decisions (Article 6(3)). The exceptions are read narrowly.",
+    options: options(
+      ["material", "It scores, ranks, filters, recommends or decides about people"],
+      ["narrow", "Only a narrow procedural step, such as sorting files or changing format"],
+      ["improve", "Only improves the result of work a person has already finished"],
+      [
+        "patterns",
+        "Only flags departures from a person’s earlier decision patterns, with proper human review",
+      ],
+      ["preparatory", "Only a preparatory task before a person’s own assessment"],
+    ),
+  },
+  {
+    id: "profiling",
+    step: "exemption",
+    question:
+      "Does the tool use personal data to evaluate people, for example their skills, performance, behaviour or reliability?",
+    why: "A listed tool that profiles people is always high-risk (Article 6(3)).",
+    options: yesNo,
   },
   ...FACTS.filter((f) => f.step === "transparency"),
   {
