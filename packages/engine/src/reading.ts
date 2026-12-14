@@ -1,19 +1,33 @@
 // Facts suggested by a product page or description (D1, D13). The model only proposes: a hint
 // is shown with the words it came from and counts for nothing until the person picks an answer.
 import { EXTRACTION_RUNS, compareExtractions } from "./extraction";
-import { FACTS, type Answers, type Fact } from "./facts";
+import type { Answers, Fact } from "./facts";
+import { FULL_FACTS } from "./full/facts";
 import type { ModelPort } from "./ports";
 
-/** Facts that depend on the customer's own business, which a product page cannot settle. */
+/** Facts a product page cannot settle, each with the reason. */
 export const NOT_READ_FROM_A_PAGE: Readonly<Record<string, string>> = {
+  euLink: "depends on where this business and the affected people are",
+  p5Manipulation: "a legal judgement about a banned practice, never suggested from marketing text",
+  p5Scoring: "a legal judgement about a banned practice, never suggested from marketing text",
+  p5Biometric: "a legal judgement about a banned practice, never suggested from marketing text",
+  p5Emotion: "a legal judgement about a banned practice, never suggested from marketing text",
+  p5Sexual: "a legal judgement about a banned practice, never suggested from marketing text",
   role: "depends on whether this business built the tool",
+  otherAnnexIII: "a legal reading of the listed high-risk areas",
+  changedTool: "depends on what this business did to the tool",
+  taskType: "a legal judgement about how much the tool influences decisions",
   aiObvious: "a judgement about the people using it",
   onMarketBeforeAug2026: "page dates do not say when the tool was placed on the market",
   publicInterestText: "depends on what this business publishes",
   humanEditorialControl: "depends on this business's review process",
+  publicSector: "about this business",
+  onMarketHighRisk: "page dates do not say when the tool was placed on the market",
+  publicCustomers: "depends on who this business sells to",
+  sectorOrCountries: "depends on where and by whom it is used",
 };
 
-export const PAGE_FACTS: readonly Fact[] = FACTS.filter(
+export const PAGE_FACTS: readonly Fact[] = FULL_FACTS.filter(
   (fact) => !Object.hasOwn(NOT_READ_FROM_A_PAGE, fact.id),
 );
 

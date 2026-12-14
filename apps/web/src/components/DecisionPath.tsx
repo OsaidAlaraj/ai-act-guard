@@ -10,14 +10,12 @@ const SPOKEN: Record<StepState, string> = {
   done: "done",
   current: "you are here",
   upcoming: "still to come",
-  "not-assessed": "not checked in this version",
 };
 
 const SHOWN: Record<StepState, string> = {
   done: "done",
   current: "now",
   upcoming: "to come",
-  "not-assessed": "not checked",
 };
 
 /** The legal test as a dial that turns to the current step. Still an ordered list underneath. */

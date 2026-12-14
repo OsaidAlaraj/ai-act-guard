@@ -10,7 +10,11 @@ import {
 import type { FetchFailure, FetchedPage } from "./fetch-page";
 
 export type ReadResult =
-  | { readonly status: "ok"; readonly hints: readonly Hint[] }
+  | {
+      readonly status: "ok";
+      readonly hints: readonly Hint[];
+      readonly disagreed: readonly string[];
+    }
   | { readonly status: "unreadable"; readonly reason: FetchFailure }
   | { readonly status: "unavailable" | "capped" | "failed" };
 
@@ -50,7 +54,7 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
   try {
     const read = await readFacts(deps.model, text);
     const hints = read.hints.filter((hint) => findBannedWording(hint.quote).length === 0);
-    return { status: "ok", hints };
+    return { status: "ok", hints, disagreed: read.disagreed };
   } catch (error) {
     return { status: error instanceof CallCapError ? "capped" : "failed" };
   }

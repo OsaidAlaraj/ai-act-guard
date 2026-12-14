@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FACTS } from "./facts";
+import { FULL_FACTS as FACTS } from "./full/facts";
 import type { ModelPort, ModelRequest } from "./ports";
 import { NOT_READ_FROM_A_PAGE, PAGE_FACTS, PAGE_TEXT_LIMIT, readFacts } from "./reading";
 

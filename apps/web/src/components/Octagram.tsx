@@ -1,16 +1,24 @@
 "use client";
 
-import type { ObligationResult } from "@aag/engine";
+import type { FullObligation } from "@aag/engine";
 import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { ruleTitle } from "../lib/flow";
 
 const SHORT: Readonly<Record<string, string>> = {
-  Art4: "Art. 4",
+  "2-scope": "Art. 2",
   "50-4a": "50(4) media",
   "50-4b": "50(4) text",
 };
-const short = (id: string) => SHORT[id] ?? id.replace(/^(\d+)-(.+)$/, "$1($2)");
+/** "5-1-ba" reads 5(1)(ba), "Art26" reads Art. 26. */
+const short = (id: string) =>
+  SHORT[id] ??
+  (id.startsWith("Art")
+    ? `Art. ${id.slice(3)}`
+    : id
+        .split("-")
+        .map((part, i) => (i ? `(${part})` : part))
+        .join(""));
 const SPOKEN = {
   applies: "applies",
   "does-not-apply": "does not apply",
@@ -28,7 +36,7 @@ export function Octagram({
   obligations,
   tool,
 }: {
-  obligations: readonly ObligationResult[];
+  obligations: readonly FullObligation[];
   tool: string;
 }) {
   const still = useReducedMotion();

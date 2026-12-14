@@ -2,7 +2,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createServer, type Server } from "node:http";
-import { FACTS, findBannedWording } from "../packages/engine/src/index";
+import { FULL_FACTS as FACTS, findBannedWording } from "../packages/engine/src/index";
 
 const QUOTE = "It writes a new answer to every question with a large language model.";
 const PAGE = `<html><head><title>Northstar Reply</title></head><body><main><h1>Northstar Reply</h1>

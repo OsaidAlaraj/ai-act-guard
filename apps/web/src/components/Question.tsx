@@ -70,11 +70,9 @@ export function Question({
       }}
     >
       <div className="progress" aria-hidden="true">
-        {steps
-          .filter((s) => s.state !== "not-assessed")
-          .map((s) => (
-            <i key={s.step} data-state={s.state} />
-          ))}
+        {steps.map((s) => (
+          <i key={s.step} data-state={s.state} />
+        ))}
       </div>
       <p className="label">
         Question {String(number).padStart(2, "0")} · {STEP_NAMES[fact.step]} ·{" "}
