@@ -50,8 +50,11 @@ export function expertAuth() {
 
 /** The signed-in expert, or nothing. Every expert page and action asks this first. */
 export async function currentExpert(): Promise<{ email: string } | undefined> {
+  // Read the request first: it marks the page as per-request, so a build without the expert
+  // settings cannot bake "signed out" into a static page.
+  const request = await headers();
   const instance = await expertAuth();
-  const found = await instance?.api.getSession({ headers: await headers() });
+  const found = await instance?.api.getSession({ headers: request });
   // Removing an address from the list ends that person's access at once.
   const email = found?.user.email.toLowerCase();
   return email && expertSettings()?.emails.includes(email) ? { email } : undefined;

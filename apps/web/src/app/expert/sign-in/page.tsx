@@ -62,7 +62,7 @@ export default function SignIn() {
             {problem}
           </p>
         )}
-        <button type="submit" disabled={busy}>
+        <button type="submit" className="primary" disabled={busy}>
           {joining ? "Create account" : "Sign in"}
         </button>
         <button type="button" className="quiet" onClick={() => setJoining(!joining)}>

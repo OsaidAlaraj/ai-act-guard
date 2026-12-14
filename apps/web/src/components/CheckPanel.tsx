@@ -3,6 +3,10 @@
 import * as m from "motion/react-m";
 import { useEffect, useRef } from "react";
 import { answerText } from "../lib/copy";
+
+/** A full label that only repeats its headline at length is left out. */
+const adds = ({ title, detail }: ReturnType<typeof answerText>) =>
+  detail !== undefined && !detail.startsWith(title);
 import { factById, hintFor, type Flow } from "../lib/flow";
 
 interface Props {
@@ -40,7 +44,7 @@ export function CheckPanel({ flow, onChange, onConfirm }: Props) {
               <div style={{ flex: 1 }}>
                 <span>{fact.question}</span>
                 <strong>{answerText(id, chosen).title}</strong>
-                {answerText(id, chosen).detail && <span>{answerText(id, chosen).detail}</span>}
+                {adds(answerText(id, chosen)) && <span>{answerText(id, chosen).detail}</span>}
                 {suggested && (
                   <span>
                     AI suggestion: {answerText(id, suggested).title}, from “{hint!.quote}”

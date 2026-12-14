@@ -160,13 +160,17 @@ export function restore(saved: string | null): Flow {
   }
 }
 
-/** Roughly how many questions are left, assuming "no" where it is offered. Never a score. */
+/**
+ * Roughly how many questions are left, assuming "no" where it is offered, except at the start,
+ * where "no" ends the questions at once. Never a score.
+ */
 export function estimateRemaining(answers: Answers): number {
   let assumed = { ...answers };
   let count = 0;
   for (let next = nextFullStep(assumed); next.kind === "question"; next = nextFullStep(assumed)) {
     const { id, options } = next.fact;
-    const value = options.find((o) => o.value === "no")?.value ?? options[0]!.value;
+    const likely = next.fact.step === "start" ? "yes" : "no";
+    const value = options.find((o) => o.value === likely)?.value ?? options[0]!.value;
     assumed = { ...assumed, [id]: value };
     count += 1;
   }

@@ -2,7 +2,9 @@ import { caseStore } from "@aag/db";
 import { LEGAL_TEST_STEPS, PROVISIONS_2026_11 } from "@aag/engine";
 import { notFound, redirect } from "next/navigation";
 import { restore, ruleTitle, STEP_NAMES, view } from "../../../lib/flow";
+import { own, shared } from "../../../lib/shared";
 import { currentExpert, database } from "../../../server/expert";
+import { Head } from "../Head";
 import { saveAnswers, writeDescription } from "../actions";
 import { REFERENCE_LABELS, REFERENCE_PARTS } from "../parts";
 import { day, Queue } from "../Queue";
@@ -28,7 +30,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
 
   return (
     <main className="page expert">
-      <p className="brand">AI Act Guard · Expert dashboard</p>
+      <Head />
       <div className="expert-grid">
         <Queue open={id} />
         <article>
@@ -56,7 +58,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
             ) : (
               <form action={writeDescription}>
                 <input type="hidden" name="case" value={id} />
-                <button type="submit" className="quiet">
+                <button type="submit" className="secondary">
                   Write one with AI
                 </button>
               </form>
@@ -70,6 +72,8 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                 const findings = result.obligations.filter(
                   (o) => o.step === step && o.verdict !== "does-not-apply",
                 );
+                const open = findings.filter((o) => o.verdict === "cannot-tell");
+                const common = shared(open);
                 return (
                   <li key={step}>
                     <h3>{STEP_NAMES[step]}</h3>
@@ -78,13 +82,18 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                         {f.question} <strong>{f.answer}</strong>
                       </p>
                     ))}
+                    {common.tail.length > 0 && (
+                      <p>
+                        For all {open.length} open rules: {common.tail.join(" ")}
+                      </p>
+                    )}
                     {findings.map((o) => (
                       <div key={o.ruleId} className="finding">
                         <p>
                           <strong>
                             {VERDICTS[o.verdict]}: {ruleTitle(o.ruleId)}
                           </strong>
-                          . {o.reason}
+                          . {o.verdict === "cannot-tell" ? own(o.reason, common.tail) : o.reason}
                         </p>
                         <p className="muted small">
                           {o.citations
@@ -119,7 +128,9 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                 )}
               </label>
             ))}
-            <button type="submit">Save</button>
+            <button type="submit" className="primary">
+              Save
+            </button>
           </form>
         </article>
       </div>
