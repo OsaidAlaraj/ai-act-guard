@@ -107,6 +107,7 @@ export const hintFor = (flow: Flow, factId: string) => flow.hints.find((h) => h.
 
 const NOTES: Readonly<Record<string, string>> = {
   unreadable: "We could not read that page, so nothing is suggested.",
+  "bad-file": "We could not read that file, so nothing is suggested.",
   unavailable: "Reading pages is not set up here, so nothing is suggested.",
   capped: "The reading limit is reached, so nothing is suggested.",
   busy: "Too many pages are being read right now, so nothing is suggested.",

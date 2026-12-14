@@ -9,6 +9,7 @@ export interface EntryValues {
   readonly tool: string;
   readonly link: string;
   readonly description: string;
+  readonly file?: File | undefined;
 }
 
 const EXAMPLE = [
@@ -32,6 +33,9 @@ const EXAMPLE = [
   ],
 ] as const;
 
+/** The server applies the same limit. */
+const MAX_FILE_BYTES = 2_000_000;
+
 interface Props {
   onStart: (values: EntryValues) => void;
   /** True when the person came back here, so focus must not be lost. */
@@ -49,6 +53,7 @@ export function Entry({ onStart, returned, ready }: Props) {
   // A new key each attempt, so a repeated error is announced again.
   const [attempt, setAttempt] = useState(0);
   const still = useReducedMotion();
+  const [tooBig, setTooBig] = useState(false);
   const field = (name: "company" | "tool", label: string, placeholder: string) => (
     <label className="field">
       <input
@@ -82,6 +87,10 @@ export function Entry({ onStart, returned, ready }: Props) {
       link: read("link"),
       description: read("description"),
     };
+    const chosen = form.get("file");
+    const file = chosen instanceof File && chosen.size > 0 ? chosen : undefined;
+    if (file && file.size > MAX_FILE_BYTES) return setTooBig(true);
+    setTooBig(false);
     const empty = (["company", "tool"] as const).filter((name) => !values[name]);
     setMissing(empty);
     setAttempt(attempt + 1);
@@ -89,7 +98,7 @@ export function Entry({ onStart, returned, ready }: Props) {
       event.currentTarget.querySelector<HTMLInputElement>(`[name=${empty[0]}]`)?.focus();
       return;
     }
-    onStart(values);
+    onStart({ ...values, file });
   }
 
   return (
@@ -112,6 +121,15 @@ export function Entry({ onStart, returned, ready }: Props) {
         <details className="describe">
           <summary>Not public yet? Describe it instead</summary>
           <textarea name="description" aria-label="Description of the tool" maxLength={2000} />
+          <label className="file-field">
+            Or attach a document (PDF or Word, up to 2 MB)
+            <input type="file" name="file" accept=".pdf,.docx" />
+          </label>
+          {tooBig && (
+            <p className="error" role="alert">
+              That file is larger than 2 MB.
+            </p>
+          )}
         </details>
         {missing.length > 0 && (
           <p key={attempt} id="entry-error" className="error" role="alert">

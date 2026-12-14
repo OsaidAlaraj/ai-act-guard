@@ -8,6 +8,7 @@ import {
   type ModelRequest,
 } from "@aag/engine";
 import type { FetchFailure, FetchedPage } from "./fetch-page";
+import { readDocument, type DocumentFailure } from "./read-document";
 
 export type ReadResult =
   | {
@@ -16,11 +17,14 @@ export type ReadResult =
       readonly disagreed: readonly string[];
     }
   | { readonly status: "unreadable"; readonly reason: FetchFailure }
+  | { readonly status: "bad-file"; readonly reason: DocumentFailure }
   | { readonly status: "unavailable" | "capped" | "busy" | "failed" };
 
 export interface ReadInput {
   readonly url?: string | undefined;
   readonly description?: string | undefined;
+  /** A PDF or Word file, as base64. */
+  readonly file?: string | undefined;
 }
 
 export interface ReadDeps {
@@ -66,6 +70,11 @@ export function createCallBudget(model: ModelPort, cap: number): ModelPort {
 export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadResult> {
   if (!deps.model) return { status: "unavailable" };
   let text = input.description ?? "";
+  if (input.file) {
+    const document = await readDocument(Buffer.from(input.file, "base64"));
+    if (!document.ok) return { status: "bad-file", reason: document.reason };
+    text = [text, document.text].filter(Boolean).join("\n");
+  }
   if (input.url) {
     const page = await deps.fetch(input.url);
     if (!page.ok) return { status: "unreadable", reason: page.reason };

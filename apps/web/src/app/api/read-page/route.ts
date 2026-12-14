@@ -8,11 +8,12 @@ import {
   readPage,
   type ReadInput,
 } from "../../../server/read-page";
+import { MAX_FILE_BYTES } from "../../../server/read-document";
 
 /** Readings at the same time; each can fetch a page and hold the model. */
 const MAX_RUNNING = 3;
-/** Room for the longest description in any script, escaped. */
-const MAX_BODY = 20_000;
+/** Room for the longest description in any script, escaped, and one file as base64. */
+const MAX_BODY = 20_000 + Math.ceil(MAX_FILE_BYTES / 3) * 4;
 /** A reading that takes longer gives up, so its slot is freed. */
 const DEADLINE_MS = 240_000;
 
@@ -31,8 +32,12 @@ function parse(body: string): ReadInput | undefined {
   try {
     const data = JSON.parse(body) as Record<string, unknown>;
     const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
-    const input = { url: text(data.url), description: text(data.description) };
-    return input.url || input.description ? input : undefined;
+    const input = {
+      url: text(data.url),
+      description: text(data.description),
+      file: text(data.file),
+    };
+    return input.url || input.description || input.file ? input : undefined;
   } catch {
     return undefined;
   }

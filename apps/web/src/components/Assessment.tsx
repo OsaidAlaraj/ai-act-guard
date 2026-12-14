@@ -42,6 +42,17 @@ const Reading = dynamic(loadReading, {
 // Kept in this tab only, so a reload does not lose the answers.
 const KEY = "aag-flow";
 
+/** A file as base64, for the JSON request. */
+function encode(file: File | undefined): Promise<string> {
+  if (!file) return Promise.resolve("");
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+    reader.onerror = () => reject(new Error("The file could not be read"));
+    reader.readAsDataURL(file);
+  });
+}
+
 /** Reading storage throws when the browser blocks site data. */
 function stored(): string | null {
   try {
@@ -86,15 +97,20 @@ export function Assessment() {
 
   // Read the page once per start. Skipping or starting over aborts the request.
   const { reading, link, description } = flow;
+  // The file itself is never saved with the answers.
+  const attached = useRef<File | undefined>(undefined);
   useEffect(() => {
     if (!reading) return;
     const abort = new AbortController();
-    void fetch("/api/read-page", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ url: link, description }),
-      signal: abort.signal,
-    })
+    void encode(attached.current)
+      .then((file) =>
+        fetch("/api/read-page", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ url: link, description, file }),
+          signal: abort.signal,
+        }),
+      )
       .then((response) => response.json())
       .catch(() => undefined)
       .then((reply) => {
@@ -127,14 +143,15 @@ export function Assessment() {
           <Entry
             ready={loaded}
             returned={returned}
-            onStart={(values) =>
+            onStart={({ file, ...values }) => {
+              attached.current = file;
               setFlow({
                 ...EMPTY_FLOW,
                 ...values,
                 started: true,
-                reading: !!(values.link || values.description),
-              })
-            }
+                reading: !!(values.link || values.description || file),
+              });
+            }}
           />
         ) : (
           <>

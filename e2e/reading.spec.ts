@@ -92,3 +92,28 @@ test("another site cannot use the reader", async ({ request }) => {
   });
   expect(reply.status()).toBe(403);
 });
+
+async function startWithFile(page: Page, buffer: Buffer) {
+  await page.goto("/");
+  await page.getByLabel("Company name").fill("Northstar");
+  await page.getByLabel("Tool name").fill("Northstar Reply");
+  await page.getByText("Not public yet?").click();
+  const file = { name: "notes.pdf", mimeType: "application/pdf", buffer };
+  await page.getByLabel("Or attach a document").setInputFiles(file);
+  await page.getByRole("button", { name: "Start" }).click();
+}
+
+test("a file that is not a document is explained, and the questions still run", async ({
+  page,
+}) => {
+  const reply = page.waitForResponse("**/api/read-page");
+  await startWithFile(page, Buffer.from("not really a pdf"));
+  expect(await (await reply).json()).toEqual({ status: "bad-file", reason: "wrong-type" });
+  await expect(first(page)).toBeVisible();
+  await expect(page.getByText("We could not read that file")).toBeVisible();
+});
+
+test("an oversized file is refused before anything is sent", async ({ page }) => {
+  await startWithFile(page, Buffer.alloc(2_000_001));
+  await expect(page.locator("form [role=alert]")).toHaveText("That file is larger than 2 MB.");
+});
