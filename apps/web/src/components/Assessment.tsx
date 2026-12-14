@@ -2,13 +2,14 @@
 
 import { AnimatePresence, LazyMotion, MotionConfig } from "motion/react";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   EMPTY_FLOW,
   answer,
   editFrom,
   estimateRemaining,
   restore,
+  stepStates,
   view,
   type Flow,
 } from "../lib/flow";
@@ -53,6 +54,19 @@ export function Assessment() {
   }, []);
 
   const current = view(flow);
+
+  // Every new screen starts at its top: a button at the bottom must not leave the next heading
+  // above the window.
+  const screen = current.kind === "question" ? current.fact.id : current.kind;
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    if (!loaded) return;
+    if (shown.current !== null && shown.current !== screen) {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
+    }
+    shown.current = screen;
+  }, [screen, loaded]);
   const last = flow.order.at(-1);
   const back = last ? () => setFlow(editFrom(flow, last)) : undefined;
 
@@ -66,15 +80,29 @@ export function Assessment() {
           />
         ) : (
           <>
-            <DecisionPath answers={flow.answers} />
-            <p className="note">Dashed steps are not assessed in this version.</p>
-            <div className="flow" style={{ marginTop: 24 }}>
-              <div style={{ position: "relative" }}>
+            <div className="top">
+              <PersonaCard key={screen} flow={flow} />
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => {
+                  setReturned(true);
+                  setFlow(EMPTY_FLOW);
+                }}
+              >
+                Start over
+              </button>
+            </div>
+            <div className="flow">
+              <DecisionPath answers={flow.answers} />
+              <div className={current.kind === "question" ? "stage deck" : "stage"}>
                 <AnimatePresence mode="popLayout">
                   {current.kind === "question" && (
                     <Question
                       key={current.fact.id}
                       fact={current.fact}
+                      number={flow.order.length + 1}
+                      steps={stepStates(flow.answers)}
                       remaining={estimateRemaining(flow.answers)}
                       onAnswer={(value) => setFlow(answer(flow, current.fact.id, value))}
                       onBack={back}
@@ -88,22 +116,14 @@ export function Assessment() {
                     onConfirm={() => setFlow({ ...flow, confirmed: true })}
                   />
                 )}
-                {current.kind === "result" && <Result result={current.result} />}
-              </div>
-              <div>
-                <PersonaCard flow={flow} />
-                <p style={{ marginTop: 12 }}>
-                  <button
-                    type="button"
-                    className="quiet"
-                    onClick={() => {
-                      setReturned(true);
-                      setFlow(EMPTY_FLOW);
-                    }}
-                  >
-                    Start over
-                  </button>
-                </p>
+                {current.kind === "result" && (
+                  <Result
+                    result={current.result}
+                    tool={flow.tool}
+                    answered={flow.order}
+                    onChange={(id) => setFlow(editFrom(flow, id))}
+                  />
+                )}
               </div>
             </div>
           </>

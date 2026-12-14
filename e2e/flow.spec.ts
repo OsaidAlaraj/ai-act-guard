@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import {
   FACTS,
   SCENARIOS,
@@ -39,8 +39,7 @@ async function answerOne(page: Page, scenario: Scenario): Promise<string> {
   const form = questionForm(page);
   const text = await form.getByRole("heading", { level: 1 }).innerText();
   const fact = FACTS.find((f) => f.question === text)!;
-  const label = fact.options.find((o) => o.value === scenario.facts[fact.id])!.label;
-  await form.getByRole("radio", { name: label, exact: true }).check();
+  await form.locator(`input[value="${scenario.facts[fact.id]}"]`).check();
   await form.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { level: 1, name: text })).toHaveCount(0);
   return fact.id;
@@ -48,7 +47,7 @@ async function answerOne(page: Page, scenario: Scenario): Promise<string> {
 
 async function answerAll(page: Page, scenario: Scenario): Promise<string[]> {
   const asked: string[] = [];
-  const check = page.getByRole("heading", { name: "Check your details" });
+  const check = page.getByRole("heading", { name: "Check your answers" });
   while (!(await check.isVisible())) asked.push(await answerOne(page, scenario));
   return asked;
 }
@@ -66,7 +65,16 @@ for (const scenario of SCENARIOS.slice(0, 2)) {
     expect(await answerAll(page, scenario)).toEqual(runScripted(scenario.facts).questionsAsked);
     await page.getByRole("button", { name: "Looks right, show my result" }).click();
     const expected = runScripted(scenario.facts).result.obligations;
-    await expect(page.locator("p.verdict")).toHaveText(expected.map((o) => VERDICT[o.verdict]));
+    // Grouped on screen: what applies, then what is open, then the rest.
+    const order = ["applies", "cannot-tell", "does-not-apply"];
+    const grouped = [...expected].sort(
+      (a, b) => order.indexOf(a.verdict) - order.indexOf(b.verdict),
+    );
+    await expect(page.locator("p.verdict")).toHaveText(grouped.map((o) => VERDICT[o.verdict]));
+    const star = page.getByRole("navigation", { name: "Rules at a glance" }).getByRole("link");
+    await expect(star).toHaveCount(expected.length);
+    await star.last().click();
+    await expect(page.locator(`#duty-${grouped.at(-1)!.ruleId}`)).toBeInViewport();
     for (const card of await page.locator("ul.duties > li").all()) {
       await card.getByText("Sources").click();
       await expect(card.getByRole("link").first()).toHaveAttribute("href", /^https?:/);
@@ -111,7 +119,7 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
   await page.keyboard.press("Tab");
   await page.keyboard.type("A".repeat(80));
   await page.keyboard.press("Enter");
-  const check = page.getByRole("heading", { name: "Check your details" });
+  const check = page.getByRole("heading", { name: "Check your answers" });
   while (!(await check.isVisible())) {
     const heading = questionForm(page).getByRole("heading", { level: 1 });
     await expect(heading).toBeFocused();
@@ -125,7 +133,7 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
   await expect(check).toBeFocused();
   await tabTo(page, "button", "Looks right");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: "Your result" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: /^What applies to/ })).toBeFocused();
 });
 
 test("back, change and reload keep the answers right", async ({ page }) => {
@@ -151,10 +159,10 @@ test("back, change and reload keep the answers right", async ({ page }) => {
 });
 
 /** The furthest a question card was seen away from its resting place while arriving. */
-async function travel(page: Page): Promise<number> {
+async function travel(context: BrowserContext, reducedMotion: "reduce" | "no-preference") {
+  const page = await context.newPage(); // a new tab has no stored answers
+  await page.emulateMedia({ reducedMotion });
   await page.goto("/");
-  await page.evaluate(() => sessionStorage.clear());
-  await page.reload();
   await page.waitForTimeout(2500); // the flow screens load after the first paint
   await page.getByLabel("Company name").fill("Northstar");
   await page.getByLabel("Tool name").fill("Support Assistant");
@@ -178,11 +186,9 @@ async function travel(page: Page): Promise<number> {
   });
 }
 
-test("reduced motion removes travel", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  expect(await travel(page)).toBeGreaterThan(5);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  expect(await travel(page)).toBe(0);
+test("reduced motion removes travel", async ({ context }) => {
+  expect(await travel(context, "no-preference")).toBeGreaterThan(5);
+  expect(await travel(context, "reduce")).toBe(0);
 });
 
 test("an answer lands while the next card is still arriving", async ({ page }) => {
@@ -227,7 +233,7 @@ test("next question appears fast and no frame stalls while cards fly", async ({ 
 test("focus follows every screen change", async ({ page }) => {
   await start(page);
   await answerAll(page, SCENARIOS[0]!);
-  await expect(page.getByRole("heading", { name: "Check your details" })).toBeFocused();
+  await expect(page.getByRole("heading", { name: "Check your answers" })).toBeFocused();
   await page.getByRole("button", { name: "Start over" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
@@ -249,4 +255,22 @@ test("a narrow screen keeps every step for screen readers, without side scroll",
     page.getByRole("navigation", { name: "Decision path" }).getByRole("listitem"),
   ).toHaveCount(8);
   expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test("every new screen opens at its top, with the heading in view", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await start(page);
+  const scenario = SCENARIOS[0]!;
+  const check = page.getByRole("heading", { name: "Check your answers" });
+  const atTop = async (name: ReturnType<Page["getByRole"]>) => {
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(name).toBeInViewport();
+  };
+  while (!(await check.isVisible())) {
+    await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+    await answerOne(page, scenario);
+    await atTop(page.locator("main h1").last());
+  }
+  await page.getByRole("button", { name: "Looks right, show my result" }).click();
+  await atTop(page.getByRole("heading", { level: 1 }));
 });
