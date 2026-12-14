@@ -1,4 +1,4 @@
-import { FACTS, RULES, SCENARIOS, nextStep, runScripted } from "@aag/engine";
+import { STEP_STATUS, FACTS, RULES, SCENARIOS, nextStep, runScripted } from "@aag/engine";
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_FLOW,
@@ -84,7 +84,7 @@ describe("question flow", () => {
   });
 
   it("has a title for every rule, and facts for the card come from the engine", () => {
-    for (const rule of RULES) expect(ruleTitle(rule.id)).not.toBe("");
+    for (const rule of RULES) expect(ruleTitle(rule.id)).not.toBe(rule.id);
     expect(FACTS.length).toBeGreaterThan(0);
   });
 });
@@ -97,5 +97,20 @@ describe("step results", () => {
     expect(results.literacy).toBe("Applies");
     expect(results["high-risk"]).toBeUndefined();
     expect(stepStates({}).every((s) => s.result === undefined)).toBe(true);
+  });
+});
+
+describe("step states", () => {
+  it("splits assessed steps into done, current and upcoming; the engine's gaps stay marked", () => {
+    const { flow } = play(SCENARIOS[1]!.facts);
+    for (const answers of [{}, flow.answers]) {
+      for (const { step, state } of stepStates(answers)) {
+        expect(state === "not-assessed").toBe(STEP_STATUS[step] === "not-assessed");
+      }
+    }
+    const at = (answers: typeof flow.answers) =>
+      Object.fromEntries(stepStates(answers).map((s) => [s.step, s.state]));
+    expect(at({})).toMatchObject({ start: "current", role: "upcoming", verdict: "upcoming" });
+    expect(at(flow.answers)).toMatchObject({ start: "done", role: "done", verdict: "current" });
   });
 });

@@ -35,21 +35,28 @@ DW-1.1 to DW-1.9 of the plan. Oracles: `apps/web/src/lib/flow.test.ts`, `e2e/flo
 ## Evidence
 
 ```
-$ pnpm verify
-Tests  87 passed (87)
-$ node scripts/e2e.mjs --twice
-6 passed (47.9s) / 6 passed (47.8s)
+$ pnpm verify            (pre-commit, on each commit)
+$ node scripts/e2e.mjs
+11 passed
 $ node scripts/e2e.mjs --negative-control
-2 failed, 4 passed — negative control: red, good
+negative control: red on the planted word
 $ node bench/lighthouse.mjs
-performance 82, 92, 93 — median 92 (budget 90), CLS 0
+performance 96, 97, 96 — median 96 (budget 90), CLS 0
 ```
 
-Red first: `flow.test.ts` failed to import `./flow` before it existed. The browser spec was written
-after the screens, so its red proof is the negative control.
+Red first: `flow.test.ts` failed to import `./flow`; the step-result, focus, typed-text and
+narrow-screen tests failed before their fixes. Broken on purpose: a dead Change button and
+`reducedMotion="never"` each turned one test red. A busy port turns the negative control into a
+failure.
 
-Not verified: DW-1.6 (Osaid's approval of the question screen and motion), a real screen reader,
-a real phone.
+## Review
+
+Correctness, accessibility and design, one pass each, on d8b4557. Their findings are fixed in
+dec7303 and the commit after it, except the one below. Not re-reviewed.
+
+Not met or not verified: DW-1.8 is measured for the entry page only (the result exists only after
+answering, which the Lighthouse script does not drive); DW-1.6 (Osaid's approval of the question
+screen and motion); a real screen reader; a real phone.
 
 ## Outcome
 

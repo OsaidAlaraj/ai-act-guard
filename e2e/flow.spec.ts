@@ -86,43 +86,108 @@ test("every screen passes axe and has no banned wording", async ({ page }) => {
   await accessible(page);
 });
 
-test("keyboard only, then back, change and reload keep the answers right", async ({ page }) => {
+/** Tabs until the focused element matches, as a keyboard user would. */
+async function tabTo(page: Page, selector: string, text = "") {
+  for (let i = 0; i < 40; i += 1) {
+    const found = await page.evaluate(
+      ([sel, wanted]) => {
+        const el = document.activeElement;
+        return (
+          !!el && el.matches(sel!) && !el.closest("[inert]") && el.textContent!.includes(wanted!)
+        );
+      },
+      [selector, text],
+    );
+    if (found) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error(`keyboard never reached ${selector} ${text}`);
+}
+
+test("the whole flow works with the keyboard alone", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Company name").focus();
   await page.keyboard.type("Northstar");
   await page.keyboard.press("Tab");
   await page.keyboard.type("A".repeat(80));
   await page.keyboard.press("Enter");
-  const first = FACTS[0]!.question;
-  await expect(page.getByRole("heading", { level: 1, name: first })).toBeFocused();
-  await page.keyboard.press("Tab"); // why we ask
-  await page.keyboard.press("Tab"); // first option
-  await page.keyboard.press("Space");
-  await page.keyboard.press("Tab"); // continue
+  const check = page.getByRole("heading", { name: "Check your details" });
+  while (!(await check.isVisible())) {
+    const heading = questionForm(page).getByRole("heading", { level: 1 });
+    await expect(heading).toBeFocused();
+    const text = await heading.innerText();
+    await tabTo(page, "input[type=radio]");
+    await page.keyboard.press("Space");
+    await tabTo(page, "button[type=submit]");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("heading", { level: 1, name: text })).toHaveCount(0);
+  }
+  await expect(check).toBeFocused();
+  await tabTo(page, "button", "Looks right");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { level: 1, name: FACTS[1]!.question })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Your result" })).toBeFocused();
+});
 
+test("back, change and reload keep the answers right", async ({ page }) => {
+  await start(page);
+  await answerOne(page, SCENARIOS[0]!);
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: FACTS[1]!.question })).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(questionForm(page).getByRole("heading", { level: 1 })).toHaveText(first);
+  await expect(questionForm(page).getByRole("heading", { level: 1 })).toHaveText(
+    FACTS[0]!.question,
+  );
+
+  await answerAll(page, SCENARIOS[0]!);
+  await page.getByRole("button", { name: `Change: ${FACTS[1]!.question}` }).click();
+  await expect(questionForm(page).getByRole("heading", { level: 1 })).toHaveText(
+    FACTS[1]!.question,
+  );
+  await expect(page.getByText("What you told us (1)")).toBeVisible();
 
   await page.evaluate(() => sessionStorage.setItem("aag-flow", '{"order":["usesAi"]}'));
   await page.reload();
   await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
 });
 
-test("reduced motion removes travel, and answers land while cards move", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await start(page);
-  await expect(questionForm(page)).toHaveCSS("transform", "none");
+/** The furthest a question card was seen away from its resting place while arriving. */
+async function travel(page: Page): Promise<number> {
+  await page.goto("/");
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload();
+  await page.waitForTimeout(2500); // the flow screens load after the first paint
+  await page.getByLabel("Company name").fill("Northstar");
+  await page.getByLabel("Tool name").fill("Support Assistant");
+  return page.evaluate(async () => {
+    let furthest = 0;
+    document.querySelector<HTMLButtonElement>("button[type=submit]")!.click();
+    const t0 = performance.now();
+    await new Promise<void>((done) => {
+      const tick = () => {
+        const card = document.querySelector("form:has(fieldset)");
+        if (card) {
+          const { m42 } = new DOMMatrix(getComputedStyle(card).transform);
+          furthest = Math.max(furthest, Math.abs(m42));
+        }
+        if (performance.now() - t0 < 1200) requestAnimationFrame(tick);
+        else done();
+      };
+      requestAnimationFrame(tick);
+    });
+    return furthest;
+  });
+}
 
-  await page.getByRole("button", { name: "Start over" }).click();
+test("reduced motion removes travel", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect(await travel(page)).toBeGreaterThan(5);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await travel(page)).toBe(0);
+});
+
+test("an answer lands while the next card is still arriving", async ({ page }) => {
   await start(page);
-  const scenario = SCENARIOS[0]!;
-  await answerOne(page, scenario);
-  // The next card is still arriving: it must take the answer anyway.
+  await answerOne(page, SCENARIOS[0]!);
   const form = questionForm(page);
   await form.getByRole("radio").nth(1).check({ force: true });
   await expect(form.getByRole("button", { name: "Continue" })).toBeEnabled();
