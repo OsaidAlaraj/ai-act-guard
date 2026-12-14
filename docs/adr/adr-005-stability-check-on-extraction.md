@@ -1,0 +1,34 @@
+# ADR-005: The 3-run stability check covers fact extraction, not the verdict rules
+
+**Status:** Proposed (follows the Stage A plan's proposal; Osaid and the rulebook owner to confirm) · **Date:** 2026-12-14
+
+## Context
+
+D13.4 says each assessment's verdict step runs 3 times at fixed settings, and a disagreement
+escalates the case. Since ADR-004 verdicts come from deterministic rules: running them 3 times can
+never disagree, so the check as written would be theatre. The only non-deterministic step is the
+model reading a website or document into fact hints.
+
+## Decision
+
+- The **model's fact extraction** runs 3 times (same input, temperature 0, through `ModelPort`).
+- The engine compares the runs with `compareExtractions`: a fact agrees only if every run gives the
+  same value, including "not found". A disagreeing fact is dropped from the hints (the customer is
+  asked instead) and the case escalates to a lawyer under the rulebook's `disagreement` rule.
+- The caller passes the disagreeing fact ids into the assessment as `disagreements`; the engine never
+  calls the model itself.
+- Running the 3 extractions belongs to the intake ticket (Phase 2), under its spend and call caps.
+
+## Consequences
+
+- Meets D13.4's intent ("same input, same result") where instability can actually occur; Stage B
+  counts extraction disagreements against it.
+- Costs 3 extraction calls per assessment (ADR-001 budget already includes them).
+- **Invariant:** if a later change lets a model decide any verdict, the 3-run check must cover that
+  step too.
+
+## Alternatives considered
+
+- **Run the rules 3 times:** always agrees; rejected.
+- **Let a model judge the verdict step 3 times:** breaks ADR-004 (deterministic verdicts).
+- **One extraction run:** drops D13.4's check entirely.

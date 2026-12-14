@@ -8,3 +8,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 
 | ID  | Title | Type | Status | Phase | Ticket |
 | --- | ----- | ---- | ------ | ----- | ------ |
+| T-003 | Engine: hiring scenario and escalation rulebook v1 | Component | In progress | Stage A | [T-003](tickets/T-003-engine-hiring-escalation.md) |
