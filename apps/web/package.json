@@ -14,13 +14,15 @@
     "@aag/engine": "workspace:*",
     "@aag/gateway": "workspace:*",
     "@mozilla/readability": "0.6.0",
+    "@react-pdf/renderer": "^4.9.2",
     "linkedom": "0.18.15",
     "motion": "^15.0.2",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "request-filtering-agent": "3.3.1",
-    "robots-parser": "3.1.2"
+    "robots-parser": "3.1.2",
+    "unpdf": "^3.1.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",

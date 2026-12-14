@@ -3,8 +3,9 @@
 import type { FullAssessmentResult, FullObligation, ReviewLevel, StepVerdict } from "@aag/engine";
 import * as m from "motion/react-m";
 import { useEffect, useRef } from "react";
-import { dutySide, factById, provision, ruleTitle } from "../lib/flow";
+import { dutySide, factById, provision, ruleTitle, type Flow } from "../lib/flow";
 import { Octagram } from "./Octagram";
+import { Report } from "./Report";
 
 const VERDICTS: Record<StepVerdict, string> = {
   applies: "● Applies",
@@ -41,14 +42,13 @@ function summary(obligations: readonly FullObligation[]): string {
 }
 
 interface Props {
+  flow: Flow;
   result: FullAssessmentResult;
-  tool: string;
-  /** Facts the person answered, so an open verdict can lead back to the question. */
-  answered: readonly string[];
   onChange: (id: string) => void;
 }
 
-export function Result({ result, tool, answered, onChange }: Props) {
+export function Result({ flow, result, onChange }: Props) {
+  const { tool, order: answered } = flow;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   const ordered = GROUPS.flatMap(([verdict]) =>
@@ -153,6 +153,7 @@ export function Result({ result, tool, answered, onChange }: Props) {
           </section>
         );
       })}
+      <Report flow={flow} result={result} />
     </m.section>
   );
 }

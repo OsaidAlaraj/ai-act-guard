@@ -77,3 +77,11 @@ export {
   type Hint,
   type PageReading,
 } from "./reading";
+export {
+  REPORT_SECTIONS,
+  buildReport,
+  type Block,
+  type ReportInput,
+  type ReportSection,
+  type SectionId,
+} from "./report";

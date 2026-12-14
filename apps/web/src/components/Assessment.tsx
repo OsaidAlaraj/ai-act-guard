@@ -178,9 +178,8 @@ export function Assessment() {
                 )}
                 {current.kind === "result" && (
                   <Result
+                    flow={flow}
                     result={current.result}
-                    tool={flow.tool}
-                    answered={flow.order}
                     onChange={(id) => setFlow(editFrom(flow, id))}
                   />
                 )}

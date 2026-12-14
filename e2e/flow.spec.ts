@@ -4,6 +4,7 @@ import {
   FULL_FACTS as FACTS,
   FULL_SCENARIOS,
   findBannedWording,
+  REPORT_SECTIONS,
   runFull,
   type FullScenario as Scenario,
 } from "../packages/engine/src/index";
@@ -331,4 +332,17 @@ test("a field's name focuses it, and typing clears its error", async ({ page }) 
   await company.fill("Northstar");
   await expect(company).not.toHaveAttribute("aria-invalid", "true");
   await expect(page.locator("form [role=alert]")).toHaveText("Enter a tool name.");
+});
+
+test("the full report opens section by section and downloads as a PDF", async ({ page }) => {
+  await start(page);
+  await answerAll(page, pick("H1"));
+  await page.getByRole("button", { name: "Looks right, show my result" }).click();
+  const report = page.getByRole("region", { name: "Full report" });
+  await expect(report.locator("details")).toHaveCount(REPORT_SECTIONS.length);
+  for (const { title } of REPORT_SECTIONS) await report.getByText(title).first().click();
+  await accessible(page);
+  const file = page.waitForEvent("download");
+  await report.getByRole("button", { name: "Download PDF" }).click();
+  expect((await file).suggestedFilename()).toBe("ai-act-report.pdf");
 });
