@@ -44,6 +44,10 @@ export function configFromEnv(env: Readonly<Record<string, string | undefined>>)
   if (!modelId) {
     throw new Error("AAG_MODEL_ID must name a pinned model id");
   }
+  // An Ollama name without a tag means ":latest", which moves when the model is pulled again.
+  if (provider === "ollama" && !modelId.includes(":")) {
+    throw new Error("AAG_MODEL_ID for ollama must include a tag, such as qwen2.5:7b");
+  }
   return provider === "ollama" && env.OLLAMA_BASE_URL
     ? { provider, modelId, baseUrl: env.OLLAMA_BASE_URL }
     : { provider, modelId };
@@ -86,6 +90,7 @@ export function createModelGatewayFor(model: LanguageModel, config: GatewayConfi
         system: request.system,
         prompt: request.prompt,
         temperature: 0,
+        ...(request.signal ? { abortSignal: request.signal as AbortSignal } : {}),
         output: Output.object({ schema: jsonSchema(request.jsonSchema) }),
       });
       const validate = ajv.compile(request.jsonSchema);

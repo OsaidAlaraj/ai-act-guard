@@ -3,8 +3,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { MAX_PAGE_BYTES, fetchPage } from "./fetch-page";
 
 let server: Server | undefined;
-afterEach(() => {
-  server?.close();
+afterEach(async () => {
+  server?.closeAllConnections();
+  await new Promise((done) => (server ? server.close(done) : done(undefined)));
   server = undefined;
 });
 
@@ -137,5 +138,25 @@ describe("fetchPage", () => {
       ok: false,
       reason: "unreachable",
     });
+  });
+
+  it("stays fast on text that only looks like tags", async () => {
+    const origin = await serve(html(`<a${"a".repeat(900_000)}`));
+    const started = Date.now();
+    await fetchPage(origin, { testOrigin: origin });
+    expect(Date.now() - started).toBeLessThan(5_000);
+  });
+
+  it("keeps the test exception off addresses reached from elsewhere", async () => {
+    const origin = await serve(html(ARTICLE));
+    const other = createServer((_request, response) => {
+      response.writeHead(302, { location: origin });
+      response.end();
+    });
+    await new Promise<void>((done) => other.listen(0, "127.0.0.1", done));
+    const from = `http://127.0.0.1:${(other.address() as { port: number }).port}`;
+    const result = await fetchPage(from, { testOrigin: from });
+    other.close();
+    expect(result).toEqual({ ok: false, reason: "bad-address" });
   });
 });

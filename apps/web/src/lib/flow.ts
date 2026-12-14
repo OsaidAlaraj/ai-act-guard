@@ -4,6 +4,7 @@ import {
   FULL_FACTS,
   FULL_RULES,
   LEGAL_TEST_STEPS,
+  PAGE_FACTS,
   PROVISIONS_2026_11,
   evaluateFullRules,
   nextFullStep,
@@ -99,7 +100,8 @@ export function editFrom(flow: Flow, factId: string): Flow {
 
 const isHint = (hint: Hint) =>
   typeof hint?.quote === "string" &&
-  !!factById(hint.factId)?.options.some((o) => o.value === hint.value);
+  hint.value !== "unknown" &&
+  !!PAGE_FACTS.find((f) => f.id === hint.factId)?.options.some((o) => o.value === hint.value);
 
 export const hintFor = (flow: Flow, factId: string) => flow.hints.find((h) => h.factId === factId);
 
@@ -107,8 +109,11 @@ const NOTES: Readonly<Record<string, string>> = {
   unreadable: "We could not read that page, so nothing is suggested.",
   unavailable: "Reading pages is not set up here, so nothing is suggested.",
   capped: "The reading limit is reached, so nothing is suggested.",
+  busy: "Too many pages are being read right now, so nothing is suggested.",
   failed: "Reading did not work this time, so nothing is suggested.",
 };
+
+const noteFor = (status = "") => (Object.hasOwn(NOTES, status) ? NOTES[status]! : NOTES.failed!);
 
 /** Takes the server's reply. Anything unexpected means no suggestions, never an error screen. */
 export function finishReading(flow: Flow, reply: unknown): Flow {
@@ -119,7 +124,7 @@ export function finishReading(flow: Flow, reply: unknown): Flow {
     const disagreed = Array.isArray(data.disagreed) ? data.disagreed.map(String) : [];
     return { ...flow, reading: false, hints, disagreed, note };
   }
-  return { ...flow, reading: false, note: NOTES[data.status ?? ""] ?? NOTES.failed! };
+  return { ...flow, reading: false, note: noteFor(data.status) };
 }
 
 /** Reads a saved flow. Anything unexpected starts over: stored text is not trusted. */
@@ -135,7 +140,8 @@ export function restore(saved: string | null): Flow {
       description: String(data.description ?? ""),
       hints: (data.hints ?? []).filter(isHint),
       disagreed: (data.disagreed ?? []).map(String),
-      note: String(data.note ?? ""),
+      // A reload during a reading loses it, and says so.
+      note: data.reading === true ? NOTES.failed! : String(data.note ?? ""),
     };
     for (const id of data.order ?? []) flow = answer(flow, id, String(data.answers?.[id]));
     return { ...flow, confirmed: data.confirmed === true };
@@ -218,23 +224,23 @@ export function stepStates(
 /** Plain titles. Typed by rule id, so a new engine rule does not build until it has one. */
 const RULE_TITLES: Readonly<Record<FullRuleId, string>> = {
   "2-scope": "The AI Act reaches this tool",
-  "5-1-a": "Banned: manipulative techniques",
-  "5-1-b": "Banned: exploiting vulnerable people",
-  "5-1-ba": "Banned: intimate imagery without consent",
-  "5-1-bb": "Banned: child sexual abuse material",
-  "5-1-c": "Banned: social scoring",
-  "5-1-d": "Banned: predicting crime from profiles",
-  "5-1-e": "Banned: scraping faces",
-  "5-1-f": "Banned: reading emotions at work or school",
-  "5-1-g": "Banned: sorting by sensitive traits",
-  "5-1-h": "Banned: live remote identification",
+  "5-1-a": "Possible banned practice: manipulative techniques",
+  "5-1-b": "Possible banned practice: exploiting vulnerable people",
+  "5-1-ba": "Possible banned practice: intimate imagery without consent",
+  "5-1-bb": "Possible banned practice: child sexual abuse material",
+  "5-1-c": "Possible banned practice: social scoring",
+  "5-1-d": "Possible banned practice: predicting crime from profiles",
+  "5-1-e": "Possible banned practice: scraping faces",
+  "5-1-f": "Possible banned practice: emotion reading at work or school (not medical or safety)",
+  "5-1-g": "Possible banned practice: sorting by sensitive traits",
+  "5-1-h": "Possible banned practice: live remote identification by law enforcement",
   "25-1": "Becoming the provider",
   "6-2": "High-risk system",
-  "6-3": "Exception from high-risk",
+  "6-3": "Possible exception from high-risk",
   "6-4": "Documenting the exception",
   "50-1": "Telling people they are talking to AI",
   "50-2": "Marking AI-generated content",
-  "50-3": "Telling people about emotion or biometric recognition",
+  "50-3": "Telling people about emotion recognition or biometric categorisation",
   "50-4a": "Disclosing deep fakes",
   "50-4b": "Disclosing AI-written public-interest text",
   Art4: "AI literacy",
@@ -246,9 +252,9 @@ const RULE_TITLES: Readonly<Record<FullRuleId, string>> = {
   Art14: "Human oversight",
   Art15: "Accuracy, robustness and security",
   Art16: "The provider’s other duties",
-  Art26: "Using the tool as instructed",
+  Art26: "Duties when using a high-risk tool",
   Art27: "Fundamental rights impact assessment",
-  Art86: "Explaining decisions to people",
+  Art86: "Explaining significant decisions on request",
   "49-1": "Registering the tool",
   "49-3": "Registering your use",
 };

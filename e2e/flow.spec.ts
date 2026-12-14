@@ -327,6 +327,7 @@ test("a field's name focuses it, and typing clears its error", async ({ page }) 
   await page.goto("/");
   await page.getByRole("button", { name: "Start" }).click();
   const company = page.getByLabel("Company name");
+  await expect(company).toHaveAttribute("aria-invalid", "true");
   await page.getByText("Tool name", { exact: true }).click();
   await expect(page.getByLabel("Tool name")).toBeFocused();
   await company.fill("Northstar");

@@ -29,8 +29,14 @@ download the whole report (D5).
 
 ## Evidence
 
-`pnpm verify` 208 tests passed; `node scripts/e2e.mjs` 22 passed (before the layout tightening).
-Sample hiring report: 8 pages.
+```
+$ pnpm verify
+Tests  213 passed (213)
+$ node scripts/e2e.mjs
+22 passed
+```
+
+Sample hiring report: 8 pages. legal-claims-reviewer: 14 findings, fixed.
 
 ## Not done
 

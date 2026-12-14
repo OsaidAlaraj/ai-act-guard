@@ -1,6 +1,11 @@
 // Ports: the interfaces the core needs from the outside world (adr-001).
 // Adapters implement them (packages/gateway, packages/db). The core never imports an adapter.
 
+/** The part of an AbortSignal the core needs to know about; the core has no platform types. */
+export interface CancelSignal {
+  readonly aborted: boolean;
+}
+
 /** A request for one structured model response. Settings are fixed so verdicts are stable (D13). */
 export interface ModelRequest {
   /** Instructions for the model. Untrusted text (websites, documents, answers) never goes here. */
@@ -11,6 +16,8 @@ export interface ModelRequest {
   readonly jsonSchema: Readonly<Record<string, unknown>>;
   /** Short label for logs and cost tracking, e.g. "next-question" or "verdict". */
   readonly purpose: string;
+  /** Ends the call when the caller has given up. */
+  readonly signal?: CancelSignal;
 }
 
 export interface ModelUsage {

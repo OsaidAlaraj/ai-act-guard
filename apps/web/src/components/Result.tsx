@@ -67,7 +67,8 @@ export function Result({ flow, result, onChange }: Props) {
       </h1>
       <p className="lead">{summary(result.obligations)}</p>
       <p className="muted small">
-        Indicative assessment, not legal advice. Legal content version {result.legalContentVersion}.
+        AI-generated indicative assessment, not legal advice. Legal content version{" "}
+        {result.legalContentVersion}.
       </p>
       {result.review.level !== "automatic" && (
         <aside className="review" aria-label="Expert review">

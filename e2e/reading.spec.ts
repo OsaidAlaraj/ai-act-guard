@@ -74,11 +74,13 @@ test("a page gives a suggestion with its quote, and never an answer", async ({ p
   await expect(page.getByText("Your text points to another answer.")).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Check your answers" })).toBeVisible();
-  await expect(page.getByText(/Your text suggested:/)).toBeVisible();
+  await expect(page.getByText(/AI suggestion: /)).toBeVisible();
 });
 
 test("a private address is refused and the questions still run", async ({ page }) => {
+  const reply = page.waitForResponse("**/api/read-page");
   await startWith(page, "http://192.168.0.1/");
+  expect(await (await reply).json()).toEqual({ status: "unreadable", reason: "blocked" });
   await expect(first(page)).toBeVisible();
   await expect(page.getByText("We could not read that page")).toBeVisible();
 });

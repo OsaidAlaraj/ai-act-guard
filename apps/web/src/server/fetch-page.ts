@@ -83,9 +83,11 @@ async function body(response: IncomingMessage): Promise<string> {
     if (size > MAX_PAGE_BYTES) throw new PageError("too-large");
     chunks.push(chunk);
   }
-  const raw = Buffer.concat(chunks);
+  return decode(Buffer.concat(chunks), response.headers["content-encoding"]);
+}
+
+function decode(raw: Buffer, encoding: string | undefined): string {
   const limit = { maxOutputLength: MAX_PAGE_BYTES };
-  const encoding = response.headers["content-encoding"];
   if (encoding === "gzip") return gunzipSync(raw, limit).toString("utf8");
   if (encoding === "br") return brotliDecompressSync(raw, limit).toString("utf8");
   if (encoding === "deflate") return inflateSync(raw, limit).toString("utf8");
@@ -111,6 +113,8 @@ async function allowedByRobots(url: URL, options: FetchOptions, signal: AbortSig
 
 async function getHtml(address: string, options: FetchOptions, signal: AbortSignal) {
   let url = parseAddress(address, options);
+  // The exception is for an address typed as such: no other page can redirect into it.
+  if (url.origin !== options.testOrigin) options = { ...options, testOrigin: undefined };
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
     if (!(await allowedByRobots(url, options, signal))) throw new PageError("not-allowed");
     const response = await request(url, options, signal);
@@ -135,14 +139,15 @@ async function getHtml(address: string, options: FetchOptions, signal: AbortSign
 
 const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
 
-/** A rough nesting depth from the tags alone, cheap enough to run before the real parser. */
+/**
+ * A rough nesting depth from the tags alone, cheap enough to run before the real parser. A tag
+ * name is a bounded class and nothing may cross a "<", so the match stays linear on hostile input.
+ */
 function tooDeep(html: string): boolean {
   let depth = 0;
-  for (const [, closing, name, selfClosing] of html.matchAll(
-    /<(\/?)([a-z][^\s/>]*)[^<>]*?(\/?)>/gi,
-  )) {
+  for (const [tag, closing, name] of html.matchAll(/<(\/?)([a-z][a-z0-9:-]*)(?=[\s/>])[^<>]*>/gi)) {
     if (closing) depth = Math.max(0, depth - 1);
-    else if (!selfClosing && !VOID.test(name!) && (depth += 1) > MAX_DEPTH) return true;
+    else if (!tag.endsWith("/>") && !VOID.test(name!) && (depth += 1) > MAX_DEPTH) return true;
   }
   return false;
 }
@@ -160,6 +165,8 @@ export async function fetchPage(address: string, options: FetchOptions = {}): Pr
   try {
     return { ok: true, ...readableText(await getHtml(address, options, signal)) };
   } catch (error) {
+    // zlib throws a RangeError when the unpacked page passes the limit.
+    if (error instanceof RangeError) return { ok: false, reason: "too-large" };
     return { ok: false, reason: error instanceof PageError ? error.reason : "unreachable" };
   }
 }

@@ -68,7 +68,7 @@ tests pass; Lighthouse median 91. Not reviewed by the review agents.
 ## Outcome
 
 Before: no screens. After: the chatbot scenario runs from entry to result in a browser, with the
-browser harness in CI. Shipped in PRs #5, #6 and #7; Osaid approved the screens on 2026-12-14.
+browser harness in CI. Shipped in PRs #5, #6 and #7; Osaid asked for the merge on 2026-12-14.
 
 ## Closing review (2026-12-14)
 
@@ -85,7 +85,7 @@ All fixed in PR #7 with tests in `flow.test.ts` and `e2e/flow.spec.ts`
 
 ```
 $ node scripts/e2e.mjs
-16 passed
+17 passed
 $ pnpm verify
 Tests  147 passed (147)
 ```

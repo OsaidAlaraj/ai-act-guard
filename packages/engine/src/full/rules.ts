@@ -151,7 +151,7 @@ function classification(a: Answers): FullOutcome {
   }
   return not(
     c.kind === "exempt"
-      ? "The tool is in a listed area, but on your answers an Article 6(3) exception takes it out of high-risk."
+      ? "The tool is in a listed area, but on your answers an Article 6(3) exception may take it out of high-risk, if it also poses no significant risk of harm."
       : "The tool is not used in a high-risk area this version assesses.",
   );
 }
@@ -161,7 +161,7 @@ function exception(a: Answers): FullOutcome {
   if (c.kind === "open") return open(c.missing, c.reason);
   if (c.kind === "exempt") {
     return applies(
-      "On your answers the tool only does a limited task and does not profile people, so the Article 6(3) exception may apply. The exception is read narrowly.",
+      "On your answers the tool only does a limited task and does not profile people, so the Article 6(3) exception may apply, if the tool also poses no significant risk of harm. The exception is read narrowly.",
       ANNEX_III_FROM,
     );
   }
@@ -448,7 +448,7 @@ const DEFINITIONS: readonly Definition[] = [
     "Art26",
     "AIA-Art26",
     "deployer",
-    "As its deployer, you must use it as its instructions say, give trained people oversight, check the input data you control, monitor it, keep its logs for at least six months, tell workers and their representatives before using it at work, and tell people when it is used in decisions about them. If it may present a risk, tell the provider and the authority and stop using it; report any serious incident (Article 26).",
+    "As its deployer, you must use it as its instructions say, give trained people oversight, check the input data you control, monitor it, keep the logs under your control for at least six months, if you are the employer tell workers and their representatives before using it at work, and tell people when it is used in decisions about them. If it may present a risk, tell the provider and the authority and stop using it; report any serious incident (Article 26).",
   ),
   dutyRule(
     "Art86",

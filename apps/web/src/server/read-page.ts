@@ -16,7 +16,7 @@ export type ReadResult =
       readonly disagreed: readonly string[];
     }
   | { readonly status: "unreadable"; readonly reason: FetchFailure }
-  | { readonly status: "unavailable" | "capped" | "failed" };
+  | { readonly status: "unavailable" | "capped" | "busy" | "failed" };
 
 export interface ReadInput {
   readonly url?: string | undefined;
@@ -26,6 +26,7 @@ export interface ReadInput {
 export interface ReadDeps {
   readonly model?: ModelPort | undefined;
   readonly fetch: (url: string) => Promise<FetchedPage>;
+  readonly signal?: AbortSignal;
 }
 
 class CallCapError extends Error {}
@@ -35,7 +36,7 @@ const DEFAULT_CALL_CAP = 60;
 /** A setting that is not a whole number allows no calls, never unlimited ones. */
 export function callCap(setting: string | undefined): number {
   if (setting === undefined) return DEFAULT_CALL_CAP;
-  return /^\d+$/.test(setting) ? Number(setting) : 0;
+  return /^\d+$/.test(setting) && Number.isSafeInteger(Number(setting)) ? Number(setting) : 0;
 }
 
 /** Reads a request body, stopping as soon as it passes the limit. */
@@ -72,8 +73,10 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
     text = [text, page.title, page.text].filter(Boolean).join("\n");
   }
   try {
-    const read = await readFacts(deps.model, text);
-    const hints = read.hints.filter((hint) => findBannedWording(hint.quote).length === 0);
+    const read = await readFacts(deps.model, text, deps.signal);
+    const hints = read.hints.filter(
+      (hint) => findBannedWording(hint.quote.replace(/\s+/g, " ")).length === 0,
+    );
     return { status: "ok", hints, disagreed: read.disagreed };
   } catch (error) {
     return { status: error instanceof CallCapError ? "capped" : "failed" };

@@ -1,6 +1,7 @@
 // Public API of the hexagonal core (adr-001). Other packages import only from here.
 export type {
   LegalKnowledgePort,
+  CancelSignal,
   ModelPort,
   ModelRequest,
   ModelResponse,

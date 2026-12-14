@@ -62,8 +62,13 @@ describe("buildReport", () => {
   it("gives a task with who, when and effort for each duty that applies", () => {
     const { result } = runFull(FULL_SCENARIOS.find((s) => s.id === "H1")!.facts);
     const next = reportFor("H1").find((s) => s.id === "next")!.blocks;
-    expect(next).toHaveLength(result.obligations.filter((o) => o.verdict === "applies").length);
-    for (const block of next) {
+    const duties = result.obligations.filter(
+      (o) => o.verdict === "applies" && o.ruleId !== "2-scope",
+    );
+    const [first, ...tasks] = next;
+    expect(words(first!)).toContain("have a lawyer check this");
+    expect(tasks).toHaveLength(duties.length);
+    for (const block of tasks) {
       expect(words(block)).toMatch(/Who: .+ By when: .+ Rough effort: /);
     }
   });

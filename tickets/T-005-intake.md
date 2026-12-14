@@ -40,8 +40,22 @@ Added: at most 3 readings at once. **Before any public deployment:** a per-clien
 
 ## Evidence
 
-Run on the branch: `pnpm verify` 190 tests passed; `node scripts/e2e.mjs` 19 passed.
+Run on branch `t-007-full-track`, which carries this ticket to `main` (PR #9):
+
+```
+$ pnpm verify
+Tests  213 passed (213)
+$ node scripts/e2e.mjs
+22 passed
+```
 
 Real model, invented text with a planted instruction (`ollama:qwen2.5:7b`): the model **did**
 suggest emotion recognition, quoting the planted line. The guard against this is that the person
 must answer; the quote is shown so they can judge it. Warm reading 20–40 s; first load about 3 min.
+
+## Open risks
+
+- **Injected page text can still produce a suggestion** (seen with the real model). It never counts
+  as an answer and its words are shown, but a follow-up should test a filter for suggestions whose
+  quote addresses the reader or the model.
+- No per-client rate limit: needed before any public deployment.

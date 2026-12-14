@@ -31,7 +31,13 @@ const PersonaCard = dynamic(loadCard);
 const Question = dynamic(loadQuestion);
 const Result = dynamic(loadResult);
 const CheckPanel = dynamic(loadCheck);
-const Reading = dynamic(loadReading);
+const Reading = dynamic(loadReading, {
+  loading: () => (
+    <p className="card" role="status">
+      Reading…
+    </p>
+  ),
+});
 
 // Kept in this tab only, so a reload does not lose the answers.
 const KEY = "aag-flow";
@@ -165,7 +171,9 @@ export function Assessment() {
                 </AnimatePresence>
                 {current.kind === "reading" && (
                   <Reading
-                    host={URL.canParse(flow.link) ? new URL(flow.link).hostname : undefined}
+                    host={
+                      URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined
+                    }
                     onSkip={() => setFlow({ ...flow, reading: false })}
                   />
                 )}

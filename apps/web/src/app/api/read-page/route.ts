@@ -11,7 +11,10 @@ import {
 
 /** Readings at the same time; each can fetch a page and hold the model. */
 const MAX_RUNNING = 3;
-const MAX_BODY = 6_000;
+/** Room for the longest description in any script, escaped. */
+const MAX_BODY = 20_000;
+/** A reading that takes longer gives up, so its slot is freed. */
+const DEADLINE_MS = 240_000;
 
 let model: ModelPort | undefined;
 let running = 0;
@@ -43,11 +46,12 @@ export async function POST(request: Request) {
   const body = await readLimited(request, MAX_BODY);
   const input = body === undefined ? undefined : parse(body);
   if (!input) return new Response(null, { status: 400 });
-  if (running >= MAX_RUNNING) return Response.json({ status: "capped" }, { status: 429 });
+  if (running >= MAX_RUNNING) return Response.json({ status: "busy" }, { status: 429 });
   running += 1;
   try {
     const result = await readPage(input, {
       model: configuredModel(),
+      signal: AbortSignal.any([request.signal, AbortSignal.timeout(DEADLINE_MS)]),
       fetch: (url) => fetchPage(url, { testOrigin: process.env.AAG_TEST_PAGE_ORIGIN }),
     });
     return Response.json(result);

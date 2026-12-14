@@ -79,52 +79,52 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
   ],
   "5-1-a": [
     "Management and a lawyer",
-    "Stop the planned use and get a written legal view.",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
     "days",
   ],
   "5-1-b": [
     "Management and a lawyer",
-    "Stop the planned use and get a written legal view.",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
     "days",
   ],
   "5-1-ba": [
     "Management and a lawyer",
-    "Stop the planned use and get a written legal view.",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
     "days",
   ],
   "5-1-bb": [
     "Management and a lawyer",
-    "Stop the planned use and get a written legal view.",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
     "days",
   ],
   "5-1-c": [
     "Management and a lawyer",
-    "Stop the planned use and get a written legal view.",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
     "days",
   ],
   "5-1-d": [
     "Management and a lawyer",
-    "Stop the planned use and get a written legal view.",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
     "days",
   ],
   "5-1-e": [
     "Management and a lawyer",
-    "Stop the planned use and get a written legal view.",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
     "days",
   ],
   "5-1-f": [
     "Management and a lawyer",
-    "Stop the planned use and get a written legal view.",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
     "days",
   ],
   "5-1-g": [
     "Management and a lawyer",
-    "Stop the planned use and get a written legal view.",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
     "days",
   ],
   "5-1-h": [
     "Management and a lawyer",
-    "Stop the planned use and get a written legal view.",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
     "days",
   ],
   "25-1": [
@@ -139,7 +139,7 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
   ],
   "6-3": [
     "Product owner and a lawyer",
-    "Write down which limited task the tool does and why it does not sway decisions.",
+    "Check that the tool meets a listed condition and poses no significant risk of harm, and record why.",
     "days",
   ],
   "6-4": ["Product owner", "Write the exception assessment and register the tool.", "days"],
@@ -148,7 +148,11 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
     "Add a clear “you are talking to AI” notice at first contact.",
     "a few days",
   ],
-  "50-2": ["Engineering", "Add machine-readable marking to generated content.", "weeks"],
+  "50-2": [
+    "Engineering",
+    "Mark generated content so that it is machine-readable and detectable.",
+    "weeks",
+  ],
   "50-3": [
     "Operations",
     "Add a notice telling people the tool is reading emotions or sorting them.",
@@ -157,12 +161,12 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
   "50-4a": ["Communications", "Label deep fake content where people see it.", "a few days"],
   "50-4b": [
     "Communications",
-    "Label AI-written public-interest text, or add real editorial review.",
+    "Label it, or have it go through human review or editorial control, with a person or organisation holding editorial responsibility.",
     "a few days",
   ],
   Art4: [
     "HR or team leads",
-    "Plan AI literacy for the staff who use the tool and keep a record of it.",
+    "Take measures to support the AI literacy of staff and others who operate or use the tool for you.",
     "a few days",
   ],
   Art9: [
@@ -170,7 +174,11 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
     "Set up a risk management file and review it on a schedule.",
     "weeks",
   ],
-  Art10: ["Data team", "Document the data sets, their origin and the bias checks.", "weeks"],
+  Art10: [
+    "Data team",
+    "Govern the data sets so they are relevant and representative, and examine and reduce bias (testing data only, where no model is trained).",
+    "weeks",
+  ],
   Art11: ["Engineering", "Write the technical documentation.", "weeks"],
   Art12: ["Engineering", "Build automatic event logging into the tool.", "weeks"],
   Art13: ["Product", "Write instructions for use for the businesses that run the tool.", "days"],
@@ -181,32 +189,44 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
   ],
   Art15: [
     "Engineering",
-    "Test accuracy, robustness and security, and state the accuracy figures.",
+    "Design, build and test for accuracy, robustness and security, and state the accuracy figures.",
     "weeks",
   ],
   Art16: [
     "Management and quality",
-    "Plan the quality system and the other provider duties in Article 16.",
+    "Put in place the quality system and the other provider duties in Article 16.",
     "months",
   ],
   Art26: [
     "Operations and HR",
-    "Name who oversees the tool, keep its logs and inform workers before use.",
+    "Follow the instructions for use; give trained people oversight; check the input data you control; monitor it and report risks and incidents; keep the logs you control for at least six months; if you are the employer, inform workers and their representatives; tell people who are subject to its decisions.",
     "weeks",
   ],
   Art27: [
     "Management and data protection",
-    "Assess the impact on fundamental rights before first use.",
+    "Assess the impact on fundamental rights before first use, and notify the authority of the result.",
     "weeks",
   ],
   Art86: [
     "HR",
-    "Prepare a plain explanation of the tool’s role in each decision, ready on request.",
+    "On request, explain the tool’s role and the main elements of a decision with legal or similarly significant effect that the person sees as harming their health, safety or fundamental rights.",
     "days",
   ],
   "49-1": ["Product owner", "Register yourself and the tool in the EU database.", "a day"],
   "49-3": ["Operations", "Register your use of the tool in the EU database.", "a day"],
 };
+
+/** A deployer does not document the exception; it asks the provider for it (Article 6(4)). */
+function tasksFor(ruleId: FullRuleId, role: FullAssessmentResult["role"]) {
+  if (ruleId === "6-3" && role === "deployer") {
+    return [
+      "Operations",
+      "Ask the provider for its documented Article 6(3) assessment.",
+      "under an hour",
+    ] as const;
+  }
+  return TASKS[ruleId];
+}
 
 const factOf = (id: string) => FULL_FACTS.find((f) => f.id === id);
 const questionOf = (id: string) => factOf(id)?.question ?? id;
@@ -253,6 +273,8 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   const { answers, result, ruleTitle, hints, date } = input;
   const all = result.obligations;
   const yes = all.filter((o) => o.verdict === "applies");
+  // "The Act reaches this tool" is a finding, not something with a task or a deadline.
+  const duties = yes.filter((o) => o.ruleId !== "2-scope");
   const open = all.filter((o) => o.verdict === "cannot-tell");
   const text = (value: string): Block => ({ type: "text", text: value });
   const item = (heading: string, lines: readonly string[], ids?: readonly string[]): Block => ({
@@ -266,7 +288,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   const questions = all.flatMap((o) => (o.vendorQuestion ? [o.vendorQuestion] : []));
   const changed = flips(answers, all);
   const role = result.role;
-  const dated = yes
+  const dated = duties
     .filter((o) => o.appliesFrom)
     .sort((a, b) => a.appliesFrom!.localeCompare(b.appliesFrom!));
 
@@ -346,22 +368,32 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
         item("Automated readings of your text disagreed", [questionOf(id)]),
       ),
     ],
-    next: [...yes]
-      // Banned practices first, then by the date each duty applies from.
-      .sort(
-        (a, b) =>
-          Number(b.step === "prohibited") - Number(a.step === "prohibited") ||
-          (a.appliesFrom ?? "").localeCompare(b.appliesFrom ?? ""),
-      )
-      .map((o, i) => {
-        const [who, task, effort] = TASKS[o.ruleId];
-        return item(`${i + 1}. ${task}`, [
-          `Who: ${who}`,
-          `By when: ${o.appliesFrom ? when(o.appliesFrom, date) : "as soon as you can"}`,
-          `Rough effort: ${effort}`,
-          `Because of: ${ruleTitle(o.ruleId)}`,
-        ]);
-      }),
+    next: [
+      ...(result.review.level === "automatic"
+        ? []
+        : [
+            item(
+              `First: have a ${result.review.level === "lawyer" ? "lawyer" : "compliance expert"} check this before you act`,
+              result.review.fired.map((f) => f.reason),
+            ),
+          ]),
+      ...[...duties]
+        // Banned practices first, then by the date each duty applies from.
+        .sort(
+          (a, b) =>
+            Number(b.step === "prohibited") - Number(a.step === "prohibited") ||
+            (a.appliesFrom ?? "").localeCompare(b.appliesFrom ?? ""),
+        )
+        .map((o, i) => {
+          const [who, task, effort] = tasksFor(o.ruleId, role);
+          return item(`${i + 1}. ${task}`, [
+            `Who: ${who}`,
+            `By when: ${o.appliesFrom ? when(o.appliesFrom, date) : "as soon as you can"}`,
+            `Rough effort: ${effort}`,
+            `Because of: ${ruleTitle(o.ruleId)}`,
+          ]);
+        }),
+    ],
     vendor: questions.length
       ? [
           {
@@ -390,7 +422,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
         "The verdicts come from fixed rules, not from an AI model. An AI model is used only to suggest answers from a page or description you add.",
       ),
       text(
-        "Data handling: your details are sent to this app’s server only to read the page you add and to make the PDF. Nothing is stored there.",
+        "Data handling: a page or description you add is sent to this app’s server and read by an AI model, which may be run by another company. Your answers are sent to the server to make the PDF. This app does not store them.",
       ),
       text(
         result.review.level === "automatic"

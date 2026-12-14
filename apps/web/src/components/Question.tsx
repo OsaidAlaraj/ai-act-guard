@@ -91,7 +91,7 @@ export function Question({
         {note && <p className="muted small">{note}</p>}
         {hint && (
           <blockquote className="hint">
-            <p className="label">AI suggestion from your text</p>
+            <p className="label">AI suggestion from what you gave us</p>
             <p>“{hint.quote}”</p>
             {value && value !== hint.value && (
               <p className="muted small">Your text points to another answer. Yours counts.</p>

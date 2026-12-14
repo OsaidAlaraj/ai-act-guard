@@ -14,7 +14,7 @@ export default defineConfig({
     // The page reader runs for real against a stand-in model and page served by the test.
     env: {
       AAG_MODEL_PROVIDER: "ollama",
-      AAG_MODEL_ID: "stand-in",
+      AAG_MODEL_ID: "stand-in:test",
       OLLAMA_BASE_URL: "http://127.0.0.1:3102/v1",
       AAG_TEST_PAGE_ORIGIN: "http://127.0.0.1:3102",
     },

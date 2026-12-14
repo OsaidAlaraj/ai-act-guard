@@ -3,7 +3,7 @@
 import { EXTRACTION_RUNS, compareExtractions } from "./extraction";
 import type { Answers, Fact } from "./facts";
 import { FULL_FACTS } from "./full/facts";
-import type { ModelPort } from "./ports";
+import type { CancelSignal, ModelPort } from "./ports";
 
 /** Facts a product page cannot settle, each with the reason. */
 export const NOT_READ_FROM_A_PAGE: Readonly<Record<string, string>> = {
@@ -84,24 +84,38 @@ const QUESTIONS = PAGE_FACTS.map((fact) => {
   return [`${fact.id}: ${fact.question}`, ...options].join("\n");
 }).join("\n\n");
 
-const flat = (text: string) => text.replace(/\s+/g, " ").trim().toLowerCase();
+/** The page's own words for a quote, matched whatever its spacing and capitals. */
+function onPage(text: string, quote: string): string | undefined {
+  const words = quote.trim().split(/\s+/);
+  const pattern = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
+  return new RegExp(pattern, "i").exec(text)?.[0];
+}
 
 /** Keeps only replies that name a real option and quote words that are really there. */
 function accept(reply: unknown, text: string): Hint[] {
-  const page = flat(text);
+  const conflicting = new Set<string>();
   const hints = new Map<string, Hint>();
   for (const { factId, value, quote } of (reply as { facts: Hint[] }).facts) {
     const fact = PAGE_FACTS.find((f) => f.id === factId);
     const real = fact?.options.some((o) => o.value === value && value !== "unknown");
-    const words = flat(quote);
-    if (!real || words.length < SHORTEST_QUOTE || !page.includes(words)) continue;
-    if (!hints.has(factId)) hints.set(factId, { factId, value, quote: quote.trim() });
+    const found = real && quote.trim().length >= SHORTEST_QUOTE ? onPage(text, quote) : undefined;
+    if (!found) continue;
+    const held = hints.get(factId);
+    // Two different values in one reply settle nothing; the runs then disagree (adr-005).
+    if (held && held.value !== value) conflicting.add(factId);
+    else if (!held) hints.set(factId, { factId, value, quote: found });
   }
+  for (const id of conflicting) hints.delete(id);
   return [...hints.values()];
 }
 
-export async function readFacts(model: ModelPort, pageText: string): Promise<PageReading> {
+export async function readFacts(
+  model: ModelPort,
+  pageText: string,
+  signal?: CancelSignal,
+): Promise<PageReading> {
   const text = pageText.slice(0, PAGE_TEXT_LIMIT);
+  if (!text.trim()) return { hints: [], disagreed: [], model: "" };
   const runs: Hint[][] = [];
   let used = "";
   for (let run = 0; run < EXTRACTION_RUNS; run += 1) {
@@ -111,6 +125,7 @@ export async function readFacts(model: ModelPort, pageText: string): Promise<Pag
       prompt: `Questions:\n\n${QUESTIONS}\n\nText to read, as one JSON string:\n${JSON.stringify(text)}`,
       jsonSchema: SCHEMA,
       purpose: "read-page",
+      ...(signal ? { signal } : {}),
     });
     used = response.model;
     runs.push(accept(response.json, text));

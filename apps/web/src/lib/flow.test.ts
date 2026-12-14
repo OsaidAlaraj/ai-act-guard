@@ -160,7 +160,8 @@ describe("suggestions from a page", () => {
 
   it("drop anything that is not a real option", () => {
     const bad = [{ ...hint, value: "maybe" }, { ...hint, factId: "nope" }, null];
-    expect(finishReading(reading, { status: "ok", hints: bad }).hints).toEqual([]);
+    const mixed = [hint, ...bad, { ...hint, factId: "role", value: "deployer" }];
+    expect(finishReading(reading, { status: "ok", hints: mixed }).hints).toEqual([hint]);
   });
 
   it.each([undefined, {}, { status: "unreadable" }, { status: "ok", hints: "x" }])(
