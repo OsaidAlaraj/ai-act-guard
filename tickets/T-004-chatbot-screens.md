@@ -58,6 +58,13 @@ Not met or not verified: DW-1.8 is measured for the entry page only (the result 
 answering, which the Lighthouse script does not drive); DW-1.6 (Osaid's approval of the question
 screen and motion); a real screen reader; a real phone.
 
+## Redesign (2026-12-14)
+
+Osaid did not like the UI/UX of the first build. Branch `t-004-redesign` replaces the look from the
+reference images: sentence entry, question deck, dial for the legal test, duty map on the result.
+This departs from the design brief's Decision Path layout and needs Osaid's approval. 11 browser
+tests pass; Lighthouse median 95. Not reviewed by the review agents.
+
 ## Outcome
 
 (filled at close)
