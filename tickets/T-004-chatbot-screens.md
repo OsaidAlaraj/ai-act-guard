@@ -68,3 +68,17 @@ tests pass; Lighthouse median 91. Not reviewed by the review agents.
 ## Outcome
 
 (filled at close)
+
+## Closing review (2026-12-14)
+
+Osaid tried the screens and asked for the merge (PRs #5, #6). The redesign was then reviewed:
+
+- correctness-reviewer: 3 medium, 2 low findings (form sent before the script loads; "Not known" on
+  a step never asked; blocked storage crashes the page; "about 1 more" on the last question; an open
+  duty hid one that applies).
+- a11y-reviewer: 9 findings (reflow, dial fade and dot contrast, focus under the action bar and
+  persona panel, hidden field labels and errors, step state shown by colour or size only).
+
+All fixed in the follow-up PR (branch `t-006-review-fixes`) with tests in `flow.test.ts` and
+`e2e/flow.spec.ts`: 16 browser tests passed, `pnpm verify` 147 tests passed.
+Not done: design-reviewer (the look is Osaid's own choice over the brief).

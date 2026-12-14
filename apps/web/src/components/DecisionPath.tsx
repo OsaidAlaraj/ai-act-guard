@@ -13,6 +13,13 @@ const SPOKEN: Record<StepState, string> = {
   "not-assessed": "not checked in this version",
 };
 
+const SHOWN: Record<StepState, string> = {
+  done: "done",
+  current: "now",
+  upcoming: "to come",
+  "not-assessed": "not checked",
+};
+
 /** The legal test as a dial that turns to the current step. Still an ordered list underneath. */
 export function DecisionPath({ answers }: { answers: Answers }) {
   const states = stepStates(answers);
@@ -63,12 +70,10 @@ export function DecisionPath({ answers }: { answers: Answers }) {
             </span>
             <span>
               <span className="name">{STEP_NAMES[s.step]}</span>
-              {s.result && <span className="state">{s.result}</span>}
-              {s.state === "not-assessed" && (
-                <span className="state" aria-hidden="true">
-                  not checked
-                </span>
-              )}
+              {/* Every step shows a word, so state never rests on the dot's colour. */}
+              <span className="state" aria-hidden={s.result ? undefined : "true"}>
+                {s.result ?? SHOWN[s.state]}
+              </span>
               <span className="sr">: {SPOKEN[s.state]}</span>
             </span>
           </m.li>

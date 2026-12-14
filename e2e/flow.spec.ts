@@ -274,3 +274,42 @@ test("every new screen opens at its top, with the heading in view", async ({ pag
   await page.getByRole("button", { name: "Looks right, show my result" }).click();
   await atTop(page.getByRole("heading", { level: 1 }));
 });
+
+test("start cannot send the form before the page is ready", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Start" })).toBeDisabled();
+  await context.close();
+});
+
+test("the flow still works when the browser blocks storage", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "sessionStorage", {
+      get: () => {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+  });
+  await start(page);
+  await answerOne(page, SCENARIOS[0]!);
+  await expect(page.getByText("What you told us (1)")).toBeVisible();
+});
+
+test("a missing field is marked and focused", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Company name").fill("Northstar");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByLabel("Tool name")).toBeFocused();
+  await expect(page.getByLabel("Tool name")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel("Company name")).not.toHaveAttribute("aria-invalid", "true");
+});
+
+test("the answers panel closes on Escape", async ({ page }) => {
+  await start(page);
+  const summary = page.getByText(/What you told us/);
+  await summary.click();
+  await expect(page.locator(".persona details")).toHaveAttribute("open", "");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".persona details")).not.toHaveAttribute("open");
+});

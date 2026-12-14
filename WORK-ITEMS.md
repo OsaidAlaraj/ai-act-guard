@@ -8,4 +8,3 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 
 | ID  | Title | Type | Status | Phase | Ticket |
 | --- | ----- | ---- | ------ | ----- | ------ |
-| T-004 | Chatbot screens and browser harness | Component | Code complete — pending user review | Stage A w1 | tickets/T-004-chatbot-screens.md |

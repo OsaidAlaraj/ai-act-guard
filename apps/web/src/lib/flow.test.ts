@@ -114,3 +114,27 @@ describe("step states", () => {
     expect(at(flow.answers)).toMatchObject({ start: "done", role: "done", verdict: "current" });
   });
 });
+
+describe("dial words for finished steps (review findings)", () => {
+  const run = (answers: readonly (readonly [string, string])[]) =>
+    answers.reduce((flow, [id, value]) => answer(flow, id, value), {
+      ...EMPTY_FLOW,
+      started: true,
+    });
+  const word = (flow: ReturnType<typeof run>, step: string) =>
+    stepStates(flow.answers).find((s) => s.step === step)?.result;
+
+  it("says a step was not asked rather than not known", () => {
+    expect(word(run([["usesAi", "no"]]), "role")).toBe("Not asked");
+  });
+
+  it("does not hide a duty that applies behind an open one", () => {
+    const flow = run([
+      ["usesAi", "yes"],
+      ["role", "provider"],
+      ["interaction", "public-direct"],
+      ["writesOwnText", "unknown"],
+    ]);
+    expect(word(flow, "transparency")).toBe("1 applies, more open");
+  });
+});

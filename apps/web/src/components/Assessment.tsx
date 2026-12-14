@@ -32,17 +32,31 @@ const CheckPanel = dynamic(loadCheck);
 // Kept in this tab only, so a reload does not lose the answers.
 const KEY = "aag-flow";
 
+/** Reading storage throws when the browser blocks site data. */
+function stored(): string | null {
+  try {
+    return sessionStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function Assessment() {
   const [flow, setFlow] = useState<Flow>(EMPTY_FLOW);
   const [loaded, setLoaded] = useState(false);
   const [returned, setReturned] = useState(false);
 
   useEffect(() => {
-    setFlow(restore(sessionStorage.getItem(KEY)));
+    setFlow(restore(stored()));
     setLoaded(true);
   }, []);
   useEffect(() => {
-    if (loaded) sessionStorage.setItem(KEY, JSON.stringify(flow));
+    if (!loaded) return;
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(flow));
+    } catch {
+      // Storage blocked or full: the flow goes on, only a reload loses it.
+    }
   }, [flow, loaded]);
 
   // Fetch the flow screens once the browser is idle, so Start stays instant.
@@ -75,6 +89,7 @@ export function Assessment() {
       <MotionConfig reducedMotion="user">
         {current.kind === "entry" ? (
           <Entry
+            ready={loaded}
             returned={returned}
             onStart={(values) => setFlow({ ...EMPTY_FLOW, ...values, started: true })}
           />
