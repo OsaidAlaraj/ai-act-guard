@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import {
   FACTS,
   SCENARIOS,
@@ -151,10 +151,10 @@ test("back, change and reload keep the answers right", async ({ page }) => {
 });
 
 /** The furthest a question card was seen away from its resting place while arriving. */
-async function travel(page: Page): Promise<number> {
+async function travel(context: BrowserContext, reducedMotion: "reduce" | "no-preference") {
+  const page = await context.newPage(); // a new tab has no stored answers
+  await page.emulateMedia({ reducedMotion });
   await page.goto("/");
-  await page.evaluate(() => sessionStorage.clear());
-  await page.reload();
   await page.waitForTimeout(2500); // the flow screens load after the first paint
   await page.getByLabel("Company name").fill("Northstar");
   await page.getByLabel("Tool name").fill("Support Assistant");
@@ -178,11 +178,9 @@ async function travel(page: Page): Promise<number> {
   });
 }
 
-test("reduced motion removes travel", async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  expect(await travel(page)).toBeGreaterThan(5);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  expect(await travel(page)).toBe(0);
+test("reduced motion removes travel", async ({ context }) => {
+  expect(await travel(context, "no-preference")).toBeGreaterThan(5);
+  expect(await travel(context, "reduce")).toBe(0);
 });
 
 test("an answer lands while the next card is still arriving", async ({ page }) => {

@@ -7,7 +7,7 @@ export default function HomePage() {
       <main>
         <Assessment />
       </main>
-      <footer>
+      <footer className="foot">
         <span>AI-generated indicative assessment. Not legal advice.</span>
         <span>No account required</span>
       </footer>

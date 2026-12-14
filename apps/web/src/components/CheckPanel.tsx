@@ -13,7 +13,8 @@ export function CheckPanel({ flow, onChange, onConfirm }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   return (
-    <section className="card arrives">
+    <section className="card">
+      <p className="label">Before the result</p>
       <h1 ref={heading} tabIndex={-1}>
         Check your details
       </h1>

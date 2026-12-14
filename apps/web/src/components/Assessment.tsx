@@ -9,6 +9,7 @@ import {
   editFrom,
   estimateRemaining,
   restore,
+  stepStates,
   view,
   type Flow,
 } from "../lib/flow";
@@ -66,15 +67,29 @@ export function Assessment() {
           />
         ) : (
           <>
-            <DecisionPath answers={flow.answers} />
-            <p className="note">Dashed steps are not assessed in this version.</p>
-            <div className="flow" style={{ marginTop: 24 }}>
-              <div style={{ position: "relative" }}>
+            <div className="top">
+              <PersonaCard flow={flow} />
+              <button
+                type="button"
+                className="quiet"
+                onClick={() => {
+                  setReturned(true);
+                  setFlow(EMPTY_FLOW);
+                }}
+              >
+                Start over
+              </button>
+            </div>
+            <div className="flow">
+              <DecisionPath answers={flow.answers} />
+              <div className={current.kind === "question" ? "stage deck" : "stage"}>
                 <AnimatePresence mode="popLayout">
                   {current.kind === "question" && (
                     <Question
                       key={current.fact.id}
                       fact={current.fact}
+                      number={flow.order.length + 1}
+                      steps={stepStates(flow.answers)}
                       remaining={estimateRemaining(flow.answers)}
                       onAnswer={(value) => setFlow(answer(flow, current.fact.id, value))}
                       onBack={back}
@@ -88,22 +103,7 @@ export function Assessment() {
                     onConfirm={() => setFlow({ ...flow, confirmed: true })}
                   />
                 )}
-                {current.kind === "result" && <Result result={current.result} />}
-              </div>
-              <div>
-                <PersonaCard flow={flow} />
-                <p style={{ marginTop: 12 }}>
-                  <button
-                    type="button"
-                    className="quiet"
-                    onClick={() => {
-                      setReturned(true);
-                      setFlow(EMPTY_FLOW);
-                    }}
-                  >
-                    Start over
-                  </button>
-                </p>
+                {current.kind === "result" && <Result result={current.result} tool={flow.tool} />}
               </div>
             </div>
           </>

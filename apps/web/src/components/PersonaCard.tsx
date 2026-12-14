@@ -1,63 +1,34 @@
 "use client";
 
-import { AnimatePresence } from "motion/react";
-import * as m from "motion/react-m";
 import { factById, roleName, type Flow } from "../lib/flow";
 
-/** The card the entry form turns into. It fills as answers land. */
+/** Who is being checked, as a pill that opens to the answers so far. */
 export function PersonaCard({ flow }: { flow: Flow }) {
   const role = roleName(flow.answers);
   return (
-    <m.aside
-      layoutId="card"
-      className="card arrives"
-      aria-label="Your persona"
-      transition={{ duration: 0.8, ease: "easeOut" }}
-    >
-      <p className="muted">Company</p>
-      <h2 style={{ overflowWrap: "anywhere" }}>{flow.company}</h2>
-      <p className="muted">Tool</p>
-      <h2 style={{ overflowWrap: "anywhere" }}>{flow.tool}</h2>
-      {flow.link && (
-        <p className="muted" style={{ overflowWrap: "anywhere" }}>
-          {flow.link}
-        </p>
-      )}
-      <AnimatePresence>
-        {role && (
-          <m.p
-            key={role}
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-          >
-            <strong>{role}</strong>
-          </m.p>
-        )}
-      </AnimatePresence>
+    <aside className="persona" aria-label="Your persona">
       <details>
-        <summary>What you told us ({flow.order.length})</summary>
-        <ul className="facts">
-          <AnimatePresence initial={false}>
+        <summary>
+          <strong>{flow.tool}</strong>
+          <span>What you told us ({flow.order.length})</span>
+        </summary>
+        <div className="panel">
+          <p className="label">{flow.company}</p>
+          {role && <strong>{role}</strong>}
+          {flow.link && <p className="muted">{flow.link}</p>}
+          <ul className="facts">
             {flow.order.map((id) => {
               const fact = factById(id)!;
-              const label = fact.options.find((o) => o.value === flow.answers[id])?.label;
               return (
-                <m.li
-                  key={id}
-                  initial={{ opacity: 0, y: -12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.5, ease: "easeOut" }}
-                >
+                <li key={id}>
                   <span>{fact.question}</span>
-                  {label}
-                </m.li>
+                  {fact.options.find((o) => o.value === flow.answers[id])?.label}
+                </li>
               );
             })}
-          </AnimatePresence>
-        </ul>
+          </ul>
+        </div>
       </details>
-    </m.aside>
+    </aside>
   );
 }
