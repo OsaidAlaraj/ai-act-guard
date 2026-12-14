@@ -58,7 +58,7 @@ const reached = ({ answers }: EscalationInput) =>
 const provides = ({ answers }: EscalationInput) =>
   answers.role === "provider" ||
   answers.role === "both" ||
-  ["name", "substantial", "purpose"].includes(answers.changedTool ?? "");
+  ["name", "substantial", "purpose", "unknown"].includes(answers.changedTool ?? "");
 const deploys = ({ answers }: EscalationInput) =>
   answers.role === "deployer" || answers.role === "both";
 

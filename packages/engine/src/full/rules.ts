@@ -454,7 +454,7 @@ const DEFINITIONS: readonly Definition[] = [
     "Art86",
     "AIA-Art86",
     "deployer",
-    "As its deployer, when a decision based on its output has legal or similarly significant effects on someone, you must be able to explain to them on request the role of the tool and the main elements of the decision (Article 86).",
+    "As its deployer, when a decision based on its output has legal or similarly significant effects on someone, you must be able to explain to them on request the role of the tool and the main elements of the decision (Article 86). Article 86 applies from 2 August 2026 on its face, but it covers high-risk systems, which for this area starts on 2 December 2027.",
   ),
   dutyRule(
     "Art27",

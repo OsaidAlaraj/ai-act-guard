@@ -120,3 +120,20 @@ The CI mutation job ran about 37 minutes and was cancelled. Cause: size, not a l
 Question wording (`full/facts.ts`) and the test sample helper (`full/testing.ts`) are now excluded,
 and the job has `timeout-minutes: 60`. Local rehearsal: `pnpm exec stryker run --concurrency 3`
 finished in 18 min 32 s, score 78.78 % (break threshold 60 %).
+
+## Automated PR review (cubic, 32 comments)
+
+Fixed, with red tests in `full/review.test.ts`: the market question now states the Art. 111(2)
+cut-off; the EU-link question includes affected people; the Art. 86 reason explains its date;
+`Finding` and `EscalationInput` are exported; an unknown tool change keeps the provider escalation;
+a model-supplied `__proto__` fact id is no longer lost.
+
+Declined: missing "I don't know" on `p5Emotion` (`options()` appends it); Art. 6(3) conditions
+(the Act applies the derogation where any one is met); Annex VIII numbering (items deleted in the
+consolidated source itself); test-only helpers and data under the mutation exclusion.
+
+Open for a lawyer or a follow-up: exceptions under Art. 5(1)(h) and safeguard conditions under
+5(1)(ba)/(bb); Art. 86 conditions as facts; a legal-content version bump for the hiring
+provisions; a `missingFacts` entry naming an answered fact; forcing disagreeing facts into the
+question queue and the D13.4 three-run verdict check (ADR-005 is still Proposed); stronger
+escalation and Art. 5 tests; confidence lowered by a judgement fact the branch did not use.

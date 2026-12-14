@@ -14,12 +14,12 @@ export function compareExtractions(runs: readonly Answers[]): ExtractionComparis
     throw new Error(`The stability check needs ${EXTRACTION_RUNS} runs, got ${runs.length}`);
   }
   const ids = [...new Set(runs.flatMap((run) => Object.keys(run)))].sort();
-  const agreed: Record<string, string> = {};
+  const agreed = new Map<string, string>();
   const disagreed: string[] = [];
   for (const id of ids) {
-    const [first, ...rest] = runs.map((run) => run[id]);
-    if (first !== undefined && rest.every((value) => value === first)) agreed[id] = first;
+    const [first, ...rest] = runs.map((run) => (Object.hasOwn(run, id) ? run[id] : undefined));
+    if (first !== undefined && rest.every((value) => value === first)) agreed.set(id, first);
     else disagreed.push(id);
   }
-  return { agreed, disagreed };
+  return { agreed: Object.fromEntries(agreed), disagreed };
 }

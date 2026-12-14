@@ -30,8 +30,8 @@ export const FULL_FACTS: readonly Fact[] = [
     id: "euLink",
     step: "start",
     question:
-      "Is your business in the EU, is the tool offered in the EU, or is what it produces used in the EU?",
-    why: "The AI Act also reaches businesses outside the EU that offer a tool in the EU or whose tool’s output is used there (Article 2(1)).",
+      "Is your business in the EU, is the tool offered in the EU, or is what it produces used in the EU, or does the tool affect people in the EU?",
+    why: "The AI Act also reaches businesses outside the EU that offer a tool in the EU or whose tool’s output is used there, and covers affected people in the EU (Article 2(1)).",
     options: yesNo,
   },
   {
@@ -187,7 +187,8 @@ export const FULL_FACTS: readonly Fact[] = [
   {
     id: "onMarketHighRisk",
     step: "verdict",
-    question: "Is this tool already on the market or in use?",
+    question:
+      "Was this tool already on the market or in use before 2 December 2027, or will it be?",
     why: "High-risk tools already on the market before 2 December 2027 are treated differently until their design changes significantly (Article 111(2)).",
     options: options(
       ["yes-unchanged", "Yes, and we do not expect significant design changes"],
