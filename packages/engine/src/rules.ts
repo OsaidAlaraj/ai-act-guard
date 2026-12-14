@@ -1,12 +1,14 @@
 // Obligation rules (T-002, adr-004): one per obligation, evaluated from the answers.
 // Conditions follow the verbatim law in the knowledge base, read with the Commission's guidelines.
+import { confidenceFor, type Confidence } from "./confidence";
 import type { Answers } from "./facts";
 import type { LegalTestStep, StepVerdict } from "./legal-test";
 
 export type RuleId = "50-1" | "50-2" | "50-3" | "50-4a" | "50-4b" | "Art4";
 
-export interface ObligationResult {
-  readonly ruleId: RuleId;
+export interface ObligationResult<Id extends string = RuleId> {
+  readonly ruleId: Id;
+  readonly confidence: Confidence;
   readonly step: LegalTestStep;
   readonly verdict: StepVerdict;
   readonly reason: string;
@@ -61,7 +63,7 @@ const NOT_AI = "The tool is not an AI system, so this duty does not apply.";
 const DEPLOYER_DUTY =
   "Doesn’t apply to you: this is the duty of the business that uses the tool (its deployer).";
 
-type Outcome = Omit<ObligationResult, "ruleId" | "step" | "citations">;
+export type Outcome = Omit<ObligationResult, "ruleId" | "step" | "citations" | "confidence">;
 
 const known = (value: string | undefined): boolean => value !== undefined && value !== "unknown";
 const providerSide = (role: string | undefined) => role === "provider" || role === "both";
@@ -236,17 +238,33 @@ const EVALUATORS: Record<RuleId, (answers: Answers) => Outcome> = {
   Art4: ruleArt4,
 };
 
+/** Facts where the customer applies a legal judgement themselves; they lower confidence. */
+export const JUDGEMENT_FACTS: Partial<Record<RuleId, readonly string[]>> = {
+  "50-1": ["aiObvious"],
+  "50-2": ["writesOwnText"],
+  "50-4b": ["humanEditorialControl"],
+};
+
+export const answered = (answers: Answers, factId: string): boolean => known(answers[factId]);
+
 export function evaluateRules(answers: Answers): ObligationResult[] {
-  return RULES.map((rule) => ({
-    ruleId: rule.id,
-    step: rule.step,
-    citations: rule.provisionIds,
-    ...EVALUATORS[rule.id](answers),
-  }));
+  return RULES.map((rule) => {
+    const outcome = EVALUATORS[rule.id](answers);
+    return {
+      ruleId: rule.id,
+      step: rule.step,
+      citations: rule.provisionIds,
+      ...outcome,
+      confidence: confidenceFor({
+        ...outcome,
+        judgement: (JUDGEMENT_FACTS[rule.id] ?? []).some((id) => answered(answers, id)),
+      }),
+    };
+  });
 }
 
 /** Comparison key for "a different result": verdicts, dates and missing facts, not wording. */
-export function resultKey(obligations: readonly ObligationResult[]): string {
+export function resultKey(obligations: readonly ObligationResult<string>[]): string {
   return JSON.stringify(
     obligations.map((o) => [o.ruleId, o.verdict, o.appliesFrom ?? null, o.missingFacts]),
   );

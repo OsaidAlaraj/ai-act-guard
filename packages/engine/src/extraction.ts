@@ -1,0 +1,25 @@
+// The 3-run stability check (D13.4, adr-005): the model reads facts three times; only facts every
+// run agrees on are kept as hints, and any disagreement is escalated.
+import type { Answers } from "./facts";
+
+export const EXTRACTION_RUNS = 3;
+
+export interface ExtractionComparison {
+  readonly agreed: Answers;
+  readonly disagreed: readonly string[];
+}
+
+export function compareExtractions(runs: readonly Answers[]): ExtractionComparison {
+  if (runs.length !== EXTRACTION_RUNS) {
+    throw new Error(`The stability check needs ${EXTRACTION_RUNS} runs, got ${runs.length}`);
+  }
+  const ids = [...new Set(runs.flatMap((run) => Object.keys(run)))].sort();
+  const agreed = new Map<string, string>();
+  const disagreed: string[] = [];
+  for (const id of ids) {
+    const [first, ...rest] = runs.map((run) => (Object.hasOwn(run, id) ? run[id] : undefined));
+    if (first !== undefined && rest.every((value) => value === first)) agreed.set(id, first);
+    else disagreed.push(id);
+  }
+  return { agreed: Object.fromEntries(agreed), disagreed };
+}

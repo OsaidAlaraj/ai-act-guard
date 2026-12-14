@@ -36,3 +36,36 @@ export { UnscriptedQuestionError, runScripted, type ScriptedRun } from "./runner
 export { SCENARIOS, type Scenario } from "./scenarios";
 export { createInMemoryKnowledge } from "./knowledge/in-memory";
 export { LEGAL_CONTENT_VERSION, PROVISIONS_2026_11 } from "./knowledge/aia-2026-11";
+export { confidenceFor, type Confidence, type ConfidenceInput } from "./confidence";
+export {
+  ESCALATION_RULES,
+  RULEBOOK_VERSION,
+  reviewAssessment,
+  type EscalationInput,
+  type EscalationRule,
+  type Finding,
+  type FiredRule,
+  type Review,
+  type ReviewContext,
+  type ReviewLevel,
+} from "./escalation";
+export { EXTRACTION_RUNS, compareExtractions, type ExtractionComparison } from "./extraction";
+export { FULL_FACTS } from "./full/facts";
+export {
+  FULL_RULES,
+  evaluateFullRules,
+  type AppliesTo,
+  type FullObligation,
+  type FullRule,
+  type FullRuleId,
+} from "./full/rules";
+export {
+  nextFullStep,
+  runFull,
+  type FullAssessmentResult,
+  type FullRun,
+  type Memo,
+  type MemoFact,
+  type NextFullStep,
+} from "./full/assessment";
+export { FULL_SCENARIOS, type FullScenario } from "./full/scenarios";
