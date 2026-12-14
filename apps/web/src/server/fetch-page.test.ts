@@ -118,4 +118,24 @@ describe("fetchPage", () => {
       reason: "not-allowed",
     });
   });
+
+  it("refuses a page nested too deeply to parse safely", async () => {
+    const origin = await serve(html("<div>".repeat(5_000)));
+    expect(await fetchPage(origin, { testOrigin: origin })).toEqual({
+      ok: false,
+      reason: "too-large",
+    });
+  });
+
+  it("gives up on a server that switches protocols", async () => {
+    const origin = await serve((_request, response) => {
+      response.socket!.end(
+        "HTTP/1.1 101 Switching Protocols\r\nUpgrade: x\r\nConnection: Upgrade\r\n\r\n",
+      );
+    });
+    expect(await fetchPage(origin, { testOrigin: origin, timeoutMs: 500 })).toEqual({
+      ok: false,
+      reason: "unreachable",
+    });
+  });
 });

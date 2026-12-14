@@ -27,10 +27,16 @@ came from, so the questions go faster. A suggestion is never an answer.
 ## Blast radius
 
 - **Irreversible sink:** outbound fetch of a typed address (guarded, size and time limits,
-  robots.txt, 3 redirects); model calls (cap per server run, 3 per reading). Not staged: DNS
-  rebinding between check and connect.
+  robots.txt, 3 redirects); model calls (cap per server run, 3 per reading). The guard checks
+  the address inside the connection lookup, so a changed DNS answer is checked again.
 - **Untrusted input:** page and description go into the prompt as one JSON string; replies are
   schema-checked, filtered to real options and real quotes, and rendered as text.
+
+## Security review (2026-12-14)
+
+Found and fixed with tests: a deeply nested page froze the server; a 101 reply never settled; a
+non-numeric call cap removed the cap; the request body was buffered whole before the size check.
+Added: at most 3 readings at once. **Before any public deployment:** a per-client rate limit.
 
 ## Evidence
 

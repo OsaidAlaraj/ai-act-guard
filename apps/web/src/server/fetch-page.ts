@@ -11,6 +11,8 @@ import robotsParser from "robots-parser";
 export const MAX_PAGE_BYTES = 1_000_000;
 const TIMEOUT_MS = 10_000;
 const MAX_REDIRECTS = 3;
+/** Parsing is synchronous and its cost grows with nesting, so deeply nested pages are refused. */
+const MAX_DEPTH = 500;
 const USER_AGENT = "AIActGuard/0.1 (reads one page on request)";
 
 export type FetchFailure =
@@ -60,7 +62,13 @@ function request(url: URL, options: FetchOptions, signal: AbortSignal): Promise<
     try {
       const send = secure ? httpsGet : httpGet;
       const headers = { "user-agent": USER_AGENT, accept: "text/html,text/plain" };
-      send(url, { agent, signal, headers }, resolve).on("error", fail);
+      const sent = send(url, { agent, signal, headers }, resolve).on("error", fail);
+      // A "101 Switching Protocols" reply raises neither a response nor an error.
+      sent.on("upgrade", (_response, socket) => {
+        socket.destroy();
+        reject(new PageError("unreachable"));
+      });
+      signal.addEventListener("abort", () => reject(new PageError("unreachable")));
     } catch (error) {
       fail(error as Error);
     }
@@ -125,8 +133,23 @@ async function getHtml(address: string, options: FetchOptions, signal: AbortSign
   throw new PageError("unreachable");
 }
 
+const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
+
+/** A rough nesting depth from the tags alone, cheap enough to run before the real parser. */
+function tooDeep(html: string): boolean {
+  let depth = 0;
+  for (const [, closing, name, selfClosing] of html.matchAll(
+    /<(\/?)([a-z][^\s/>]*)[^<>]*?(\/?)>/gi,
+  )) {
+    if (closing) depth = Math.max(0, depth - 1);
+    else if (!selfClosing && !VOID.test(name!) && (depth += 1) > MAX_DEPTH) return true;
+  }
+  return false;
+}
+
 /** The main text of a page. Hidden text can survive, so nothing read here is trusted. */
 function readableText(html: string): { title: string; text: string } {
+  if (tooDeep(html)) throw new PageError("too-large");
   const { document } = parseHTML(html);
   const article = new Readability(document as unknown as Document).parse();
   return { title: article?.title ?? "", text: (article?.textContent ?? "").trim() };

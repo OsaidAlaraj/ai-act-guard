@@ -26,6 +26,26 @@ export interface ReadDeps {
 
 class CallCapError extends Error {}
 
+const DEFAULT_CALL_CAP = 60;
+
+/** A setting that is not a whole number allows no calls, never unlimited ones. */
+export function callCap(setting: string | undefined): number {
+  if (setting === undefined) return DEFAULT_CALL_CAP;
+  return /^\d+$/.test(setting) ? Number(setting) : 0;
+}
+
+/** Reads a request body, stopping as soon as it passes the limit. */
+export async function readLimited(request: Request, limit: number): Promise<string | undefined> {
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for await (const chunk of request.body ?? []) {
+    size += chunk.byteLength;
+    if (size > limit) return undefined;
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString("utf8");
+}
+
 /** Refuses model calls past the cap, for as long as the server runs. */
 export function createCallBudget(model: ModelPort, cap: number): ModelPort {
   let used = 0;

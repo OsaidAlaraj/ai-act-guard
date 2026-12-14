@@ -1,17 +1,25 @@
 import { configFromEnv, createModelGateway } from "@aag/gateway";
 import type { ModelPort } from "@aag/engine";
 import { fetchPage } from "../../../server/fetch-page";
-import { createCallBudget, readPage, type ReadInput } from "../../../server/read-page";
+import {
+  callCap,
+  createCallBudget,
+  readLimited,
+  readPage,
+  type ReadInput,
+} from "../../../server/read-page";
 
-const DEFAULT_CALL_CAP = 60;
+/** Readings at the same time; each can fetch a page and hold the model. */
+const MAX_RUNNING = 3;
 const MAX_BODY = 6_000;
 
 let model: ModelPort | undefined;
+let running = 0;
 
 /** The configured model behind its call budget; undefined until a model is set up. */
 function configuredModel(): ModelPort | undefined {
   if (model || !process.env.AAG_MODEL_PROVIDER) return model;
-  const cap = Number(process.env.AAG_MODEL_CALL_CAP ?? DEFAULT_CALL_CAP);
+  const cap = callCap(process.env.AAG_MODEL_CALL_CAP);
   model = createCallBudget(createModelGateway(configFromEnv(process.env)), cap);
   return model;
 }
@@ -32,12 +40,18 @@ export async function POST(request: Request) {
   const site = request.headers.get("sec-fetch-site");
   const json = request.headers.get("content-type")?.startsWith("application/json");
   if ((site && site !== "same-origin") || !json) return new Response(null, { status: 403 });
-  const body = await request.text();
-  const input = body.length <= MAX_BODY ? parse(body) : undefined;
+  const body = await readLimited(request, MAX_BODY);
+  const input = body === undefined ? undefined : parse(body);
   if (!input) return new Response(null, { status: 400 });
-  const result = await readPage(input, {
-    model: configuredModel(),
-    fetch: (url) => fetchPage(url, { testOrigin: process.env.AAG_TEST_PAGE_ORIGIN }),
-  });
-  return Response.json(result);
+  if (running >= MAX_RUNNING) return Response.json({ status: "capped" }, { status: 429 });
+  running += 1;
+  try {
+    const result = await readPage(input, {
+      model: configuredModel(),
+      fetch: (url) => fetchPage(url, { testOrigin: process.env.AAG_TEST_PAGE_ORIGIN }),
+    });
+    return Response.json(result);
+  } finally {
+    running -= 1;
+  }
 }
