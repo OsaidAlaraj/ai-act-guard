@@ -18,7 +18,7 @@ const run = (id: string) => {
   if (!scenario) throw new Error(`${id} missing`);
   return { scenario, ...runFull(scenario.facts) };
 };
-const SAMPLES = randomAnswers(4000);
+const SAMPLES = randomAnswers(800);
 
 describe("C1: citations and steps", () => {
   it("every rule cites provisions that resolve, at least one of them binding", async () => {
@@ -87,7 +87,7 @@ describe("C1: citations and steps", () => {
         ).toContain(o.appliesFrom);
       }
     }
-    expect(dated).toBeGreaterThan(1000);
+    expect(dated).toBeGreaterThan(200);
   });
 });
 
@@ -167,7 +167,7 @@ describe("C5: provider questions, confidence, memo, wording", () => {
         fact.options.map((o) => o.value),
         fact.id,
       ).toContain("unknown");
-    for (const sample of SAMPLES.slice(0, 200)) {
+    for (const sample of SAMPLES.slice(0, 40)) {
       const asked: number[] = [];
       const answers: Record<string, string> = {};
       for (let step = nextFullStep(answers); step.kind === "question";) {

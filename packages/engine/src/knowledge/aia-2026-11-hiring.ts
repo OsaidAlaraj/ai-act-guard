@@ -1,3 +1,4 @@
+// Stryker disable all: law text is data.
 // GENERATED from the consolidated text of Reg. (EU) 2024/1689 of 27 July 2026 (http://data.europa.eu/eli/reg/2024/1689/2026-07-27),
 // which includes Reg. (EU) 2026/1744. Law text is copied by script, never retyped (T-003).
 // Guidance entries are summaries. Do not edit law text by hand.

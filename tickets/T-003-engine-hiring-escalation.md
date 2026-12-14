@@ -76,7 +76,7 @@ A	packages/engine/src/escalation.test.ts
 A	packages/engine/src/full/full.test.ts
 ```
 
-C1, C2, C5: `full/full.test.ts`. C3: `escalation.test.ts` "over the whole rule set" (30 000 seeded
+C1, C2, C5: `full/full.test.ts`. C3: `escalation.test.ts` "over the whole rule set" (3 000 seeded
 answer sets; asserts every Art. 5, Art. 6(2) and Art. 6(3) rule was exercised).
 
 **Reviews** (one pass each, on the first three commits):

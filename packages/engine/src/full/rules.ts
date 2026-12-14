@@ -257,7 +257,8 @@ function transition(a: Answers, side: AppliesTo, duty: FullOutcome): FullOutcome
 
 interface Definition extends FullRule {
   readonly judgement: readonly string[];
-  readonly evaluate: (a: Answers) => FullOutcome;
+  /** `base` is the transparency track's results for the same answers, computed once. */
+  readonly evaluate: (a: Answers, base: readonly ObligationResult[]) => FullOutcome;
 }
 
 type Narrow = (a: Answers, outcome: FullOutcome) => FullOutcome;
@@ -338,8 +339,8 @@ function transparencyRule(rule: (typeof RULES)[number]): Definition {
     ...rule,
     ...(side ? { appliesTo: side } : {}),
     judgement: JUDGEMENT_FACTS[rule.id] ?? [],
-    evaluate: (a) => {
-      const found = evaluateRules(a).find((o) => o.ruleId === rule.id);
+    evaluate: (_, base) => {
+      const found = base.find((o) => o.ruleId === rule.id);
       if (!found) throw new Error(`Rule ${rule.id} produced no result`);
       const { verdict, reason, missingFacts, appliesFrom, currentTextFrom, vendorQuestion } = found;
       return {
@@ -496,8 +497,9 @@ function inScope(a: Answers, outcome: FullOutcome): FullOutcome {
 }
 
 export function evaluateFullRules(answers: Answers): FullObligation[] {
+  const base = evaluateRules(answers);
   return DEFINITIONS.map((rule) => {
-    const outcome = inScope(answers, rule.evaluate(answers));
+    const outcome = inScope(answers, rule.evaluate(answers, base));
     return {
       ruleId: rule.id,
       step: rule.step,

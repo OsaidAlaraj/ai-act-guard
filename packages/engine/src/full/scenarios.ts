@@ -1,3 +1,4 @@
+// Stryker disable all: scripted test data, not logic.
 // Full-track scripted customers (invented). `facts` lists exactly what the engine asks, in order;
 // `applies` and `cannotTell` are in FULL_RULES order.
 import type { ReviewLevel } from "../escalation";

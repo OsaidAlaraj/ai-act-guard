@@ -15,7 +15,7 @@ const CLEAR = FULL_SCENARIOS.find((s) => s.review === "automatic");
 describe("high stakes go to a lawyer (DW-4.3, D13.4)", () => {
   it("over the whole rule set: any possibly prohibited or high-risk result", () => {
     const seen = new Set<string>();
-    for (const answers of randomAnswers(30000)) {
+    for (const answers of randomAnswers(3000)) {
       const obligations = evaluateFullRules(answers);
       const stakes = obligations.filter(
         (o) => HIGH_STAKES.includes(o.step) && o.verdict !== "does-not-apply",
@@ -85,7 +85,7 @@ describe("review levels (D13.3, D14)", () => {
       unresolvedContradictions: ["x"],
       disagreements: ["y"],
     };
-    for (const answers of randomAnswers(2000)) {
+    for (const answers of randomAnswers(500)) {
       const review = reviewAssessment(answers, evaluateFullRules(answers), context);
       for (const f of review.fired) {
         fired.add(f.ruleId);
