@@ -61,9 +61,9 @@ screen and motion); a real screen reader; a real phone.
 ## Redesign (2026-12-14)
 
 Osaid did not like the UI/UX of the first build. Branch `t-004-redesign` replaces the look from the
-reference images: sentence entry, question deck, dial for the legal test, duty map on the result.
-This departs from the design brief's Decision Path layout and needs Osaid's approval. 11 browser
-tests pass; Lighthouse median 95. Not reviewed by the review agents.
+reference images: sentence entry, question deck, dial for the legal test, octagram on the result.
+This departs from the design brief's Decision Path layout and needs Osaid's approval. 12 browser
+tests pass; Lighthouse median 91. Not reviewed by the review agents.
 
 ## Outcome
 
