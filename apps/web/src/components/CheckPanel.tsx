@@ -40,7 +40,7 @@ export function CheckPanel({ flow, onChange, onConfirm }: Props) {
               <div style={{ flex: 1 }}>
                 <span>{fact.question}</span>
                 <strong>{answerText(id, chosen).title}</strong>
-                {suggested && <span>Your page suggested: {answerText(id, suggested).title}</span>}
+                {suggested && <span>Your text suggested: {answerText(id, suggested).title}</span>}
               </div>
               <button
                 type="button"

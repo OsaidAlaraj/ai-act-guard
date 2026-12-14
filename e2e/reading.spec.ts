@@ -71,10 +71,10 @@ test("a page gives a suggestion with its quote, and never an answer", async ({ p
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
 
   await page.locator('input[value="no"]').check();
-  await expect(page.getByText("Your page points to another answer.")).toBeVisible();
+  await expect(page.getByText("Your text points to another answer.")).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Check your answers" })).toBeVisible();
-  await expect(page.getByText(/Your page suggested:/)).toBeVisible();
+  await expect(page.getByText(/Your text suggested:/)).toBeVisible();
 });
 
 test("a private address is refused and the questions still run", async ({ page }) => {
