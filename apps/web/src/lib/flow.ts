@@ -198,7 +198,9 @@ function stepResult(step: LegalTestStep, answers: Answers): string {
     return `${applying} ${applying === 1 ? "applies" : "apply"}, more open`;
   }
   if (applying === 0) return "Does not apply";
-  return FOUND[step] ?? (duties.length === 1 ? "Applies" : `${applying} apply`);
+  if (FOUND[step]) return FOUND[step];
+  if (duties.length === 1) return "Applies";
+  return `${applying} ${applying === 1 ? "applies" : "apply"}`;
 }
 
 export function stepStates(
