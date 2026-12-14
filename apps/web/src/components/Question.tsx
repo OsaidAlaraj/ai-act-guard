@@ -76,7 +76,7 @@ export function Question({
       </div>
       <p className="label">
         Question {String(number).padStart(2, "0")} · {STEP_NAMES[fact.step]} ·{" "}
-        {remaining > 1 ? `about ${remaining - 1} more` : "last question"}
+        {remaining > 1 ? `about ${remaining - 1} more` : "nearly done"}
       </p>
       <fieldset>
         <legend>

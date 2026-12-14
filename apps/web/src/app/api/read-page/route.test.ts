@@ -3,7 +3,9 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
 
 // A page server that never answers, so readings stay in flight until it is closed.
-const server = createServer(() => {});
+const server = createServer((request, response) => {
+  if (request.url === "/robots.txt") response.writeHead(404).end();
+});
 let origin = "";
 
 beforeAll(async () => {

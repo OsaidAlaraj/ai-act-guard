@@ -84,6 +84,7 @@ describe("question flow", () => {
 
   it("has a title for every rule, and facts for the card come from the engine", () => {
     for (const rule of FULL_RULES) expect(ruleTitle(rule.id), rule.id).toBeTruthy();
+    for (const rule of FULL_RULES) expect(ruleTitle(rule.id), rule.id).not.toBe(rule.id);
     expect(FULL_FACTS.length).toBeGreaterThan(0);
   });
 });

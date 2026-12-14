@@ -40,6 +40,7 @@ export function CheckPanel({ flow, onChange, onConfirm }: Props) {
               <div style={{ flex: 1 }}>
                 <span>{fact.question}</span>
                 <strong>{answerText(id, chosen).title}</strong>
+                {answerText(id, chosen).detail && <span>{answerText(id, chosen).detail}</span>}
                 {suggested && (
                   <span>
                     AI suggestion: {answerText(id, suggested).title}, from “{hint!.quote}”

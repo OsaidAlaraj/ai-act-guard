@@ -117,3 +117,20 @@ test("an oversized file is refused before anything is sent", async ({ page }) =>
   await startWithFile(page, Buffer.alloc(2_000_001));
   await expect(page.locator("form [role=alert]")).toHaveText("That file is larger than 2 MB.");
 });
+
+test("text inside a real PDF is read in the built app", async ({ page }) => {
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    "<< /Length 44 >>\nstream\nBT /F1 12 Tf 20 700 Td (Northstar Reply) Tj ET\nendstream",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  const pdf =
+    "%PDF-1.4\n" +
+    objects.map((o, i) => `${i + 1} 0 obj\n${o}\nendobj\n`).join("") +
+    "trailer\n<< /Root 1 0 R >>\n%%EOF";
+  const reply = page.waitForResponse("**/api/read-page");
+  await startWithFile(page, Buffer.from(pdf));
+  expect((await (await reply).json()).status).toBe("ok");
+});

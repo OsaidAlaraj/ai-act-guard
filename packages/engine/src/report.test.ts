@@ -90,5 +90,10 @@ describe("buildReport", () => {
 
   it("drafts a vendor message only where there are questions", () => {
     expect(reportFor("H1").find((s) => s.id === "vendor")!.blocks[0]!.type).toBe("copy");
+    for (const { id, facts } of FULL_SCENARIOS) {
+      const asks = runFull(facts).result.obligations.some((o) => o.vendorQuestion);
+      const blocks = reportFor(id).find((s) => s.id === "vendor")!.blocks;
+      expect(blocks[0]?.type === "copy", id).toBe(asks);
+    }
   });
 });

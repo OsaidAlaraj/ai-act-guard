@@ -71,7 +71,10 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
   if (!deps.model) return { status: "unavailable" };
   let text = input.description ?? "";
   if (input.file) {
-    const document = await readDocument(Buffer.from(input.file, "base64"));
+    const document = await readDocument(
+      Buffer.from(input.file, "base64"),
+      deps.signal as AbortSignal | undefined,
+    );
     if (!document.ok) return { status: "bad-file", reason: document.reason };
     text = [text, document.text].filter(Boolean).join("\n");
   }

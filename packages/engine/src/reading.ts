@@ -34,6 +34,8 @@ export const PAGE_FACTS: readonly Fact[] = FULL_FACTS.filter(
 /** Characters of page text the model is given. */
 export const PAGE_TEXT_LIMIT = 8_000;
 const SHORTEST_QUOTE = 12;
+/** A quote is shown and printed, so it stays a sentence or two. */
+const LONGEST_QUOTE = 300;
 
 export interface Hint {
   readonly factId: string;
@@ -88,7 +90,8 @@ const QUESTIONS = PAGE_FACTS.map((fact) => {
 function onPage(text: string, quote: string): string | undefined {
   const words = quote.trim().split(/\s+/);
   const pattern = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
-  return new RegExp(pattern, "i").exec(text)?.[0];
+  // Whole words only: "our assistant" is not evidence in "your assistantship".
+  return new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, "iu").exec(text)?.[0];
 }
 
 /** Keeps only replies that name a real option and quote words that are really there. */
@@ -98,7 +101,12 @@ function accept(reply: unknown, text: string): Hint[] {
   for (const { factId, value, quote } of (reply as { facts: Hint[] }).facts) {
     const fact = PAGE_FACTS.find((f) => f.id === factId);
     const real = fact?.options.some((o) => o.value === value && value !== "unknown");
-    const found = real && quote.trim().length >= SHORTEST_QUOTE ? onPage(text, quote) : undefined;
+    const found =
+      real &&
+      quote.trim().replace(/\s+/g, " ").length >= SHORTEST_QUOTE &&
+      quote.length <= LONGEST_QUOTE
+        ? onPage(text, quote)
+        : undefined;
     if (!found) continue;
     const held = hints.get(factId);
     // Two different values in one reply settle nothing; the runs then disagree (adr-005).

@@ -1,11 +1,15 @@
 // Text from an uploaded PDF or Word file. The file is untrusted: the type is taken from its bytes,
 // sizes are limited before and after unpacking, and only the text is kept.
+import { Worker } from "node:worker_threads";
 import { inflateRawSync } from "node:zlib";
-import { extractText, getDocumentProxy } from "unpdf";
+import { PAGE_TEXT_LIMIT } from "@aag/engine";
 
 export const MAX_FILE_BYTES = 2_000_000;
 const MAX_UNPACKED_BYTES = 8_000_000;
 const MAX_PDF_PAGES = 50;
+/** Parsing that runs longer than this, or grows past this much heap, is stopped. */
+const PDF_TIMEOUT_MS = 8_000;
+const PDF_HEAP_MB = 128;
 
 export type DocumentFailure = "too-large" | "wrong-type" | "unreadable";
 
@@ -53,22 +57,48 @@ const plain = (xml: string) =>
     .replace(/<[^<>]*>/g, "")
     .replace(/&(lt|gt|quot|apos|amp);/g, (entity) => ENTITIES[entity]!);
 
-async function pdfText(file: Buffer): Promise<string | undefined> {
-  const document = await getDocumentProxy(new Uint8Array(file));
-  if (document.numPages > MAX_PDF_PAGES) return undefined;
-  return (await extractText(document, { mergePages: true })).text;
+type PdfReply = { readonly text?: string; readonly tooLarge?: boolean };
+
+/** The start of a PDF's text, or "too-large". Rejects when the file cannot be read in time. */
+function pdfText(file: Buffer, signal?: AbortSignal): Promise<string | "too-large"> {
+  const limit = AbortSignal.timeout(PDF_TIMEOUT_MS);
+  const stop = signal ? AbortSignal.any([signal, limit]) : limit;
+  return new Promise((resolve, reject) => {
+    if (stop.aborted) return reject(new Error("Stopped"));
+    const worker = new Worker(new URL("./pdf-worker.mjs", import.meta.url), {
+      workerData: { data: new Uint8Array(file), maxPages: MAX_PDF_PAGES, enough: PAGE_TEXT_LIMIT },
+      resourceLimits: { maxOldGenerationSizeMb: PDF_HEAP_MB },
+    });
+    const done = () => {
+      stop.removeEventListener("abort", abort);
+      void worker.terminate();
+    };
+    const abort = () => {
+      done();
+      reject(new Error("Stopped"));
+    };
+    stop.addEventListener("abort", abort);
+    worker.once("message", (reply: PdfReply) => {
+      done();
+      resolve(reply.tooLarge ? "too-large" : (reply.text ?? ""));
+    });
+    worker.once("error", (error) => {
+      done();
+      reject(error);
+    });
+  });
 }
 
-export async function readDocument(file: Buffer): Promise<ReadDocument> {
+export async function readDocument(file: Buffer, signal?: AbortSignal): Promise<ReadDocument> {
   if (file.length > MAX_FILE_BYTES) return { ok: false, reason: "too-large" };
   const isPdf = file.subarray(0, 5).toString("latin1") === "%PDF-";
   const isZip = file.subarray(0, 4).toString("latin1") === "PK\x03\x04";
   if (!isPdf && !isZip) return { ok: false, reason: "wrong-type" };
   try {
-    let text: string | undefined;
+    let text: string;
     if (isPdf) {
-      text = await pdfText(file);
-      if (text === undefined) return { ok: false, reason: "too-large" };
+      text = await pdfText(file, signal);
+      if (text === "too-large") return { ok: false, reason: "too-large" };
     } else {
       const xml = docxXml(file);
       if (xml === undefined) return { ok: false, reason: "wrong-type" };

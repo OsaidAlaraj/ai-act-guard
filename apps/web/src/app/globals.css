@@ -707,13 +707,13 @@ legend {
   margin: 8px 0 0;
   padding-left: 20px;
 }
-.group summary h2 {
+.group > summary h2 {
   display: inline;
 }
 .group details > .duties {
   margin-top: 12px;
 }
-.group summary {
+.group > summary {
   margin: 32px 0 0;
 }
 .group > h2 {

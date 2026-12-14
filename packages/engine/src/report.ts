@@ -79,7 +79,7 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
   ],
   "5-1-a": [
     "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
+    "Do not place it on the market, put it into service or use it. Ask a lawyer whether the prohibition applies.",
     "days",
   ],
   "5-1-b": [
@@ -199,7 +199,7 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
   ],
   Art26: [
     "Operations and HR",
-    "Follow the instructions for use; give trained people oversight; check the input data you control; monitor it and report risks and incidents; keep the logs you control for at least six months; if you are the employer, inform workers and their representatives; tell people who are subject to its decisions.",
+    "Follow the instructions for use; give trained people oversight; check the input data you control; monitor it and report risks and incidents; keep the logs you control for at least six months; if you are the employer, inform workers and their representatives before use at work; if it may present a risk, tell the provider or distributor and the authority and stop using it; tell people who are subject to its decisions.",
     "weeks",
   ],
   Art27: [
@@ -222,6 +222,13 @@ function tasksFor(ruleId: FullRuleId, role: FullAssessmentResult["role"]) {
     return [
       "Operations",
       "Ask the provider for its documented Article 6(3) assessment.",
+      "under an hour",
+    ] as const;
+  }
+  if (ruleId === "6-3" && role !== "provider") {
+    return [
+      "Product owner",
+      "Find out who the provider is and get their documented Article 6(3) assessment; if that is you, write it.",
       "under an hour",
     ] as const;
   }
@@ -307,7 +314,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
         {
           provider: "Provider: you develop the tool and offer it.",
           deployer: "Deployer: you use a tool someone else developed.",
-          both: "Provider and deployer: you developed the tool and also run it.",
+          both: "Provider and deployer: you use the tool, and you also count as its provider (you developed it, or Article 25 applies).",
           unknown: "Not known yet. Duties that depend on it are marked “Can’t tell yet”.",
         }[role],
       ),
@@ -418,11 +425,12 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
     smallprint: [
       text("AI-generated indicative assessment, not legal advice."),
       text(`Made on ${date}. Legal content version ${result.legalContentVersion}.`),
+      text("The next steps are a draft that no lawyer has reviewed."),
       text(
         "The verdicts come from fixed rules, not from an AI model. An AI model is used only to suggest answers from a page or description you add.",
       ),
       text(
-        "Data handling: a page or description you add is sent to this app’s server and read by an AI model, which may be run by another company. Your answers are sent to the server to make the PDF. This app does not store them.",
+        "Data handling: a page or description you add is sent to this app’s server and read by an AI model, which may be run by another company. Your answers are sent to the server to make the PDF. The server does not keep them.",
       ),
       text(
         result.review.level === "automatic"

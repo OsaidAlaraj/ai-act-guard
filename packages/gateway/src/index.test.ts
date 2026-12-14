@@ -135,6 +135,8 @@ describe("ollama", () => {
 describe("ollama model ids", () => {
   it("needs a tag, so a pull cannot move the model", () => {
     const env = { AAG_MODEL_PROVIDER: "ollama", AAG_MODEL_ID: "qwen2.5" };
-    expect(() => configFromEnv(env)).toThrow(/tag/);
+    for (const id of ["qwen2.5", "qwen2.5:", "qwen2.5:latest"]) {
+      expect(() => configFromEnv({ ...env, AAG_MODEL_ID: id })).toThrow(/tag/);
+    }
   });
 });

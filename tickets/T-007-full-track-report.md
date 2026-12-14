@@ -31,9 +31,9 @@ download the whole report (D5).
 
 ```
 $ pnpm verify
-Tests  213 passed (213)
+Tests  225 passed (225)
 $ node scripts/e2e.mjs
-22 passed
+25 passed
 ```
 
 Sample hiring report: 8 pages. legal-claims-reviewer: 14 findings, fixed.

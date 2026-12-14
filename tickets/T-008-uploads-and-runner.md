@@ -26,3 +26,16 @@ questions the scripted customer is asked.
 ## Not done
 
 - Paid models are not run: no API key, and no ticket names the spend.
+
+## Review
+
+security-reviewer: a 291 KB PDF could use about 1 GB and run for minutes. PDFs are now parsed in a
+worker with a heap limit, an 8 s deadline and cancellation; the same file now peaks near 310 MB and
+is refused in under 6 s. Three such uploads at once can still take about 1 GB together.
+
+```
+$ pnpm verify
+Tests  225 passed (225)
+$ node scripts/e2e.mjs
+25 passed
+```

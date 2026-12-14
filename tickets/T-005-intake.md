@@ -44,9 +44,9 @@ Run on branch `t-007-full-track`, which carries this ticket to `main` (PR #9):
 
 ```
 $ pnpm verify
-Tests  213 passed (213)
+Tests  225 passed (225)
 $ node scripts/e2e.mjs
-22 passed
+25 passed
 ```
 
 Real model, invented text with a planted instruction (`ollama:qwen2.5:7b`): the model **did**

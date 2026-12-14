@@ -448,7 +448,7 @@ const DEFINITIONS: readonly Definition[] = [
     "Art26",
     "AIA-Art26",
     "deployer",
-    "As its deployer, you must use it as its instructions say, give trained people oversight, check the input data you control, monitor it, keep the logs under your control for at least six months, if you are the employer tell workers and their representatives before using it at work, and tell people when it is used in decisions about them. If it may present a risk, tell the provider and the authority and stop using it; report any serious incident (Article 26).",
+    "As its deployer, you must use it as its instructions say, give trained people oversight, check the input data you control, monitor it, keep the logs under your control for at least six months, if you are the employer tell workers and their representatives before using it at work, and tell people when it is used in decisions about them. If it may present a risk, tell the provider or distributor and the authority and stop using it; report any serious incident (Article 26).",
   ),
   dutyRule(
     "Art86",

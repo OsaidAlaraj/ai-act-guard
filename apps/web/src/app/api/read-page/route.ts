@@ -53,11 +53,12 @@ export async function POST(request: Request) {
   if (!input) return new Response(null, { status: 400 });
   if (running >= MAX_RUNNING) return Response.json({ status: "busy" }, { status: 429 });
   running += 1;
+  const signal = AbortSignal.any([request.signal, AbortSignal.timeout(DEADLINE_MS)]);
   try {
     const result = await readPage(input, {
       model: configuredModel(),
-      signal: AbortSignal.any([request.signal, AbortSignal.timeout(DEADLINE_MS)]),
-      fetch: (url) => fetchPage(url, { testOrigin: process.env.AAG_TEST_PAGE_ORIGIN }),
+      signal,
+      fetch: (url) => fetchPage(url, { testOrigin: process.env.AAG_TEST_PAGE_ORIGIN, signal }),
     });
     return Response.json(result);
   } finally {

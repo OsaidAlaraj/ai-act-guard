@@ -23,6 +23,8 @@ export type FetchedPage =
   | { readonly ok: false; readonly reason: FetchFailure };
 
 export interface FetchOptions {
+  /** Ends the read when the caller has given up. */
+  readonly signal?: AbortSignal | undefined;
   /** One exact origin the private-address guard lets through: the local test page. */
   readonly testOrigin?: string | undefined;
   readonly timeoutMs?: number;
@@ -86,7 +88,8 @@ async function body(response: IncomingMessage): Promise<string> {
   return decode(Buffer.concat(chunks), response.headers["content-encoding"]);
 }
 
-function decode(raw: Buffer, encoding: string | undefined): string {
+function decode(raw: Buffer, header: string | undefined): string {
+  const encoding = header?.trim().toLowerCase();
   const limit = { maxOutputLength: MAX_PAGE_BYTES };
   if (encoding === "gzip") return gunzipSync(raw, limit).toString("utf8");
   if (encoding === "br") return brotliDecompressSync(raw, limit).toString("utf8");
@@ -144,10 +147,15 @@ const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$
  * name is a bounded class and nothing may cross a "<", so the match stays linear on hostile input.
  */
 function tooDeep(html: string): boolean {
-  let depth = 0;
+  const open: string[] = [];
   for (const [tag, closing, name] of html.matchAll(/<(\/?)([a-z][a-z0-9:-]*)(?=[\s/>])[^<>]*>/gi)) {
-    if (closing) depth = Math.max(0, depth - 1);
-    else if (!tag.endsWith("/>") && !VOID.test(name!) && (depth += 1) > MAX_DEPTH) return true;
+    if (closing) {
+      // A closing tag that matches nothing open leaves the depth as it is.
+      const at = open.lastIndexOf(name!.toLowerCase());
+      if (at >= 0) open.length = at;
+    } else if (!tag.endsWith("/>") && !VOID.test(name!)) {
+      if (open.push(name!.toLowerCase()) > MAX_DEPTH) return true;
+    }
   }
   return false;
 }
@@ -157,11 +165,14 @@ function readableText(html: string): { title: string; text: string } {
   if (tooDeep(html)) throw new PageError("too-large");
   const { document } = parseHTML(html);
   const article = new Readability(document as unknown as Document).parse();
-  return { title: article?.title ?? "", text: (article?.textContent ?? "").trim() };
+  const text = (article?.textContent ?? "").trim();
+  if (!text) throw new PageError("not-html");
+  return { title: article?.title ?? "", text };
 }
 
 export async function fetchPage(address: string, options: FetchOptions = {}): Promise<FetchedPage> {
-  const signal = AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS);
+  const timeout = AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS);
+  const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
   try {
     return { ok: true, ...readableText(await getHtml(address, options, signal)) };
   } catch (error) {

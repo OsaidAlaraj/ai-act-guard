@@ -32,7 +32,13 @@ function ReportBlock({ block }: { block: Block }) {
         <button
           type="button"
           className="quiet"
-          onClick={() => void navigator.clipboard.writeText(block.text).then(() => setCopied(true))}
+          onClick={() =>
+            // Without clipboard access the text above can still be selected by hand.
+            void navigator.clipboard?.writeText(block.text).then(
+              () => setCopied(true),
+              () => {},
+            )
+          }
         >
           {copied ? "Copied" : "Copy text"}
         </button>
@@ -63,7 +69,8 @@ async function download(flow: Flow) {
   link.href = url;
   link.download = "ai-act-report.pdf";
   link.click();
-  URL.revokeObjectURL(url);
+  // Some browsers start the download a moment after the click.
+  setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
 export function Report({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {

@@ -53,4 +53,12 @@ describe("readDocument", () => {
   ])("refuses %s", async (_name, file, reason) => {
     expect(await readDocument(file)).toEqual({ ok: false, reason });
   });
+
+  it("stops a PDF read when the caller has given up", async () => {
+    const pdf = await reportPdf("CV Screener", []);
+    expect(await readDocument(pdf, AbortSignal.abort())).toEqual({
+      ok: false,
+      reason: "unreadable",
+    });
+  });
 });

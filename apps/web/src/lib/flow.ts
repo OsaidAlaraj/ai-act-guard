@@ -98,8 +98,12 @@ export function editFrom(flow: Flow, factId: string): Flow {
   return { ...flow, order, answers, confirmed: false };
 }
 
+const knownFacts = (ids: unknown) =>
+  Array.isArray(ids) ? ids.map(String).filter((id) => PAGE_FACTS.some((f) => f.id === id)) : [];
+
 const isHint = (hint: Hint) =>
   typeof hint?.quote === "string" &&
+  hint.quote.length <= 300 &&
   hint.value !== "unknown" &&
   !!PAGE_FACTS.find((f) => f.id === hint.factId)?.options.some((o) => o.value === hint.value);
 
@@ -122,7 +126,7 @@ export function finishReading(flow: Flow, reply: unknown): Flow {
   if (data.status === "ok" && Array.isArray(data.hints)) {
     const hints = data.hints.filter(isHint);
     const note = hints.length ? "" : "Nothing on it settled a question, so nothing is suggested.";
-    const disagreed = Array.isArray(data.disagreed) ? data.disagreed.map(String) : [];
+    const disagreed = knownFacts(data.disagreed);
     return { ...flow, reading: false, hints, disagreed, note };
   }
   return { ...flow, reading: false, note: noteFor(data.status) };
@@ -140,7 +144,7 @@ export function restore(saved: string | null): Flow {
       link: String(data.link ?? ""),
       description: String(data.description ?? ""),
       hints: (data.hints ?? []).filter(isHint),
-      disagreed: (data.disagreed ?? []).map(String),
+      disagreed: knownFacts(data.disagreed),
       // A reload during a reading loses it, and says so.
       note: data.reading === true ? NOTES.failed! : String(data.note ?? ""),
     };

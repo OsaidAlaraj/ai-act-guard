@@ -159,4 +159,10 @@ describe("fetchPage", () => {
     other.close();
     expect(result).toEqual({ ok: false, reason: "bad-address" });
   });
+
+  it("counts depth by matching tags, so stray closing tags cannot hide nesting", async () => {
+    const origin = await serve(html("<div></x>".repeat(2_000)));
+    const result = await fetchPage(origin, { testOrigin: origin });
+    expect(result).toEqual({ ok: false, reason: "too-large" });
+  });
 });
