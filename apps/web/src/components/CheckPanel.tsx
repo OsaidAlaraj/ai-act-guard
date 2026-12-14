@@ -1,0 +1,49 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { factById, type Flow } from "../lib/flow";
+
+interface Props {
+  flow: Flow;
+  onChange: (id: string) => void;
+  onConfirm: () => void;
+}
+
+export function CheckPanel({ flow, onChange, onConfirm }: Props) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+  return (
+    <section className="card arrives">
+      <h1 ref={heading} tabIndex={-1}>
+        Check your details
+      </h1>
+      <p className="muted">
+        These answers shape the result. Changing one asks the later questions again.
+      </p>
+      <ul className="facts">
+        {flow.order.map((id) => {
+          const fact = factById(id)!;
+          return (
+            <li key={id} className="row">
+              <div style={{ flex: 1 }}>
+                <span>{fact.question}</span>
+                {fact.options.find((o) => o.value === flow.answers[id])?.label}
+              </div>
+              <button
+                type="button"
+                className="quiet"
+                aria-label={`Change: ${fact.question}`}
+                onClick={() => onChange(id)}
+              >
+                Change
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <button type="button" className="primary" style={{ marginTop: 16 }} onClick={onConfirm}>
+        Looks right, show my result
+      </button>
+    </section>
+  );
+}

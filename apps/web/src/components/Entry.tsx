@@ -1,7 +1,7 @@
 "use client";
 
 import * as m from "motion/react-m";
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 export interface EntryValues {
   readonly company: string;
@@ -30,10 +30,22 @@ const EXAMPLE = [
   ],
 ] as const;
 
-export function Entry({ onStart }: { onStart: (values: EntryValues) => void }) {
+interface Props {
+  onStart: (values: EntryValues) => void;
+  /** True when the person came back here, so focus must not be lost. */
+  returned: boolean;
+}
+
+export function Entry({ onStart, returned }: Props) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (returned) heading.current?.focus({ preventScroll: true });
+  }, [returned]);
   const [error, setError] = useState("");
 
-  function submit(form: FormData) {
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
     const read = (name: string) => String(form.get(name) ?? "").trim();
     const values = { company: read("company"), tool: read("tool"), link: read("link") };
     if (!values.company || !values.tool) return setError("Enter a company name and a tool name.");
@@ -43,12 +55,14 @@ export function Entry({ onStart }: { onStart: (values: EntryValues) => void }) {
   return (
     <div className="columns">
       <div>
-        <h1>Find out which AI Act rules apply to one AI tool</h1>
+        <h1 ref={heading} tabIndex={-1}>
+          Find out which AI Act rules apply to one AI tool
+        </h1>
         <p>Answer only the questions that change the result, then see each rule with its source.</p>
         <m.form
           layoutId="card"
           className="card"
-          action={submit}
+          onSubmit={submit}
           noValidate
           transition={{ duration: 0.8, ease: "easeOut" }}
         >

@@ -6,6 +6,7 @@ import {
   PROVISIONS_2026_11,
   RULES,
   STEP_STATUS,
+  evaluateRules,
   nextStep,
   type Answers,
   type AssessmentResult,
@@ -109,13 +110,36 @@ export const STEP_NAMES: Readonly<Record<LegalTestStep, string>> = {
 
 export type StepState = "done" | "current" | "upcoming" | "not-assessed";
 
-export function stepStates(answers: Answers): { step: LegalTestStep; state: StepState }[] {
+const ROLE_NAMES: Readonly<Record<string, string>> = {
+  provider: "Provider",
+  deployer: "Deployer",
+  both: "Provider and deployer",
+};
+
+export const roleName = (answers: Answers): string | undefined => ROLE_NAMES[answers.role ?? ""];
+
+/** The words under a finished step. */
+function stepResult(step: LegalTestStep, answers: Answers): string {
+  if (step === "start") {
+    return answers.usesAi === "yes" ? "Uses AI" : answers.usesAi === "no" ? "Not AI" : "Not known";
+  }
+  if (step === "role") return roleName(answers) ?? "Not known";
+  const duties = evaluateRules(answers).filter((o) => o.step === step);
+  if (duties.some((o) => o.verdict === "cannot-tell")) return "Can’t tell yet";
+  const applying = duties.filter((o) => o.verdict === "applies").length;
+  if (applying === 0) return "Does not apply";
+  return duties.length === 1 ? "Applies" : `${applying} apply`;
+}
+
+export function stepStates(
+  answers: Answers,
+): { step: LegalTestStep; state: StepState; result?: string }[] {
   const next = nextStep(answers);
   const current = next.kind === "question" ? next.fact.step : "verdict";
   const currentIndex = LEGAL_TEST_STEPS.indexOf(current);
   return LEGAL_TEST_STEPS.map((step, index) => {
     if (STEP_STATUS[step] === "not-assessed") return { step, state: "not-assessed" };
-    if (index < currentIndex) return { step, state: "done" };
+    if (index < currentIndex) return { step, state: "done", result: stepResult(step, answers) };
     return { step, state: index === currentIndex ? "current" : "upcoming" };
   });
 }

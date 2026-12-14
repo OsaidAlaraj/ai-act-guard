@@ -2,17 +2,11 @@
 
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { factById, type Flow } from "../lib/flow";
-
-const ROLES: Readonly<Record<string, string>> = {
-  provider: "Provider",
-  deployer: "Deployer",
-  both: "Provider and deployer",
-};
+import { factById, roleName, type Flow } from "../lib/flow";
 
 /** The card the entry form turns into. It fills as answers land. */
 export function PersonaCard({ flow }: { flow: Flow }) {
-  const role = ROLES[flow.answers.role ?? ""];
+  const role = roleName(flow.answers);
   return (
     <m.aside
       layoutId="card"

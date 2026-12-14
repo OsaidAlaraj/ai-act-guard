@@ -158,3 +158,30 @@ test("next question appears fast and no frame stalls while cards fly", async ({ 
   // Shared CI runners stall frames on their own, so the frame budget is judged locally.
   if (!process.env.CI) expect(measured.worst).toBeLessThan(50);
 });
+
+test("focus follows every screen change", async ({ page }) => {
+  await start(page);
+  await answerAll(page, SCENARIOS[0]!);
+  await expect(page.getByRole("heading", { name: "Check your details" })).toBeFocused();
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+});
+
+test("an entry error keeps what was typed", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Company name").fill("Northstar");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.locator("form [role=alert]")).toBeVisible();
+  await expect(page.getByLabel("Company name")).toHaveValue("Northstar");
+});
+
+test("a narrow screen keeps every step for screen readers, without side scroll", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await start(page);
+  await expect(
+    page.getByRole("navigation", { name: "Decision path" }).getByRole("listitem"),
+  ).toHaveCount(8);
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBeLessThanOrEqual(320);
+});

@@ -1,6 +1,7 @@
 "use client";
 
 import type { Answers } from "@aag/engine";
+import { useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { STEP_NAMES, stepStates, type StepState } from "../lib/flow";
 
@@ -22,6 +23,8 @@ function point(index: number, count: number) {
 
 export function DecisionPath({ answers }: { answers: Answers }) {
   const states = stepStates(answers);
+  // MotionConfig stops movement, not line drawing.
+  const still = useReducedMotion();
   const points = states.map((_, i) => point(i, states.length));
   return (
     <nav className="path" aria-label="Decision path">
@@ -41,8 +44,8 @@ export function DecisionPath({ answers }: { answers: Answers }) {
                 strokeWidth="1"
                 strokeDasharray={skipped ? "4 5" : undefined}
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 0.6 }}
-                transition={{ delay: i * 0.08, duration: 0.3 }}
+                animate={{ opacity: 1 }}
+                transition={still ? { duration: 0 } : { delay: i * 0.08, duration: 0.3 }}
               />
               <m.path
                 d={d}
@@ -51,7 +54,7 @@ export function DecisionPath({ answers }: { answers: Answers }) {
                 strokeWidth="2"
                 initial={false}
                 animate={{ pathLength: lit ? 1 : 0, opacity: lit ? 1 : 0 }}
-                transition={{ duration: 0.75, ease: "easeOut" }}
+                transition={{ duration: still ? 0 : 0.75, ease: "easeOut" }}
               />
             </g>
           );
@@ -85,6 +88,7 @@ export function DecisionPath({ answers }: { answers: Answers }) {
             }}
           >
             {STEP_NAMES[s.step]}
+            {s.result && <span className="result">{s.result}</span>}
             <span className="sr">: {SPOKEN[s.state]}</span>
           </li>
         ))}

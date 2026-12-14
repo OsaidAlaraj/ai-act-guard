@@ -88,3 +88,14 @@ describe("question flow", () => {
     expect(FACTS.length).toBeGreaterThan(0);
   });
 });
+
+describe("step results", () => {
+  it("names the result under a finished step, and nothing under the others", () => {
+    const { flow } = play(SCENARIOS[1]!.facts);
+    const results = Object.fromEntries(stepStates(flow.answers).map((s) => [s.step, s.result]));
+    expect(results).toMatchObject({ start: "Uses AI", role: "Provider", transparency: "2 apply" });
+    expect(results.literacy).toBe("Applies");
+    expect(results["high-risk"]).toBeUndefined();
+    expect(stepStates({}).every((s) => s.result === undefined)).toBe(true);
+  });
+});
