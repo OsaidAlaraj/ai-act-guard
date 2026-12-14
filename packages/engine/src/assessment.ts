@@ -1,5 +1,6 @@
 // The engine chooses the next question (T-002, adr-004). Relevance is derived from the rules:
 // a fact is asked only if, given the answers so far, at least two of its options change a result.
+import { reviewAssessment, type Review, type ReviewContext } from "./escalation";
 import { FACTS, type Answers, type Fact } from "./facts";
 import { LEGAL_CONTENT_VERSION } from "./knowledge/aia-2026-11";
 import { LEGAL_TEST_STEPS, type LegalTestStep } from "./legal-test";
@@ -14,6 +15,7 @@ export interface AssessmentResult {
   readonly legalContentVersion: string;
   readonly steps: readonly StepResult[];
   readonly obligations: readonly ObligationResult[];
+  readonly review: Review;
 }
 
 export type NextStep =
@@ -49,10 +51,10 @@ export class InvalidAnswerError extends Error {
 }
 
 /** Fails closed: an unrecognised value would otherwise read as answered yet match no rule. */
-function assertValidAnswers(answers: Answers): void {
+export function assertValidAnswers(answers: Answers, facts: readonly Fact[] = FACTS): void {
   for (const [factId, value] of Object.entries(answers)) {
     if (value === undefined) continue;
-    const fact = FACTS.find((f) => f.id === factId);
+    const fact = facts.find((f) => f.id === factId);
     if (!fact?.options.some((o) => o.value === value)) throw new InvalidAnswerError(factId, value);
   }
 }
@@ -64,16 +66,18 @@ function isRelevant(answers: Answers, fact: Fact): boolean {
   return results.size >= 2;
 }
 
-export function nextStep(answers: Answers): NextStep {
+export function nextStep(answers: Answers, context: ReviewContext = {}): NextStep {
   assertValidAnswers(answers);
   const fact = FACTS.find((f) => answers[f.id] === undefined && isRelevant(answers, f));
   if (fact) return { kind: "question", fact };
+  const obligations = evaluateRules(answers);
   return {
     kind: "result",
     result: {
       legalContentVersion: LEGAL_CONTENT_VERSION,
       steps: LEGAL_TEST_STEPS.map((step) => ({ step, status: STEP_STATUS[step] })),
-      obligations: evaluateRules(answers),
+      obligations,
+      review: reviewAssessment(answers, obligations, context),
     },
   };
 }
