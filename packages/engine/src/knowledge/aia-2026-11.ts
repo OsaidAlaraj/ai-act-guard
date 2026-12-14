@@ -1,6 +1,7 @@
 // Legal knowledge base, version 2026.11 (T-002 C1). Law texts verbatim from the Official Journal
 // (Publications Office Cellar copies of Reg. 2024/1689 and Reg. 2026/1744); guidance as summaries.
 import type { Provision } from "../ports";
+import { HIRING_PROVISIONS } from "./aia-2026-11-hiring";
 
 export const LEGAL_CONTENT_VERSION = "2026.11";
 
@@ -134,4 +135,5 @@ export const PROVISIONS_2026_11: readonly Provision[] = [
     binding: false,
     sourceUrl: "https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers",
   },
+  ...HIRING_PROVISIONS,
 ];
