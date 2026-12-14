@@ -7,6 +7,8 @@
   --line: #e2e1dc;
   --line-strong: #85827a;
   --accent: #ff4d24;
+  /* For small marks on the page background, where 3:1 is needed. */
+  --accent-strong: #e23c15;
   --shadow: 0 1px 2px rgb(22 21 19 / 4%), 0 18px 48px -20px rgb(22 21 19 / 18%);
   --mono: var(--font-mono), ui-monospace, monospace;
 }
@@ -21,6 +23,10 @@ body {
   font-size: 1rem;
   line-height: 1.6;
   overflow-x: hidden;
+}
+html {
+  /* Keeps a focused control clear of the sticky action bar. */
+  scroll-padding-bottom: 96px;
 }
 .page {
   max-width: 1160px;
@@ -49,6 +55,7 @@ h2 {
   margin: 0;
 }
 h1 {
+  overflow-wrap: anywhere;
   font-size: clamp(1.6rem, 3vw, 2.25rem);
   line-height: 1.2;
 }
@@ -170,6 +177,29 @@ a {
 .sentence input:hover,
 .sentence input:focus {
   border-bottom-color: var(--accent);
+}
+.field {
+  display: inline-grid;
+  justify-items: center;
+  vertical-align: top;
+  max-width: 100%;
+}
+.sentence .field input {
+  line-height: 1.5;
+}
+/* The underline is the focus mark here: a box would cross the label under it. */
+.sentence .field input:focus-visible {
+  outline: none;
+  border-bottom: 4px solid var(--accent-strong);
+}
+.field small {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--muted);
+}
+.sentence input[aria-invalid="true"] {
+  border-bottom: 3px solid var(--accent-strong);
 }
 input::placeholder {
   color: var(--muted);
@@ -314,7 +344,7 @@ input::placeholder {
   height: 560px;
   margin-left: -24px;
   overflow: hidden;
-  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
 }
 .dial .ring {
   position: absolute;
@@ -357,8 +387,8 @@ input::placeholder {
   border-style: dashed;
 }
 .dial li[aria-current="step"] i {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
   box-shadow: 0 0 0 7px rgb(255 77 36 / 18%);
 }
 .dial .number {
@@ -430,17 +460,21 @@ legend {
   gap: 8px;
   margin-bottom: 28px;
 }
+/* State shows in shape as well as colour: hollow, solid, long. */
 .progress i {
-  width: 36px;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--line);
+  width: 32px;
+  height: 6px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
 }
 .progress i[data-state="done"] {
   background: var(--ink);
+  border-color: var(--ink);
 }
 .progress i[data-state="current"] {
-  background: var(--accent);
+  width: 56px;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
 }
 .option {
   display: flex;
@@ -499,6 +533,9 @@ legend {
   justify-content: flex-end;
   gap: 8px 12px;
   margin-top: 16px;
+}
+.actions button {
+  white-space: normal;
 }
 .row {
   display: flex;

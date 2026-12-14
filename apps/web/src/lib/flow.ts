@@ -123,10 +123,15 @@ function stepResult(step: LegalTestStep, answers: Answers): string {
   if (step === "start") {
     return answers.usesAi === "yes" ? "Uses AI" : answers.usesAi === "no" ? "Not AI" : "Not known";
   }
-  if (step === "role") return roleName(answers) ?? "Not known";
+  if (step === "role") {
+    return roleName(answers) ?? (answers.role === "unknown" ? "Not known" : "Not asked");
+  }
   const duties = evaluateRules(answers).filter((o) => o.step === step);
-  if (duties.some((o) => o.verdict === "cannot-tell")) return "Can’t tell yet";
   const applying = duties.filter((o) => o.verdict === "applies").length;
+  if (duties.some((o) => o.verdict === "cannot-tell")) {
+    if (applying === 0) return "Can’t tell yet";
+    return `${applying} ${applying === 1 ? "applies" : "apply"}, more open`;
+  }
   if (applying === 0) return "Does not apply";
   return duties.length === 1 ? "Applies" : `${applying} apply`;
 }

@@ -64,8 +64,8 @@ export function Question({ fact, number, steps, remaining, onAnswer, onBack, ref
           ))}
       </div>
       <p className="label">
-        Question {String(number).padStart(2, "0")} · {STEP_NAMES[fact.step]} · about {remaining}{" "}
-        more
+        Question {String(number).padStart(2, "0")} · {STEP_NAMES[fact.step]} ·{" "}
+        {remaining > 1 ? `about ${remaining - 1} more` : "last question"}
       </p>
       <fieldset>
         <legend>
