@@ -3,7 +3,7 @@
 import * as m from "motion/react-m";
 import { useEffect, useRef } from "react";
 import { answerText } from "../lib/copy";
-import { factById, type Flow } from "../lib/flow";
+import { factById, hintFor, type Flow } from "../lib/flow";
 
 interface Props {
   flow: Flow;
@@ -30,11 +30,17 @@ export function CheckPanel({ flow, onChange, onConfirm }: Props) {
         {flow.order.map((id) => {
           const fact = factById(id)!;
           const chosen = fact.options.find((o) => o.value === flow.answers[id])!;
+          const hint = hintFor(flow, id);
+          const suggested =
+            hint && hint.value !== chosen.value
+              ? fact.options.find((o) => o.value === hint.value)
+              : undefined;
           return (
             <li key={id} className="row">
               <div style={{ flex: 1 }}>
                 <span>{fact.question}</span>
                 <strong>{answerText(id, chosen).title}</strong>
+                {suggested && <span>Your page suggested: {answerText(id, suggested).title}</span>}
               </div>
               <button
                 type="button"

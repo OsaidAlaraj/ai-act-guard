@@ -11,6 +11,7 @@ import {
   type Answers,
   type AssessmentResult,
   type Fact,
+  type Hint,
   type LegalTestStep,
 } from "@aag/engine";
 
@@ -23,6 +24,14 @@ export interface Flow {
   /** Fact ids in the order they were answered. */
   readonly order: readonly string[];
   readonly confirmed: boolean;
+  /** Only when the tool is not public yet: the person's own words about it. */
+  readonly description: string;
+  /** What an AI read from their page. Suggestions only: never an answer. */
+  readonly hints: readonly Hint[];
+  /** True while the page is being read. Not restored after a reload. */
+  readonly reading: boolean;
+  /** Why nothing is suggested, when a page or description was given. */
+  readonly note: string;
 }
 
 export const EMPTY_FLOW: Flow = {
@@ -33,16 +42,22 @@ export const EMPTY_FLOW: Flow = {
   answers: {},
   order: [],
   confirmed: false,
+  description: "",
+  hints: [],
+  reading: false,
+  note: "",
 };
 
 export type View =
   | { readonly kind: "entry" }
+  | { readonly kind: "reading" }
   | { readonly kind: "question"; readonly fact: Fact }
   | { readonly kind: "check"; readonly result: AssessmentResult }
   | { readonly kind: "result"; readonly result: AssessmentResult };
 
 export function view(flow: Flow): View {
   if (!flow.started) return { kind: "entry" };
+  if (flow.reading) return { kind: "reading" };
   const next = nextStep(flow.answers);
   if (next.kind === "question") return { kind: "question", fact: next.fact };
   return { kind: flow.confirmed ? "result" : "check", result: next.result };
@@ -68,6 +83,30 @@ export function editFrom(flow: Flow, factId: string): Flow {
   return { ...flow, order, answers, confirmed: false };
 }
 
+const isHint = (hint: Hint) =>
+  typeof hint?.quote === "string" &&
+  !!factById(hint.factId)?.options.some((o) => o.value === hint.value);
+
+export const hintFor = (flow: Flow, factId: string) => flow.hints.find((h) => h.factId === factId);
+
+const NOTES: Readonly<Record<string, string>> = {
+  unreadable: "We could not read that page, so nothing is suggested.",
+  unavailable: "Reading pages is not set up here, so nothing is suggested.",
+  capped: "The reading limit is reached, so nothing is suggested.",
+  failed: "Reading did not work this time, so nothing is suggested.",
+};
+
+/** Takes the server's reply. Anything unexpected means no suggestions, never an error screen. */
+export function finishReading(flow: Flow, reply: unknown): Flow {
+  const data = (reply ?? {}) as { status?: string; hints?: Hint[] };
+  if (data.status === "ok" && Array.isArray(data.hints)) {
+    const hints = data.hints.filter(isHint);
+    const note = hints.length ? "" : "Nothing on it settled a question, so nothing is suggested.";
+    return { ...flow, reading: false, hints, note };
+  }
+  return { ...flow, reading: false, note: NOTES[data.status ?? ""] ?? NOTES.failed! };
+}
+
 /** Reads a saved flow. Anything unexpected starts over: stored text is not trusted. */
 export function restore(saved: string | null): Flow {
   try {
@@ -78,6 +117,9 @@ export function restore(saved: string | null): Flow {
       company: String(data.company ?? ""),
       tool: String(data.tool ?? ""),
       link: String(data.link ?? ""),
+      description: String(data.description ?? ""),
+      hints: (data.hints ?? []).filter(isHint),
+      note: String(data.note ?? ""),
     };
     for (const id of data.order ?? []) flow = answer(flow, id, String(data.answers?.[id]));
     return { ...flow, confirmed: data.confirmed === true };

@@ -8,6 +8,8 @@ import {
   answer,
   editFrom,
   estimateRemaining,
+  finishReading,
+  hintFor,
   restore,
   stepStates,
   view,
@@ -21,6 +23,7 @@ const features = () => import("./motion-features").then((module) => module.defau
 const loadPath = () => import("./DecisionPath").then((module) => module.DecisionPath);
 const loadCard = () => import("./PersonaCard").then((module) => module.PersonaCard);
 const loadQuestion = () => import("./Question").then((module) => module.Question);
+const loadReading = () => import("./Reading").then((module) => module.Reading);
 const loadCheck = () => import("./CheckPanel").then((module) => module.CheckPanel);
 const loadResult = () => import("./Result").then((module) => module.Result);
 const DecisionPath = dynamic(loadPath);
@@ -28,6 +31,7 @@ const PersonaCard = dynamic(loadCard);
 const Question = dynamic(loadQuestion);
 const Result = dynamic(loadResult);
 const CheckPanel = dynamic(loadCheck);
+const Reading = dynamic(loadReading);
 
 // Kept in this tab only, so a reload does not lose the answers.
 const KEY = "aag-flow";
@@ -62,10 +66,36 @@ export function Assessment() {
   // Fetch the flow screens once the browser is idle, so Start stays instant.
   useEffect(() => {
     const id = window.setTimeout(() => {
-      void Promise.all([loadPath(), loadCard(), loadQuestion(), loadCheck(), loadResult()]);
+      void Promise.all([
+        loadPath(),
+        loadCard(),
+        loadQuestion(),
+        loadReading(),
+        loadCheck(),
+        loadResult(),
+      ]);
     }, 1500);
     return () => window.clearTimeout(id);
   }, []);
+
+  // Read the page once per start. Skipping or starting over aborts the request.
+  const { reading, link, description } = flow;
+  useEffect(() => {
+    if (!reading) return;
+    const abort = new AbortController();
+    void fetch("/api/read-page", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ url: link, description }),
+      signal: abort.signal,
+    })
+      .then((response) => response.json())
+      .catch(() => undefined)
+      .then((reply) => {
+        if (!abort.signal.aborted) setFlow((now) => finishReading(now, reply));
+      });
+    return () => abort.abort();
+  }, [reading, link, description]);
 
   const current = view(flow);
 
@@ -91,7 +121,14 @@ export function Assessment() {
           <Entry
             ready={loaded}
             returned={returned}
-            onStart={(values) => setFlow({ ...EMPTY_FLOW, ...values, started: true })}
+            onStart={(values) =>
+              setFlow({
+                ...EMPTY_FLOW,
+                ...values,
+                started: true,
+                reading: !!(values.link || values.description),
+              })
+            }
           />
         ) : (
           <>
@@ -116,6 +153,8 @@ export function Assessment() {
                     <Question
                       key={current.fact.id}
                       fact={current.fact}
+                      hint={hintFor(flow, current.fact.id)}
+                      note={flow.order.length === 0 ? flow.note : ""}
                       number={flow.order.length + 1}
                       steps={stepStates(flow.answers)}
                       remaining={estimateRemaining(flow.answers)}
@@ -124,6 +163,12 @@ export function Assessment() {
                     />
                   )}
                 </AnimatePresence>
+                {current.kind === "reading" && (
+                  <Reading
+                    host={URL.canParse(flow.link) ? new URL(flow.link).hostname : undefined}
+                    onSkip={() => setFlow({ ...flow, reading: false })}
+                  />
+                )}
                 {current.kind === "check" && (
                   <CheckPanel
                     flow={flow}

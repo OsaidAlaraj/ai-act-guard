@@ -1,0 +1,57 @@
+// One reading of a product page or description: fetch, ask the model, filter. No state beyond
+// the call budget; nothing typed or fetched is stored.
+import {
+  findBannedWording,
+  readFacts,
+  type Hint,
+  type ModelPort,
+  type ModelRequest,
+} from "@aag/engine";
+import type { FetchFailure, FetchedPage } from "./fetch-page";
+
+export type ReadResult =
+  | { readonly status: "ok"; readonly hints: readonly Hint[] }
+  | { readonly status: "unreadable"; readonly reason: FetchFailure }
+  | { readonly status: "unavailable" | "capped" | "failed" };
+
+export interface ReadInput {
+  readonly url?: string | undefined;
+  readonly description?: string | undefined;
+}
+
+export interface ReadDeps {
+  readonly model?: ModelPort | undefined;
+  readonly fetch: (url: string) => Promise<FetchedPage>;
+}
+
+class CallCapError extends Error {}
+
+/** Refuses model calls past the cap, for as long as the server runs. */
+export function createCallBudget(model: ModelPort, cap: number): ModelPort {
+  let used = 0;
+  return {
+    async complete(request: ModelRequest) {
+      if (used >= cap) throw new CallCapError(`Model call cap of ${cap} reached`);
+      used += 1;
+      return model.complete(request);
+    },
+  };
+}
+
+export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadResult> {
+  if (!deps.model) return { status: "unavailable" };
+  let text = input.description ?? "";
+  if (input.url) {
+    const page = await deps.fetch(input.url);
+    if (!page.ok) return { status: "unreadable", reason: page.reason };
+    // What the person wrote comes first, so the length limit never cuts it off.
+    text = [text, page.title, page.text].filter(Boolean).join("\n");
+  }
+  try {
+    const read = await readFacts(deps.model, text);
+    const hints = read.hints.filter((hint) => findBannedWording(hint.quote).length === 0);
+    return { status: "ok", hints };
+  } catch (error) {
+    return { status: error instanceof CallCapError ? "capped" : "failed" };
+  }
+}

@@ -5,6 +5,7 @@ import {
   answer,
   editFrom,
   estimateRemaining,
+  finishReading,
   restore,
   ruleTitle,
   stepStates,
@@ -136,5 +137,35 @@ describe("dial words for finished steps (review findings)", () => {
       ["writesOwnText", "unknown"],
     ]);
     expect(word(flow, "transparency")).toBe("1 applies, more open");
+  });
+});
+
+describe("suggestions from a page", () => {
+  const hint = { factId: "usesAi", value: "yes", quote: "an AI assistant" };
+  const reading: Flow = { ...start, reading: true, link: "https://northstar.example/" };
+
+  it("are never answers", () => {
+    const flow = finishReading(reading, { status: "ok", hints: [hint] });
+    expect(flow.answers).toEqual({});
+    expect(view(flow)).toMatchObject({ kind: "question", fact: { id: "usesAi" } });
+  });
+
+  it("drop anything that is not a real option", () => {
+    const bad = [{ ...hint, value: "maybe" }, { ...hint, factId: "nope" }, null];
+    expect(finishReading(reading, { status: "ok", hints: bad }).hints).toEqual([]);
+  });
+
+  it.each([undefined, {}, { status: "unreadable" }, { status: "ok", hints: "x" }])(
+    "leave the questions open with a note when the reply is %j",
+    (reply) => {
+      const flow = finishReading(reading, reply);
+      expect(flow).toMatchObject({ reading: false, hints: [] });
+      expect(flow.note).not.toBe("");
+    },
+  );
+
+  it("survive a reload, without restarting the reading", () => {
+    const saved = JSON.stringify({ ...reading, hints: [hint] });
+    expect(restore(saved)).toMatchObject({ hints: [hint], reading: false });
   });
 });

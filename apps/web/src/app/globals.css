@@ -222,6 +222,58 @@ input::placeholder {
   background: var(--paper);
   text-align: center;
 }
+.describe {
+  margin: 0 auto 24px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.describe textarea {
+  display: block;
+  font: inherit;
+  color: var(--ink);
+  width: min(100%, 520px);
+  min-height: 7rem;
+  margin: 12px auto 0;
+  padding: 12px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--paper);
+}
+.hint {
+  margin: 0 0 16px;
+  padding: 12px 18px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 18px;
+  overflow-wrap: anywhere;
+}
+.hint .label {
+  margin-bottom: 4px;
+}
+.hint p {
+  margin: 0;
+}
+.suggested {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.progress-line {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--line) 30%, var(--ink) 50%, var(--line) 70%);
+  background-size: 300% 100%;
+  animation: sweep 1.6s linear infinite;
+}
+@keyframes sweep {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
 .entry .primary {
   font-size: 1.1rem;
   padding: 16px 48px;

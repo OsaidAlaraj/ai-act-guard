@@ -8,6 +8,7 @@ export interface EntryValues {
   readonly company: string;
   readonly tool: string;
   readonly link: string;
+  readonly description: string;
 }
 
 const EXAMPLE = [
@@ -72,7 +73,12 @@ export function Entry({ onStart, returned, ready }: Props) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const read = (name: string) => String(form.get(name) ?? "").trim();
-    const values = { company: read("company"), tool: read("tool"), link: read("link") };
+    const values = {
+      company: read("company"),
+      tool: read("tool"),
+      link: read("link"),
+      description: read("description"),
+    };
     const empty = (["company", "tool"] as const).filter((name) => !values[name]);
     setMissing(empty);
     setAttempt(attempt + 1);
@@ -100,6 +106,10 @@ export function Entry({ onStart, returned, ready }: Props) {
           Public product page (optional)
           <input type="url" name="link" autoComplete="off" maxLength={300} />
         </label>
+        <details className="describe">
+          <summary>Not public yet? Describe it instead</summary>
+          <textarea name="description" aria-label="Description of the tool" maxLength={2000} />
+        </details>
         {missing.length > 0 && (
           <p key={attempt} id="entry-error" className="error" role="alert">
             Enter a {missing.map((name) => `${name} name`).join(" and a ")}.
@@ -109,8 +119,8 @@ export function Entry({ onStart, returned, ready }: Props) {
           Start <span aria-hidden="true">→</span>
         </button>
         <p className="fine">
-          Invented details only. Nothing you type leaves your browser in this version, and the
-          product page is not read yet.
+          Invented details only. A page or description you add is sent to this app’s server and read
+          by its AI model. Your answers stay in your browser.
         </p>
       </m.form>
       <m.section className="example" aria-label="Example result" {...rise(0.25)}>
