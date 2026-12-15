@@ -100,3 +100,49 @@ test("an expert writes a test case and the runner can download it", async ({ pag
   expect(cases.some((c: { id: string }) => c.id.startsWith("correction-"))).toBe(false);
   expect(await file.text()).not.toContain("TalentCo");
 });
+
+test("the menu reaches every expert page, and each page tells the expert where things stand", async ({
+  page,
+}) => {
+  await signIn(page);
+  await expect(page).toHaveURL(/\/expert$/);
+  const menu = page.getByRole("navigation", { name: "Expert console" });
+  const pages = [
+    ["Overview", "Overview"],
+    ["Cases", "Cases"],
+    ["Test cases", "Test cases"],
+    ["Team and system", "Team and system"],
+  ] as const;
+  for (const [link, heading] of pages) {
+    await menu.getByRole("link", { name: new RegExp(`^${link}`) }).click();
+    await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
+    await expect(menu.getByRole("link", { name: new RegExp(`^${link}`) })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await accessible(page);
+  }
+
+  // The earlier test answered TalentRank's case, so it is answered and nothing is waiting.
+  await menu.getByRole("link", { name: /^Cases/ }).click();
+  await page
+    .getByRole("navigation", { name: "Show" })
+    .getByRole("link", { name: "Answered" })
+    .click();
+  await expect(page.getByRole("row", { name: /TalentRank · TalentCo/ })).toContainText("Answered");
+  await page
+    .getByRole("navigation", { name: "Show" })
+    .getByRole("link", { name: "Waiting" })
+    .click();
+  await expect(page.getByText("No cases match")).toBeVisible();
+
+  // A case opened from the list keeps "Cases" lit in the menu and leads back to the list.
+  await page.getByRole("navigation", { name: "Show" }).getByRole("link", { name: "All" }).click();
+  await page.getByRole("link", { name: /TalentRank · TalentCo/ }).click();
+  await expect(menu.getByRole("link", { name: /^Cases/ })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "← All cases" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Cases" })).toBeVisible();
+
+  await menu.getByRole("link", { name: "Team and system" }).click();
+  await expect(page.getByRole("row", { name: new RegExp(EMAIL) })).toContainText("Created");
+});

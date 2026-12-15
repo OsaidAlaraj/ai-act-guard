@@ -3,7 +3,7 @@ import { and, count, desc, eq, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
 
-const { cases, referenceAnswers, testCases } = schema;
+const { cases, referenceAnswers, testCases, user } = schema;
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 export type NewCase = Omit<typeof cases.$inferInsert, "createdAt" | "description">;
@@ -31,6 +31,26 @@ export function caseStore(db: Db) {
       const [row] = await db.select().from(cases).where(eq(cases.id, id));
       return row;
     },
+    /** The queue with how many parts an expert has answered, and who answered last. */
+    async listWithState() {
+      const rows = await this.list();
+      const answers = await db
+        .select()
+        .from(referenceAnswers)
+        .orderBy(desc(referenceAnswers.updatedAt));
+      return rows.map((row) => {
+        const mine = answers.filter((a) => a.caseId === row.id);
+        return {
+          ...row,
+          answers: mine.length,
+          lastAnswerBy: mine[0]?.author ?? null,
+          lastAnswerAt: mine[0]?.updatedAt ?? null,
+        };
+      });
+    },
+    /** The newest answers across all cases, for the overview. */
+    recentAnswers: (limit: number) =>
+      db.select().from(referenceAnswers).orderBy(desc(referenceAnswers.updatedAt)).limit(limit),
     async describe(id: string, description: string) {
       await db.update(cases).set({ description }).where(eq(cases.id, id));
     },
@@ -76,5 +96,16 @@ export function testCaseStore(db: Db) {
         });
       return true;
     },
+  };
+}
+
+/** The experts who have signed up. The invite list lives in the environment, not here. */
+export function expertStore(db: Db) {
+  return {
+    list: () =>
+      db
+        .select({ id: user.id, name: user.name, email: user.email, createdAt: user.createdAt })
+        .from(user)
+        .orderBy(user.createdAt),
   };
 }

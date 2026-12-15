@@ -29,7 +29,7 @@ export async function saveAnswers(form: FormData) {
       await store.answer(found.id, part, value.trim().slice(0, 4_000), expert.email);
     }
   }
-  revalidatePath(`/expert/${found.id}`);
+  revalidatePath("/expert", "layout");
 }
 
 export async function writeDescription(form: FormData) {
@@ -73,6 +73,6 @@ export async function saveTestCase(
     throw error;
   }
   if (!(await store.save(entry, expert.email))) return refused("The list of test cases is full.");
-  revalidatePath("/expert/test-cases");
+  revalidatePath("/expert", "layout");
   redirect(`/expert/test-cases/${id}?saved=1`);
 }

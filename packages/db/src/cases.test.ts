@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { caseStore, testCaseStore, MAX_CASES, MAX_TEST_CASES, type NewCase } from "./cases";
+import {
+  caseStore,
+  expertStore,
+  testCaseStore,
+  MAX_CASES,
+  MAX_TEST_CASES,
+  type NewCase,
+} from "./cases";
 import { openLocalDb } from "./local";
+import * as schema from "./schema";
 
 const entry = (id: string, level = "compliance-expert"): NewCase => ({
   id,
@@ -70,4 +78,35 @@ describe("testCaseStore", () => {
     expect(await store.save(data("one-too-many"), "a")).toBe(false);
     expect(await store.save(data("a"), "a")).toBe(true);
   }, 60_000);
+});
+
+describe("the expert console's views", () => {
+  it("says which cases are answered and by whom, newest answers first", async () => {
+    const store = caseStore(await openLocalDb());
+    await store.save(entry("a", "lawyer"));
+    await store.save(entry("b"));
+    await store.save(entry("c"));
+    await store.answer("b", "role", "Deployer", "one@example.test");
+    await store.answer("b", "escalation", "lawyer", "two@example.test");
+    await store.answer("c", "role", "Provider", "one@example.test");
+    const state = Object.fromEntries((await store.listWithState()).map((c) => [c.id, c]));
+    expect(state["a"]).toMatchObject({ answers: 0, lastAnswerBy: null });
+    expect(state["b"]).toMatchObject({ answers: 2 });
+    expect(state["c"]).toMatchObject({ answers: 1, lastAnswerBy: "one@example.test" });
+    const recent = await store.recentAnswers(2);
+    expect(recent).toHaveLength(2);
+    expect(recent[0]!.updatedAt.getTime()).toBeGreaterThanOrEqual(recent[1]!.updatedAt.getTime());
+  });
+
+  it("lists the experts who have signed up, oldest first", async () => {
+    const db = await openLocalDb();
+    await db.insert(schema.user).values([
+      { id: "2", name: "Later", email: "later@example.test", createdAt: new Date("2026-02-01") },
+      { id: "1", name: "First", email: "first@example.test", createdAt: new Date("2026-01-01") },
+    ]);
+    expect((await expertStore(db).list()).map((u) => u.email)).toEqual([
+      "first@example.test",
+      "later@example.test",
+    ]);
+  });
 });
