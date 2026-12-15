@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 /** The dashboard's top line, with the way out. */
 export function Head() {
   async function leave() {
@@ -19,6 +21,10 @@ export function Head() {
         <Logo />
         AI Act Guard · Expert dashboard
       </p>
+      <nav aria-label="Expert pages">
+        <Link href="/expert">Cases</Link>
+        <Link href="/expert/test-cases">Test cases</Link>
+      </nav>
       <button type="button" className="quiet" onClick={() => void leave()}>
         Sign out
       </button>
