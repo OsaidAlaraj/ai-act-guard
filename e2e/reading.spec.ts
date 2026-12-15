@@ -131,6 +131,8 @@ test("a file that is not a document is explained, and the questions still run", 
   await startWithFile(page, Buffer.from("not really a pdf"));
   expect(await (await reply).json()).toEqual({ status: "bad-file", reason: "wrong-type" });
   await expect(page.getByText("We could not read that file.")).toBeVisible();
+  await page.getByRole("button", { name: "Ask me the questions" }).click();
+  await expect(first(page)).toBeVisible();
 });
 
 test("an oversized file is refused before anything is sent", async ({ page }) => {

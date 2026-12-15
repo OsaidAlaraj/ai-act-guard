@@ -26,11 +26,11 @@ export const GROUPS: readonly Group[] = [
     rows: [
       [
         "manipulation",
-        "Uses hidden, manipulative or deceptive tricks that push people into choices that harm them or are likely to",
+        "Uses hidden, manipulative or deceptive tricks that push people into choices that harm them or are likely to harm them",
       ],
       [
         "vulnerability",
-        "Takes advantage of someone’s age, disability, or social or economic situation, in a way that harms them or is likely to",
+        "Takes advantage of someone’s age, disability, or social or economic situation, in a way that harms them or is likely to harm them",
       ],
     ],
     several: "both",

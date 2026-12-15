@@ -452,6 +452,10 @@ dialog.drawer[open] {
 .dialog-box {
   padding: 20px 24px 24px;
 }
+/* The box fills the side panel, so a click under its content is not one on the dimmed page. */
+.drawer .dialog-box {
+  min-height: 100%;
+}
 .dialog-head {
   display: flex;
   justify-content: space-between;

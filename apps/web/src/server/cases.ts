@@ -20,7 +20,8 @@ export function caseFrom(saved: string): NewCase | undefined {
     link,
     answers,
     order,
-    ticked,
+    // Sorted, so ticking the same uses in another order is the same case.
+    ticked: [...ticked].sort(),
     hints,
     disagreed,
     expertRequested,

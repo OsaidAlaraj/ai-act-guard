@@ -61,6 +61,10 @@ export function Screening({ previous, hints, ticked, onAnswer, onBack }: Props) 
                 onChange={() => {
                   setNone(false);
                   setUnsure(toggle(unsure, group.factId));
+                  // "Not sure" replaces the group's ticks: both at once would say two things.
+                  if (!unsure.includes(group.factId)) {
+                    setRows(rows.filter((key) => !key.startsWith(`${group.factId}.`)));
+                  }
                 }}
               />
               Not sure

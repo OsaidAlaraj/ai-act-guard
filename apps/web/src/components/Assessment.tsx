@@ -34,7 +34,7 @@ const Answers = dynamic(loadAnswers);
 const Progress = dynamic(loadProgress);
 const Question = dynamic(loadQuestion);
 const Screening = dynamic(loadScreening);
-const Reading = dynamic(loadReading);
+const Reading = dynamic(loadReading, { loading: () => <p role="status">Reading…</p> });
 const Notice = dynamic(loadNotice);
 const CheckPanel = dynamic(loadCheck);
 const Result = dynamic(loadResult);
@@ -179,7 +179,8 @@ export function Assessment() {
       ...values,
       started: true,
       reading: reread,
-      ...(reread ? { hints: [], disagreed: [], model: "", note: "", acknowledged: false } : {}),
+      // Suggestions from removed material go with it.
+      ...(newText ? { hints: [], disagreed: [], model: "", note: "", acknowledged: false } : {}),
       confirmed: false,
       editing: first ? { screen: first, from: "walk" } : null,
     });

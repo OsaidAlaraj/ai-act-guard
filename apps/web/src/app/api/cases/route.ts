@@ -7,6 +7,8 @@ import { readLimited } from "../../../server/read-page";
 const MAX_BODY = 40_000;
 /** New cases per caller and hour, so one caller cannot fill the queue. */
 const allow = createLimiter(30, 3_600_000);
+/** Every request reads the database, so replays of a held case are bounded too. */
+const allowLookup = createLimiter(300, 3_600_000);
 
 /** Puts an assessment that needs an expert into the queue. */
 export async function POST(request: Request) {
@@ -17,6 +19,7 @@ export async function POST(request: Request) {
   if (body === undefined) return new Response(null, { status: 413 });
   const entry = caseFrom(body);
   if (!entry) return new Response(null, { status: 400 });
+  if (!allowLookup(callerKey(request))) return new Response(null, { status: 429 });
   const store = caseStore(await database());
   // A case already held costs nothing, so a reload does not use up the hour's allowance.
   if (await store.get(entry.id)) return Response.json({ saved: true });
