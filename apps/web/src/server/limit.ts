@@ -1,0 +1,24 @@
+// A sliding-window limit held in memory: enough for one server process.
+export function createLimiter(max: number, windowMs: number, now: () => number = Date.now) {
+  const held = new Map<string, number[]>();
+  return (key: string): boolean => {
+    const since = now() - windowMs;
+    // Old keys are dropped, so a stream of new keys cannot grow the map for ever.
+    if (held.size > 1_000) {
+      for (const [k, times] of held) if (times.at(-1)! <= since) held.delete(k);
+    }
+    const times = (held.get(key) ?? []).filter((t) => t > since);
+    if (times.length >= max) return false;
+    held.set(key, [...times, now()]);
+    return true;
+  };
+}
+
+/**
+ * Who is calling, taken only from a header the host's own proxy overwrites
+ * (AAG_TRUSTED_IP_HEADER). Without one, all callers share a bucket: a header anyone can set would
+ * give each caller as many buckets as they like.
+ */
+export function callerKey(request: Request, header = process.env.AAG_TRUSTED_IP_HEADER): string {
+  return (header && request.headers.get(header)?.split(",")[0]?.trim()) || "everyone";
+}

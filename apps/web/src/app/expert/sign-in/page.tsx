@@ -1,0 +1,74 @@
+"use client";
+
+import { useState } from "react";
+
+/** Invited experts only: a first visit also needs the invite code. */
+export default function SignIn() {
+  const [joining, setJoining] = useState(false);
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(form: FormData) {
+    setBusy(true);
+    setProblem("");
+    const email = String(form.get("email"));
+    const password = String(form.get("password"));
+    const response = await fetch(`/api/auth/${joining ? "sign-up" : "sign-in"}/email`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(joining ? { "x-invite-code": String(form.get("code")) } : {}),
+      },
+      body: JSON.stringify({ email, password, ...(joining ? { name: email } : {}) }),
+    }).catch(() => undefined);
+    if (response?.ok) return window.location.assign("/expert");
+    setBusy(false);
+    setProblem(
+      response?.status === 404
+        ? "The expert area is not set up on this server."
+        : joining
+          ? "Could not create the account. Check the address, code and password."
+          : "Wrong address or password.",
+    );
+  }
+
+  return (
+    <main className="page">
+      <p className="brand">AI Act Guard · Expert dashboard</p>
+      <form className="card sign-in" action={submit}>
+        <h1>{joining ? "Create your account" : "Sign in"}</h1>
+        <label className="field">
+          Email
+          <input name="email" type="email" required autoComplete="username" />
+        </label>
+        <label className="field">
+          Password (at least 12 characters)
+          <input
+            name="password"
+            type="password"
+            required
+            minLength={12}
+            autoComplete={joining ? "new-password" : "current-password"}
+          />
+        </label>
+        {joining && (
+          <label className="field">
+            Invite code
+            <input name="code" type="password" required autoComplete="off" />
+          </label>
+        )}
+        {problem && (
+          <p className="error" role="alert">
+            {problem}
+          </p>
+        )}
+        <button type="submit" className="primary" disabled={busy}>
+          {joining ? "Create account" : "Sign in"}
+        </button>
+        <button type="button" className="quiet" onClick={() => setJoining(!joining)}>
+          {joining ? "I already have an account" : "First time here? Use your invite"}
+        </button>
+      </form>
+    </main>
+  );
+}

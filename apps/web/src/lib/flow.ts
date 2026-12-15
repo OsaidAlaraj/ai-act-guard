@@ -34,6 +34,8 @@ export interface Flow {
   readonly reading: boolean;
   /** Facts the three readings disagreed on: a reason for expert review. */
   readonly disagreed: readonly string[];
+  /** The person asked for an expert (D5.11, D13.4). */
+  readonly expertRequested: boolean;
   /** Why nothing is suggested, when a page or description was given. */
   readonly note: string;
 }
@@ -50,6 +52,7 @@ export const EMPTY_FLOW: Flow = {
   hints: [],
   reading: false,
   disagreed: [],
+  expertRequested: false,
   note: "",
 };
 
@@ -65,6 +68,7 @@ function contextOf(flow: Flow): ReviewContext {
   const differs = (h: Hint) =>
     flow.answers[h.factId] !== undefined && flow.answers[h.factId] !== h.value;
   return {
+    expertRequested: flow.expertRequested,
     disagreements: flow.disagreed,
     unresolvedContradictions: flow.hints.filter(differs).map((h) => h.factId),
   };
@@ -139,12 +143,14 @@ export function restore(saved: string | null): Flow {
     let flow: Flow = {
       ...EMPTY_FLOW,
       started: data.started === true,
-      company: String(data.company ?? ""),
-      tool: String(data.tool ?? ""),
-      link: String(data.link ?? ""),
-      description: String(data.description ?? ""),
+      // The same ceilings as the form, for text that did not come through it.
+      company: String(data.company ?? "").slice(0, 200),
+      tool: String(data.tool ?? "").slice(0, 200),
+      link: String(data.link ?? "").slice(0, 2_000),
+      description: String(data.description ?? "").slice(0, 2_000),
       hints: (data.hints ?? []).filter(isHint),
       disagreed: knownFacts(data.disagreed),
+      expertRequested: data.expertRequested === true,
       // A reload during a reading loses it, and says so.
       note: data.reading === true ? NOTES.failed! : String(data.note ?? ""),
     };
@@ -155,13 +161,17 @@ export function restore(saved: string | null): Flow {
   }
 }
 
-/** Roughly how many questions are left, assuming "no" where it is offered. Never a score. */
+/**
+ * Roughly how many questions are left, assuming "no" where it is offered, except at the start,
+ * where "no" ends the questions at once. Never a score.
+ */
 export function estimateRemaining(answers: Answers): number {
   let assumed = { ...answers };
   let count = 0;
   for (let next = nextFullStep(assumed); next.kind === "question"; next = nextFullStep(assumed)) {
     const { id, options } = next.fact;
-    const value = options.find((o) => o.value === "no")?.value ?? options[0]!.value;
+    const likely = next.fact.step === "start" ? "yes" : "no";
+    const value = options.find((o) => o.value === likely)?.value ?? options[0]!.value;
     assumed = { ...assumed, [id]: value };
     count += 1;
   }

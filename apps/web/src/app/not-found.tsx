@@ -1,0 +1,16 @@
+import Link from "next/link";
+
+export default function NotFound() {
+  return (
+    <main className="page">
+      <p className="brand">AI Act Guard</p>
+      <div className="lost">
+        <h1>This page does not exist</h1>
+        <p className="muted">The address may be wrong, or the case is no longer there.</p>
+        <p>
+          <Link href="/">Check an AI tool</Link>
+        </p>
+      </div>
+    </main>
+  );
+}

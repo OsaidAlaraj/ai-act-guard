@@ -12,10 +12,10 @@
   },
   "dependencies": {
     "@aag/engine": "workspace:*",
-    "drizzle-orm": "0.45.4"
+    "drizzle-orm": "0.45.4",
+    "@electric-sql/pglite": "0.5.16"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "0.5.16",
     "drizzle-kit": "0.31.11"
   }
 }

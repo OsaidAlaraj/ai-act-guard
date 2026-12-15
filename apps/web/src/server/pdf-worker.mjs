@@ -14,5 +14,5 @@ if (document.numPages > maxPages) {
     const content = await (await document.getPage(n)).getTextContent();
     text += content.items.map((i) => (i.str ?? "") + (i.hasEOL ? "\n" : "")).join("") + "\n";
   }
-  parentPort.postMessage({ text });
+  parentPort.postMessage({ text: text.slice(0, enough) });
 }

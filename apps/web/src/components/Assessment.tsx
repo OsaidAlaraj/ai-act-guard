@@ -206,6 +206,7 @@ export function Assessment() {
                     flow={flow}
                     result={current.result}
                     onChange={(id) => setFlow(editFrom(flow, id))}
+                    onAskExpert={() => setFlow({ ...flow, expertRequested: true })}
                   />
                 )}
               </div>

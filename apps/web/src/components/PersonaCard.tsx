@@ -23,7 +23,7 @@ export function PersonaCard({ flow }: { flow: Flow }) {
           <strong>{flow.tool}</strong>
           <span>What you told us ({flow.order.length})</span>
         </summary>
-        <div className="panel" tabIndex={-1}>
+        <div className="panel" tabIndex={0} role="group" aria-label="Your answers">
           <p className="label">{flow.company}</p>
           {role && <strong>{role}</strong>}
           {flow.link && <p className="muted">{flow.link}</p>}

@@ -17,6 +17,12 @@ export default defineConfig({
       AAG_MODEL_ID: "stand-in:test",
       OLLAMA_BASE_URL: "http://127.0.0.1:3102/v1",
       AAG_TEST_PAGE_ORIGIN: "http://127.0.0.1:3102",
+      // Made-up values for the expert area of the app under test; a fresh database each run.
+      BETTER_AUTH_SECRET: "test-only-secret-0123456789-abcdefghijkl",
+      BETTER_AUTH_URL: "http://localhost:3100",
+      AAG_EXPERT_INVITE_CODE: "test-invite-code",
+      AAG_EXPERT_EMAILS: "expert@example.test",
+      AAG_DB_DIR: `.data/e2e-${Date.now()}`,
     },
     timeout: 180_000,
   },

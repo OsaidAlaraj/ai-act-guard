@@ -88,7 +88,8 @@ export function Entry({ onStart, returned, ready }: Props) {
       description: read("description"),
     };
     const chosen = form.get("file");
-    const file = chosen instanceof File && chosen.size > 0 ? chosen : undefined;
+    // An empty file is still a choice: it is sent, and the server says it cannot be read.
+    const file = chosen instanceof File && chosen.name ? chosen : undefined;
     if (file && file.size > MAX_FILE_BYTES) return setTooBig(true);
     setTooBig(false);
     const empty = (["company", "tool"] as const).filter((name) => !values[name]);
@@ -125,12 +126,12 @@ export function Entry({ onStart, returned, ready }: Props) {
             Or attach a document (PDF or Word, up to 2 MB)
             <input type="file" name="file" accept=".pdf,.docx" />
           </label>
-          {tooBig && (
-            <p className="error" role="alert">
-              That file is larger than 2 MB.
-            </p>
-          )}
         </details>
+        {tooBig && (
+          <p className="error" role="alert">
+            That file is larger than 2 MB.
+          </p>
+        )}
         {missing.length > 0 && (
           <p key={attempt} id="entry-error" className="error" role="alert">
             Enter a {missing.map((name) => `${name} name`).join(" and a ")}.
@@ -139,11 +140,16 @@ export function Entry({ onStart, returned, ready }: Props) {
         <button type="submit" className="primary" disabled={!ready}>
           Start <span aria-hidden="true">→</span>
         </button>
-        <p className="fine">
-          Invented details only. A page or description you add is sent to this app’s server and read
-          by an AI model. Your answers stay in your browser until you download the PDF; then they
-          are sent to the server to make it.
-        </p>
+        <p className="fine">Invented details only.</p>
+        <details className="fine">
+          <summary>How your details are used</summary>
+          <p>
+            A page or description you add is sent to this app’s server and read by an AI model. Your
+            answers stay in your browser until you download the PDF; then they are sent to the
+            server to make it. If your result needs an expert’s check, they are stored there for the
+            expert.
+          </p>
+        </details>
       </m.form>
       <m.section className="example" aria-label="Example result" {...rise(0.25)}>
         <p className="label">What you get · Support Assistant · Northstar Support Ltd · deployer</p>

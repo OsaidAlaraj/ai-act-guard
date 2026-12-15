@@ -292,7 +292,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   });
   const contradictions = hints.filter((h) => answers[h.factId] && answers[h.factId] !== h.value);
   const unconfirmed = hints.filter((h) => answers[h.factId] === undefined);
-  const questions = all.flatMap((o) => (o.vendorQuestion ? [o.vendorQuestion] : []));
+  const questions = [...new Set(all.flatMap((o) => (o.vendorQuestion ? [o.vendorQuestion] : [])))];
   const changed = flips(answers, all);
   const role = result.role;
   const dated = duties
@@ -430,7 +430,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
         "The verdicts come from fixed rules, not from an AI model. An AI model is used only to suggest answers from a page or description you add.",
       ),
       text(
-        "Data handling: a page or description you add is sent to this app’s server and read by an AI model, which may be run by another company. Your answers are sent to the server to make the PDF. The server does not keep them.",
+        "Data handling: a page or description you add is sent to this app’s server and read by an AI model, which may be run by another company. Your answers are sent to the server to make the PDF. If your result needs an expert’s check, the server stores them, with your company and tool name, for the expert; otherwise it does not keep them.",
       ),
       text(
         result.review.level === "automatic"

@@ -123,6 +123,17 @@ button.primary:disabled {
   color: var(--muted);
   cursor: default;
 }
+button.secondary {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  padding: 10px 20px;
+  color: var(--ink);
+  margin-right: 8px;
+}
+button.secondary:hover {
+  background: var(--bg);
+}
 button.quiet {
   background: none;
   border: 0;
@@ -615,6 +626,7 @@ legend {
 }
 .facts li span {
   display: block;
+  overflow-wrap: anywhere;
   color: var(--muted);
   font-size: 0.85rem;
 }
@@ -707,17 +719,23 @@ legend {
   margin: 8px 0 0;
   padding-left: 20px;
 }
-.group > summary h2 {
+.group > details > summary h2 {
   display: inline;
 }
 .group details > .duties {
   margin-top: 12px;
 }
-.group > summary {
+.group > details > summary {
   margin: 32px 0 0;
 }
 .group > h2 {
   margin: 32px 0 12px;
+}
+.common {
+  margin: 0 0 16px;
+}
+.common p {
+  margin: 0 0 8px;
 }
 .duties {
   list-style: none;
@@ -818,6 +836,7 @@ legend {
   margin-top: 48px;
   color: var(--muted);
   font-size: 0.85rem;
+  text-align: center;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -894,5 +913,125 @@ legend {
   *::after {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Expert dashboard: dense queue on the left, the case on the right. */
+.expert-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+.expert-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.queue h2 {
+  margin-bottom: 8px;
+}
+.queue ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.queue a {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+}
+.queue a strong {
+  font-weight: 500;
+}
+.queue a {
+  background: var(--paper);
+  margin-bottom: 8px;
+}
+.queue a:hover,
+.queue a[aria-current] {
+  box-shadow: var(--shadow);
+}
+.expert h1 {
+  margin-bottom: 4px;
+}
+.expert .card {
+  margin-top: 16px;
+  border-radius: 24px;
+  padding: 24px 28px;
+}
+.expert .card h2 {
+  margin-bottom: 12px;
+}
+.expert h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 20px 0 4px;
+}
+.expert ol,
+.expert ul {
+  padding-left: 20px;
+}
+.expert .queue ul {
+  padding: 0;
+}
+.expert .field {
+  display: block;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+.expert .field span {
+  display: block;
+  font-weight: 400;
+}
+.expert textarea,
+.sign-in input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  font: inherit;
+  font-weight: 400;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  padding: 10px 14px;
+}
+.expert textarea {
+  min-height: 72px;
+}
+.sign-in {
+  max-width: 420px;
+  margin: 48px auto;
+}
+.sign-in h1 {
+  margin-bottom: 20px;
+}
+.sign-in .field {
+  display: block;
+  margin-bottom: 16px;
+}
+.sign-in button.primary {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.sign-in button.quiet {
+  width: 100%;
+  white-space: normal;
+}
+.lost {
+  max-width: 420px;
+  margin: 96px auto;
+  text-align: center;
+}
+@media (max-width: 800px) {
+  .expert-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
