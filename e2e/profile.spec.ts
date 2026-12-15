@@ -40,4 +40,5 @@ test("the profile card fills in, and is corrected at the checkpoint", async ({ p
   await expect(card.getByRole("button", { name: "Save names" })).toHaveCount(0);
   await sheet(page).getByRole("button", { name: "Continue" }).click();
   await expect(card.getByRole("heading", { name: "Is this you?" })).toBeVisible();
+  await expect(card.getByText("Yes, it uses AI")).toBeVisible();
 });

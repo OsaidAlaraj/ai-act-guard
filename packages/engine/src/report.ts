@@ -430,11 +430,11 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
       text("The next steps are a draft that no lawyer has reviewed."),
       text(
         input.model
-          ? `Model used: ${input.model}, only to suggest answers from your page or description. The verdicts come from fixed rules, not from a model.`
+          ? `Model used: ${input.model}, to suggest answers from your page or description. The verdicts come from fixed rules, not from a model.`
           : "Model used: none. The verdicts come from fixed rules, not from an AI model.",
       ),
       text(
-        "Data handling: a page or description you add is sent to this app’s server and read by an AI model, which may be run by another company. Your answers are sent to the server to make the PDF. If your result needs an expert’s check, the server stores them, with your company and tool name, page address and quoted words, for the expert; otherwise it does not keep them.",
+        "Data handling: a page or description you add is sent to this app’s server and read by an AI model, which may be run by another company. Your answers are sent to the server to make the PDF. If your result needs an expert’s check, the server stores them, with your company and tool name, page address and quoted words, for the expert; otherwise it does not keep them. An expert may ask an AI model to summarise a stored case.",
       ),
       text(
         result.review.level === "automatic"

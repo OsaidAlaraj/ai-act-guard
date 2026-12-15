@@ -12,4 +12,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-008 | Document upload and test runner | Component | Needs review | A | [T-008](tickets/T-008-uploads-and-runner.md): paid models not run |
 | T-009 | Database and expert dashboard | Component | Needs review | A | [T-009](tickets/T-009-expert-dashboard.md): Neon not wired; set the trusted address header at deploy |
 | T-011 | Redesign of the customer screens | Component | Needs review | A | [T-011](tickets/T-011-redesign.md) |
-| T-012 | Finish the customer side | Component | Needs review | A | [T-012](tickets/T-012-customer-side.md): model cost not measured |
+| T-012 | Finish the customer side | Component | Needs review | A | [T-012](tickets/T-012-customer-side.md): model cost not measured; set the trusted address header at deploy; planted text in unknown wording can still cause a suggestion |

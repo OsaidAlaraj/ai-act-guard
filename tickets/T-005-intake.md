@@ -55,8 +55,9 @@ must answer; the quote is shown so they can judge it. Warm reading 20–40 s; fi
 
 ## Outcome
 
-Both open risks below were closed by T-012 on 2026-12-15: a reading limit per visitor, and no
-suggestions from a text that tries to steer the model (a pattern list, so not complete).
+T-012 (2026-12-15) narrows both risks below without fully closing them. The reading limit is per
+visitor only when `AAG_TRUSTED_IP_HEADER` is set (else all share one). The steering filter is a
+pattern list, so unknown wording still gets through.
 
 ## Open risks
 

@@ -4,7 +4,7 @@ import { EXTRACTION_RUNS, compareExtractions } from "./extraction";
 import type { Answers, Fact } from "./facts";
 import { FULL_FACTS } from "./full/facts";
 import type { CancelSignal, ModelPort } from "./ports";
-import { steersTheReader } from "./steering";
+import { readable, steersTheReader } from "./steering";
 
 /** Facts a product page cannot settle, each with the reason. */
 export const NOT_READ_FROM_A_PAGE: Readonly<Record<string, string>> = {
@@ -135,7 +135,7 @@ export async function readFacts(
   const text = pageText.slice(0, PAGE_TEXT_LIMIT);
   if (!text.trim()) return { hints: [], disagreed: [], model: "" };
   // Checked before any call: a planted line costs nothing and suggests nothing.
-  if (steersTheReader(text) || OWN_IDS.test(text))
+  if (steersTheReader(text) || OWN_IDS.test(readable(text)))
     return { hints: [], disagreed: [], model: "", steered: true };
   const runs: Hint[][] = [];
   const conflicts = new Set<string>();

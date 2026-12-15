@@ -29,6 +29,8 @@ async function run() {
     );
   for (let i = 0; i < 60 && !(await up()); i += 1) await new Promise((r) => setTimeout(r, 500));
 
+  if (!(await up())) throw new Error(`The app did not start on port ${PORT}`);
+
   const browser = await chromium.launch({ channel: "chrome" });
   const questions: number[] = [];
   const pdfs: number[] = [];

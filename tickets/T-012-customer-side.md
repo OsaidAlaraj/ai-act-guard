@@ -36,8 +36,9 @@ No questions were put to the user (their instruction); each choice is recorded h
 - The card sits beside the question on screens 1100px and wider. The "Is this you?" checkpoint is
   the answer-check screen itself, so no extra step; narrower screens show the card there, below the
   answers. Company and tool names are edited in place, so fixing a typo loses no answer.
-- D14 also names company size and sector. The legal test asks neither, and D14 says not to ask what
-  cannot change a verdict, so the card does not show them.
+- D14 also names company size and sector. The legal test asks no size, and asks about sector only
+  as "public body" and "wider rules", which the card shows. Nothing else is asked just to fill it.
+- A vendor's "we classify this tool as …" is read as ordinary text.
 - Screenshots: `docs/screenshots/t-012-profile-*.png`.
 
 ## Open risks
