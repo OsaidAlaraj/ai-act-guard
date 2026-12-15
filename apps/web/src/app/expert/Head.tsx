@@ -13,10 +13,14 @@ export function Head() {
 
   return (
     <header className="expert-head">
-      <p className="brand">AI Act Guard · Expert dashboard</p>
+      <p className="brand">
+        <Logo />
+        AI Act Guard · Expert dashboard
+      </p>
       <button type="button" className="quiet" onClick={() => void leave()}>
         Sign out
       </button>
     </header>
   );
 }
+import { Logo } from "../../components/Logo";

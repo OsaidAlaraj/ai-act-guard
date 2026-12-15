@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "../../../components/Logo";
 import { useState } from "react";
 
 /** Invited experts only: a first visit also needs the invite code. */
@@ -34,7 +35,10 @@ export default function SignIn() {
 
   return (
     <main className="page">
-      <p className="brand">AI Act Guard · Expert dashboard</p>
+      <p className="brand">
+        <Logo />
+        AI Act Guard · Expert dashboard
+      </p>
       <form className="card sign-in" action={submit}>
         <h1>{joining ? "Create your account" : "Sign in"}</h1>
         <label className="field">

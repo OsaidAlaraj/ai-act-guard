@@ -1,9 +1,10 @@
-import { FULL_FACTS, FULL_RULES, FULL_SCENARIOS, nextFullStep, runFull } from "@aag/engine";
+import { FULL_FACTS, FULL_RULES, FULL_SCENARIOS, runFull } from "@aag/engine";
 import { describe, expect, it } from "vitest";
 import {
   EMPTY_FLOW,
   answer,
-  editFrom,
+  edit,
+  goBack,
   estimateRemaining,
   finishReading,
   restore,
@@ -48,15 +49,54 @@ describe("question flow", () => {
     expect(view({ ...flow, confirmed: true }).kind).toBe("result");
   });
 
-  it("editing an answer drops it and every later one, and asks it again", () => {
+  it("changing one answer keeps the others and asks only what is new", () => {
     const { flow } = play(H7.facts);
-    const edited = editFrom({ ...flow, confirmed: true }, "role");
-    const before = flow.order.slice(0, flow.order.indexOf("role"));
-    expect(edited.order).toEqual(before);
-    expect(Object.keys(edited.answers)).toEqual(before);
-    expect(edited.confirmed).toBe(false);
-    const current = view(edited);
-    expect(current.kind === "question" && current.fact.id).toBe("role");
+    const edited = edit({ ...flow, confirmed: true }, "role");
+    expect(view(edited)).toMatchObject({ kind: "question", fact: { id: "role" } });
+    expect(edited.answers).toEqual(flow.answers);
+
+    const same = answer(edited, "role", flow.answers.role!);
+    expect(view(same).kind).toBe("check");
+
+    // As a provider too there are new questions; the answers already given are not asked again.
+    let changed = answer(edited, "role", "both");
+    const asked: string[] = [];
+    for (let now = view(changed); now.kind === "question"; now = view(changed)) {
+      asked.push(now.fact.id);
+      changed = answer(changed, now.fact.id, H2.facts[now.fact.id] ?? now.fact.options[0]!.value);
+    }
+    expect(asked.length).toBeGreaterThan(0);
+    for (const id of asked) expect(flow.order).not.toContain(id);
+    expect(view(changed).kind).toBe("check");
+  });
+
+  it("goes back without losing anything, and walks forward through the later answers", () => {
+    const { flow } = play(H7.facts);
+    let back = goBack(goBack(flow));
+    const now = view(back);
+    expect(now).toMatchObject({ kind: "question", fact: { id: flow.order.at(-2) } });
+    expect(back.answers).toEqual(flow.answers);
+    back = answer(back, flow.order.at(-2)!, flow.answers[flow.order.at(-2)!]!);
+    expect(view(back)).toMatchObject({ kind: "question", fact: { id: flow.order.at(-1) } });
+  });
+
+  it("goes back from the first question to a start page that is still filled in", () => {
+    const home = goBack(start);
+    expect(view(home).kind).toBe("entry");
+    expect(home).toMatchObject({ company: "Northstar", tool: "Assistant" });
+  });
+
+  it("goes back over the banned-use screen as one step", () => {
+    const { flow } = play(H7.facts);
+    let at = flow;
+    const seen: string[] = [];
+    while (view(at).kind !== "entry") {
+      at = goBack(at);
+      const now = view(at);
+      if (now.kind === "question") seen.push(now.fact.step);
+    }
+    expect(seen.filter((step) => step === "prohibited")).toHaveLength(1);
+    expect(at.answers).toEqual(flow.answers);
   });
 
   it("rejects a value that is not an option", () => {
@@ -76,12 +116,6 @@ describe("question flow", () => {
     expect(estimateRemaining(play(H7.facts).flow.answers)).toBe(0);
   });
 
-  it("marks the step of the next question as current", () => {
-    const first = nextFullStep({});
-    if (first.kind !== "question") throw new Error("expected a question");
-    expect(stepStates({}).find((s) => s.state === "current")?.step).toBe(first.fact.step);
-  });
-
   it("has a title for every rule, and facts for the card come from the engine", () => {
     for (const rule of FULL_RULES) expect(ruleTitle(rule.id), rule.id).toBeTruthy();
     for (const rule of FULL_RULES) expect(ruleTitle(rule.id), rule.id).not.toBe(rule.id);
@@ -89,31 +123,13 @@ describe("question flow", () => {
   });
 });
 
-describe("step results", () => {
-  it("names the result under a finished step, and nothing under the others", () => {
-    const { flow } = play(H2.facts);
-    const results = Object.fromEntries(stepStates(flow.answers).map((s) => [s.step, s.result]));
-    expect(results).toMatchObject({
-      start: "In scope",
-      prohibited: "Does not apply",
-      role: "Provider",
-      "high-risk": "High-risk",
-    });
-    expect(results.verdict).toBeUndefined();
-    expect(stepStates({}).every((s) => s.result === undefined)).toBe(true);
-  });
-});
-
 describe("step states", () => {
-  it("splits steps into done, current and upcoming", () => {
-    const at = (answers: Flow["answers"]) =>
-      Object.fromEntries(stepStates(answers).map((s) => [s.step, s.state]));
-    expect(at({})).toMatchObject({ start: "current", role: "upcoming", verdict: "upcoming" });
-    expect(at(play(H2.facts).flow.answers)).toMatchObject({
-      start: "done",
-      role: "done",
-      verdict: "current",
-    });
+  it("splits the sections into done, current and upcoming", () => {
+    const at = (current?: "role") =>
+      Object.fromEntries(stepStates(current).map((s) => [s.step, s.state]));
+    expect(at("role")).toMatchObject({ start: "done", role: "current", verdict: "upcoming" });
+    expect(Object.values(at()).every((state) => state === "done")).toBe(true);
+    expect(at("role")).not.toHaveProperty("literacy");
   });
 });
 
@@ -128,24 +144,6 @@ describe("review context", () => {
     expect(fired({})).toEqual([]);
     expect(fired({ hints: contradicted }).length).toBeGreaterThan(0);
     expect(fired({ disagreed: ["usesAi"] })).toContain("disagreement");
-  });
-});
-
-describe("dial words for finished steps (review findings)", () => {
-  const word = (answers: Flow["answers"], step: string) =>
-    stepStates(answers).find((s) => s.step === step)?.result;
-
-  it("says a step was not asked rather than not known", () => {
-    expect(word({ usesAi: "no" }, "role")).toBe("Not asked");
-  });
-
-  it("does not hide a duty that applies behind an open one", () => {
-    const { answers } = play({
-      ...H2.facts,
-      interaction: "public-direct",
-      writesOwnText: "unknown",
-    }).flow;
-    expect(word(answers, "transparency")).toBe("1 applies, more open");
   });
 });
 
@@ -171,8 +169,15 @@ describe("suggestions from a page", () => {
       const flow = finishReading(reading, reply);
       expect(flow).toMatchObject({ reading: false, hints: [] });
       expect(flow.note).not.toBe("");
+      expect(view(flow).kind).toBe("notice");
     },
   );
+
+  it("say plainly when the website forbids automated reading", () => {
+    const flow = finishReading(reading, { status: "unreadable", reason: "not-allowed" });
+    expect(flow.note).toContain("does not allow automated reading");
+    expect(view({ ...flow, acknowledged: true }).kind).toBe("question");
+  });
 
   it("survive a reload, without restarting the reading", () => {
     const saved = JSON.stringify({ ...reading, hints: [hint] });

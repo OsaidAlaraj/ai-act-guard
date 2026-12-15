@@ -6,7 +6,6 @@ import {
   LEGAL_TEST_STEPS,
   PAGE_FACTS,
   PROVISIONS_2026_11,
-  evaluateFullRules,
   nextFullStep,
   type Answers,
   type Fact,
@@ -16,6 +15,7 @@ import {
   type LegalTestStep,
   type ReviewContext,
 } from "@aag/engine";
+import { screenOf } from "./screening";
 
 export interface Flow {
   readonly started: boolean;
@@ -26,6 +26,12 @@ export interface Flow {
   /** Fact ids in the order they were answered. */
   readonly order: readonly string[];
   readonly confirmed: boolean;
+  /** Every answer ever given, so going back or changing one never loses the others. */
+  readonly memory: Answers;
+  /** The answered screen being looked at again: stepping back, or changing from the review. */
+  readonly editing: { readonly screen: string; readonly from: "walk" | "review" } | null;
+  /** The person has seen why nothing was suggested. */
+  readonly acknowledged: boolean;
   /** Only when the tool is not public yet: the person's own words about it. */
   readonly description: string;
   /** What an AI read from their page. Suggestions only: never an answer. */
@@ -48,6 +54,9 @@ export const EMPTY_FLOW: Flow = {
   answers: {},
   order: [],
   confirmed: false,
+  memory: {},
+  editing: null,
+  acknowledged: false,
   description: "",
   hints: [],
   reading: false,
@@ -59,6 +68,7 @@ export const EMPTY_FLOW: Flow = {
 export type View =
   | { readonly kind: "entry" }
   | { readonly kind: "reading" }
+  | { readonly kind: "notice" }
   | { readonly kind: "question"; readonly fact: Fact }
   | { readonly kind: "check"; readonly result: FullAssessmentResult }
   | { readonly kind: "result"; readonly result: FullAssessmentResult };
@@ -77,33 +87,79 @@ function contextOf(flow: Flow): ReviewContext {
 export function view(flow: Flow): View {
   if (!flow.started) return { kind: "entry" };
   if (flow.reading) return { kind: "reading" };
+  if (flow.note && !flow.acknowledged && flow.order.length === 0) return { kind: "notice" };
+  if (flow.editing) {
+    const id = flow.order.find((f) => screenOf(f) === flow.editing!.screen);
+    const fact = id ? factById(id) : undefined;
+    if (fact) return { kind: "question", fact };
+  }
   const next = nextFullStep(flow.answers, contextOf(flow));
   if (next.kind === "question") return { kind: "question", fact: next.fact };
   return { kind: flow.confirmed ? "result" : "check", result: next.result };
 }
 
-export function answer(flow: Flow, factId: string, value: string): Flow {
-  const answers = { ...flow.answers, [factId]: value };
-  nextFullStep(answers); // throws InvalidAnswerError for a value that is not an option
-  return {
-    ...flow,
-    answers,
-    order: [...flow.order.filter((id) => id !== factId), factId],
-    confirmed: false,
-  };
+/** The answers that are in play: what the engine would ask, in order, and already has. */
+function replay(memory: Answers) {
+  const answers: Record<string, string> = {};
+  const order: string[] = [];
+  for (let next = nextFullStep(answers); next.kind === "question"; next = nextFullStep(answers)) {
+    const value = memory[next.fact.id];
+    if (value === undefined) break;
+    answers[next.fact.id] = value;
+    order.push(next.fact.id);
+  }
+  return { answers, order };
 }
 
-/** Drops this answer and every later one, so the engine asks again from there. */
-export function editFrom(flow: Flow, factId: string): Flow {
-  const index = flow.order.indexOf(factId);
-  if (index < 0) return flow;
-  const order = flow.order.slice(0, index);
-  const answers = Object.fromEntries(order.map((id) => [id, flow.answers[id]!]));
-  return { ...flow, order, answers, confirmed: false };
+/** The answered screens, in the order they were asked. */
+export const screens = (order: readonly string[]) => [...new Set(order.map(screenOf))];
+
+/** Takes one screen's answers: one question, or all the banned-use ones at once. */
+export function answerScreen(flow: Flow, values: Answers): Flow {
+  nextFullStep(values); // throws InvalidAnswerError for a value that is not an option
+  const memory = { ...flow.memory, ...values };
+  const played = replay(memory);
+  // Stepping back and going on again walks through the later answers one by one.
+  let editing: Flow["editing"] = null;
+  if (flow.editing?.from === "walk") {
+    const list = screens(played.order);
+    const next = list[list.indexOf(flow.editing.screen) + 1];
+    if (next) editing = { screen: next, from: "walk" };
+  }
+  return { ...flow, ...played, memory, editing, confirmed: false };
+}
+
+export const answer = (flow: Flow, factId: string, value: string) =>
+  answerScreen(flow, { [factId]: value });
+
+/** Opens one answered question from the review. Every other answer stays. */
+export function edit(flow: Flow, factId: string): Flow {
+  if (!flow.order.includes(factId)) return flow;
+  return { ...flow, editing: { screen: screenOf(factId), from: "review" }, confirmed: false };
+}
+
+/** One step back, losing nothing. From the first question it is the start page, still filled in. */
+export function goBack(flow: Flow): Flow {
+  if (flow.editing?.from === "review") return { ...flow, editing: null };
+  if (flow.reading) return { ...flow, started: false, reading: false };
+  if (view(flow).kind === "result") return { ...flow, confirmed: false };
+  const list = screens(flow.order);
+  const at = flow.editing ? list.indexOf(flow.editing.screen) : list.length;
+  const previous = list[at - 1];
+  if (!previous) return { ...flow, started: false, editing: null };
+  return { ...flow, editing: { screen: previous, from: "walk" }, confirmed: false };
 }
 
 const knownFacts = (ids: unknown) =>
   Array.isArray(ids) ? ids.map(String).filter((id) => PAGE_FACTS.some((f) => f.id === id)) : [];
+
+/** Saved answers, kept only where they still name a real option. */
+const knownAnswers = (memory: unknown): Answers =>
+  Object.fromEntries(
+    Object.entries((memory ?? {}) as Answers).filter(([id, value]) =>
+      factById(id)?.options.some((o) => o.value === value),
+    ),
+  );
 
 const isHint = (hint: Hint) =>
   typeof hint?.quote === "string" &&
@@ -114,26 +170,34 @@ const isHint = (hint: Hint) =>
 export const hintFor = (flow: Flow, factId: string) => flow.hints.find((h) => h.factId === factId);
 
 const NOTES: Readonly<Record<string, string>> = {
-  unreadable: "We could not read that page, so nothing is suggested.",
-  "bad-file": "We could not read that file, so nothing is suggested.",
-  unavailable: "Reading pages is not set up here, so nothing is suggested.",
-  capped: "The reading limit is reached, so nothing is suggested.",
-  busy: "Too many pages are being read right now, so nothing is suggested.",
-  failed: "Reading did not work this time, so nothing is suggested.",
+  unreadable: "We could not reach that page.",
+  "not-allowed":
+    "That website does not allow automated reading (its robots.txt says so), so we did not read it.",
+  "bad-file": "We could not read that file.",
+  unavailable: "Reading pages is not set up here.",
+  capped: "The reading limit is reached.",
+  busy: "Too many pages are being read right now.",
+  failed: "Reading did not work this time.",
 };
 
 const noteFor = (status = "") => (Object.hasOwn(NOTES, status) ? NOTES[status]! : NOTES.failed!);
 
 /** Takes the server's reply. Anything unexpected means no suggestions, never an error screen. */
 export function finishReading(flow: Flow, reply: unknown): Flow {
-  const data = (reply ?? {}) as { status?: string; hints?: Hint[]; disagreed?: unknown };
+  const data = (reply ?? {}) as {
+    status?: string;
+    reason?: string;
+    hints?: Hint[];
+    disagreed?: unknown;
+  };
   if (data.status === "ok" && Array.isArray(data.hints)) {
     const hints = data.hints.filter(isHint);
-    const note = hints.length ? "" : "Nothing on it settled a question, so nothing is suggested.";
+    const note = hints.length ? "" : "We read it, but nothing in it settled a question.";
     const disagreed = knownFacts(data.disagreed);
     return { ...flow, reading: false, hints, disagreed, note };
   }
-  return { ...flow, reading: false, note: noteFor(data.status) };
+  const why = data.reason === "not-allowed" ? data.reason : data.status;
+  return { ...flow, reading: false, note: noteFor(why) };
 }
 
 /** Reads a saved flow. Anything unexpected starts over: stored text is not trusted. */
@@ -155,38 +219,44 @@ export function restore(saved: string | null): Flow {
       note: data.reading === true ? NOTES.failed! : String(data.note ?? ""),
     };
     for (const id of data.order ?? []) flow = answer(flow, id, String(data.answers?.[id]));
-    return { ...flow, confirmed: data.confirmed === true };
+    return {
+      ...flow,
+      memory: { ...knownAnswers(data.memory), ...flow.answers },
+      confirmed: data.confirmed === true,
+      acknowledged: data.acknowledged === true,
+    };
   } catch {
     return EMPTY_FLOW;
   }
 }
 
 /**
- * Roughly how many questions are left, assuming "no" where it is offered, except at the start,
+ * Roughly how many screens are left, assuming "no" where it is offered, except at the start,
  * where "no" ends the questions at once. Never a score.
  */
 export function estimateRemaining(answers: Answers): number {
   let assumed = { ...answers };
-  let count = 0;
+  const left = new Set<string>();
   for (let next = nextFullStep(assumed); next.kind === "question"; next = nextFullStep(assumed)) {
     const { id, options } = next.fact;
     const likely = next.fact.step === "start" ? "yes" : "no";
     const value = options.find((o) => o.value === likely)?.value ?? options[0]!.value;
     assumed = { ...assumed, [id]: value };
-    count += 1;
+    left.add(screenOf(id));
   }
-  return count;
+  return left.size;
 }
 
+/** The sections a person sees, in the order of the legal test. */
 export const STEP_NAMES: Readonly<Record<LegalTestStep, string>> = {
-  start: "Start",
-  prohibited: "Prohibited?",
+  start: "Basics",
+  prohibited: "Banned uses",
   role: "Your role",
-  "high-risk": "High-risk?",
-  exemption: "Exemption?",
+  "high-risk": "Risk level",
+  exemption: "Exceptions",
   transparency: "Transparency",
   literacy: "AI literacy",
-  verdict: "Result",
+  verdict: "Last details",
 };
 
 export type StepState = "done" | "current" | "upcoming";
@@ -199,43 +269,16 @@ const ROLE_NAMES: Readonly<Record<string, string>> = {
 
 export const roleName = (answers: Answers): string | undefined => ROLE_NAMES[answers.role ?? ""];
 
-/** What "applies" means at the steps that are not about a duty. */
-const FOUND: Partial<Record<LegalTestStep, string>> = {
-  start: "In scope",
-  prohibited: "Possibly banned",
-  "high-risk": "High-risk",
-  exemption: "May apply",
-};
-
-/** The words under a finished step. */
-function stepResult(step: LegalTestStep, answers: Answers): string {
-  if (step === "role") {
-    return roleName(answers) ?? (answers.role === "unknown" ? "Not known" : "Not asked");
-  }
-  const duties = evaluateFullRules(answers).filter((o) => o.step === step);
-  const applying = duties.filter((o) => o.verdict === "applies").length;
-  if (duties.some((o) => o.verdict === "cannot-tell")) {
-    if (applying === 0) return "Can’t tell yet";
-    return `${applying} ${applying === 1 ? "applies" : "apply"}, more open`;
-  }
-  if (applying === 0) return "Does not apply";
-  if (FOUND[step]) return FOUND[step];
-  if (duties.length === 1) return "Applies";
-  return `${applying} ${applying === 1 ? "applies" : "apply"}`;
+/** Where the person is among the sections that ask something. */
+export function stepStates(current: LegalTestStep | undefined) {
+  // AI literacy asks nothing, so it is not a section to walk through.
+  const steps = LEGAL_TEST_STEPS.filter((step) => FULL_FACTS.some((f) => f.step === step));
+  const at = current ? steps.indexOf(current) : steps.length;
+  return steps.map((step, index) => ({
+    step,
+    state: (index < at ? "done" : index === at ? "current" : "upcoming") as StepState,
+  }));
 }
-
-export function stepStates(
-  answers: Answers,
-): { step: LegalTestStep; state: StepState; result?: string }[] {
-  const next = nextFullStep(answers);
-  const current = next.kind === "question" ? next.fact.step : "verdict";
-  const currentIndex = LEGAL_TEST_STEPS.indexOf(current);
-  return LEGAL_TEST_STEPS.map((step, index) => {
-    if (index < currentIndex) return { step, state: "done", result: stepResult(step, answers) };
-    return { step, state: index === currentIndex ? "current" : "upcoming" };
-  });
-}
-
 /** Plain titles. Typed by rule id, so a new engine rule does not build until it has one. */
 const RULE_TITLES: Readonly<Record<FullRuleId, string>> = {
   "2-scope": "The AI Act reaches this tool",

@@ -1,12 +1,20 @@
 "use client";
 
-import type { FullAssessmentResult, FullObligation, ReviewLevel, StepVerdict } from "@aag/engine";
-import * as m from "motion/react-m";
-import { useEffect, useRef, useState } from "react";
+import {
+  buildReport,
+  type Block,
+  type FullAssessmentResult,
+  type FullObligation,
+  type ReviewLevel,
+  type StepVerdict,
+} from "@aag/engine";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { dutySide, factById, provision, ruleTitle, type Flow } from "../lib/flow";
+import { reportInput } from "../lib/report-input";
 import { own, shared } from "../lib/shared";
-import { Octagram } from "./Octagram";
+import { Radar } from "./Radar";
 import { Report } from "./Report";
+import { Tabs, type Tab } from "./Tabs";
 
 const VERDICTS: Record<StepVerdict, string> = {
   applies: "● Applies",
@@ -14,9 +22,8 @@ const VERDICTS: Record<StepVerdict, string> = {
   "cannot-tell": "◐ Can’t tell yet",
 };
 
-/** Reading order: what you must do, then what is open, then the rest. */
 const GROUPS: readonly (readonly [StepVerdict, string])[] = [
-  ["applies", "Applies to you"],
+  ["applies", "Applies"],
   ["cannot-tell", "Still open"],
   ["does-not-apply", "Does not apply"],
 ];
@@ -30,20 +37,8 @@ const REVIEW: Record<Exclude<ReviewLevel, "automatic">, string> = {
 
 const SIDE = { provider: "Provider duty", deployer: "Deployer duty" } as const;
 
-function summary(obligations: readonly FullObligation[]): string {
-  const count = (v: StepVerdict) => obligations.filter((o) => o.verdict === v).length;
-  if (count("does-not-apply") === obligations.length) {
-    return `None of the ${obligations.length} rules applies on your answers.`;
-  }
-  const applies = count("applies");
-  const open = count("cannot-tell");
-  const parts = [applies === 1 ? "1 rule applies" : `${applies} rules apply`];
-  if (open) parts.push(`${open} still open`);
-  parts.push(
-    `${count("does-not-apply")} ${count("does-not-apply") === 1 ? "does" : "do"} not apply`,
-  );
-  return `${parts.join(", ")}.`;
-}
+/** How many to-dos show before "show all". */
+const FIRST = 4;
 
 interface Props {
   flow: Flow;
@@ -78,138 +73,201 @@ const SENT = {
   failed: "This could not be sent to an expert. Download the report and share it yourself.",
 } as const;
 
-export function Result({ flow, result, onChange, onAskExpert }: Props) {
-  const { tool, order: answered } = flow;
-  const sent = useExpertQueue(flow, result.review.level !== "automatic");
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
-  const ordered = GROUPS.flatMap(([verdict]) =>
-    result.obligations.filter((o) => o.verdict === verdict),
-  );
+type Entry = Extract<Block, { type: "item" }>;
 
+/** The report's next steps, short: what to do and by when. The rest opens on demand. */
+function ToDo({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
+  const [all, setAll] = useState(false);
+  const steps = useMemo(() => {
+    const date = new Date().toISOString().slice(0, 10);
+    const sections = buildReport(reportInput(flow, result, date));
+    const next = sections.find((s) => s.id === "next")!;
+    // "First: have a lawyer check" is said in its own card.
+    return next.blocks.filter((b): b is Entry => b.type === "item" && /^\d+\./.test(b.heading));
+  }, [flow, result]);
+  if (steps.length === 0) return <p className="muted">Nothing to do on these answers.</p>;
   return (
-    <m.section
-      initial={{ y: 24 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <p className="label">Your result</p>
-      <h1 ref={heading} tabIndex={-1}>
-        What applies to {tool}
-      </h1>
-      <p className="lead">{summary(result.obligations)}</p>
-      <p className="muted small">
-        AI-generated indicative assessment, not legal advice. Legal content version{" "}
-        {result.legalContentVersion}.
-      </p>
-      {result.review.level !== "automatic" && (
-        <aside className="review" aria-label="Expert review">
-          <h2>{REVIEW[result.review.level]}</h2>
-          <ul>
-            {result.review.fired.map((rule) => (
-              <li key={rule.ruleId}>{rule.reason}</li>
-            ))}
-          </ul>
-          <p className="small" role="status">
-            {SENT[sent]}
+    <>
+      <ul className="rows">
+        {(all ? steps : steps.slice(0, FIRST)).map((step) => {
+          const when = step.lines.find((l) => l.startsWith("By when:"));
+          return (
+            <li key={step.heading}>
+              <details>
+                <summary>
+                  <span>{step.heading.replace(/^\d+\.\s*/, "")}</span>
+                  {when && <em>{when.replace(/^By when:\s*/, "").split(" (")[0]}</em>}
+                </summary>
+                {step.lines.map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </details>
+            </li>
+          );
+        })}
+      </ul>
+      {steps.length > FIRST && (
+        <button type="button" className="secondary" onClick={() => setAll(!all)}>
+          {all ? "Show fewer" : `Show all ${steps.length}`}
+        </button>
+      )}
+    </>
+  );
+}
+
+function Rules({
+  group,
+  open,
+  answered,
+  onChange,
+}: {
+  group: readonly FullObligation[];
+  open: boolean;
+  answered: readonly string[];
+  onChange: (id: string) => void;
+}) {
+  const common = open ? shared(group) : { tail: [], missing: [] };
+  const ask = (id: string) => (
+    <p key={id} className="missing">
+      {factById(id)?.question ?? id}{" "}
+      {answered.includes(id) && (
+        <button type="button" className="secondary" onClick={() => onChange(id)}>
+          Change answer
+        </button>
+      )}
+    </p>
+  );
+  return (
+    <>
+      {(common.tail.length > 0 || common.missing.length > 0) && (
+        <div className="common">
+          <p>
+            For all {group.length}: {common.tail.join(" ")}
           </p>
-        </aside>
+          {common.missing.map(ask)}
+        </div>
       )}
-      {result.review.level === "automatic" && (
-        <p>
-          <button type="button" className="secondary" onClick={onAskExpert}>
-            Talk to an expert
-          </button>{" "}
-          <span className="muted small">Sends your answers, company and tool name.</span>
-        </p>
-      )}
-      {/* The star shows what needs attention; the rest is listed below. */}
-      {ordered.some((o) => o.verdict !== "does-not-apply") && (
-        <Octagram obligations={ordered.filter((o) => o.verdict !== "does-not-apply")} tool={tool} />
-      )}
-      {GROUPS.map(([verdict, title]) => {
-        const group = ordered.filter((o) => o.verdict === verdict);
-        if (group.length === 0) return null;
-        const common = verdict === "cannot-tell" ? shared(group) : { tail: [], missing: [] };
-        const ask = (id: string) => (
-          <p key={id} className="missing">
-            {factById(id)?.question ?? id}{" "}
-            {answered.includes(id) && (
-              <button type="button" className="quiet" onClick={() => onChange(id)}>
-                Change answer
-              </button>
-            )}
-          </p>
-        );
-        const cards = (
-          <ul className="duties">
-            {group.map((o) => (
-              <li key={o.ruleId} id={`duty-${o.ruleId}`} className="duty">
+      <ul className="rows duties">
+        {group.map((o) => (
+          <li key={o.ruleId} id={`duty-${o.ruleId}`}>
+            <details>
+              <summary>
+                <span>{ruleTitle(o.ruleId)}</span>
                 <p className="verdict" data-verdict={o.verdict}>
                   {VERDICTS[o.verdict]}
                 </p>
-                <h3>{ruleTitle(o.ruleId)}</h3>
-                {o.verdict !== "does-not-apply" && dutySide(o.ruleId) && (
-                  <p className="label">{SIDE[dutySide(o.ruleId)!]}</p>
-                )}
-                <p>{own(o.reason, common.tail)}</p>
-                {o.appliesFrom && (
-                  <p className="muted small">From {day.format(new Date(o.appliesFrom))}</p>
-                )}
-                {o.missingFacts.filter((id) => !common.missing.includes(id)).map(ask)}
-                {o.vendorQuestion && <p>Ask your vendor: “{o.vendorQuestion}”</p>}
-                <details>
-                  <summary>Sources</summary>
-                  <ul>
-                    {o.citations.map((id) => {
-                      const source = provision(id);
-                      return (
-                        <li key={id}>
-                          <a href={source?.sourceUrl} target="_blank" rel="noreferrer">
-                            {source?.title ?? id}
-                          </a>{" "}
-                          <span className="muted">
-                            ({source?.binding ? "binding" : "guidance"})
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </details>
-              </li>
-            ))}
-          </ul>
-        );
-        // The long tail of rules that do not apply stays closed.
-        return (
-          <section key={verdict} className="group" data-verdict={verdict}>
-            {verdict === "does-not-apply" ? (
-              <details>
-                <summary>
-                  <h2>
-                    {title} ({group.length})
-                  </h2>
-                </summary>
-                {cards}
-              </details>
-            ) : (
-              <>
-                <h2>{title}</h2>
-                {(common.tail.length > 0 || common.missing.length > 0) && (
-                  <div className="common">
-                    <p>
-                      For all {group.length}: {common.tail.join(" ")}
-                    </p>
-                    {common.missing.map(ask)}
-                  </div>
-                )}
-                {cards}
-              </>
-            )}
-          </section>
-        );
-      })}
-      <Report flow={flow} result={result} />
-    </m.section>
+              </summary>
+              {o.verdict !== "does-not-apply" && dutySide(o.ruleId) && (
+                <p className="muted">{SIDE[dutySide(o.ruleId)!]}</p>
+              )}
+              <p>{own(o.reason, common.tail)}</p>
+              {o.appliesFrom && <p className="muted">From {day.format(new Date(o.appliesFrom))}</p>}
+              {o.missingFacts.filter((id) => !common.missing.includes(id)).map(ask)}
+              {o.vendorQuestion && <p>Ask your vendor: “{o.vendorQuestion}”</p>}
+              <p className="sources">
+                Sources:{" "}
+                {o.citations.map((id, i) => {
+                  const source = provision(id);
+                  return (
+                    <span key={id}>
+                      {i > 0 && "; "}
+                      <a href={source?.sourceUrl} target="_blank" rel="noreferrer">
+                        {source?.title ?? id}
+                      </a>{" "}
+                      ({source?.binding ? "binding" : "guidance"})
+                    </span>
+                  );
+                })}
+              </p>
+            </details>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export function Result({ flow, result, onChange, onAskExpert }: Props) {
+  const { tool, order: answered } = flow;
+  const level = result.review.level;
+  const sent = useExpertQueue(flow, level !== "automatic");
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+  const of = (verdict: StepVerdict) => result.obligations.filter((o) => o.verdict === verdict);
+
+  const tabs: Tab[] = [
+    { id: "todo", label: "What to do", content: <ToDo flow={flow} result={result} /> },
+    ...GROUPS.map(([verdict, label]) => ({
+      id: verdict,
+      label,
+      count: of(verdict).length,
+      content: of(verdict).length ? (
+        <Rules
+          group={of(verdict)}
+          open={verdict === "cannot-tell"}
+          answered={answered}
+          onChange={onChange}
+        />
+      ) : (
+        <p className="muted">No rules here.</p>
+      ),
+    })),
+    { id: "report", label: "Full report", content: <Report flow={flow} result={result} /> },
+  ];
+  const [active, setActive] = useState("todo");
+
+  return (
+    <section className="result swap">
+      <header>
+        <h1 ref={heading} tabIndex={-1}>
+          What applies to {tool}
+        </h1>
+        <p className="muted">
+          AI-generated indicative assessment, not legal advice. Legal content version{" "}
+          {result.legalContentVersion}.
+        </p>
+      </header>
+      <ul className="tallies" aria-label="Rules by outcome">
+        {GROUPS.map(([verdict, label]) => (
+          <li key={verdict} data-verdict={verdict}>
+            <button type="button" onClick={() => setActive(verdict)}>
+              <strong>{of(verdict).length}</strong>
+              {label}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {level !== "automatic" ? (
+        <aside className="box review" aria-label="Expert review">
+          <h2>{REVIEW[level]}</h2>
+          <details>
+            <summary>Why ({result.review.fired.length})</summary>
+            <ul>
+              {result.review.fired.map((rule) => (
+                <li key={rule.ruleId}>{rule.reason}</li>
+              ))}
+            </ul>
+          </details>
+          <p className="muted" role="status">
+            {SENT[sent]}
+          </p>
+        </aside>
+      ) : (
+        <aside className="box" aria-label="Expert help">
+          <h2>Want a person to look?</h2>
+          <p className="muted">This sends your answers, company and tool name to an expert.</p>
+          <button type="button" className="secondary" onClick={onAskExpert}>
+            Talk to an expert
+          </button>
+        </aside>
+      )}
+      <div className="box">
+        <h2>Where your tool meets the law</h2>
+        <Radar obligations={result.obligations} />
+      </div>
+      <div className="box">
+        <Tabs label="Your result" tabs={tabs} active={active} onSelect={setActive} />
+      </div>
+    </section>
   );
 }

@@ -1,43 +1,42 @@
 "use client";
 
-import { AnimatePresence, LazyMotion, MotionConfig } from "motion/react";
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import {
   EMPTY_FLOW,
   answer,
-  editFrom,
+  answerScreen,
+  edit,
   estimateRemaining,
   finishReading,
+  goBack,
   hintFor,
   restore,
-  stepStates,
+  screens,
   view,
   type Flow,
 } from "../lib/flow";
-import { Entry } from "./Entry";
+import { SCREENING, screenOf } from "../lib/screening";
+import { Entry, type EntryValues } from "./Entry";
+import { Logo } from "./Logo";
 
-const features = () => import("./motion-features").then((module) => module.default);
-
-// Nothing past the entry card is needed for the first paint.
-const loadPath = () => import("./DecisionPath").then((module) => module.DecisionPath);
-const loadCard = () => import("./PersonaCard").then((module) => module.PersonaCard);
+// Nothing past the start page is needed for the first paint.
+const loadAnswers = () => import("./Answers").then((module) => module.Answers);
+const loadProgress = () => import("./Progress").then((module) => module.Progress);
 const loadQuestion = () => import("./Question").then((module) => module.Question);
+const loadScreening = () => import("./Screening").then((module) => module.Screening);
 const loadReading = () => import("./Reading").then((module) => module.Reading);
+const loadNotice = () => import("./Reading").then((module) => module.Notice);
 const loadCheck = () => import("./CheckPanel").then((module) => module.CheckPanel);
 const loadResult = () => import("./Result").then((module) => module.Result);
-const DecisionPath = dynamic(loadPath);
-const PersonaCard = dynamic(loadCard);
+const Answers = dynamic(loadAnswers);
+const Progress = dynamic(loadProgress);
 const Question = dynamic(loadQuestion);
-const Result = dynamic(loadResult);
+const Screening = dynamic(loadScreening);
+const Reading = dynamic(loadReading);
+const Notice = dynamic(loadNotice);
 const CheckPanel = dynamic(loadCheck);
-const Reading = dynamic(loadReading, {
-  loading: () => (
-    <p className="card" role="status">
-      Reading…
-    </p>
-  ),
-});
+const Result = dynamic(loadResult);
 
 // Kept in this tab only, so a reload does not lose the answers.
 const KEY = "aag-flow";
@@ -83,14 +82,17 @@ export function Assessment() {
   // Fetch the flow screens once the browser is idle, so Start stays instant.
   useEffect(() => {
     const id = window.setTimeout(() => {
-      void Promise.all([
-        loadPath(),
-        loadCard(),
-        loadQuestion(),
-        loadReading(),
-        loadCheck(),
-        loadResult(),
-      ]);
+      void Promise.all(
+        [
+          loadAnswers,
+          loadProgress,
+          loadQuestion,
+          loadScreening,
+          loadReading,
+          loadCheck,
+          loadResult,
+        ].map((load) => load()),
+      );
     }, 1500);
     return () => window.clearTimeout(id);
   }, []);
@@ -119,101 +121,165 @@ export function Assessment() {
     return () => abort.abort();
   }, [reading, link, description]);
 
+  // The browser's own Back button steps back inside the flow instead of leaving the page.
+  const started = flow.started;
+  useEffect(() => {
+    if (!started) return;
+    history.pushState({ aag: true }, "");
+    const onPop = () => {
+      history.pushState({ aag: true }, "");
+      setReturned(true);
+      setFlow(goBack);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [started]);
+
   const current = view(flow);
 
-  // Every new screen starts at its top: a button at the bottom must not leave the next heading
-  // above the window.
-  const screen = current.kind === "question" ? current.fact.id : current.kind;
+  // Every new screen starts at its top.
+  const screen = current.kind === "question" ? screenOf(current.fact.id) : current.kind;
   const shown = useRef<string | null>(null);
   useEffect(() => {
     if (!loaded) return;
-    if (shown.current !== null && shown.current !== screen) {
-      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
-    }
+    if (shown.current !== null && shown.current !== screen) window.scrollTo({ top: 0 });
     shown.current = screen;
   }, [screen, loaded]);
-  const last = flow.order.at(-1);
-  const back = last ? () => setFlow(editFrom(flow, last)) : undefined;
 
-  return (
-    <LazyMotion features={features} strict>
-      <MotionConfig reducedMotion="user">
-        {current.kind === "entry" ? (
+  const back = () => {
+    setReturned(true);
+    setFlow(goBack(flow));
+  };
+  const change = (id: string) => setFlow(edit(flow, id));
+
+  function start({ file, ...values }: EntryValues) {
+    const same = values.tool === flow.tool && values.company === flow.company;
+    const newText = !same || values.link !== flow.link || values.description !== flow.description;
+    const reread = !!(values.link || values.description || file) && (newText || !flow.order.length);
+    attached.current = file;
+    // Coming back to the start page keeps the answers for the same tool.
+    const kept = same ? flow : EMPTY_FLOW;
+    const first = screens(kept.order)[0];
+    setFlow({
+      ...kept,
+      ...values,
+      started: true,
+      reading: reread,
+      ...(reread ? { hints: [], disagreed: [], note: "", acknowledged: false } : {}),
+      confirmed: false,
+      editing: first ? { screen: first, from: "walk" } : null,
+    });
+  }
+
+  if (current.kind === "entry") {
+    return (
+      <div className="shell home">
+        <header className="top">
+          <p className="brand">
+            <Logo /> AI Act Guard
+          </p>
+        </header>
+        <main>
           <Entry
+            key={loaded ? "ready" : "loading"}
             ready={loaded}
             returned={returned}
-            onStart={({ file, ...values }) => {
+            initial={{ ...flow, file: attached.current }}
+            onStart={start}
+          />
+        </main>
+      </div>
+    );
+  }
+
+  const list = screens(flow.order);
+  const at = current.kind === "question" ? list.indexOf(screen) : -1;
+  const answered = at >= 0 ? at : list.length;
+  // Screens still to come, plus those already behind.
+  const total = list.length + estimateRemaining(flow.answers);
+  return (
+    <div className="shell">
+      <header className="top">
+        <p className="brand">
+          <Logo /> <span>AI Act Guard</span>
+        </p>
+        <div className="tools">
+          <Answers flow={flow} onChange={change} />
+          <button
+            type="button"
+            className="quiet"
+            onClick={() => {
+              setReturned(true);
+              attached.current = undefined;
+              setFlow(EMPTY_FLOW);
+            }}
+          >
+            Start over
+          </button>
+        </div>
+      </header>
+      <main className={current.kind === "result" ? "wide" : "flow"}>
+        {current.kind !== "result" && (
+          <Progress
+            current={current.kind === "question" ? current.fact.step : undefined}
+            answered={answered}
+            total={current.kind === "check" ? list.length : Math.max(total, answered + 1)}
+          />
+        )}
+        {current.kind === "question" &&
+          (screen === SCREENING ? (
+            <Screening
+              key={SCREENING}
+              previous={flow.memory}
+              hints={flow.hints}
+              onAnswer={(values) => setFlow(answerScreen(flow, values))}
+              onBack={back}
+            />
+          ) : (
+            <Question
+              key={current.fact.id}
+              fact={current.fact}
+              previous={flow.memory[current.fact.id]}
+              hint={hintFor(flow, current.fact.id)}
+              onAnswer={(value) => setFlow(answer(flow, current.fact.id, value))}
+              onBack={back}
+            />
+          ))}
+        {current.kind === "reading" && (
+          <Reading
+            host={URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined}
+            onSkip={() => setFlow({ ...flow, reading: false, acknowledged: true })}
+          />
+        )}
+        {current.kind === "notice" && (
+          <Notice
+            note={flow.note}
+            onContinue={() => setFlow({ ...flow, acknowledged: true })}
+            onAdd={({ file, description }) => {
               attached.current = file;
-              setFlow({
-                ...EMPTY_FLOW,
-                ...values,
-                started: true,
-                reading: !!(values.link || values.description || file),
-              });
+              setFlow({ ...flow, link: "", description, note: "", reading: true });
             }}
           />
-        ) : (
-          <>
-            <div className="top">
-              <PersonaCard key={screen} flow={flow} />
-              <button
-                type="button"
-                className="quiet"
-                onClick={() => {
-                  setReturned(true);
-                  setFlow(EMPTY_FLOW);
-                }}
-              >
-                Start over
-              </button>
-            </div>
-            <div className="flow">
-              <DecisionPath answers={flow.answers} />
-              <div className={current.kind === "question" ? "stage deck" : "stage"}>
-                <AnimatePresence mode="popLayout">
-                  {current.kind === "question" && (
-                    <Question
-                      key={current.fact.id}
-                      fact={current.fact}
-                      hint={hintFor(flow, current.fact.id)}
-                      note={flow.order.length === 0 ? flow.note : ""}
-                      number={flow.order.length + 1}
-                      steps={stepStates(flow.answers)}
-                      remaining={estimateRemaining(flow.answers)}
-                      onAnswer={(value) => setFlow(answer(flow, current.fact.id, value))}
-                      onBack={back}
-                    />
-                  )}
-                </AnimatePresence>
-                {current.kind === "reading" && (
-                  <Reading
-                    host={
-                      URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined
-                    }
-                    onSkip={() => setFlow({ ...flow, reading: false })}
-                  />
-                )}
-                {current.kind === "check" && (
-                  <CheckPanel
-                    flow={flow}
-                    onChange={(id) => setFlow(editFrom(flow, id))}
-                    onConfirm={() => setFlow({ ...flow, confirmed: true })}
-                  />
-                )}
-                {current.kind === "result" && (
-                  <Result
-                    flow={flow}
-                    result={current.result}
-                    onChange={(id) => setFlow(editFrom(flow, id))}
-                    onAskExpert={() => setFlow({ ...flow, expertRequested: true })}
-                  />
-                )}
-              </div>
-            </div>
-          </>
         )}
-      </MotionConfig>
-    </LazyMotion>
+        {current.kind === "check" && (
+          <CheckPanel
+            flow={flow}
+            onChange={change}
+            onConfirm={() => setFlow({ ...flow, confirmed: true })}
+          />
+        )}
+        {current.kind === "result" && (
+          <Result
+            flow={flow}
+            result={current.result}
+            onChange={change}
+            onAskExpert={() => setFlow({ ...flow, expertRequested: true })}
+          />
+        )}
+      </main>
+      {current.kind === "result" && (
+        <footer className="foot">AI-generated indicative assessment. Not legal advice.</footer>
+      )}
+    </div>
   );
 }
