@@ -61,3 +61,5 @@ Not measured: model cost per assessment (needs a paid model) and Lighthouse on t
 which has no address of its own to open.
 
 ## Outcome
+
+All five criteria built. Not done: model cost per assessment (needs a paid model).
