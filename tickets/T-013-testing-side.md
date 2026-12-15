@@ -4,7 +4,7 @@
 
 | Started    | Completed |
 | ---------- | --------- |
-| 2026-12-15 |           |
+| 2026-12-15 | 2026-12-15 |
 
 ## Goal
 
@@ -50,4 +50,37 @@ configured model and compares the outcome. No direct customer effect.
 
 ## Evidence
 
+```
+$ pnpm cases   (AAG_CASE_MODELS="mistral:mistral-small-2603,azure:gpt-5-mini,ollama:qwen2.5:7b")
+mistral:mistral-small-2603  <each of 7 cases>: FAILED AI_APICallError: You need a subscription to access this API.
+mistral:mistral-small-2603: 21 of at most 100 calls
+azure:gpt-5-mini: 21 of at most 100 calls
+ollama:qwen2.5:7b: 21 of at most 100 calls
+```
+
+Outside the runner: Azure 3 calls (route check), Mistral 3 calls (all HTTP 402,
+`billing_no_api_budget_configured`). Totals: Azure 24, Mistral 24, Ollama 21. Results:
+`docs/model-comparison.md`.
+
+Red first: only the runner fix below (`expected [ 'contradiction' ] to deeply equal []`). The other
+tests were written with their code, not before it.
+
+## Reviews
+
+- security-reviewer: APPROVE. One comment overstated what the export strips; reworded.
+- correctness-reviewer: the runner counted suggestions about questions never asked as
+  contradictions (fixed, with a test); C3 named the wrong test file (fixed).
+
+## Not done
+
+- Mistral is not tested: the account has no API plan switched on.
+- Reference answers are drafts, not an expert's.
+- PDF or Word documents are not read by the runner; a case holds document text.
+- A corrected assessment that came only from an uploaded document is not exported (the text is not
+  kept).
+
 ## Outcome
+
+Before: two hard-coded cases, local models only. After: seven case files with draft reference
+answers, expert-written cases, a capped runner over Ollama, Azure and Mistral, and a first
+comparison.

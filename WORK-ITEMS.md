@@ -13,3 +13,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-008 | Document upload and test runner | Component | Needs review | A | [T-008](tickets/T-008-uploads-and-runner.md): paid models not run |
 | T-009 | Database and expert dashboard | Component | Needs review | A | [T-009](tickets/T-009-expert-dashboard.md): Neon not wired; set the trusted address header at deploy |
 | T-011 | Redesign of the customer screens | Component | Needs review | A | [T-011](tickets/T-011-redesign.md) |
+| T-013 | Testing side: Azure, case runner, expert test cases | Component | Needs review | A | [T-013](tickets/T-013-testing-side.md): Mistral needs an API plan; reference answers need an expert |
