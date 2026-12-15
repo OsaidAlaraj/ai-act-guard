@@ -1,7 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { NoObjectGeneratedError } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import {
+  CallCapError,
+  ModelResponseInvalidError,
   PROVIDERS,
+  createCappedModel,
+  createModelGateway,
   configFromEnv,
   createModelGatewayFor,
   resolveLanguageModel,
@@ -10,7 +15,7 @@ import {
 
 describe("configFromEnv", () => {
   it("accepts each supported provider with a pinned model id", () => {
-    for (const provider of PROVIDERS) {
+    for (const provider of PROVIDERS.filter((p) => p !== "azure")) {
       expect(configFromEnv({ AAG_MODEL_PROVIDER: provider, AAG_MODEL_ID: "m:1" })).toEqual({
         provider,
         modelId: "m:1",
@@ -20,7 +25,7 @@ describe("configFromEnv", () => {
 
   it("rejects an unknown provider instead of silently picking one", () => {
     expect(() => configFromEnv({ AAG_MODEL_PROVIDER: "gemini", AAG_MODEL_ID: "m-1" })).toThrow(
-      'AAG_MODEL_PROVIDER must be one of anthropic, openai, mistral, ollama; got "gemini"',
+      'AAG_MODEL_PROVIDER must be one of anthropic, openai, mistral, azure, ollama; got "gemini"',
     );
   });
 
@@ -36,7 +41,8 @@ describe("configFromEnv", () => {
 describe("resolveLanguageModel", () => {
   it("maps each provider to that provider's model with the pinned id", () => {
     for (const provider of PROVIDERS) {
-      const model = resolveLanguageModel({ provider, modelId: "pinned:1" });
+      const baseUrl = "https://invented.openai.azure.com/openai/v1";
+      const model = resolveLanguageModel({ provider, modelId: "pinned:1", baseUrl });
       if (typeof model === "string") throw new Error("expected a model object");
       expect(model.modelId).toBe("pinned:1");
       expect(model.provider.startsWith(provider)).toBe(true);
@@ -138,5 +144,171 @@ describe("ollama model ids", () => {
     for (const id of ["qwen2.5", "qwen2.5:", "qwen2.5:latest", ":7b"]) {
       expect(() => configFromEnv({ ...env, AAG_MODEL_ID: id })).toThrow(/tag/);
     }
+  });
+});
+
+describe("azure", () => {
+  const env = {
+    AAG_MODEL_PROVIDER: "azure",
+    AZURE_OPENAI_ENDPOINT: "https://invented.openai.azure.com/",
+    AZURE_OPENAI_API_KEY: "test-key",
+    AZURE_OPENAI_DEPLOYMENT: "gpt-5-mini",
+  };
+
+  it("takes the deployment as the model and uses the resource's OpenAI route", () => {
+    expect(configFromEnv(env)).toEqual({
+      provider: "azure",
+      modelId: "gpt-5-mini",
+      apiKey: "test-key",
+      baseUrl: "https://invented.openai.azure.com/openai/v1",
+    });
+    expect(configFromEnv({ ...env, AAG_MODEL_ID: "other" }).modelId).toBe("other");
+  });
+
+  it("needs a key and an https endpoint", () => {
+    expect(() => configFromEnv({ ...env, AZURE_OPENAI_API_KEY: "" })).toThrow(/API_KEY/);
+    for (const endpoint of ["", "not a url", "http://invented.openai.azure.com"]) {
+      expect(() => configFromEnv({ ...env, AZURE_OPENAI_ENDPOINT: endpoint })).toThrow(/https/);
+    }
+  });
+
+  it("calls the resource's chat route with the deployment and the key", async () => {
+    const sent: { url: string; key: string | null; model: unknown }[] = [];
+    vi.stubGlobal("fetch", async (url: URL | string, init: RequestInit) => {
+      sent.push({
+        url: String(url),
+        key: new Headers(init.headers).get("api-key"),
+        model: (JSON.parse(String(init.body)) as { model: unknown }).model,
+      });
+      return Response.json({
+        choices: [{ index: 0, message: { role: "assistant", content: "{}" } }],
+      });
+    });
+    try {
+      await createModelGateway(configFromEnv(env)).complete({
+        system: "s",
+        prompt: "p",
+        jsonSchema: { type: "object" },
+        purpose: "test",
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(sent).toEqual([
+      {
+        url: "https://invented.openai.azure.com/openai/v1/chat/completions",
+        key: "test-key",
+        model: "gpt-5-mini",
+      },
+    ]);
+  });
+
+  it.each([
+    ["gpt-5-mini", undefined],
+    ["gpt-4o-mini", 0],
+  ])("sends %s the temperature it accepts", async (modelId, temperature) => {
+    const model = new MockLanguageModelV4({
+      doGenerate: {
+        content: [{ type: "text", text: "{}" }],
+        finishReason: { unified: "stop", raw: "stop" },
+        usage: {
+          inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 1, text: 1, reasoning: 0 },
+        },
+        warnings: [],
+      },
+    });
+    await createModelGatewayFor(model, { provider: "azure", modelId }).complete({
+      system: "s",
+      prompt: "p",
+      jsonSchema: { type: "object" },
+      purpose: "test",
+    });
+    expect(model.doGenerateCalls[0]?.temperature).toBe(temperature);
+  });
+});
+
+describe("createCappedModel", () => {
+  const request = { system: "s", prompt: "p", jsonSchema: {}, purpose: "t" };
+  const reply = { json: {}, model: "m", usage: { inputTokens: 1, outputTokens: 1 } };
+
+  /** Fails the first `failures` calls with `error`. */
+  function flaky(failures: number, error: Error = new Error("429")) {
+    let calls = 0;
+    return {
+      calls: () => calls,
+      model: {
+        async complete() {
+          calls += 1;
+          if (calls <= failures) throw error;
+          return reply;
+        },
+      },
+    };
+  }
+
+  it("allows exactly the capped number of calls", async () => {
+    const under = flaky(0);
+    const capped = createCappedModel(under.model, { cap: 2, retries: 0, pauseMs: 0 });
+    await capped.complete(request);
+    await expect(capped.complete(request)).resolves.toBe(reply);
+    await expect(capped.complete(request)).rejects.toThrow(CallCapError);
+    expect([under.calls(), capped.used()]).toEqual([2, 2]);
+  });
+
+  it("counts resends against the cap and waits longer each time", async () => {
+    const waits: number[] = [];
+    const sleep = async (ms: number) => void waits.push(ms);
+    const options = { cap: 3, retries: 2, pauseMs: 100, sleep };
+    const recovering = flaky(2);
+    await createCappedModel(recovering.model, options).complete(request);
+    expect(waits).toEqual([100, 5_100, 10_100]);
+
+    const failing = flaky(9);
+    await expect(
+      createCappedModel(failing.model, { ...options, cap: 2 }).complete(request),
+    ).rejects.toThrow(CallCapError);
+    expect(failing.calls()).toBe(2);
+
+    const down = flaky(9);
+    await expect(createCappedModel(down.model, options).complete(request)).rejects.toThrow("429");
+    expect(down.calls()).toBe(3);
+  });
+
+  it("makes no call at all under a cap that is not a whole number", async () => {
+    for (const cap of [Number.POSITIVE_INFINITY, Number.NaN, 1.5]) {
+      const under = flaky(0);
+      const capped = createCappedModel(under.model, { cap, retries: 0, pauseMs: 0 });
+      await expect(capped.complete(request)).rejects.toThrow(CallCapError);
+      expect(under.calls()).toBe(0);
+    }
+  });
+
+  it("does not resend once the caller has given up", async () => {
+    const down = flaky(9);
+    const capped = createCappedModel(down.model, { cap: 9, retries: 2, pauseMs: 0 });
+    await expect(capped.complete({ ...request, signal: AbortSignal.abort() })).rejects.toThrow();
+    expect(down.calls()).toBe(1);
+  });
+
+  it("does not pay again for a reply the SDK cannot parse", async () => {
+    const unparsed = flaky(
+      9,
+      new NoObjectGeneratedError({
+        response: { id: "r", modelId: "m", timestamp: new Date(0) },
+        usage: {} as never,
+        finishReason: "stop",
+      }),
+    );
+    const capped = createCappedModel(unparsed.model, { cap: 9, retries: 2, pauseMs: 0 });
+    await expect(capped.complete(request)).rejects.toThrow(NoObjectGeneratedError);
+    expect(unparsed.calls()).toBe(1);
+  });
+
+  it("does not pay again for a reply that breaks the schema", async () => {
+    const broken = flaky(9, new ModelResponseInvalidError("t", "bad"));
+    const capped = createCappedModel(broken.model, { cap: 9, retries: 2, pauseMs: 0 });
+    await expect(capped.complete(request)).rejects.toThrow(ModelResponseInvalidError);
+    expect(broken.calls()).toBe(1);
   });
 });

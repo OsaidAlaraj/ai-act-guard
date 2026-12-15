@@ -1,4 +1,5 @@
 // Drizzle schema. Every change ships with a migration (`drizzle-kit generate`).
+import type { TestCase } from "@aag/engine";
 import { boolean, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 const at = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
@@ -33,6 +34,15 @@ export const referenceAnswers = pgTable(
   },
   (table) => [primaryKey({ columns: [table.caseId, table.part] })],
 );
+
+/** A test case an expert wrote (D9 a). `data` is the engine's TestCase, checked before saving. */
+export const testCases = pgTable("test_cases", {
+  id: text("id").primaryKey(),
+  data: jsonb("data").$type<TestCase>().notNull(),
+  author: text("author").notNull(),
+  createdAt: at("created_at"),
+  updatedAt: at("updated_at"),
+});
 
 // Better Auth's own tables, in the shape it expects.
 export const user = pgTable("user", {

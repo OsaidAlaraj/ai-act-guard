@@ -1,0 +1,62 @@
+{
+  "id": "emotion-video-interviews",
+  "title": "Video interviews scored from emotions",
+  "description": "Castlegate Retail uses a video interview tool. It analyses applicants' facial expressions and tone of voice to infer how confident and enthusiastic they feel, and scores them for our hiring team.",
+  "facts": {
+    "usesAi": "yes",
+    "euLink": "yes",
+    "p5Manipulation": "no",
+    "p5Scoring": "no",
+    "p5Biometric": "no",
+    "p5Emotion": "yes",
+    "p5Sexual": "no",
+    "role": "deployer",
+    "hiringUse": "recruitment",
+    "otherAnnexIII": "no",
+    "changedTool": "no",
+    "taskType": "material",
+    "emotionOrBiometric": "yes",
+    "deepfake": "no",
+    "publicInterestText": "no",
+    "publicSector": "no",
+    "onMarketHighRisk": "no",
+    "sectorOrCountries": "no"
+  },
+  "reference": {
+    "author": "Draft by the assistant from the engine's scripted scenarios. Not reviewed by an expert.",
+    "role": "deployer",
+    "review": "lawyer",
+    "citations": [
+      "AIA-AnnexIII",
+      "AIA-AnnexIII-4",
+      "AIA-Art111-2",
+      "AIA-Art113",
+      "AIA-Art2",
+      "AIA-Art26",
+      "AIA-Art3-1",
+      "AIA-Art3-39",
+      "AIA-Art3-40",
+      "AIA-Art4",
+      "AIA-Art5-1-f",
+      "AIA-Art50-3",
+      "AIA-Art50-5",
+      "AIA-Art6-1",
+      "AIA-Art6-2",
+      "AIA-Art86",
+      "AIA-Art99",
+      "EC-AILQA-2026",
+      "EC-GAISD-2025",
+      "EC-GHRD-2026",
+      "EC-GPP-2025"
+    ],
+    "findings": {
+      "2-scope": "applies",
+      "5-1-f": "applies",
+      "6-2": "applies",
+      "50-3": "applies",
+      "Art4": "applies",
+      "Art26": "applies",
+      "Art86": "applies"
+    }
+  }
+}

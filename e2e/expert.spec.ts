@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { findBannedWording, FULL_SCENARIOS } from "../packages/engine/src/index";
+import { findBannedWording, FULL_SCENARIOS, parseTestCase } from "../packages/engine/src/index";
 import { answerAll, begin } from "./answering";
 
 // Invented values that match playwright.config's webServer environment.
@@ -60,11 +60,11 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   await page.getByRole("link", { name: /TalentRank · TalentCo/ }).click();
   await expect(page.getByRole("heading", { name: "Reasoning, step by step" })).toBeVisible();
   await accessible(page);
-  await page.getByLabel("Expected role").fill("Provider");
+  await page.getByLabel("Expected role").selectOption("provider");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText(`Saved by ${EMAIL}`, { exact: false })).toBeVisible();
   await page.reload();
-  await expect(page.getByLabel("Expected role")).toHaveValue("Provider");
+  await expect(page.getByLabel("Expected role")).toHaveValue("provider");
 
   // The model here is a stand-in that cannot describe; the case still works without it.
   await page.context().clearCookies();
@@ -72,4 +72,31 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   await expect(page).toHaveURL(/\/expert\/sign-in$/);
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
+});
+
+test("an expert writes a test case and the runner can download it", async ({ page, request }) => {
+  expect((await request.get("/expert/export")).status()).toBe(404);
+  await signIn(page);
+  await expect(page).toHaveURL(/\/expert$/);
+  await page.getByRole("link", { name: "Test cases", exact: true }).click();
+  await accessible(page);
+  await page.getByRole("link", { name: "Write a test case" }).click();
+  await page.getByLabel("Title").fill("Invented chatbot");
+  await page.getByRole("button", { name: "Save test case" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "a description" })).toBeVisible();
+  await expect(page.getByLabel("Title")).toHaveValue("Invented chatbot");
+
+  await page.getByLabel("Invented description").fill("An invented shop chatbot.");
+  await page.getByLabel("Expected role").selectOption("deployer");
+  await accessible(page);
+  await page.getByRole("button", { name: "Save test case" }).click();
+  await expect(page.getByRole("status")).toHaveText("Saved.");
+  await expect(page.getByLabel("Expected role")).toHaveValue("deployer");
+
+  const file = await page.request.get("/expert/export");
+  const cases = (await file.json()).map(parseTestCase);
+  expect(cases.map((c: { title: string }) => c.title)).toContain("Invented chatbot");
+  // The correction above has no page or description to read, so it is left out.
+  expect(cases.some((c: { id: string }) => c.id.startsWith("correction-"))).toBe(false);
+  expect(await file.text()).not.toContain("TalentCo");
 });

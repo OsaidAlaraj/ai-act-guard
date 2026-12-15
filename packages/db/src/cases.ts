@@ -3,7 +3,7 @@ import { and, count, desc, eq, sql } from "drizzle-orm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "./schema";
 
-const { cases, referenceAnswers } = schema;
+const { cases, referenceAnswers, testCases } = schema;
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 export type NewCase = Omit<typeof cases.$inferInsert, "createdAt" | "description">;
@@ -47,6 +47,34 @@ export function caseStore(db: Db) {
           target: [referenceAnswers.caseId, referenceAnswers.part],
           set: { answer, author, updatedAt: new Date() },
         });
+    },
+  };
+}
+
+/** Experts are few and invited; the ceiling only stops a runaway. */
+export const MAX_TEST_CASES = 200;
+
+export function testCaseStore(db: Db) {
+  return {
+    list: () => db.select().from(testCases).orderBy(desc(testCases.updatedAt)),
+    async get(id: string) {
+      const [row] = await db.select().from(testCases).where(eq(testCases.id, id));
+      return row;
+    },
+    /** False when a new case would pass the ceiling. */
+    async save(data: typeof testCases.$inferInsert.data, author: string): Promise<boolean> {
+      if (!(await this.get(data.id))) {
+        const [row] = await db.select({ held: count() }).from(testCases);
+        if (row!.held >= MAX_TEST_CASES) return false;
+      }
+      await db
+        .insert(testCases)
+        .values({ id: data.id, data, author })
+        .onConflictDoUpdate({
+          target: testCases.id,
+          set: { data, author, updatedAt: new Date() },
+        });
+      return true;
     },
   };
 }

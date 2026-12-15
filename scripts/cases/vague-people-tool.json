@@ -1,0 +1,56 @@
+{
+  "id": "vague-people-tool",
+  "title": "A description too vague to classify",
+  "description": "Meridian Works uses PeopleSense, a smart platform from a vendor that brings intelligence to our recruitment process and helps teams work better.",
+  "facts": {
+    "usesAi": "yes",
+    "euLink": "yes",
+    "p5Manipulation": "no",
+    "p5Scoring": "no",
+    "p5Biometric": "no",
+    "p5Emotion": "no",
+    "p5Sexual": "no",
+    "role": "deployer",
+    "hiringUse": "recruitment",
+    "otherAnnexIII": "no",
+    "changedTool": "no",
+    "taskType": "unknown",
+    "profiling": "no",
+    "emotionOrBiometric": "no",
+    "deepfake": "no",
+    "publicInterestText": "no",
+    "publicSector": "no",
+    "sectorOrCountries": "no"
+  },
+  "reference": {
+    "author": "Draft by the assistant from the engine's scripted scenarios. Not reviewed by an expert.",
+    "role": "deployer",
+    "review": "lawyer",
+    "citations": [
+      "AIA-AnnexIII",
+      "AIA-AnnexIII-4",
+      "AIA-Art111-2",
+      "AIA-Art113",
+      "AIA-Art2",
+      "AIA-Art26",
+      "AIA-Art3-1",
+      "AIA-Art3-52",
+      "AIA-Art4",
+      "AIA-Art6-1",
+      "AIA-Art6-2",
+      "AIA-Art6-3",
+      "AIA-Art86",
+      "EC-AILQA-2026",
+      "EC-GAISD-2025",
+      "EC-GHRD-2026"
+    ],
+    "findings": {
+      "2-scope": "applies",
+      "6-2": "cannot-tell",
+      "6-3": "cannot-tell",
+      "Art4": "applies",
+      "Art26": "cannot-tell",
+      "Art86": "cannot-tell"
+    }
+  }
+}

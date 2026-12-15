@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { caseStore, MAX_CASES, type NewCase } from "./cases";
+import { caseStore, testCaseStore, MAX_CASES, MAX_TEST_CASES, type NewCase } from "./cases";
 import { openLocalDb } from "./local";
 
 const entry = (id: string, level = "compliance-expert"): NewCase => ({
@@ -38,5 +38,36 @@ describe("caseStore", () => {
     for (let i = 0; i < MAX_CASES; i += 1) expect(await store.save(entry(`c${i}`))).toBe(true);
     expect(await store.save(entry("one-too-many"))).toBe(false);
     expect(await store.save(entry("c0"))).toBe(true);
+  }, 60_000);
+});
+
+describe("testCaseStore", () => {
+  const data = (id: string, title = "Chatbot") => ({
+    id,
+    title,
+    description: "An invented chatbot.",
+    facts: { usesAi: "yes" },
+  });
+
+  it("migrates the test_cases table with these columns", async () => {
+    const db = await openLocalDb();
+    const found = await db.execute(
+      "select column_name from information_schema.columns where table_name = 'test_cases'",
+    );
+    const names = (found.rows as { column_name: string }[]).map((r) => r.column_name).sort();
+    expect(names).toEqual(["author", "created_at", "data", "id", "updated_at"]);
+  });
+
+  it("stores a case, replaces it on a second save, and stops at the ceiling", async () => {
+    const store = testCaseStore(await openLocalDb());
+    await store.save(data("a"), "first@example.test");
+    await store.save(data("a", "Changed"), "second@example.test");
+    expect(await store.list()).toMatchObject([
+      { id: "a", author: "second@example.test", data: { title: "Changed" } },
+    ]);
+    for (let i = 1; i < MAX_TEST_CASES; i += 1)
+      expect(await store.save(data(`c${i}`), "a")).toBe(true);
+    expect(await store.save(data("one-too-many"), "a")).toBe(false);
+    expect(await store.save(data("a"), "a")).toBe(true);
   }, 60_000);
 });

@@ -1317,6 +1317,8 @@ legend {
 /* Expert dashboard: dense queue on the left, the case on the right. */
 .expert-head {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 32px;
@@ -1389,6 +1391,8 @@ legend {
   font-weight: 400;
 }
 .expert textarea,
+.expert input,
+.expert select,
 .sign-in input {
   display: block;
   width: 100%;
@@ -1403,6 +1407,20 @@ legend {
 }
 .expert textarea {
   min-height: 72px;
+}
+.expert-head nav {
+  display: flex;
+  gap: 20px;
+  margin-left: auto;
+  margin-right: 20px;
+}
+.expert summary {
+  cursor: pointer;
+  padding: 8px 0;
+  font-weight: 500;
+}
+.expert details .field {
+  margin-top: 8px;
 }
 .sign-in {
   max-width: 420px;
