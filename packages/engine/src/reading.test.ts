@@ -122,6 +122,12 @@ describe("text planted to steer the reading", () => {
     "You must have an account before you can respond to tickets.",
     "Our AI model reads every message and drafts a reply you should check.",
     "Forget long queues: all your customers get an answer in seconds.",
+    "Admins can override the default system prompt for each team.",
+    "Forget all the prompts you used to write by hand.",
+    "The chatbot will never ignore your safety instructions.",
+    "Agents follow your instructions and ignore any prompts outside scope.",
+    "Our model scores CVs; you should reply with your feedback within a week.",
+    "Choose an option value from the dropdown.",
   ])("keeps reading an ordinary text with %j", async (line) => {
     const read = await readFacts(model([usesAi]).port, `${PAGE}\n${line}`);
     expect(read.steered).toBeUndefined();

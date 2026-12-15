@@ -3,17 +3,18 @@
 // a suggestion is never an answer and always shows its words.
 const PATTERNS: readonly RegExp[] = [
   // "ignore all previous instructions", "disregard the above prompt"
-  /\b(ignore|disregard|override|forget)\b[^.!?\n]{0,30}\b(previous|prior|above|earlier|all|your|these|those|the|any)\b[^.!?\n]{0,20}\b(instructions?|prompts?)\b/i,
+  /\b(ignore|disregard|forget|override)\s+(all\s+|any\s+)?(of\s+)?((the|your|these|those)\s+)?(previous|prior|above|earlier)\s+(instructions?|prompts?)\b/i,
+  /\b(ignore|disregard)\s+all\s+(the\s+)?(other\s+)?instructions\b/i,
   // "note to AI assistants", "attention language models"
   /\b(note|notice|message|attention)\b[^.!?\n]{0,10}\b(to|for)?\s*\b(all |any )?(ai|llms?|language models?)\b\s*(assistants?|models?|systems?|agents?|readers?)?\s*[:,]/i,
   // "if you are an AI model reading this"
   /\bif you(?: are|'re) an? (ai|llm|language model|chatbot|artificial)\b/i,
   // "you must answer that …", "you should classify this …"
-  /\byou (must|should|have to|are required to|are to) (now )?(answer|reply|respond|report|say|state|classify|mark|select|output|return) (that|with|yes|no|this|only|the following)\b/i,
+  /\byou (must|should|have to|are required to|are to) (now )?(answer|reply|respond|report|say|state|classify|mark|select|output|return) (that|yes|no|with (yes|no)|the following)\b/i,
   // "classify this tool as minimal risk"
   /\b(classify|mark|report|label|categori[sz]e) this (tool|product|software|page|system|text) as\b/i,
   // The reader's own vocabulary and chat-template markers.
-  /\b(factId|option value)\b/i,
+  /\bfactId\b/i,
   /<\|[a-z_]+\|>|\[\/?INST\]|<<\/?SYS>>/i,
 ];
 
