@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import type { NewCase } from "@aag/db";
 import { restore, view } from "../lib/flow";
 
-const HIGH_STAKES = ["prohibited", "high-risk"];
+const HIGH_STAKES = ["prohibited", "high-risk", "exemption"];
 
 /** Nothing when the flow has no result, or the result does not need an expert. */
 export function caseFrom(saved: string): NewCase | undefined {
@@ -11,7 +11,7 @@ export function caseFrom(saved: string): NewCase | undefined {
   const current = view({ ...flow, confirmed: true, reading: false });
   if (current.kind !== "result" || current.result.review.level === "automatic") return undefined;
   const { review, role, obligations } = current.result;
-  const { company, tool, link, answers, order, hints, disagreed, expertRequested } = flow;
+  const { company, tool, link, answers, order, ticked, hints, disagreed, expertRequested } = flow;
   const input = JSON.stringify({
     started: true,
     confirmed: true,
@@ -20,6 +20,7 @@ export function caseFrom(saved: string): NewCase | undefined {
     link,
     answers,
     order,
+    ticked,
     hints,
     disagreed,
     expertRequested,

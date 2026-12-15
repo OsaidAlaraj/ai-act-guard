@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "../../../components/Logo";
 import { useState } from "react";
 
 /** Invited experts only: a first visit also needs the invite code. */
@@ -26,15 +27,22 @@ export default function SignIn() {
     setProblem(
       response?.status === 404
         ? "The expert area is not set up on this server."
-        : joining
-          ? "Could not create the account. Check the address, code and password."
-          : "Wrong address or password.",
+        : response?.status === 429
+          ? "Too many attempts. Wait up to 15 minutes and try again."
+          : !response || response.status >= 500
+            ? "The server could not be reached. Try again."
+            : joining
+              ? "Could not create the account. Check the address, code and password."
+              : "Wrong address or password.",
     );
   }
 
   return (
     <main className="page">
-      <p className="brand">AI Act Guard · Expert dashboard</p>
+      <p className="brand">
+        <Logo />
+        AI Act Guard · Expert dashboard
+      </p>
       <form className="card sign-in" action={submit}>
         <h1>{joining ? "Create your account" : "Sign in"}</h1>
         <label className="field">
@@ -65,7 +73,14 @@ export default function SignIn() {
         <button type="submit" className="primary" disabled={busy}>
           {joining ? "Create account" : "Sign in"}
         </button>
-        <button type="button" className="quiet" onClick={() => setJoining(!joining)}>
+        <button
+          type="button"
+          className="quiet"
+          onClick={() => {
+            setProblem("");
+            setJoining(!joining);
+          }}
+        >
           {joining ? "I already have an account" : "First time here? Use your invite"}
         </button>
       </form>

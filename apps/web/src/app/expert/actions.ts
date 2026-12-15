@@ -30,9 +30,9 @@ export async function saveAnswers(form: FormData) {
 
 export async function writeDescription(form: FormData) {
   const { store, found } = await open(form.get("case"));
-  const model = configuredModel();
+  const model = configuredModel("summary");
   const current = view(restore(found.input));
-  if (!model || current.kind !== "result") return;
+  if (found.description || !model || current.kind !== "result") return;
   const text = await describeCase(model, found.tool, current.result.memo).catch(() => undefined);
   if (text) await store.describe(found.id, text);
   revalidatePath(`/expert/${found.id}`);

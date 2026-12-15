@@ -12,3 +12,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-007 | Full question track and report | Component | Needs review | A | [T-007](tickets/T-007-full-track-report.md): next steps need a lawyer's sign-off |
 | T-008 | Document upload and test runner | Component | Needs review | A | [T-008](tickets/T-008-uploads-and-runner.md): paid models not run |
 | T-009 | Database and expert dashboard | Component | Needs review | A | [T-009](tickets/T-009-expert-dashboard.md): Neon not wired; set the trusted address header at deploy |
+| T-011 | Redesign of the customer screens | Component | Needs review | A | [T-011](tickets/T-011-redesign.md) |

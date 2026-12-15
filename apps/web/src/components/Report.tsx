@@ -82,7 +82,6 @@ export function Report({ flow, result }: { flow: Flow; result: FullAssessmentRes
 
   return (
     <section className="report" aria-label="Full report">
-      <h2>Full report</h2>
       <p className="muted">
         Everything behind the result. Open a section, or take it all with you.
       </p>

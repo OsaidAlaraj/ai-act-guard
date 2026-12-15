@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import { FULL_FACTS as FACTS, findBannedWording } from "../packages/engine/src/index";
+import { begin } from "./answering";
 
 const QUOTE = "It writes a new answer to every question with a large language model.";
 const PAGE = `<html><head><title>Northstar Reply</title></head><body><main><h1>Northstar Reply</h1>
@@ -46,10 +47,7 @@ test.afterAll(() => void server.close());
 
 async function startWith(page: Page, link: string) {
   await page.goto("/");
-  await page.getByLabel("Company name").fill("Northstar Support Ltd");
-  await page.getByLabel("Tool name").fill("Northstar Reply");
-  await page.getByLabel("Public product page").fill(link);
-  await page.getByRole("button", { name: "Start" }).click();
+  await begin(page, "Northstar Support Ltd", "Northstar Reply", link);
 }
 
 const first = (page: Page) => page.getByRole("heading", { level: 1, name: FACTS[0]!.question });
@@ -81,8 +79,9 @@ test("a private address is refused and the questions still run", async ({ page }
   const reply = page.waitForResponse("**/api/read-page");
   await startWith(page, "http://192.168.0.1/");
   expect(await (await reply).json()).toEqual({ status: "unreadable", reason: "blocked" });
+  await expect(page.getByText("We could not reach that page.")).toBeVisible();
+  await page.getByRole("button", { name: "Ask me the questions" }).click();
   await expect(first(page)).toBeVisible();
-  await expect(page.getByText("We could not read that page")).toBeVisible();
 });
 
 test("another site cannot use the reader", async ({ request }) => {
@@ -95,12 +94,16 @@ test("another site cannot use the reader", async ({ request }) => {
 
 async function startWithFile(page: Page, buffer: Buffer) {
   await page.goto("/");
-  await page.getByLabel("Company name").fill("Northstar");
   await page.getByLabel("Tool name").fill("Northstar Reply");
-  await page.getByText("Not public yet?").click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Company name").fill("Northstar");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: /Add a file or describe it/ }).click();
   const file = { name: "notes.pdf", mimeType: "application/pdf", buffer };
-  await page.getByLabel("Or attach a document").setInputFiles(file);
-  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByLabel("Drop a file here, or browse").setInputFiles(file);
+  if (buffer.length > 2_000_000) return;
+  await page.getByRole("button", { name: "Use this" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
 }
 
 test("a file that is not a document is explained, and the questions still run", async ({
@@ -109,13 +112,12 @@ test("a file that is not a document is explained, and the questions still run", 
   const reply = page.waitForResponse("**/api/read-page");
   await startWithFile(page, Buffer.from("not really a pdf"));
   expect(await (await reply).json()).toEqual({ status: "bad-file", reason: "wrong-type" });
-  await expect(first(page)).toBeVisible();
-  await expect(page.getByText("We could not read that file")).toBeVisible();
+  await expect(page.getByText("We could not read that file.")).toBeVisible();
 });
 
 test("an oversized file is refused before anything is sent", async ({ page }) => {
   await startWithFile(page, Buffer.alloc(2_000_001));
-  await expect(page.locator("form [role=alert]")).toHaveText("That file is larger than 2 MB.");
+  await expect(page.getByRole("alert").filter({ hasText: "2 MB" })).toBeVisible();
 });
 
 test("text inside a real PDF is read in the built app", async ({ page }) => {
@@ -130,6 +132,7 @@ test("text inside a real PDF is read in the built app", async ({ page }) => {
     "%PDF-1.4\n" +
     objects.map((o, i) => `${i + 1} 0 obj\n${o}\nendobj\n`).join("") +
     "trailer\n<< /Root 1 0 R >>\n%%EOF";
+  prompts.length = 0;
   const reply = page.waitForResponse("**/api/read-page");
   await startWithFile(page, Buffer.from(pdf));
   expect((await (await reply).json()).status).toBe("ok");

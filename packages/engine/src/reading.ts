@@ -46,7 +46,7 @@ export interface Hint {
 
 export interface PageReading {
   readonly hints: readonly Hint[];
-  /** Facts the runs did not agree on (D13.4). */
+  /** Facts the runs did not agree on, or one reply contradicted itself about (D13.4). */
   readonly disagreed: readonly string[];
   readonly model: string;
 }

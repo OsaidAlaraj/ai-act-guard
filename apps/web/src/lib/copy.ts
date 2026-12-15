@@ -44,3 +44,7 @@ export function answerText(factId: string, option: { value: string; label: strin
   const title = HEADLINES[`${factId}.${option.value}`];
   return title ? { title, detail: option.label } : { title: option.label, detail: undefined };
 }
+
+/** A full label that only repeats its headline at length is left out. */
+export const adds = ({ title, detail }: ReturnType<typeof answerText>) =>
+  detail !== undefined && detail !== title && detail !== `${title}.`;

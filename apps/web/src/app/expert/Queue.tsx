@@ -24,8 +24,8 @@ export async function Queue({ open }: { open?: string }) {
                 {c.tool} · {c.company}
               </strong>
               <span>
-                {LEVELS[c.level] ?? c.level} · {c.highStakes ? "High stakes" : "Unclear"} · {c.role}{" "}
-                · {day.format(c.createdAt)}
+                {LEVELS[c.level] ?? c.level} · {c.highStakes ? "High stakes" : "Not high stakes"} ·{" "}
+                {c.role} · {day.format(c.createdAt)}
               </span>
               <span className="muted">{c.reasons[0]}</span>
             </Link>

@@ -15,7 +15,7 @@ describe("callerKey", () => {
   const request = new Request("http://x", { headers: { "x-real-ip": "10.0.0.1, 10.0.0.2" } });
 
   it("reads only the header the host is said to overwrite", () => {
-    expect(callerKey(request, "x-real-ip")).toBe("10.0.0.1");
+    expect(callerKey(request, "x-real-ip")).toBe("10.0.0.2"); // the last entry is the one the proxy added
     expect(callerKey(request, undefined)).toBe("everyone");
     expect(callerKey(request, "x-forwarded-for")).toBe("everyone");
   });
