@@ -269,27 +269,6 @@ button:active:enabled {
   gap: clamp(8px, 1.6vh, 18px);
   width: 100%;
 }
-.backdrop {
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  left: 50%;
-  width: min(760px, 100vw);
-  translate: -50% -50%;
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 0.6;
-  pointer-events: none;
-}
-.backdrop-shape {
-  stroke: var(--accent);
-  stroke-width: 0.5;
-  stroke-opacity: 0.3;
-  fill: var(--accent);
-  fill-opacity: 0.035;
-  transform-origin: 0 0;
-  animation: unfold 1.4s var(--ease) both;
-}
 .sentence {
   display: flex;
   flex-wrap: wrap;

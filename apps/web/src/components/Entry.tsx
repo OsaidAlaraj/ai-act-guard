@@ -20,16 +20,6 @@ interface Props {
   ready: boolean;
 }
 
-/** The corners of a pentagon, for the chart drawn behind the heading. */
-const corners = (...radii: number[]) =>
-  [0, 1, 2, 3, 4]
-    .map((i) => {
-      const r = radii[i % radii.length]!;
-      const a = (i / 5) * 2 * Math.PI - Math.PI / 2;
-      return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`;
-    })
-    .join(" ");
-
 export function Entry({ onStart, initial, returned, ready }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -82,12 +72,6 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
 
   return (
     <div className="entry">
-      <svg className="backdrop" viewBox="-110 -110 220 220" aria-hidden="true">
-        {[100, 74, 48, 22].map((r) => (
-          <polygon key={r} points={corners(r)} />
-        ))}
-        <polygon className="backdrop-shape" points={corners(86, 62, 94, 70, 56)} />
-      </svg>
       <h1 ref={heading} tabIndex={-1}>
         Which AI Act rules apply to your AI tool?
       </h1>
