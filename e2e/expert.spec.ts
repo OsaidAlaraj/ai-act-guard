@@ -55,7 +55,7 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   browser,
 }) => {
   const customer = await (await browser.newContext()).newPage();
-  await customer.goto("/");
+  await customer.goto("/check");
   await begin(customer, "TalentCo", "TalentRank");
   await answerAll(customer, H2.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();

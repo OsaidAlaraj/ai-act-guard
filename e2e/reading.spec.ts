@@ -54,7 +54,7 @@ test.beforeAll(async () => {
 test.afterAll(() => void server.close());
 
 async function startWith(page: Page, link: string) {
-  await page.goto("/");
+  await page.goto("/check");
   await begin(page, "Northstar Support Ltd", "Northstar Reply", link);
 }
 
@@ -111,7 +111,7 @@ test("another site cannot use the reader", async ({ request }) => {
 });
 
 async function startWithFile(page: Page, buffer: Buffer) {
-  await page.goto("/");
+  await page.goto("/check");
   await page.getByLabel("Tool name").fill("Northstar Reply");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Company name").fill("Northstar");

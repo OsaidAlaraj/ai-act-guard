@@ -1814,3 +1814,93 @@ summary.plain h2 {
   font-weight: 400;
   max-width: 68ch;
 }
+
+/* Front page: one column, quiet, one way in. */
+.land {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 24px 56px;
+}
+.land-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+}
+.land-link {
+  font-weight: 500;
+}
+.land-hero {
+  padding: 72px 0 56px;
+}
+.land-hero h1 {
+  font-size: clamp(1.9rem, 4.6vw, 2.9rem);
+  max-width: 18ch;
+}
+.lede {
+  margin: 20px 0 32px;
+  max-width: 52ch;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+.land-cta {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.land-section {
+  padding: 8px 0 40px;
+}
+.land-section h2 {
+  margin-bottom: 20px;
+}
+.land-section h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+.land-section p {
+  margin: 0;
+}
+.land-steps,
+.land-gives {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.land-steps li,
+.land-gives li {
+  background: var(--paper);
+  border-radius: 24px;
+  box-shadow: var(--shadow);
+  padding: 24px;
+}
+.land-steps {
+  counter-reset: step;
+}
+.land-steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 600;
+  color: var(--accent-strong);
+}
+.land-note {
+  max-width: 62ch;
+}
+.land-note p + p {
+  margin-top: 12px;
+}
+@media (max-width: 760px) {
+  .land-steps,
+  .land-gives {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .land-hero {
+    padding: 40px 0 32px;
+  }
+}

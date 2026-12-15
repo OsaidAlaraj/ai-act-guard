@@ -8,7 +8,7 @@ import { answerAll, answerOne, begin, sheet } from "./answering";
 const CHATBOT = FULL_SCENARIOS.find((s) => s.id === "H7")!;
 
 test("the profile card fills in, and is corrected at the checkpoint", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/check");
   await begin(page);
   const card = page.getByRole("complementary", { name: "Your profile" });
   await expect(card).toContainText("Fills in as you answer.");
