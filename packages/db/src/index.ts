@@ -2,6 +2,7 @@
 export * as schema from "./schema";
 export {
   caseStore,
+  expertStore,
   testCaseStore,
   MAX_CASES,
   MAX_TEST_CASES,

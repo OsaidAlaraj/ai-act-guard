@@ -1,9 +1,8 @@
 import { testCaseStore } from "@aag/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { currentExpert, database } from "../../../server/expert";
-import { Head } from "../Head";
-import { day } from "../Queue";
+import { currentExpert, database } from "../../../../server/expert";
+import { day } from "../../Queue";
 
 export const metadata = { title: "Test cases · AI Act Guard" };
 
@@ -11,8 +10,7 @@ export default async function TestCasesPage() {
   if (!(await currentExpert())) redirect("/expert/sign-in");
   const held = await testCaseStore(await database()).list();
   return (
-    <main className="page expert">
-      <Head />
+    <div className="expert">
       <h1>Test cases</h1>
       <p className="muted">
         Invented cases only. The download holds these and your corrections, for the test runner.
@@ -41,6 +39,6 @@ export default async function TestCasesPage() {
           ))}
         </ul>
       </nav>
-    </main>
+    </div>
   );
 }

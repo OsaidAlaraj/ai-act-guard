@@ -1,0 +1,69 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Logo } from "../../components/Logo";
+
+function where(pathname: string): "overview" | "cases" | "test-cases" | "team" {
+  const second = pathname.split("/")[2];
+  if (!second) return "overview";
+  if (second === "test-cases" || second === "team") return second;
+  // The case list, and every case opened from it (its id is the second segment).
+  return "cases";
+}
+
+/** The console's way around: every place an expert goes, always in view. */
+export function ConsoleNav({ email, waiting }: { email: string; waiting: number }) {
+  const here = where(usePathname());
+  const items = [
+    { id: "overview", href: "/expert", label: "Overview" },
+    { id: "cases", href: "/expert/cases", label: "Cases", badge: waiting },
+    { id: "test-cases", href: "/expert/test-cases", label: "Test cases" },
+    { id: "team", href: "/expert/team", label: "Team and system" },
+  ] as const;
+
+  async function leave() {
+    const response = await fetch("/api/auth/sign-out", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    }).catch(() => undefined);
+    // Only a confirmed sign-out leaves the page: otherwise the session is still live.
+    if (response?.ok) window.location.assign("/expert/sign-in");
+    else window.alert("Sign out did not work. Try again.");
+  }
+
+  return (
+    <aside className="console-side">
+      <p className="brand">
+        <Logo />
+        AI Act Guard
+      </p>
+      <p className="side-kind">Expert console</p>
+      <nav aria-label="Expert console">
+        <ul>
+          {items.map((item) => (
+            <li key={item.id}>
+              <Link href={item.href} aria-current={here === item.id ? "page" : undefined}>
+                {item.label}
+                {"badge" in item && item.badge > 0 && (
+                  <span className="count" aria-label={`${item.badge} waiting`}>
+                    {item.badge}
+                  </span>
+                )}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="side-foot">
+        <p className="muted" title={email}>
+          Signed in as {email}
+        </p>
+        <button type="button" className="quiet" onClick={() => void leave()}>
+          Sign out
+        </button>
+      </div>
+    </aside>
+  );
+}

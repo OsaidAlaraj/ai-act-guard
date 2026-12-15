@@ -1,14 +1,14 @@
 import { caseStore } from "@aag/db";
 import { LEGAL_TEST_STEPS, PROVISIONS_2026_11 } from "@aag/engine";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { restore, ruleTitle, STEP_NAMES, view } from "../../../lib/flow";
-import { own, shared } from "../../../lib/shared";
-import { currentExpert, database } from "../../../server/expert";
-import { Head } from "../Head";
-import { saveAnswers, writeDescription } from "../actions";
-import { REFERENCE_LABELS, REFERENCE_PARTS } from "../parts";
-import { day, Queue } from "../Queue";
-import { REVIEW_LABELS, ROLE_LABELS } from "../test-cases/labels";
+import { restore, ruleTitle, STEP_NAMES, view } from "../../../../lib/flow";
+import { own, shared } from "../../../../lib/shared";
+import { currentExpert, database } from "../../../../server/expert";
+import { saveAnswers, writeDescription } from "../../actions";
+import { REFERENCE_LABELS, REFERENCE_PARTS } from "../../parts";
+import { day, Queue } from "../../Queue";
+import { REVIEW_LABELS, ROLE_LABELS } from "../../labels";
 
 export const metadata = { title: "Case · AI Act Guard" };
 
@@ -40,11 +40,13 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const saved = new Map((await store.answers(id)).map((a) => [a.part, a]));
 
   return (
-    <main className="page expert">
-      <Head />
+    <div className="expert">
       <div className="expert-grid">
         <Queue open={id} />
         <article>
+          <p>
+            <Link href="/expert/cases">← All cases</Link>
+          </p>
           <h1>
             {found.tool} · {found.company}
           </h1>
@@ -161,6 +163,6 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
           </form>
         </article>
       </div>
-    </main>
+    </div>
   );
 }

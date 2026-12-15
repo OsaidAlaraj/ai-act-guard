@@ -8,7 +8,7 @@ import {
   parseTestCase,
   type TestCase,
 } from "@aag/engine";
-import { REVIEW_LABELS, ROLE_LABELS } from "./test-cases/labels";
+import { REVIEW_LABELS, ROLE_LABELS } from "./labels";
 
 /** What the form holds, by field name. */
 export type Fields = Readonly<Record<string, string>>;
