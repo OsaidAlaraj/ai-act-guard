@@ -28,6 +28,7 @@ const loadScreening = () => import("./Screening").then((module) => module.Screen
 const loadReading = () => import("./Reading").then((module) => module.Reading);
 const loadNotice = () => import("./Reading").then((module) => module.Notice);
 const loadCheck = () => import("./CheckPanel").then((module) => module.CheckPanel);
+const loadProfile = () => import("./Profile").then((module) => module.Profile);
 const loadResult = () => import("./Result").then((module) => module.Result);
 const Answers = dynamic(loadAnswers);
 const Progress = dynamic(loadProgress);
@@ -37,6 +38,7 @@ const Reading = dynamic(loadReading);
 const Notice = dynamic(loadNotice);
 const CheckPanel = dynamic(loadCheck);
 const Result = dynamic(loadResult);
+const Profile = dynamic(loadProfile);
 
 // Kept in this tab only, so a reload does not lose the answers.
 const KEY = "aag-flow";
@@ -93,6 +95,7 @@ export function Assessment() {
           loadReading,
           loadCheck,
           loadResult,
+          loadProfile,
         ].map((load) => load()),
       );
     }, 1500);
@@ -295,6 +298,15 @@ export function Assessment() {
             result={current.result}
             onChange={change}
             onAskExpert={() => setFlow({ ...flow, expertRequested: true })}
+          />
+        )}
+        {current.kind !== "result" && (
+          <Profile
+            flow={flow}
+            onEdit={current.kind === "check" ? change : undefined}
+            onRename={
+              current.kind === "check" ? (names) => setFlow({ ...flow, ...names }) : undefined
+            }
           />
         )}
       </main>

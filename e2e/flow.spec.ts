@@ -76,6 +76,7 @@ for (const scenario of [CHATBOT, pick("H1"), pick("H2")]) {
 }
 
 test("every screen passes axe and has no banned wording", async ({ page }) => {
+  test.setTimeout(90_000); // about fifteen axe passes, each after its entrance
   await page.goto("/");
   await accessible(page);
   await page.getByRole("button", { name: "Continue" }).click();

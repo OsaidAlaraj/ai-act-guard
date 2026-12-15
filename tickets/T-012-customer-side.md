@@ -19,7 +19,7 @@ speed thresholds (adr-001) are measured.
 - **C2** a text that tries to steer the model yields no suggestion, and the screen says why; an
   ordinary product text still does · `packages/engine/src/reading.test.ts`
 - **C3** a profile card fills in as answers land, marks unconfirmed facts, and offers
-  "Is this you?" with edit at a checkpoint; no chat · `e2e/`
+  "Is this you?" with edit at a checkpoint; no chat · `e2e/profile.spec.ts`, `apps/web/src/lib/profile.test.ts`
 - **C4** screen report and PDF name the model used, or say none was · engine and web tests
 - **C5** `bench/` measures the adr-001 thresholds that need no paid model
 
@@ -32,6 +32,13 @@ No questions were put to the user (their instruction); each choice is recorded h
 - A steering passage anywhere drops every suggestion, not only the one quoting it: a planted line
   can ask for a fact and point at an innocent sentence. The cost of a false alarm is only that the
   person answers without suggestions. No model call is made for such a text.
+
+- The card sits beside the question on screens 1100px and wider. The "Is this you?" checkpoint is
+  the answer-check screen itself, so no extra step; narrower screens show the card there, below the
+  answers. Company and tool names are edited in place, so fixing a typo loses no answer.
+- D14 also names company size and sector. The legal test asks neither, and D14 says not to ask what
+  cannot change a verdict, so the card does not show them.
+- Screenshots: `docs/screenshots/t-012-profile-*.png`.
 
 ## Open risks
 
