@@ -10,6 +10,7 @@ import {
   type ReviewContext,
   type TestCase,
 } from "../packages/engine/src/index";
+import { toTicks } from "../apps/web/src/lib/screening";
 
 /** US dollars per million tokens. */
 export interface Price {
@@ -40,10 +41,17 @@ const summary = (result: FullAssessmentResult) => ({
   cannotTell: result.obligations.filter((o) => o.verdict === "cannot-tell").map((o) => o.ruleId),
 });
 
-/** The same review rules the web app applies to what was read from a page. */
-function context(hints: readonly Hint[], disagreed: readonly string[], facts: TestCase["facts"]) {
+/**
+ * The same review rules the web app applies to what was read from a page: only asked questions can
+ * be contradicted, and a suggestion that one of the ticked banned uses covers is met.
+ */
+function context(hints: readonly Hint[], disagreed: readonly string[], answers: TestCase["facts"]) {
+  const ticked = toTicks(answers).rows;
   const contradicted = hints.filter(
-    (h) => facts[h.factId] !== undefined && facts[h.factId] !== h.value,
+    (h) =>
+      answers[h.factId] !== undefined &&
+      answers[h.factId] !== h.value &&
+      !ticked.includes(`${h.factId}.${h.value}`),
   );
   return {
     disagreements: disagreed,
@@ -80,14 +88,15 @@ export async function runCase(
   const read = await readFacts(counted, parts.filter(Boolean).join("\n"));
   const milliseconds = Date.now() - started;
 
-  const played = playCase(entry.facts, context(read.hints, read.disagreed, entry.facts));
+  // The review context changes no question, so the first play tells what gets asked.
+  const scripted = playCase(entry.facts);
+  const played = playCase(entry.facts, context(read.hints, read.disagreed, scripted.answers));
   const asked = new Set(played.questionsAsked);
   // What a customer who agreed with every suggestion would have been told.
   const accepted = playCase({
     ...entry.facts,
     ...Object.fromEntries(read.hints.map((h) => [h.factId, h.value])),
   }).result;
-  const scripted = playCase(entry.facts).result;
 
   return {
     case: entry.id,
@@ -111,7 +120,7 @@ export async function runCase(
     verdicts: verdictsOf(played.result),
     ...(entry.reference ? { reference: compareWithReference(played.result, entry.reference) } : {}),
     ifAccepted:
-      JSON.stringify(summary(accepted)) === JSON.stringify(summary(scripted))
+      JSON.stringify(summary(accepted)) === JSON.stringify(summary(scripted.result))
         ? null
         : summary(accepted),
   };

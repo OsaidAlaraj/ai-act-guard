@@ -20,7 +20,7 @@ configured model and compares the outcome. No direct customer effect.
   `packages/engine/src/test-case.test.ts`
 - **C3** — `pnpm cases` records questions, answers, verdicts, citations, escalation, time, tokens
   and cost per case and model, and never passes its call cap. · oracle:
-  `scripts/run-cases.test.ts`
+  `scripts/case-runner.test.ts`
 - **C4** — A signed-in expert writes a test case; it is stored and exported for the runner together
   with corrected assessments. · oracle: `packages/db/src/cases.test.ts`, `e2e/expert.spec.ts`
 - **C5** — The invented cases are run on Ollama, Mistral and Azure, and a plain comparison is saved.

@@ -56,6 +56,16 @@ describe("runCase", () => {
     expect(run.ifAccepted).not.toBeNull();
   });
 
+  it("does not count a suggestion about a question the customer is never asked", async () => {
+    const quote = "It writes a new answer to each customer question";
+    const other = { factId: "profiling", value: "no", quote };
+    const entry = { ...chatbot, facts: { ...chatbot.facts, profiling: "yes" } };
+    const run = await runCase(reading(other), entry, noLink);
+    expect(run.questionsAsked).not.toContain("profiling");
+    expect(run.escalations).toEqual([]);
+    expect(run.review).toBe("automatic");
+  });
+
   it("reads a case's documents and link as part of its text", async () => {
     const prompts: string[] = [];
     const model: ModelPort = {
