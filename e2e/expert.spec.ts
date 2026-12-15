@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { findBannedWording, FULL_SCENARIOS } from "../packages/engine/src/index";
-import { answerAll } from "./answering";
+import { answerAll, begin } from "./answering";
 
 // Invented values that match playwright.config's webServer environment.
 const EMAIL = "expert@example.test";
@@ -49,9 +49,7 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
 }) => {
   const customer = await (await browser.newContext()).newPage();
   await customer.goto("/");
-  await customer.getByLabel("Company name").fill("TalentCo");
-  await customer.getByLabel("Tool name").fill("TalentRank");
-  await customer.getByRole("button", { name: "Start" }).click();
+  await begin(customer, "TalentCo", "TalentRank");
   await answerAll(customer, H2.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
   await expect(customer.getByText("Sent to an expert", { exact: false })).toBeVisible();

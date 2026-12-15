@@ -7,6 +7,21 @@ export const sheet = (page: Page) => page.locator("form.sheet");
 export const title = (page: Page) => sheet(page).getByRole("heading", { level: 1 });
 export const BANNED_SCREEN = "Does your tool do any of these?";
 
+/** Fills the three start steps and presses Start. */
+export async function begin(
+  page: Page,
+  company = "Northstar Support Ltd",
+  tool = "Support Assistant",
+  link = "",
+) {
+  await page.getByLabel("Tool name").fill(tool);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Company name").fill(company);
+  await page.getByRole("button", { name: "Continue" }).click();
+  if (link) await page.getByLabel("Product page, if it is public").fill(link);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+}
+
 /** Returns the questions the screen settled. */
 export async function answerOne(page: Page, facts: Answers): Promise<string[]> {
   const text = await title(page).innerText();

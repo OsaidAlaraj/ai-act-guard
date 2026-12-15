@@ -3,6 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import { FULL_FACTS as FACTS, findBannedWording } from "../packages/engine/src/index";
+import { begin } from "./answering";
 
 const QUOTE = "It writes a new answer to every question with a large language model.";
 const PAGE = `<html><head><title>Northstar Reply</title></head><body><main><h1>Northstar Reply</h1>
@@ -46,10 +47,7 @@ test.afterAll(() => void server.close());
 
 async function startWith(page: Page, link: string) {
   await page.goto("/");
-  await page.getByLabel("Company name").fill("Northstar Support Ltd");
-  await page.getByLabel("Tool name").fill("Northstar Reply");
-  await page.getByLabel("Product page, if it is public").fill(link);
-  await page.getByRole("button", { name: "Start" }).click();
+  await begin(page, "Northstar Support Ltd", "Northstar Reply", link);
 }
 
 const first = (page: Page) => page.getByRole("heading", { level: 1, name: FACTS[0]!.question });
@@ -96,14 +94,16 @@ test("another site cannot use the reader", async ({ request }) => {
 
 async function startWithFile(page: Page, buffer: Buffer) {
   await page.goto("/");
-  await page.getByLabel("Company name").fill("Northstar");
   await page.getByLabel("Tool name").fill("Northstar Reply");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Company name").fill("Northstar");
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: /Add a file or describe it/ }).click();
   const file = { name: "notes.pdf", mimeType: "application/pdf", buffer };
   await page.getByLabel("Drop a file here, or browse").setInputFiles(file);
   if (buffer.length > 2_000_000) return;
   await page.getByRole("button", { name: "Use this" }).click();
-  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
 }
 
 test("a file that is not a document is explained, and the questions still run", async ({

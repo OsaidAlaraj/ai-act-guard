@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert } from "./Alert";
 import { Describe, type Material } from "./Describe";
+import { Logo } from "./Logo";
 
 export interface EntryValues extends Material {
   readonly company: string;
@@ -20,12 +21,15 @@ interface Props {
   ready: boolean;
 }
 
+const STEPS = ["tool", "company", "material"] as const;
+
+/** The start page: one field at a time, three steps. */
 export function Entry({ onStart, initial, returned, ready }: Props) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    if (returned) heading.current?.focus({ preventScroll: true });
-  }, [returned]);
-  const [missing, setMissing] = useState<readonly ("company" | "tool")[]>([]);
+  // Coming back with both names filled in lands on the last step, one step before the questions.
+  const [step, setStep] = useState(returned && initial.tool && initial.company ? 2 : 0);
+  const [names, setNames] = useState({ tool: initial.tool, company: initial.company });
+  const [link, setLink] = useState(initial.link);
+  const [problem, setProblem] = useState("");
   // A new key each attempt, so a repeated error is announced again.
   const [attempt, setAttempt] = useState(0);
   const [material, setMaterial] = useState<Material>({
@@ -34,91 +38,130 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
   });
   const [adding, setAdding] = useState(false);
 
-  const field = (name: "company" | "tool", label: string, placeholder: string) => (
-    <label className="field">
-      <input
-        name={name}
-        defaultValue={initial[name]}
-        aria-invalid={missing.includes(name) || undefined}
-        aria-describedby={missing.includes(name) ? "entry-error" : undefined}
-        placeholder={placeholder}
-        autoComplete="off"
-        maxLength={80}
-        onChange={(event) => {
-          // A filled field stops being wrong as soon as it is filled.
-          if (event.target.value.trim()) setMissing((now) => now.filter((m) => m !== name));
-        }}
-      />
-      <small>{label}</small>
-    </label>
-  );
+  const heading = useRef<HTMLHeadingElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const moved = useRef(false);
+  useEffect(() => {
+    if (returned) heading.current?.focus({ preventScroll: true });
+  }, [returned]);
+  useEffect(() => {
+    if (moved.current) input.current?.focus({ preventScroll: true });
+  }, [step]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const go = (next: number) => {
+    moved.current = true;
+    setProblem("");
+    setStep(next);
+  };
+
+  function submit(event: FormEvent) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const read = (name: string) => String(form.get(name) ?? "").trim();
-    const values = { company: read("company"), tool: read("tool"), link: read("link") };
-    const empty = (["company", "tool"] as const).filter((name) => !values[name]);
-    setMissing(empty);
-    setAttempt(attempt + 1);
-    if (empty[0]) {
-      event.currentTarget.querySelector<HTMLInputElement>(`[name=${empty[0]}]`)?.focus();
-      return;
+    const at = STEPS[step]!;
+    if (at !== "material") {
+      if (!names[at].trim()) {
+        setProblem(`Enter a ${at} name.`);
+        setAttempt(attempt + 1);
+        input.current?.focus();
+        return;
+      }
+      return go(step + 1);
     }
-    onStart({ ...values, description: material.description, file: material.file });
+    onStart({
+      tool: names.tool.trim(),
+      company: names.company.trim(),
+      link: link.trim(),
+      description: material.description,
+      file: material.file,
+    });
   }
 
   const added = material.file?.name ?? (material.description && "your description");
+  const [title, label, placeholder] = [
+    ["Which rules apply to your AI tool?", "Tool name", "Name your AI tool"],
+    ["Who is checking it?", "Company name", "Your company name"],
+    [
+      `Anything to read about ${names.tool.trim()}?`,
+      "Product page, if it is public",
+      "Link to its public page",
+    ],
+  ][step]!;
+  const at = STEPS[step]!;
 
   return (
     <div className="entry">
+      <Logo large />
       <h1 ref={heading} tabIndex={-1}>
-        Which AI Act rules apply to your AI tool?
+        {title}
       </h1>
-      <p className="muted">Plain questions. A clear answer, with where the law says it.</p>
       <form onSubmit={submit} noValidate>
-        <div className="sentence">
-          <p>We are {field("company", "Company name", "your company")}</p>
-          <p>and we want to check {field("tool", "Tool name", "this tool")}</p>
+        <div className="one">
+          <input
+            key={at}
+            ref={input}
+            type={at === "material" ? "url" : "text"}
+            aria-label={label}
+            placeholder={placeholder}
+            aria-invalid={problem ? true : undefined}
+            aria-describedby={problem ? "entry-error" : undefined}
+            autoComplete="off"
+            maxLength={at === "material" ? 300 : 80}
+            value={at === "material" ? link : names[at]}
+            onChange={(event) => {
+              const { value } = event.target;
+              if (at === "material") return setLink(value);
+              setNames({ ...names, [at]: value });
+              // A filled field stops being wrong as soon as it is filled.
+              if (value.trim()) setProblem("");
+            }}
+          />
+          <button
+            type="submit"
+            className="go"
+            aria-label={at === "material" ? "Start" : "Continue"}
+            disabled={!ready}
+          >
+            <span aria-hidden="true">→</span>
+          </button>
         </div>
-        {missing.length > 0 && (
+        {problem && (
           <div key={attempt}>
-            <Alert id="entry-error">
-              Enter a {missing.map((name) => `${name} name`).join(" and a ")}.
-            </Alert>
+            <Alert id="entry-error">{problem}</Alert>
           </div>
         )}
-        <label className="link-field">
-          Product page, if it is public
-          <input
-            type="url"
-            name="link"
-            defaultValue={initial.link}
-            placeholder="https://"
-            autoComplete="off"
-            maxLength={300}
-          />
-        </label>
-        <button type="button" className="attach" onClick={() => setAdding(true)}>
-          {added ? `Added: ${added}. Change` : "Not public? Add a file or describe it"}
-        </button>
-        <button type="submit" className="primary big" disabled={!ready}>
-          Start <span aria-hidden="true">→</span>
-        </button>
+        {at === "material" && (
+          <button type="button" className="attach" onClick={() => setAdding(true)}>
+            {added ? `Added: ${added}. Change` : "Not public? Add a file or describe it"}
+          </button>
+        )}
       </form>
-      <details className="fine">
-        <summary>Invented details only. How your details are used</summary>
-        <p>
-          A page or description you add is sent to this app’s server and read by an AI model. Your
-          answers stay in your browser, with two exceptions: downloading the PDF sends them to the
-          server to make it; and when your result needs an expert’s check, the server stores them as
-          soon as the result is shown, with your company and tool name, page address and any quoted
-          words, for the expert.
+      <div className="steps">
+        <p aria-hidden="true">
+          {STEPS.map((name, i) => (
+            <i key={name} data-on={i <= step || undefined} />
+          ))}
         </p>
-      </details>
+        <span role="status">Step {step + 1} of 3</span>
+        {step > 0 && (
+          <button type="button" className="quiet" onClick={() => go(step - 1)}>
+            ← Back
+          </button>
+        )}
+      </div>
+      {at === "material" && (
+        <details className="fine">
+          <summary>How your details are used</summary>
+          <p>
+            A page or description you add is sent to this app’s server and read by an AI model. Your
+            answers stay in your browser, with two exceptions: downloading the PDF sends them to the
+            server to make it; and when your result needs an expert’s check, the server stores them
+            as soon as the result is shown, with your company and tool name, page address and any
+            quoted words, for the expert.
+          </p>
+        </details>
+      )}
       <p className="fine">
-        AI-generated indicative assessment. Not legal advice. No account. What you add is read by
-        AI.
+        AI-generated indicative assessment. Not legal advice. Invented details only. What you add is
+        read by AI.
       </p>
       <Describe
         open={adding}

@@ -203,20 +203,6 @@ button:active:enabled {
   font-weight: 600;
   font-size: 1.05rem;
 }
-.mark {
-  width: 30px;
-  height: 30px;
-  flex: none;
-}
-.mark-web {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.2;
-  stroke-linejoin: round;
-}
-.mark-shape {
-  fill: var(--accent);
-}
 .tools {
   display: flex;
   gap: 4px;
@@ -231,6 +217,19 @@ button:active:enabled {
 .foot.small {
   margin: 8px 0 0;
   font-size: 0.75rem;
+}
+
+.mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 7;
+}
+.mark.large {
+  width: 64px;
+  height: 64px;
 }
 
 /* Start page: one screen. */
@@ -252,12 +251,13 @@ button:active:enabled {
   text-align: center;
   display: grid;
   justify-items: center;
-  gap: clamp(8px, 1.6vh, 18px);
+  gap: clamp(12px, 3vh, 26px);
   width: 100%;
 }
 .entry h1 {
-  font-size: clamp(1.8rem, min(4.6vw, 6.4vh), 3.4rem);
-  max-width: 17ch;
+  font-weight: 500;
+  font-size: clamp(1.8rem, min(4.6vw, 6.4vh), 2.6rem);
+  max-width: 34ch;
   line-height: 1.12;
 }
 .entry > .muted {
@@ -269,57 +269,43 @@ button:active:enabled {
   gap: clamp(8px, 1.6vh, 18px);
   width: 100%;
 }
-.sentence {
+.one {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
-  column-gap: 0.35em;
-  font-size: clamp(1.15rem, min(2.2vw, 3.2vh), 1.6rem);
+  align-items: center;
+  gap: 8px;
+  width: min(560px, 100%);
+  padding: 5px 5px 5px 26px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
 }
-.sentence p {
-  margin: 0;
-  line-height: 2;
+.one:focus-within {
+  border-color: var(--ink);
 }
-.field {
-  display: inline-grid;
-  justify-items: center;
-  vertical-align: top;
-  max-width: 100%;
+.one:has([aria-invalid]) {
+  border-color: var(--accent-strong);
 }
-.field small {
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: var(--muted);
-}
-.sentence input {
+.one input {
+  flex: 1;
+  min-width: 0;
   font: inherit;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: 1.1rem;
   color: var(--ink);
-  background: transparent;
+  background: none;
   border: 0;
-  border-bottom: 2px solid var(--line-strong);
-  border-radius: 0;
-  padding: 0 6px;
-  text-align: center;
-  field-sizing: content;
-  min-width: 8ch;
-  max-width: 100%;
+  outline: 0;
+  padding: 12px 0;
 }
-.sentence input:hover,
-.sentence input:focus,
-.sentence input[aria-invalid] {
-  border-bottom-color: var(--accent-strong);
+.one .go {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1.3rem;
 }
-.link-field {
-  display: grid;
-  gap: 4px;
-  width: min(440px, 100%);
-  font-size: 0.9rem;
-  color: var(--muted);
-}
-.link-field input,
 textarea {
   font: inherit;
   color: var(--ink);
@@ -329,17 +315,42 @@ textarea {
   padding: 10px 18px;
   width: 100%;
 }
-.link-field input {
-  text-align: center;
-}
 .attach {
+  border: 1px dashed var(--line-strong);
+  border-radius: 999px;
   background: none;
-  border: 0;
-  border-radius: 8px;
-  min-height: 32px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  min-height: 44px;
+  padding: 0 22px;
+  color: var(--muted);
   overflow-wrap: anywhere;
+}
+.entry .steps {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-height: 92px;
+  align-content: start;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.steps p {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+.steps i {
+  width: 56px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-strong);
+  opacity: 0.45;
+}
+.steps i[data-on] {
+  background: var(--accent);
+  opacity: 1;
+}
+.entry summary {
+  cursor: pointer;
 }
 .entry details {
   max-width: 56ch;
@@ -348,7 +359,7 @@ textarea {
   margin: 8px 0 0;
 }
 
-@media (max-height: 720px) {
+@media (max-height: 600px) {
   .home .top {
     height: 56px;
   }
@@ -361,15 +372,6 @@ textarea {
   .entry h1 {
     font-size: 1.8rem;
     max-width: none;
-  }
-  .sentence p {
-    line-height: 1.6;
-  }
-  .primary.big {
-    min-height: 46px;
-  }
-  .link-field input {
-    padding-block: 6px;
   }
 }
 

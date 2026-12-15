@@ -7,7 +7,7 @@ import {
   REPORT_SECTIONS,
   runFull,
 } from "../packages/engine/src/index";
-import { answerAll, answerOne, BANNED_SCREEN, sheet, title } from "./answering";
+import { answerAll, answerOne, begin, BANNED_SCREEN, sheet, title } from "./answering";
 
 const pick = (id: string) => FULL_SCENARIOS.find((s) => s.id === id)!;
 /** A vendor chatbot at a private deployer: the short, ordinary path. */
@@ -38,9 +38,7 @@ test.beforeEach(async ({ page }) => {
 
 async function start(page: Page) {
   await page.goto("/");
-  await page.getByLabel("Company name").fill("Northstar Support Ltd");
-  await page.getByLabel("Tool name").fill("Support Assistant");
-  await page.getByRole("button", { name: "Start" }).click();
+  await begin(page);
 }
 
 const confirm = (page: Page) =>
@@ -80,10 +78,18 @@ for (const scenario of [CHATBOT, pick("H1"), pick("H2")]) {
 test("every screen passes axe and has no banned wording", async ({ page }) => {
   await page.goto("/");
   await accessible(page);
+  await page.getByRole("button", { name: "Continue" }).click();
+  await accessible(page);
+  await page.getByLabel("Tool name").fill("Support Assistant");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await accessible(page);
+  await page.getByLabel("Company name").fill("Northstar Support Ltd");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await accessible(page);
   await page.getByRole("button", { name: /Add a file or describe it/ }).click();
   await accessible(page);
   await page.keyboard.press("Escape");
-  await start(page);
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await accessible(page);
   await answerOne(page, CHATBOT.facts);
   await answerOne(page, CHATBOT.facts);
@@ -120,10 +126,13 @@ async function tabTo(page: Page, selector: string, text = "") {
 
 test("the whole flow works with the keyboard alone", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Company name").focus();
-  await page.keyboard.type("Northstar");
-  await page.keyboard.press("Tab");
+  await page.getByLabel("Tool name").focus();
   await page.keyboard.type("A".repeat(80));
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Company name")).toBeFocused();
+  await page.keyboard.type("Northstar");
+  await page.keyboard.press("Enter");
+  await expect(page.getByLabel("Product page, if it is public")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(sheet(page)).toBeVisible();
   while (!(await check(page).isVisible())) {
@@ -148,9 +157,14 @@ test("going back keeps every answer, and so does the start page", async ({ page 
   await expect(title(page)).toHaveText(FACTS[0]!.question);
   await expect(sheet(page).locator(`input[value="${CHATBOT.facts.usesAi}"]`)).toBeChecked();
   await page.getByRole("button", { name: "← Back" }).click();
+  await expect(page.getByText("Step 3 of 3")).toBeVisible();
+  await page.getByRole("button", { name: "← Back" }).click();
   await expect(page.getByLabel("Company name")).toHaveValue("Northstar Support Ltd");
+  await page.getByRole("button", { name: "← Back" }).click();
   await expect(page.getByLabel("Tool name")).toHaveValue("Support Assistant");
-  await page.getByRole("button", { name: "Start" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(sheet(page).locator(`input[value="${CHATBOT.facts.usesAi}"]`)).toBeChecked();
 });
 
@@ -178,7 +192,7 @@ test("a reload keeps the answers, and a tampered one starts over", async ({ page
   await expect(title(page)).toHaveText(FACTS[1]!.question);
   await page.evaluate(() => sessionStorage.setItem("aag-flow", '{"order":["usesAi"]}'));
   await page.reload();
-  await expect(page.getByRole("button", { name: "Start" })).toBeVisible();
+  await expect(page.getByLabel("Tool name")).toBeVisible();
 });
 
 for (const [width, height] of [
@@ -246,27 +260,19 @@ test("focus follows every screen change", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
-test("an entry error keeps what was typed and marks the empty field", async ({ page }) => {
+test("an empty name stops the step, and typing clears the error", async ({ page }) => {
   await page.goto("/");
-  await page.getByLabel("Company name").fill("Northstar");
-  await page.getByRole("button", { name: "Start" }).click();
-  await expect(page.locator("form [role=alert]")).toBeVisible();
-  await expect(page.getByLabel("Company name")).toHaveValue("Northstar");
-  await expect(page.getByLabel("Tool name")).toBeFocused();
-  await expect(page.getByLabel("Tool name")).toHaveAttribute("aria-invalid", "true");
-  await expect(page.getByLabel("Company name")).not.toHaveAttribute("aria-invalid", "true");
-});
-
-test("a field's name focuses it, and typing clears its error", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Start" }).click();
-  const company = page.getByLabel("Company name");
-  await expect(company).toHaveAttribute("aria-invalid", "true");
-  await page.getByText("Tool name", { exact: true }).click();
-  await expect(page.getByLabel("Tool name")).toBeFocused();
-  await company.fill("Northstar");
-  await expect(company).not.toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("button", { name: "Continue" }).click();
+  const tool = page.getByLabel("Tool name");
   await expect(page.locator("form [role=alert]")).toHaveText(/Enter a tool name\./);
+  await expect(tool).toBeFocused();
+  await expect(tool).toHaveAttribute("aria-invalid", "true");
+  await tool.fill("Support Assistant");
+  await expect(tool).not.toHaveAttribute("aria-invalid", "true");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("form [role=alert]")).toHaveText(/Enter a company name\./);
+  await expect(page.getByText("Step 2 of 3")).toBeVisible();
 });
 
 test("a narrow screen keeps every section for screen readers", async ({ page }) => {
@@ -282,7 +288,7 @@ test("start cannot send the form before the page is ready", async ({ browser }) 
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/");
-  await expect(page.getByRole("button", { name: "Start" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
   await context.close();
 });
 
