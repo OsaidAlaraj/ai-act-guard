@@ -146,3 +146,48 @@ export function createModelGatewayFor(model: LanguageModel, config: GatewayConfi
     },
   };
 }
+
+export class CallCapError extends Error {
+  constructor(cap: number) {
+    super(`Model call cap of ${cap} reached`);
+    this.name = "CallCapError";
+  }
+}
+
+export interface CapOptions {
+  /** Most attempts this model may make, resends included. */
+  readonly cap: number;
+  /** Resends of a request that failed, such as on a rate limit. Each counts toward the cap. */
+  readonly retries: number;
+  /** Waits before each attempt: the pause, and longer after each failure. */
+  readonly pauseMs: number;
+  readonly sleep?: (milliseconds: number) => Promise<void>;
+}
+
+const RETRY_WAIT_MS = 5_000;
+
+/**
+ * A spend cap for test runs. Give the model underneath `maxRetries: 0`, or the SDK resends
+ * requests this cannot count.
+ */
+export function createCappedModel(model: ModelPort, options: CapOptions) {
+  const sleep = options.sleep ?? ((ms) => new Promise((done) => setTimeout(done, ms)));
+  let used = 0;
+  return {
+    used: () => used,
+    async complete(request: ModelRequest): Promise<ModelResponse> {
+      for (let attempt = 0; ; attempt += 1) {
+        if (used >= options.cap) throw new CallCapError(options.cap);
+        used += 1;
+        const wait = options.pauseMs + attempt * RETRY_WAIT_MS;
+        if (wait) await sleep(wait);
+        try {
+          return await model.complete(request);
+        } catch (error) {
+          // A reply that breaks the schema is a result to record, not something to pay for again.
+          if (attempt >= options.retries || error instanceof ModelResponseInvalidError) throw error;
+        }
+      }
+    },
+  };
+}

@@ -86,3 +86,17 @@ export {
   type ReportSection,
   type SectionId,
 } from "./report";
+export {
+  EXPECTED_ROLES,
+  FINDING_VERDICTS,
+  InvalidTestCaseError,
+  REVIEW_LEVELS,
+  compareWithReference,
+  parseTestCase,
+  playCase,
+  type Comparison,
+  type FindingVerdict,
+  type Played,
+  type ReferenceAnswer,
+  type TestCase,
+} from "./test-case";

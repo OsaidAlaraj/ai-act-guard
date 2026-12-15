@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { MockLanguageModelV4 } from "ai/test";
 import {
+  CallCapError,
+  ModelResponseInvalidError,
   PROVIDERS,
+  createCappedModel,
   configFromEnv,
   createModelGatewayFor,
   resolveLanguageModel,
@@ -189,5 +192,60 @@ describe("azure", () => {
       purpose: "test",
     });
     expect(model.doGenerateCalls[0]?.temperature).toBe(temperature);
+  });
+});
+
+describe("createCappedModel", () => {
+  const request = { system: "s", prompt: "p", jsonSchema: {}, purpose: "t" };
+  const reply = { json: {}, model: "m", usage: { inputTokens: 1, outputTokens: 1 } };
+
+  /** Fails the first `failures` calls with `error`. */
+  function flaky(failures: number, error: Error = new Error("429")) {
+    let calls = 0;
+    return {
+      calls: () => calls,
+      model: {
+        async complete() {
+          calls += 1;
+          if (calls <= failures) throw error;
+          return reply;
+        },
+      },
+    };
+  }
+
+  it("allows exactly the capped number of calls", async () => {
+    const under = flaky(0);
+    const capped = createCappedModel(under.model, { cap: 2, retries: 0, pauseMs: 0 });
+    await capped.complete(request);
+    await expect(capped.complete(request)).resolves.toBe(reply);
+    await expect(capped.complete(request)).rejects.toThrow(CallCapError);
+    expect([under.calls(), capped.used()]).toEqual([2, 2]);
+  });
+
+  it("counts resends against the cap and waits longer each time", async () => {
+    const waits: number[] = [];
+    const sleep = async (ms: number) => void waits.push(ms);
+    const options = { cap: 3, retries: 2, pauseMs: 100, sleep };
+    const recovering = flaky(2);
+    await createCappedModel(recovering.model, options).complete(request);
+    expect(waits).toEqual([100, 5_100, 10_100]);
+
+    const failing = flaky(9);
+    await expect(
+      createCappedModel(failing.model, { ...options, cap: 2 }).complete(request),
+    ).rejects.toThrow(CallCapError);
+    expect(failing.calls()).toBe(2);
+
+    const down = flaky(9);
+    await expect(createCappedModel(down.model, options).complete(request)).rejects.toThrow("429");
+    expect(down.calls()).toBe(3);
+  });
+
+  it("does not pay again for a reply that breaks the schema", async () => {
+    const broken = flaky(9, new ModelResponseInvalidError("t", "bad"));
+    const capped = createCappedModel(broken.model, { cap: 9, retries: 2, pauseMs: 0 });
+    await expect(capped.complete(request)).rejects.toThrow(ModelResponseInvalidError);
+    expect(broken.calls()).toBe(1);
   });
 });
