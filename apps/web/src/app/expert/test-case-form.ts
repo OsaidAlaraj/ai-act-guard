@@ -109,8 +109,9 @@ export interface Correction {
 }
 
 /**
- * An expert's correction as a test case. Company and tool names are left out. Nothing when there
- * is no correction, or no text a model could read (an uploaded document is not kept).
+ * An expert's correction as a test case. The company and tool name fields are left out, though the
+ * description or link may still name them. Nothing when there is no correction, or no text a model
+ * could read (an uploaded document is not kept).
  */
 export function caseFromCorrection({ id, input, answers }: Correction): TestCase | undefined {
   if (!answers.length) return undefined;

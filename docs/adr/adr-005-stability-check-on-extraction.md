@@ -1,6 +1,10 @@
 # ADR-005: The 3-run stability check covers fact extraction, not the verdict rules
 
-**Status:** Proposed (follows the Stage A plan's proposal; Osaid and the rulebook owner to confirm) · **Date:** 2026-12-14
+**Status:** Accepted by default (2026-12-15, T-013: nothing built contradicts the decision; Osaid or the rulebook owner may reverse it) · **Date:** 2026-12-14
+
+**Exception (T-013):** gpt-5 models accept only their default temperature, so "temperature 0" below
+cannot hold for them. For those models the 3-run agreement check is the only guard, and more cases
+may escalate.
 
 ## Context
 
