@@ -1733,3 +1733,59 @@ legend {
   margin: 0 0 16px;
   font-size: 0.875rem;
 }
+
+/* Expert reasoning: the position, then what needs judgment, then the detail. */
+.tally {
+  margin: 0;
+  font-size: 1.125rem;
+}
+.rules {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.expert .rules {
+  padding: 0;
+}
+.rules > li {
+  border-top: 1px solid var(--line);
+}
+.rules > li:first-child {
+  border-top: 0;
+}
+.rules summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  cursor: pointer;
+  font-weight: 500;
+}
+.rules details > :not(summary) {
+  max-width: 68ch;
+}
+.rules details > p {
+  margin: 0 0 10px;
+}
+.need {
+  margin: 0 0 10px;
+}
+.need li {
+  margin: 2px 0;
+}
+.expert .common {
+  padding: 12px 16px;
+  margin-bottom: 8px;
+}
+.expert .common p {
+  margin: 0 0 6px;
+}
+summary.plain {
+  cursor: pointer;
+  list-style: revert;
+}
+summary.plain h2 {
+  display: inline;
+  margin: 0;
+}

@@ -63,7 +63,7 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   await expect(page).toHaveURL(/\/expert$/);
   await accessible(page);
   await page.getByRole("link", { name: /TalentRank · TalentCo/ }).click();
-  await expect(page.getByRole("heading", { name: "Reasoning, step by step" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The position" })).toBeVisible();
   await accessible(page);
   await page.getByLabel("Expected role").selectOption("provider");
   await page.getByRole("button", { name: "Save" }).click();
@@ -187,6 +187,6 @@ test("every finished assessment is logged, and the expert can open it and downlo
   expect(sent.some((r: { tool: string }) => r.tool === "LogTool")).toBe(false);
 
   await page.getByRole("link", { name: /LogTool · Logco/ }).click();
-  await expect(page.getByRole("heading", { name: "Reasoning, step by step" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The position" })).toBeVisible();
   await accessible(page);
 });
