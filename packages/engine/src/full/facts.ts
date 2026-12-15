@@ -104,7 +104,7 @@ export const FULL_FACTS: readonly Fact[] = [
     help: "These uses are on the law’s high-risk list.",
     why: "Recruitment and worker-management tools are a listed high-risk area (Article 6(2) and Annex III, point 4).",
     options: options(
-      ["recruitment", "Hiring: job ads, sorting applications, assessing candidates"],
+      ["recruitment", "Hiring: targeting job ads, sorting applications, assessing candidates"],
       [
         "workforce",
         "Managing staff: terms, promotion or dismissal, giving out tasks based on individual behaviour or personal traits, or monitoring and evaluating people",
@@ -151,7 +151,10 @@ export const FULL_FACTS: readonly Fact[] = [
       ["material", "It scores, ranks, filters, recommends or decides"],
       ["narrow", "Only a small routine step, such as sorting files or changing format"],
       ["improve", "Only improves work a person already finished"],
-      ["patterns", "Only flags where a person’s decisions change pattern, and a person reviews it"],
+      [
+        "patterns",
+        "Only flags where a person’s decisions change pattern, and a person properly reviews it",
+      ],
       ["preparatory", "Only prepares material before a person assesses"],
     ),
   },
@@ -207,8 +210,9 @@ export const FULL_FACTS: readonly Fact[] = [
   {
     id: "sectorOrCountries",
     step: "verdict",
-    question: "Could other laws apply to this tool too?",
-    help: "This is likely if it is used in more than one country, or in a regulated field such as finance or health.",
+    question:
+      "Is the tool used in more than one country, or in a field with its own rules, such as finance or health?",
+    help: "If so, other laws may apply alongside this one, and an expert should check how they fit.",
     why: "Other laws may apply alongside the AI Act, and an expert should check how they fit together.",
     options: options(["yes", "Yes, at least one of these"], ["no", "No, neither"]),
   },

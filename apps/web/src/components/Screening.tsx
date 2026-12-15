@@ -2,7 +2,7 @@
 
 import type { Answers, Hint } from "@aag/engine";
 import { useState } from "react";
-import { GROUPS, SCREENING_FACTS, toAnswers, toTicks } from "../lib/screening";
+import { GROUPS, SCREENING_FACTS, tickRow, toAnswers, toTicks } from "../lib/screening";
 import { Sheet } from "./Question";
 
 interface Props {
@@ -77,7 +77,7 @@ export function Screening({ previous, hints, onAnswer, onBack }: Props) {
                   checked={rows.includes(key)}
                   onChange={() => {
                     setNone(false);
-                    setRows(toggle(rows, key));
+                    setRows(tickRow(rows, key));
                   }}
                 />
                 <span>

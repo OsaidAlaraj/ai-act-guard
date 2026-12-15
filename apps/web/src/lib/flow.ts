@@ -15,7 +15,7 @@ import {
   type LegalTestStep,
   type ReviewContext,
 } from "@aag/engine";
-import { screenOf } from "./screening";
+import { screenOf, toTicks } from "./screening";
 
 export interface Flow {
   readonly started: boolean;
@@ -75,8 +75,12 @@ export type View =
 
 /** What the review rules know beyond the answers (D13.4). */
 function contextOf(flow: Flow): ReviewContext {
+  // A banned-use suggestion is met when its row is ticked, even beside other rows.
+  const ticked = toTicks(flow.answers).rows;
   const differs = (h: Hint) =>
-    flow.answers[h.factId] !== undefined && flow.answers[h.factId] !== h.value;
+    flow.answers[h.factId] !== undefined &&
+    flow.answers[h.factId] !== h.value &&
+    !ticked.includes(`${h.factId}.${h.value}`);
   return {
     expertRequested: flow.expertRequested,
     disagreements: flow.disagreed,
@@ -219,8 +223,14 @@ export function restore(saved: string | null): Flow {
       note: data.reading === true ? NOTES.failed! : String(data.note ?? ""),
     };
     for (const id of data.order ?? []) flow = answer(flow, id, String(data.answers?.[id]));
+    const walk = data.editing;
+    const editing =
+      walk && screens(flow.order).includes(walk.screen)
+        ? { screen: walk.screen, from: walk.from === "review" ? "review" : "walk" }
+        : null;
     return {
       ...flow,
+      editing: editing as Flow["editing"],
       memory: { ...knownAnswers(data.memory), ...flow.answers },
       confirmed: data.confirmed === true,
       acknowledged: data.acknowledged === true,

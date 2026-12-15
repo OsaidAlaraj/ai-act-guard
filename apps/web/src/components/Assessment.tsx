@@ -122,14 +122,19 @@ export function Assessment() {
   }, [reading, link, description]);
 
   // The browser's own Back button steps back inside the flow instead of leaving the page.
+  const latest = useRef(flow);
+  latest.current = flow;
   const started = flow.started;
   useEffect(() => {
     if (!started) return;
-    history.pushState({ aag: true }, "");
+    // One spare history entry while inside the flow, never a pile of them.
+    const guard = () => history.state?.aag || history.pushState({ aag: true }, "");
+    guard();
     const onPop = () => {
-      history.pushState({ aag: true }, "");
+      const next = goBack(latest.current);
+      if (next.started) guard();
       setReturned(true);
-      setFlow(goBack);
+      setFlow(next);
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -154,7 +159,11 @@ export function Assessment() {
 
   function start({ file, ...values }: EntryValues) {
     const same = values.tool === flow.tool && values.company === flow.company;
-    const newText = !same || values.link !== flow.link || values.description !== flow.description;
+    const newText =
+      !same ||
+      values.link !== flow.link ||
+      values.description !== flow.description ||
+      file !== attached.current;
     const reread = !!(values.link || values.description || file) && (newText || !flow.order.length);
     attached.current = file;
     // Coming back to the start page keeps the answers for the same tool.

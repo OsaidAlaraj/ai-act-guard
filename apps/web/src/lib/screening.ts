@@ -15,6 +15,8 @@ interface Group {
   readonly rows: readonly (readonly [value: string, label: string])[];
   /** The answer when more than one row of the group is ticked. */
   readonly several?: string;
+  /** The rows are alternatives. */
+  readonly either?: boolean;
 }
 
 export const GROUPS: readonly Group[] = [
@@ -22,10 +24,13 @@ export const GROUPS: readonly Group[] = [
     factId: "p5Manipulation",
     title: "Influencing people",
     rows: [
-      ["manipulation", "Pushes people into harmful choices with hidden or deceptive tricks"],
+      [
+        "manipulation",
+        "Uses hidden, manipulative or deceptive tricks that push people into choices that harm them or are likely to",
+      ],
       [
         "vulnerability",
-        "Takes advantage of someone’s age, disability or money troubles to harm them",
+        "Takes advantage of someone’s age, disability, or social or economic situation, in a way that harms them or is likely to",
       ],
     ],
     several: "both",
@@ -34,7 +39,10 @@ export const GROUPS: readonly Group[] = [
     factId: "p5Scoring",
     title: "Scoring people",
     rows: [
-      ["social", "Scores people’s behaviour and treats them worse in unrelated or unfair ways"],
+      [
+        "social",
+        "Scores people over time on their behaviour or personal traits, leading to unrelated or unjustified worse treatment",
+      ],
       ["crime", "Predicts who will commit a crime from their profile or personality"],
     ],
     several: "both",
@@ -44,7 +52,10 @@ export const GROUPS: readonly Group[] = [
     title: "Faces, voices and bodies",
     rows: [
       ["scraping", "Collects faces from the internet or CCTV into a database"],
-      ["sensitive", "Guesses race, politics, union membership, beliefs or sexual life from them"],
+      [
+        "sensitive",
+        "Guesses race, politics, union membership, beliefs, sex life or sexual orientation from them",
+      ],
       ["remote-id", "Identifies people at a distance, live, for the police"],
     ],
     several: "several",
@@ -53,17 +64,25 @@ export const GROUPS: readonly Group[] = [
     factId: "p5Emotion",
     title: "Feelings at work or school",
     rows: [
-      ["yes", "Reads the emotions of staff, job applicants or students from face or voice"],
-      ["medical-safety", "Does that only for medical or safety reasons"],
+      [
+        "yes",
+        "Reads the emotions of staff, job applicants or students from face, voice or other biometric data, for reasons other than medical or safety",
+      ],
+      ["medical-safety", "Reads those emotions only for medical or safety reasons"],
     ],
     several: "yes",
+    // "Other than medical" and "only medical" cannot both be true: ticking one unticks the other.
+    either: true,
   },
   {
     factId: "p5Sexual",
     title: "Intimate images",
     rows: [
-      ["intimate", "Can make or change sexual images of real people without their consent"],
-      ["children", "Can make or change sexual images of children"],
+      [
+        "intimate",
+        "Can make or change sexual or intimate images, video or audio of real people without their consent",
+      ],
+      ["children", "Can make or change sexual or intimate images, video or audio of children"],
     ],
     several: "both",
   },
@@ -73,6 +92,14 @@ export const GROUPS: readonly Group[] = [
 export interface Ticks {
   readonly rows: readonly string[];
   readonly unsure: readonly string[];
+}
+
+/** The rows after one is ticked or unticked. */
+export function tickRow(rows: readonly string[], key: string): string[] {
+  if (rows.includes(key)) return rows.filter((r) => r !== key);
+  const group = GROUPS.find((g) => key.startsWith(`${g.factId}.`));
+  const others = group?.either ? rows.filter((r) => !r.startsWith(`${group.factId}.`)) : rows;
+  return [...others, key];
 }
 
 export function toAnswers({ rows, unsure }: Ticks): Answers {

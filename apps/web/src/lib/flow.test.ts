@@ -99,6 +99,18 @@ describe("question flow", () => {
     expect(at.answers).toEqual(flow.answers);
   });
 
+  it("does not call an extra tick beside a suggestion a contradiction", () => {
+    const hints = [{ factId: "p5Scoring", value: "social", quote: "scores behaviour" }];
+    const current = view({ ...play({ ...H7.facts, p5Scoring: "both" }).flow, hints });
+    if (current.kind !== "check") throw new Error("expected the check screen");
+    expect(current.result.review.fired.map((r) => r.ruleId)).not.toContain("contradiction");
+  });
+
+  it("stays on the question being looked at again after a reload", () => {
+    const back = goBack(goBack(play(H7.facts).flow));
+    expect(view(restore(JSON.stringify(back)))).toEqual(view(back));
+  });
+
   it("rejects a value that is not an option", () => {
     expect(() => answer(start, "usesAi", "maybe")).toThrow(/not an option/);
   });

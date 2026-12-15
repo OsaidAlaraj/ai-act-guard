@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GROUPS, SCREENING_FACTS, toAnswers, toTicks } from "./screening";
+import { GROUPS, SCREENING_FACTS, tickRow, toAnswers, toTicks } from "./screening";
 
 describe("the banned-use screen", () => {
   it("has a group for every banned-use question the engine asks, and no other", () => {
@@ -34,5 +34,12 @@ describe("the banned-use screen", () => {
   it("shows saved answers as the same ticks", () => {
     const answers = toAnswers({ rows: ["p5Biometric.sensitive"], unsure: ["p5Scoring"] });
     expect(toAnswers(toTicks(answers))).toEqual(answers);
+  });
+
+  it("never ticks both emotion rows, and lets other groups tick several", () => {
+    const one = tickRow([], "p5Emotion.yes");
+    expect(tickRow(one, "p5Emotion.medical-safety")).toEqual(["p5Emotion.medical-safety"]);
+    expect(tickRow(["p5Scoring.social"], "p5Scoring.crime")).toHaveLength(2);
+    expect(tickRow(["p5Scoring.social"], "p5Scoring.social")).toEqual([]);
   });
 });

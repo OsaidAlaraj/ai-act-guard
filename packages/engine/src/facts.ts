@@ -33,7 +33,7 @@ export const FACTS: readonly Fact[] = [
     id: "usesAi",
     step: "start",
     question: "Does the tool use AI?",
-    help: "AI here means the tool works out its own output from what goes in: a chatbot, a ranking, a prediction. A tool that only follows rules a person typed in is not AI.",
+    help: "AI here means the tool works out its own output from what goes in, for example a chatbot that writes its own replies, or a model that ranks or predicts. A tool that only follows rules a person typed in, even a chatbot, is not AI.",
     why: "The AI Act only covers AI systems: systems that infer from their input how to generate outputs (Article 3(1)). A bot that uses machine learning to pick a fixed answer is still an AI system.",
     options: [
       { value: "yes", label: "Yes, it works things out itself (AI or machine learning)" },
@@ -128,7 +128,8 @@ export const FACTS: readonly Fact[] = [
   {
     id: "emotionOrBiometric",
     step: "transparency",
-    question: "Does the tool read feelings or sort people using their face, voice or body?",
+    question:
+      "Does the tool read people’s feelings or intentions, or sort people into groups, from their face, voice or body?",
     help: "For example guessing mood from a camera, or age group from a voice. Reading typed text alone does not count.",
     why: "Deployers of emotion recognition or biometric categorisation systems must tell the people exposed to them (Article 50(3)). These systems work from biometric data, not from typed text alone (Article 3(39) and 3(40)).",
     options: yesNo("Yes", "No, or it only reads typed text"),
