@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { restore, view } from "../../../../lib/flow";
 import { currentExpert, database } from "../../../../server/expert";
 import { saveAnswers, writeDescription } from "../../actions";
+import { configuredModel } from "../../../../server/model";
+import { NoteField } from "../../NoteField";
 import { REFERENCE_LABELS, REFERENCE_PARTS } from "../../parts";
 import { day, Queue } from "../../Queue";
 import { Reasoning } from "../../Reasoning";
@@ -30,6 +32,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   if (!found || current?.kind !== "result") notFound();
   const { result } = current;
   const flow = restore(found.input);
+  const canPolish = configuredModel("summary") !== undefined;
   const saved = new Map((await store.answers(id)).map((a) => [a.part, a]));
 
   return (
@@ -92,10 +95,12 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
                     ))}
                   </select>
                 ) : (
-                  <textarea
+                  <NoteField
+                    key={saved.get(part)?.answer ?? ""}
                     name={part}
-                    maxLength={4000}
+                    label={REFERENCE_LABELS[part]!}
                     defaultValue={saved.get(part)?.answer ?? ""}
+                    canPolish={part !== "articles" && canPolish}
                   />
                 )}
                 {saved.get(part) && (

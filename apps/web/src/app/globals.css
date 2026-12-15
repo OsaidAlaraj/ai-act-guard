@@ -1789,3 +1789,28 @@ summary.plain h2 {
   display: inline;
   margin: 0;
 }
+
+/* Fix-with-AI on an expert's note. */
+.polish {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.expert .field .polish,
+.expert .field .offer {
+  display: flex;
+}
+.offer {
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg);
+}
+.offer-text {
+  white-space: pre-wrap;
+  font-weight: 400;
+  max-width: 68ch;
+}

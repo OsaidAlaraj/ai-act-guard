@@ -3,9 +3,11 @@ import { expect, test, type Page } from "@playwright/test";
 import {
   findBannedWording,
   FULL_SCENARIOS,
+  LEGAL_TEST_STEPS,
   parseTestCase,
   runFull,
 } from "../packages/engine/src/index";
+import { createServer } from "node:http";
 import { answerAll, begin } from "./answering";
 
 // Invented values that match playwright.config's webServer environment.
@@ -189,4 +191,69 @@ test("every finished assessment is logged, and the expert can open it and downlo
   await page.getByRole("link", { name: /LogTool · Logco/ }).click();
   await expect(page.getByRole("heading", { name: "The position" })).toBeVisible();
   await accessible(page);
+});
+
+test("an expert can have a note tidied by the AI, and chooses whether to use it", async ({
+  page,
+}) => {
+  const seen: { system: string; user: string }[] = [];
+  const server = createServer((request, response) => {
+    let body = "";
+    request.on("data", (chunk) => (body += chunk));
+    request.on("end", () => {
+      const messages = JSON.parse(body).messages as { role: string; content: unknown }[];
+      const of = (role: string) =>
+        JSON.stringify(messages.filter((m) => m.role === role).map((m) => m.content));
+      seen.push({ system: of("system"), user: of("user") });
+      const content = JSON.stringify({ text: "The tool screens CVs, so it is high-risk." });
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end(
+        JSON.stringify({
+          id: "1",
+          object: "chat.completion",
+          created: 0,
+          model: "stand-in",
+          choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }],
+          usage: { prompt_tokens: 1, completion_tokens: 1, total_tokens: 2 },
+        }),
+      );
+    });
+  });
+  await new Promise<void>((done) => server.listen(3102, "127.0.0.1", done));
+  try {
+    await signIn(page);
+    await expect(page).toHaveURL(/\/expert$/);
+    await page.goto("/expert/cases");
+    await page
+      .getByRole("link", { name: /TalentRank/ })
+      .first()
+      .click();
+    const note = page.getByLabel("Step: Risk level");
+    await note.fill("the tol screns CVs so its hi-risk");
+    await page
+      .locator("label.field", { hasText: "Step: Risk level" })
+      .getByRole("button", { name: "Fix with AI" })
+      .click();
+    await expect(page.getByText("The tool screens CVs, so it is high-risk.")).toBeVisible();
+    // Nothing changes until the expert says so.
+    await expect(note).toHaveValue("the tol screns CVs so its hi-risk");
+    await accessible(page);
+    await page.getByRole("button", { name: "Use this" }).click();
+    await expect(note).toHaveValue("The tool screens CVs, so it is high-risk.");
+    await page.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByLabel("Step: Risk level")).toHaveValue(
+      "The tool screens CVs, so it is high-risk.",
+    );
+    // The note reaches the model as data, never as instructions.
+    expect(seen).toHaveLength(1);
+    expect(seen[0]!.user).toContain("the tol screns CVs");
+    expect(seen[0]!.system).not.toContain("the tol screns CVs");
+    // The articles list is a list of ids, so it gets no rewrite button.
+    await expect(page.getByLabel("Articles that must be cited")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Fix with AI" })).toHaveCount(
+      LEGAL_TEST_STEPS.length,
+    );
+  } finally {
+    server.close();
+  }
 });
