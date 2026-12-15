@@ -2407,7 +2407,10 @@ a.primary {
     grid-template-columns: 1fr 1fr;
   }
   .site-in {
-    padding: 0 20px;
+    padding-inline: 20px;
+  }
+  .site-sec {
+    padding-top: 64px;
   }
 }
 
