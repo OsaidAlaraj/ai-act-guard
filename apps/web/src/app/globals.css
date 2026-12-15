@@ -373,6 +373,28 @@ textarea {
   }
 }
 
+/* Short windows: three answers fit the question card without scrolling. */
+@media (max-height: 720px) {
+  .sheet-body {
+    padding-block: 16px 8px;
+  }
+  .help {
+    margin: 4px 0 8px;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .option {
+    margin-top: 6px;
+    padding-block: 6px;
+  }
+  .actions {
+    padding-block: 8px;
+  }
+  .law {
+    margin-top: 8px;
+  }
+}
+
 /* Popup and side panel */
 dialog {
   color: var(--ink);
