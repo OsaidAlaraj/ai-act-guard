@@ -14,6 +14,8 @@ export async function begin(
   tool = "Support Assistant",
   link = "",
 ) {
+  // Typing before the page is ready is lost when it takes over the form.
+  await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
   await page.getByLabel("Tool name").fill(tool);
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Company name").fill(company);

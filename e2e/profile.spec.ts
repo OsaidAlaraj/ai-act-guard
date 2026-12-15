@@ -34,7 +34,10 @@ test("the profile card fills in, and is corrected at the checkpoint", async ({ p
   await expect(card).toContainText("Northstar Care Ltd");
   await expect(page.getByRole("heading", { name: "Check your answers" })).toBeVisible();
 
+  // Leaving the checkpoint with the form open closes it: it could not be saved elsewhere.
+  await card.getByRole("button", { name: "Edit names" }).click();
   await card.getByRole("button", { name: "Edit Uses AI" }).click();
+  await expect(card.getByRole("button", { name: "Save names" })).toHaveCount(0);
   await sheet(page).getByRole("button", { name: "Continue" }).click();
   await expect(card.getByRole("heading", { name: "Is this you?" })).toBeVisible();
 });

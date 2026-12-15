@@ -81,7 +81,8 @@ export function Profile({ flow, onEdit, onRename }: Props) {
   return (
     <aside className="profile" aria-label="Your profile" data-check={onEdit ? "" : undefined}>
       <h2>{onEdit ? "Is this you?" : "Your profile"}</h2>
-      <Names flow={flow} onRename={onRename} />
+      {/* A new key off the checkpoint closes a half-filled form, which could not be saved there. */}
+      <Names key={onRename ? "edit" : "view"} flow={flow} onRename={onRename} />
       {list("Company", company)}
       {list("Tool", tool)}
       {!company.length && !tool.length && <p className="muted small">Fills in as you answer.</p>}
