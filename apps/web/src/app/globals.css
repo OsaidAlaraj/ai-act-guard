@@ -2054,7 +2054,7 @@ a.primary {
   margin: 0 0 14px;
   max-width: 22ch;
 }
-.site-sub {
+.site-sec .site-sub {
   margin: 0 0 34px;
   max-width: 56ch;
   color: var(--muted);
@@ -2141,7 +2141,7 @@ a.primary {
   font-size: 0.85rem;
   font-weight: 500;
 }
-.site-note {
+.site-sec .site-note {
   margin-top: 20px;
   font-size: 0.95rem;
 }
@@ -2150,7 +2150,7 @@ a.primary {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
-.site-gap {
+.site-sec .site-gap {
   margin-top: 26px;
 }
 .site-split {
@@ -2187,15 +2187,18 @@ a.primary {
   margin: 0 0 8px;
   color: var(--muted);
 }
-.site-paper.front {
+.site-paper {
+  min-height: 250px;
+}
+.site-paper.back {
   left: 0;
   top: 0;
   transform: rotate(-2deg);
 }
-.site-paper.back {
-  left: 32%;
-  top: 40px;
-  transform: rotate(3deg);
+.site-paper.front {
+  left: 36%;
+  top: 56px;
+  transform: rotate(2deg);
 }
 .site-expert {
   margin-top: 26px;
@@ -2542,5 +2545,25 @@ a.primary {
 @media (max-width: 800px) {
   .invite-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.editor .check input {
+  width: auto;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+.site-nav .brand {
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .site-nav .site-in {
+    gap: 12px;
+  }
+  .site-nav .site-btn {
+    padding: 0 16px;
+  }
+  .site-hero {
+    padding-top: 56px;
   }
 }
