@@ -8,8 +8,19 @@ import { Head } from "../Head";
 import { saveAnswers, writeDescription } from "../actions";
 import { REFERENCE_LABELS, REFERENCE_PARTS } from "../parts";
 import { day, Queue } from "../Queue";
+import { REVIEW_LABELS, ROLE_LABELS } from "../test-cases/labels";
 
 export const metadata = { title: "Case · AI Act Guard" };
+
+/** Parts with a fixed set of answers, so they can be compared with a test run. */
+const PICKS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  "expected-role": ROLE_LABELS,
+  escalation: REVIEW_LABELS,
+};
+
+/** The saved answer is offered too when it is not one of the choices, so saving keeps it. */
+const choices = (part: string, saved = "") =>
+  saved && !Object.hasOwn(PICKS[part]!, saved) ? { ...PICKS[part], [saved]: saved } : PICKS[part]!;
 
 const VERDICTS = {
   applies: "Applies",
@@ -116,11 +127,27 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
             {REFERENCE_PARTS.map((part) => (
               <label key={part} className="field">
                 {REFERENCE_LABELS[part]}
-                <textarea
-                  name={part}
-                  maxLength={4000}
-                  defaultValue={saved.get(part)?.answer ?? ""}
-                />
+                {PICKS[part] ? (
+                  // Keyed on the saved value: a select keeps its first default otherwise.
+                  <select
+                    key={saved.get(part)?.answer ?? ""}
+                    name={part}
+                    defaultValue={saved.get(part)?.answer ?? ""}
+                  >
+                    <option value="">Not given</option>
+                    {Object.entries(choices(part, saved.get(part)?.answer)).map(([value, text]) => (
+                      <option key={value} value={value}>
+                        {text}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <textarea
+                    name={part}
+                    maxLength={4000}
+                    defaultValue={saved.get(part)?.answer ?? ""}
+                  />
+                )}
                 {saved.get(part) && (
                   <span className="muted small">
                     Saved by {saved.get(part)!.author}, {day.format(saved.get(part)!.updatedAt)}

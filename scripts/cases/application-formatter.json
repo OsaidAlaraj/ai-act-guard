@@ -1,0 +1,49 @@
+{
+  "id": "application-formatter",
+  "title": "Tool that only reformats applications",
+  "description": "Tidyform is our product for recruiting teams. It converts job applications from different file types into one standard layout so people can read them. It does not score, rank or recommend anyone.",
+  "facts": {
+    "usesAi": "yes",
+    "euLink": "yes",
+    "p5Manipulation": "no",
+    "p5Scoring": "no",
+    "p5Biometric": "no",
+    "p5Emotion": "no",
+    "p5Sexual": "no",
+    "role": "provider",
+    "hiringUse": "recruitment",
+    "otherAnnexIII": "no",
+    "taskType": "narrow",
+    "profiling": "no",
+    "interaction": "staff-direct",
+    "aiObvious": "yes",
+    "writesOwnText": "selects-only",
+    "emotionOrBiometric": "no",
+    "sectorOrCountries": "no"
+  },
+  "reference": {
+    "author": "Draft by the assistant from the engine's scripted scenarios. Not reviewed by an expert.",
+    "role": "provider",
+    "review": "lawyer",
+    "citations": [
+      "AIA-AnnexVIII",
+      "AIA-Art113",
+      "AIA-Art2",
+      "AIA-Art3-1",
+      "AIA-Art3-52",
+      "AIA-Art4",
+      "AIA-Art49",
+      "AIA-Art6-3",
+      "AIA-Art6-4",
+      "EC-AILQA-2026",
+      "EC-GAISD-2025",
+      "EC-GHRD-2026"
+    ],
+    "findings": {
+      "2-scope": "applies",
+      "6-3": "applies",
+      "Art4": "applies",
+      "6-4": "applies"
+    }
+  }
+}

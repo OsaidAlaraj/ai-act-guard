@@ -8,6 +8,13 @@
       "when": 1797259249839,
       "tag": "0000_majestic_gamora",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797308369068,
+      "tag": "0001_high_enchantress",
+      "breakpoints": true
     }
   ]
 }

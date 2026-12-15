@@ -1,0 +1,39 @@
+{
+  "id": "shop-chatbot",
+  "title": "Vendor chatbot used by a private shop",
+  "description": "Northstar Reply is an AI assistant for online shops. It writes a new answer to each customer question using a large language model. Customers chat with it directly on the shop website.",
+  "facts": {
+    "usesAi": "yes",
+    "euLink": "yes",
+    "p5Manipulation": "no",
+    "p5Scoring": "no",
+    "p5Biometric": "no",
+    "p5Emotion": "no",
+    "p5Sexual": "no",
+    "role": "deployer",
+    "hiringUse": "no",
+    "otherAnnexIII": "no",
+    "emotionOrBiometric": "no",
+    "deepfake": "no",
+    "publicInterestText": "no",
+    "publicSector": "no",
+    "sectorOrCountries": "no"
+  },
+  "reference": {
+    "author": "Draft by the assistant from the engine's scripted scenarios. Not reviewed by an expert.",
+    "role": "deployer",
+    "review": "automatic",
+    "citations": [
+      "AIA-Art113",
+      "AIA-Art2",
+      "AIA-Art3-1",
+      "AIA-Art4",
+      "EC-AILQA-2026",
+      "EC-GAISD-2025"
+    ],
+    "findings": {
+      "2-scope": "applies",
+      "Art4": "applies"
+    }
+  }
+}
