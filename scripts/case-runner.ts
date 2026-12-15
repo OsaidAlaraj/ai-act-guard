@@ -92,11 +92,12 @@ export async function runCase(
   const scripted = playCase(entry.facts);
   const played = playCase(entry.facts, context(read.hints, read.disagreed, scripted.answers));
   const asked = new Set(played.questionsAsked);
-  // What a customer who agreed with every suggestion would have been told.
-  const accepted = playCase({
-    ...entry.facts,
-    ...Object.fromEntries(read.hints.map((h) => [h.factId, h.value])),
-  }).result;
+  // What a customer who agreed with every suggestion would have been told. The readings still
+  // disagreed, so both sides carry that.
+  const unsettled = { disagreements: read.disagreed };
+  const agreeing = Object.fromEntries(read.hints.map((h) => [h.factId, h.value]));
+  const accepted = playCase({ ...entry.facts, ...agreeing }, unsettled).result;
+  const before = playCase(entry.facts, unsettled).result;
 
   return {
     case: entry.id,
@@ -120,7 +121,7 @@ export async function runCase(
     verdicts: verdictsOf(played.result),
     ...(entry.reference ? { reference: compareWithReference(played.result, entry.reference) } : {}),
     ifAccepted:
-      JSON.stringify(summary(accepted)) === JSON.stringify(summary(scripted.result))
+      JSON.stringify(summary(accepted)) === JSON.stringify(summary(before))
         ? null
         : summary(accepted),
   };

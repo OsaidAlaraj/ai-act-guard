@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { NoObjectGeneratedError } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import {
   CallCapError,
   ModelResponseInvalidError,
   PROVIDERS,
   createCappedModel,
+  createModelGateway,
   configFromEnv,
   createModelGatewayFor,
   resolveLanguageModel,
@@ -170,6 +172,37 @@ describe("azure", () => {
     }
   });
 
+  it("calls the resource's chat route with the deployment and the key", async () => {
+    const sent: { url: string; key: string | null; model: unknown }[] = [];
+    vi.stubGlobal("fetch", async (url: URL | string, init: RequestInit) => {
+      sent.push({
+        url: String(url),
+        key: new Headers(init.headers).get("api-key"),
+        model: (JSON.parse(String(init.body)) as { model: unknown }).model,
+      });
+      return Response.json({
+        choices: [{ index: 0, message: { role: "assistant", content: "{}" } }],
+      });
+    });
+    try {
+      await createModelGateway(configFromEnv(env)).complete({
+        system: "s",
+        prompt: "p",
+        jsonSchema: { type: "object" },
+        purpose: "test",
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(sent).toEqual([
+      {
+        url: "https://invented.openai.azure.com/openai/v1/chat/completions",
+        key: "test-key",
+        model: "gpt-5-mini",
+      },
+    ]);
+  });
+
   it.each([
     ["gpt-5-mini", undefined],
     ["gpt-4o-mini", 0],
@@ -240,6 +273,36 @@ describe("createCappedModel", () => {
     const down = flaky(9);
     await expect(createCappedModel(down.model, options).complete(request)).rejects.toThrow("429");
     expect(down.calls()).toBe(3);
+  });
+
+  it("makes no call at all under a cap that is not a whole number", async () => {
+    for (const cap of [Number.POSITIVE_INFINITY, Number.NaN, 1.5]) {
+      const under = flaky(0);
+      const capped = createCappedModel(under.model, { cap, retries: 0, pauseMs: 0 });
+      await expect(capped.complete(request)).rejects.toThrow(CallCapError);
+      expect(under.calls()).toBe(0);
+    }
+  });
+
+  it("does not resend once the caller has given up", async () => {
+    const down = flaky(9);
+    const capped = createCappedModel(down.model, { cap: 9, retries: 2, pauseMs: 0 });
+    await expect(capped.complete({ ...request, signal: AbortSignal.abort() })).rejects.toThrow();
+    expect(down.calls()).toBe(1);
+  });
+
+  it("does not pay again for a reply the SDK cannot parse", async () => {
+    const unparsed = flaky(
+      9,
+      new NoObjectGeneratedError({
+        response: { id: "r", modelId: "m", timestamp: new Date(0) },
+        usage: {} as never,
+        finishReason: "stop",
+      }),
+    );
+    const capped = createCappedModel(unparsed.model, { cap: 9, retries: 2, pauseMs: 0 });
+    await expect(capped.complete(request)).rejects.toThrow(NoObjectGeneratedError);
+    expect(unparsed.calls()).toBe(1);
   });
 
   it("does not pay again for a reply that breaks the schema", async () => {

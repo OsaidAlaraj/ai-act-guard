@@ -45,6 +45,8 @@ describe("parseTestCase", () => {
     ["not an object", "x"],
     ["no id", { ...base, id: "" }],
     ["no title", { ...base, title: undefined }],
+    ["a blank title", { ...base, title: "  " }],
+    ["a link that is not a web address", { ...base, link: "file:///etc/passwd" }],
     ["nothing to read", { ...base, description: "" }],
     ["a long description", { ...base, description: "x".repeat(8_001) }],
     ["too many documents", { ...base, documents: ["a", "b", "c", "d", "e", "f"] }],

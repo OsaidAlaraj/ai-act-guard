@@ -65,7 +65,8 @@ describe("testCaseStore", () => {
     expect(await store.list()).toMatchObject([
       { id: "a", author: "second@example.test", data: { title: "Changed" } },
     ]);
-    for (let i = 1; i < MAX_TEST_CASES; i += 1) await store.save(data(`c${i}`), "a");
+    for (let i = 1; i < MAX_TEST_CASES; i += 1)
+      expect(await store.save(data(`c${i}`), "a")).toBe(true);
     expect(await store.save(data("one-too-many"), "a")).toBe(false);
     expect(await store.save(data("a"), "a")).toBe(true);
   }, 60_000);

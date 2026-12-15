@@ -1,7 +1,7 @@
 # Model comparison, 15 December 2026
 
-Seven invented cases (`scripts/cases/`), played by `pnpm cases`. Each model reads each case's text
-three times and suggests answers. A scripted customer then answers the questions, and fixed rules
+Seven invented cases (`scripts/cases/`), played by `pnpm cases`. Each model that answers reads each
+case's text three times and suggests answers. A scripted customer then answers the questions, and fixed rules
 give the result. **No model decides a result.** A model changes only what is suggested and whether
 the case goes to an expert.
 
@@ -17,7 +17,7 @@ the case goes to an expert.
   who accepted that would be told the law does not reach them. The app caught both as a
   contradiction and sent them to a lawyer.
 - **Neither is good enough yet.** Azure escalates too much to be useful as it is; the local model's
-  mistakes are fewer but more dangerous.
+  mistakes are more dangerous.
 
 ## Numbers
 
@@ -52,5 +52,5 @@ AAG_CASE_MODELS="ollama:qwen2.5:7b,azure:gpt-5-mini" pnpm cases
 AAG_CASE_FILES=expert-cases.json pnpm cases
 ```
 
-The keys must be in the environment. The full record of each run is written to `reports/cases/`
+Provider keys, where needed, must be in the environment. The full record of each run is written to `reports/cases/`
 (not committed). `expert-cases.json` is the download from the expert dashboard.

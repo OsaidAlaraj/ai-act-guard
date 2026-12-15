@@ -1,15 +1,14 @@
 // The expert's test case form, and the export the test runner reads (D9, D15). Pure: no session,
 // no database.
 import {
-  EXPECTED_ROLES,
   FULL_FACTS,
   FULL_RULES,
   InvalidTestCaseError,
   PROVISIONS_2026_11,
-  REVIEW_LEVELS,
   parseTestCase,
   type TestCase,
 } from "@aag/engine";
+import { REVIEW_LABELS, ROLE_LABELS } from "./test-cases/labels";
 
 /** What the form holds, by field name. */
 export type Fields = Readonly<Record<string, string>>;
@@ -47,6 +46,10 @@ const picked = (fields: Fields, prefix: string, ids: readonly string[]) =>
 
 /** Throws InvalidTestCaseError with a message the expert can act on. */
 export function caseFromFields(fields: Fields, id: string): TestCase {
+  // The form's own limit, for a request that did not come through it.
+  if ((fields.articles?.length ?? 0) > 2_000) {
+    throw new InvalidTestCaseError("Keep the list of articles under 2000 characters.");
+  }
   const cited = articles(fields.articles ?? "");
   if (cited.unknown.length) {
     throw new InvalidTestCaseError(
@@ -116,12 +119,15 @@ export interface Correction {
 export function caseFromCorrection({ id, input, answers }: Correction): TestCase | undefined {
   if (!answers.length) return undefined;
   const part = new Map(answers.map((a) => [a.part, a.answer]));
-  const word = <T extends string>(name: string, allowed: readonly T[]) => {
+  // The key, or the words shown for it, as older answers were typed.
+  const word = <T extends string>(name: string, labels: Readonly<Record<T, string>>) => {
     const written = part.get(name)?.trim().toLowerCase();
-    return allowed.find((value) => value === written);
+    return (Object.keys(labels) as T[]).find(
+      (key) => key === written || labels[key].toLowerCase() === written,
+    );
   };
-  const role = word("expected-role", EXPECTED_ROLES);
-  const review = word("escalation", REVIEW_LEVELS);
+  const role = word("expected-role", ROLE_LABELS);
+  const review = word("escalation", REVIEW_LABELS);
   const cited = articles(part.get("articles") ?? "").ids;
   try {
     const flow = JSON.parse(input) as Record<string, unknown>;

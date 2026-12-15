@@ -68,12 +68,17 @@ tests were written with their code, not before it.
 ## Reviews
 
 - security-reviewer: APPROVE. One comment overstated what the export strips; reworded.
+- cubic (PR 13): fixed the testing-side findings. Left as they are: the test-case ceiling is not
+  atomic (a few invited experts), and the ADR status wording. Findings on customer-side files were
+  passed to the session that owns them.
 - correctness-reviewer: the runner counted suggestions about questions never asked as
   contradictions (fixed, with a test); C3 named the wrong test file (fixed).
 
 ## Not done
 
-- Mistral is not tested: the account has no API plan switched on.
+- **C5 is only partly met:** Mistral is not tested, because the account has no API plan switched on.
+- A correction of a description-only assessment is not exported: the queued case does not keep the
+  description, and keeping it would need the customer screens to say so.
 - Reference answers are drafts, not an expert's.
 - PDF or Word documents are not read by the runner; a case holds document text.
 - A corrected assessment that came only from an uploaded document is not exported (the text is not

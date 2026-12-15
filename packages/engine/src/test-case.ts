@@ -105,10 +105,13 @@ function parseReference(data: unknown): ReferenceAnswer {
 
 export function parseTestCase(data: unknown): TestCase {
   const from = record(data, "test case");
-  const id = text(from.id, "id", 100);
-  const title = text(from.title, "title", 200);
+  const id = text(from.id, "id", 100)?.trim();
+  const title = text(from.title, "title", 200)?.trim();
   if (!id || !title) throw new InvalidTestCaseError("id and title are required");
   const link = text(from.link, "link", 2_000);
+  if (link && !/^https?:\/\/[^\s/]+\S*$/i.test(link)) {
+    throw new InvalidTestCaseError("link must be an http or https address");
+  }
   const description = text(from.description, "description");
   const documents = from.documents ?? [];
   if (!Array.isArray(documents) || documents.length > MAX_DOCUMENTS) {

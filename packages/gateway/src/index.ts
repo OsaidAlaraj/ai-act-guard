@@ -4,7 +4,7 @@ import type { ModelPort, ModelRequest, ModelResponse } from "@aag/engine";
 import { anthropic } from "@ai-sdk/anthropic";
 import { mistral } from "@ai-sdk/mistral";
 import { createOpenAI, openai } from "@ai-sdk/openai";
-import { Output, generateText, jsonSchema, type LanguageModel } from "ai";
+import { NoObjectGeneratedError, Output, generateText, jsonSchema, type LanguageModel } from "ai";
 import { Ajv } from "ajv";
 
 // The AI SDK's jsonSchema() describes the schema to the model but does not validate the reply,
@@ -177,7 +177,10 @@ export function createCappedModel(model: ModelPort, options: CapOptions) {
     used: () => used,
     async complete(request: ModelRequest): Promise<ModelResponse> {
       for (let attempt = 0; ; attempt += 1) {
-        if (used >= options.cap) throw new CallCapError(options.cap);
+        // A cap that is not a whole number allows no calls, never unlimited ones.
+        if (!Number.isSafeInteger(options.cap) || used >= options.cap) {
+          throw new CallCapError(options.cap);
+        }
         used += 1;
         const wait = options.pauseMs + attempt * RETRY_WAIT_MS;
         if (wait) await sleep(wait);
@@ -185,7 +188,12 @@ export function createCappedModel(model: ModelPort, options: CapOptions) {
           return await model.complete(request);
         } catch (error) {
           // A reply that breaks the schema is a result to record, not something to pay for again.
-          if (attempt >= options.retries || error instanceof ModelResponseInvalidError) throw error;
+          const final =
+            attempt >= options.retries ||
+            (request.signal as AbortSignal | undefined)?.aborted ||
+            error instanceof ModelResponseInvalidError ||
+            NoObjectGeneratedError.isInstance(error);
+          if (final) throw error;
         }
       }
     },

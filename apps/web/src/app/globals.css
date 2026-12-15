@@ -1197,6 +1197,8 @@ legend {
 /* Expert dashboard: dense queue on the left, the case on the right. */
 .expert-head {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 32px;

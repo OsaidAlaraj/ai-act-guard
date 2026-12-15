@@ -69,7 +69,7 @@ describe("caseFromCorrection", () => {
     }),
     answers: [
       { part: "expected-role", answer: "Deployer" },
-      { part: "escalation", answer: "lawyer" },
+      { part: "escalation", answer: "Lawyer" },
       { part: "articles", answer: "Art. 26, something else" },
       { part: "high-risk", answer: "It is high-risk." },
     ],
