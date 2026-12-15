@@ -1,0 +1,123 @@
+"use server";
+
+import { messageStore, MAX_IMAGE_BYTES, siteStore, staffStore, type Role } from "@aag/db";
+import { revalidatePath } from "next/cache";
+import { checkDoc, imagesIn } from "../../site/doc";
+import { PAGES, type PageKey } from "../../site/defaults";
+import { pictureType } from "../../site/image";
+import { currentAdmin, database, expertSettings } from "../../server/expert";
+
+async function admin() {
+  const me = await currentAdmin();
+  if (!me) throw new Error("Not signed in as an admin");
+  return me;
+}
+
+const EMAIL = /^[^\s@]{1,100}@[^\s@]{1,100}\.[^\s@]{2,}$/;
+const role = (value: FormDataEntryValue | null): Role => (value === "admin" ? "admin" : "expert");
+const hostedAdmins = () => expertSettings()?.emails ?? [];
+
+export interface InviteState {
+  readonly problem?: string;
+  /** Shown once, to the admin, to pass on. Only a hash of it is kept. */
+  readonly code?: string;
+  readonly email?: string;
+  readonly role?: Role;
+}
+
+/** Adds a person (or re-invites them) and issues the one-time code they sign up with. */
+export async function invitePerson(_previous: InviteState, form: FormData): Promise<InviteState> {
+  const me = await admin();
+  const email = String(form.get("email") ?? "")
+    .trim()
+    .toLowerCase();
+  if (!EMAIL.test(email) || email.length > 200) return { problem: "That is not an email address." };
+  if (hostedAdmins().includes(email)) {
+    return { problem: "That person is already an admin, set where the site is hosted." };
+  }
+  const chosen = role(form.get("role"));
+  const code = await staffStore(await database()).add(email, chosen, me.email);
+  revalidatePath("/expert", "layout");
+  return { code, email, role: chosen };
+}
+
+async function person(form: FormData) {
+  const me = await admin();
+  const email = String(form.get("email") ?? "").toLowerCase();
+  // Nobody removes themselves or an admin set where the site is hosted, so it can never be left without one.
+  if (email === me.email || hostedAdmins().includes(email)) throw new Error("That person stays");
+  return email;
+}
+
+export async function changeRole(form: FormData) {
+  const email = await person(form);
+  await staffStore(await database()).setRole(email, role(form.get("role")));
+  revalidatePath("/expert", "layout");
+}
+
+export async function removePerson(form: FormData) {
+  const email = await person(form);
+  await staffStore(await database()).remove(email);
+  revalidatePath("/expert", "layout");
+}
+
+export async function setMessageStatus(form: FormData) {
+  await admin();
+  const status = String(form.get("status"));
+  if (status !== "new" && status !== "read" && status !== "archived") throw new Error("Bad status");
+  await messageStore(await database()).setStatus(String(form.get("id")), status);
+  revalidatePath("/expert", "layout");
+}
+
+export async function deleteMessage(form: FormData) {
+  await admin();
+  await messageStore(await database()).remove(String(form.get("id")));
+  revalidatePath("/expert", "layout");
+}
+
+const isPage = (page: string): page is PageKey => Object.hasOwn(PAGES, page);
+
+export interface SaveState {
+  readonly problem?: string;
+  readonly saved?: boolean;
+}
+
+/** Saves a public page. The words are checked against the page's shape and its banned wording. */
+export async function savePage(page: string, doc: unknown): Promise<SaveState> {
+  const me = await admin();
+  if (!isPage(page)) return { problem: "No such page." };
+  const checked = checkDoc(PAGES[page], doc);
+  if (checked.problem !== undefined) return { problem: checked.problem };
+  const site = siteStore(await database());
+  const held = new Set(await site.imageIds());
+  const missing = imagesIn(checked.doc).find((id) => !held.has(id));
+  if (missing) return { problem: "A picture on the page is no longer there. Upload it again." };
+  await site.savePage(page, checked.doc, me.email);
+  revalidatePath("/");
+  revalidatePath("/privacy");
+  return { saved: true };
+}
+
+/** Puts a page back to the words it shipped with. */
+export async function resetPage(page: string): Promise<SaveState> {
+  await admin();
+  if (!isPage(page)) return { problem: "No such page." };
+  await siteStore(await database()).resetPage(page);
+  revalidatePath("/");
+  revalidatePath("/privacy");
+  return { saved: true };
+}
+
+/** Stores a picture for the public pages. The kind is read from its bytes, never from its name. */
+export async function uploadImage(form: FormData): Promise<{ src?: string; problem?: string }> {
+  const me = await admin();
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0) return { problem: "Choose a picture first." };
+  if (file.size > MAX_IMAGE_BYTES)
+    return { problem: "The picture is over 1.5 MB. Make it smaller." };
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const mime = pictureType(bytes);
+  if (!mime) return { problem: "Use a PNG, JPEG, GIF or WebP picture." };
+  const id = await siteStore(await database()).addImage(mime, bytes, me.email);
+  return id ? { src: `/media/${id}` } : { problem: "The picture library is full." };
+}

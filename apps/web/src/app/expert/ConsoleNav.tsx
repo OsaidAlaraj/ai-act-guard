@@ -4,23 +4,50 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "../../components/Logo";
 
-function where(pathname: string): "overview" | "cases" | "log" | "test-cases" | "team" {
+type Place = "overview" | "cases" | "log" | "test-cases" | "messages" | "website" | "team";
+
+function where(pathname: string): Place {
   const second = pathname.split("/")[2];
   if (!second) return "overview";
-  if (second === "test-cases" || second === "team" || second === "log") return second;
+  if (
+    second === "test-cases" ||
+    second === "team" ||
+    second === "log" ||
+    second === "messages" ||
+    second === "website"
+  ) {
+    return second;
+  }
   // The case list, and every case opened from it (its id is the second segment).
   return "cases";
 }
 
 /** The console's way around: every place an expert goes, always in view. */
-export function ConsoleNav({ email, waiting }: { email: string; waiting: number }) {
+export function ConsoleNav({
+  email,
+  role,
+  waiting,
+  unread,
+}: {
+  email: string;
+  role: "admin" | "expert";
+  waiting: number;
+  unread: number;
+}) {
   const here = where(usePathname());
   const items = [
     { id: "overview", href: "/expert", label: "Overview" },
     { id: "cases", href: "/expert/cases", label: "Cases", badge: waiting },
     { id: "log", href: "/expert/log", label: "Assessment log" },
     { id: "test-cases", href: "/expert/test-cases", label: "Test cases" },
-    { id: "team", href: "/expert/team", label: "Team and system" },
+    // The inbox, the public pages and the people are for the site's admins.
+    ...(role === "admin"
+      ? ([
+          { id: "messages", href: "/expert/messages", label: "Messages", badge: unread },
+          { id: "website", href: "/expert/website", label: "Website" },
+        ] as const)
+      : []),
+    { id: "team", href: "/expert/team", label: role === "admin" ? "Team and system" : "System" },
   ] as const;
 
   async function leave() {
@@ -40,7 +67,7 @@ export function ConsoleNav({ email, waiting }: { email: string; waiting: number 
         <Logo />
         AI Act Guard
       </p>
-      <p className="side-kind">Expert console</p>
+      <p className="side-kind">{role === "admin" ? "Admin console" : "Expert console"}</p>
       <nav aria-label="Expert console">
         <ul>
           {items.map((item) => (
@@ -48,7 +75,10 @@ export function ConsoleNav({ email, waiting }: { email: string; waiting: number 
               <Link href={item.href} aria-current={here === item.id ? "page" : undefined}>
                 {item.label}
                 {"badge" in item && item.badge > 0 && (
-                  <span className="count" aria-label={`${item.badge} waiting`}>
+                  <span
+                    className="count"
+                    aria-label={`${item.badge} ${item.id === "messages" ? "unread" : "waiting"}`}
+                  >
                     {item.badge}
                   </span>
                 )}

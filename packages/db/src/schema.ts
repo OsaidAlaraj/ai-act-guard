@@ -119,3 +119,46 @@ export const verification = pgTable("verification", {
   createdAt: at("created_at"),
   updatedAt: at("updated_at"),
 });
+
+/** Who may use the expert console. Addresses set where the site is hosted are always admins. */
+export const staff = pgTable("staff", {
+  email: text("email").primaryKey(),
+  /** "admin" runs the site; "expert" works on cases. */
+  role: text("role").notNull(),
+  addedBy: text("added_by").notNull(),
+  /** A hash of the one-time code this person signs up with, and when it stops working. */
+  inviteHash: text("invite_hash"),
+  inviteExpires: timestamp("invite_expires", { withTimezone: true }),
+  createdAt: at("created_at"),
+});
+
+/** Messages from the contact form on the front page. */
+export const messages = pgTable("messages", {
+  id: text("id").primaryKey(),
+  createdAt: at("created_at"),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  kind: text("kind").notNull(),
+  body: text("body").notNull(),
+  /** "new", "read" or "archived". */
+  status: text("status").notNull().default("new"),
+});
+
+/** The words of a public page (front page, privacy), as the admin last saved them. */
+export const siteContent = pgTable("site_content", {
+  page: text("page").primaryKey(),
+  doc: jsonb("doc").$type<unknown>().notNull(),
+  updatedAt: at("updated_at"),
+  updatedBy: text("updated_by").notNull(),
+});
+
+/** Pictures the admin uploaded for the public pages. The id is a hash of the bytes. */
+export const siteImages = pgTable("site_images", {
+  id: text("id").primaryKey(),
+  mime: text("mime").notNull(),
+  bytes: integer("bytes").notNull(),
+  /** The picture, base64 encoded. */
+  data: text("data").notNull(),
+  createdAt: at("created_at"),
+  createdBy: text("created_by").notNull(),
+});

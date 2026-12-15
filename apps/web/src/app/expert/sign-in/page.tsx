@@ -43,7 +43,15 @@ export default function SignIn() {
         <Logo />
         AI Act Guard · Expert dashboard
       </p>
-      <form className="card sign-in" action={submit}>
+      {/* Not action={...}: React clears an action form's fields after it runs, so a wrong code would
+          wipe the email and password too. */}
+      <form
+        className="card sign-in"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit(new FormData(event.currentTarget));
+        }}
+      >
         <h1>{joining ? "Create your account" : "Sign in"}</h1>
         <label className="field">
           Email

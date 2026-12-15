@@ -1,4 +1,4 @@
-import { caseStore } from "@aag/db";
+import { caseStore, messageStore } from "@aag/db";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { currentExpert, database } from "../../../server/expert";
@@ -10,10 +10,17 @@ export const metadata = { title: "Expert console � AI Act Guard" };
 export default async function ConsoleLayout({ children }: { children: ReactNode }) {
   const expert = await currentExpert();
   if (!expert) redirect("/expert/sign-in");
-  const held = await caseStore(await database()).listWithState();
+  const db = await database();
+  const held = await caseStore(db).listWithState();
+  const unread = expert.role === "admin" ? await messageStore(db).unread() : 0;
   return (
     <div className="console">
-      <ConsoleNav email={expert.email} waiting={held.filter((c) => c.answers === 0).length} />
+      <ConsoleNav
+        email={expert.email}
+        role={expert.role}
+        waiting={held.filter((c) => c.answers === 0).length}
+        unread={unread}
+      />
       <main className="console-main">{children}</main>
     </div>
   );
