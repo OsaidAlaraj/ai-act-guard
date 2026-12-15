@@ -1,0 +1,16 @@
+{
+  "id": "no-eu-link",
+  "title": "Tool with no link to the EU",
+  "description": "Lakeshore Outfitters, a shop in Canada that sells only in Canada, uses an AI model to suggest how many coats to order each month. Nothing it produces is used in the European Union.",
+  "facts": {
+    "usesAi": "yes",
+    "euLink": "no"
+  },
+  "reference": {
+    "author": "Draft by the assistant from the engine's scripted scenarios. Not reviewed by an expert.",
+    "role": "unknown",
+    "review": "automatic",
+    "citations": [],
+    "findings": {}
+  }
+}

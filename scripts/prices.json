@@ -1,0 +1,9 @@
+{
+  "note": "List prices in US dollars per million tokens, looked up 2026-12-15 from public listings; check the provider's page before relying on them.",
+  "usdPerMillionTokens": {
+    "ollama:qwen2.5:7b": { "input": 0, "output": 0 },
+    "ollama:llama3.2:3b": { "input": 0, "output": 0 },
+    "mistral:mistral-small-2603": { "input": 0.15, "output": 0.6 },
+    "azure:gpt-5-mini": { "input": 0.25, "output": 2 }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "candidate-ranker-provider",
+  "title": "Start-up selling a candidate ranker",
+  "description": "TalentRank is software we sell to employers. A machine learning model trained on past hiring decisions scores and ranks job applicants for recruiters. Only the hiring team uses it.",
+  "documents": [
+    "TalentRank user guide (invented). The recruiter uploads applications. The model gives each applicant a score from 0 to 100 and a ranked shortlist. It does not write messages to applicants. We have sold it to EU employers since 2025."
+  ],
+  "facts": {
+    "usesAi": "yes",
+    "euLink": "yes",
+    "p5Manipulation": "no",
+    "p5Scoring": "no",
+    "p5Biometric": "no",
+    "p5Emotion": "no",
+    "p5Sexual": "no",
+    "role": "provider",
+    "hiringUse": "recruitment",
+    "otherAnnexIII": "no",
+    "taskType": "material",
+    "interaction": "staff-direct",
+    "aiObvious": "yes",
+    "writesOwnText": "selects-only",
+    "emotionOrBiometric": "no",
+    "onMarketHighRisk": "yes-unchanged",
+    "publicCustomers": "no",
+    "sectorOrCountries": "no"
+  },
+  "reference": {
+    "author": "Draft by the assistant from the engine's scripted scenarios. Not reviewed by an expert.",
+    "role": "provider",
+    "review": "lawyer",
+    "citations": [
+      "AIA-AnnexIII",
+      "AIA-AnnexIII-4",
+      "AIA-Art10",
+      "AIA-Art11",
+      "AIA-Art111-2",
+      "AIA-Art113",
+      "AIA-Art12",
+      "AIA-Art13",
+      "AIA-Art14",
+      "AIA-Art15",
+      "AIA-Art16",
+      "AIA-Art2",
+      "AIA-Art22",
+      "AIA-Art3-1",
+      "AIA-Art4",
+      "AIA-Art49",
+      "AIA-Art6-1",
+      "AIA-Art6-2",
+      "AIA-Art9",
+      "EC-AILQA-2026",
+      "EC-GAISD-2025",
+      "EC-GHRD-2026"
+    ],
+    "findings": {
+      "2-scope": "applies",
+      "6-2": "applies",
+      "Art4": "applies",
+      "Art9": "cannot-tell",
+      "Art10": "cannot-tell",
+      "Art11": "cannot-tell",
+      "Art12": "cannot-tell",
+      "Art13": "cannot-tell",
+      "Art14": "cannot-tell",
+      "Art15": "cannot-tell",
+      "Art16": "cannot-tell",
+      "49-1": "cannot-tell"
+    }
+  }
+}
