@@ -1,6 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { findBannedWording, FULL_SCENARIOS, parseTestCase } from "../packages/engine/src/index";
+import {
+  findBannedWording,
+  FULL_SCENARIOS,
+  parseTestCase,
+  runFull,
+} from "../packages/engine/src/index";
 import { answerAll, begin } from "./answering";
 
 // Invented values that match playwright.config's webServer environment.
@@ -110,6 +115,7 @@ test("the menu reaches every expert page, and each page tells the expert where t
   const pages = [
     ["Overview", "Overview"],
     ["Cases", "Cases"],
+    ["Assessment log", "Assessment log"],
     ["Test cases", "Test cases"],
     ["Team and system", "Team and system"],
   ] as const;
@@ -145,4 +151,42 @@ test("the menu reaches every expert page, and each page tells the expert where t
 
   await menu.getByRole("link", { name: "Team and system" }).click();
   await expect(page.getByRole("row", { name: new RegExp(EMAIL) })).toContainText("Created");
+});
+
+test("every finished assessment is logged, and the expert can open it and download the data", async ({
+  page,
+  browser,
+}) => {
+  const quiet = FULL_SCENARIOS.find((s) => runFull(s.facts).result.review.level === "automatic")!;
+  const customer = await (await browser.newContext()).newPage();
+  await customer.goto("/");
+  await begin(customer, "Logco", "LogTool");
+  await answerAll(customer, quiet.facts);
+  await customer.getByRole("button", { name: "Looks right, show my result" }).click();
+  await expect(customer.getByRole("heading", { name: /What applies to LogTool/ })).toBeVisible();
+  await expect(customer.getByText("Sent to an expert", { exact: false })).toHaveCount(0);
+
+  // Strangers get nothing from the log or its downloads.
+  expect((await page.request.get("/expert/log/export?format=csv")).status()).toBe(404);
+
+  await signIn(page);
+  await expect(page).toHaveURL(/\/expert$/);
+  await page.goto("/expert/log");
+  await expect(page.getByRole("row", { name: /LogTool · Logco/ })).toContainText(
+    "No expert needed",
+  );
+  await accessible(page);
+
+  const csv = await (await page.request.get("/expert/log/export?format=csv")).text();
+  expect(csv.split("\r\n")[0]).toContain("company,tool");
+  expect(csv).toContain("LogTool,");
+  const json = await (await page.request.get("/expert/log/export?format=json")).json();
+  expect(json.find((r: { tool: string }) => r.tool === "LogTool").input).toContain("answers");
+  // The filter reaches the download: this result needed no expert.
+  const sent = await (await page.request.get("/expert/log/export?format=json&level=expert")).json();
+  expect(sent.some((r: { tool: string }) => r.tool === "LogTool")).toBe(false);
+
+  await page.getByRole("link", { name: /LogTool · Logco/ }).click();
+  await expect(page.getByRole("heading", { name: "Reasoning, step by step" })).toBeVisible();
+  await accessible(page);
 });

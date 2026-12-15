@@ -1,6 +1,6 @@
 // Drizzle schema. Every change ships with a migration (`drizzle-kit generate`).
 import type { TestCase } from "@aag/engine";
-import { boolean, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
 
 const at = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -42,6 +42,30 @@ export const testCases = pgTable("test_cases", {
   author: text("author").notNull(),
   createdAt: at("created_at"),
   updatedAt: at("updated_at"),
+});
+
+/**
+ * Every assessment a visitor finished, not only the ones sent to an expert. One row per distinct
+ * input; `seen` counts the times the same result was shown again (a reload, a share).
+ */
+export const assessments = pgTable("assessments", {
+  /** A hash of the input, so the same assessment is one row. */
+  id: text("id").primaryKey(),
+  createdAt: at("created_at"),
+  lastSeenAt: at("last_seen_at"),
+  seen: integer("seen").notNull().default(1),
+  company: text("company").notNull(),
+  tool: text("tool").notNull(),
+  link: text("link").notNull(),
+  role: text("role").notNull(),
+  level: text("level").notNull(),
+  highStakes: boolean("high_stakes").notNull(),
+  applies: integer("applies").notNull(),
+  cannotTell: integer("cannot_tell").notNull(),
+  doesNotApply: integer("does_not_apply").notNull(),
+  reasons: jsonb("reasons").$type<readonly string[]>().notNull(),
+  /** What the verdicts are worked out from, so the result can be shown again. */
+  input: text("input").notNull(),
 });
 
 // Better Auth's own tables, in the shape it expects.

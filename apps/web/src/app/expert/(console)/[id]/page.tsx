@@ -1,13 +1,12 @@
 import { caseStore } from "@aag/db";
-import { LEGAL_TEST_STEPS, PROVISIONS_2026_11 } from "@aag/engine";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { restore, ruleTitle, STEP_NAMES, view } from "../../../../lib/flow";
-import { own, shared } from "../../../../lib/shared";
+import { restore, view } from "../../../../lib/flow";
 import { currentExpert, database } from "../../../../server/expert";
 import { saveAnswers, writeDescription } from "../../actions";
 import { REFERENCE_LABELS, REFERENCE_PARTS } from "../../parts";
 import { day, Queue } from "../../Queue";
+import { Reasoning } from "../../Reasoning";
 import { REVIEW_LABELS, ROLE_LABELS } from "../../labels";
 
 export const metadata = { title: "Case · AI Act Guard" };
@@ -21,12 +20,6 @@ const PICKS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
 /** The saved answer is offered too when it is not one of the choices, so saving keeps it. */
 const choices = (part: string, saved = "") =>
   saved && !Object.hasOwn(PICKS[part]!, saved) ? { ...PICKS[part], [saved]: saved } : PICKS[part]!;
-
-const VERDICTS = {
-  applies: "Applies",
-  "does-not-apply": "Doesn’t apply",
-  "cannot-tell": "Can’t tell yet",
-} as const;
 
 export default async function CasePage({ params }: { params: Promise<{ id: string }> }) {
   if (!(await currentExpert())) redirect("/expert/sign-in");
@@ -77,52 +70,7 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
               </form>
             )}
           </section>
-          <section className="card">
-            <h2>Reasoning, step by step</h2>
-            <ol>
-              {LEGAL_TEST_STEPS.map((step) => {
-                const facts = result.memo.facts.filter((f) => f.step === step);
-                const findings = result.obligations.filter(
-                  (o) => o.step === step && o.verdict !== "does-not-apply",
-                );
-                const open = findings.filter((o) => o.verdict === "cannot-tell");
-                const common = shared(open);
-                return (
-                  <li key={step}>
-                    <h3>{STEP_NAMES[step]}</h3>
-                    {facts.map((f) => (
-                      <p key={f.factId}>
-                        {f.question} <strong>{f.answer}</strong>
-                      </p>
-                    ))}
-                    {common.tail.length > 0 && (
-                      <p>
-                        For all {open.length} open rules: {common.tail.join(" ")}
-                      </p>
-                    )}
-                    {findings.map((o) => (
-                      <div key={o.ruleId} className="finding">
-                        <p>
-                          <strong>
-                            {VERDICTS[o.verdict]}: {ruleTitle(o.ruleId)}
-                          </strong>
-                          . {o.verdict === "cannot-tell" ? own(o.reason, common.tail) : o.reason}
-                        </p>
-                        <p className="muted small">
-                          {o.citations
-                            .map((c) => PROVISIONS_2026_11.find((p) => p.id === c)?.title ?? c)
-                            .join("; ")}
-                        </p>
-                      </div>
-                    ))}
-                    {!facts.length && !findings.length && (
-                      <p className="muted">Nothing at this step applies.</p>
-                    )}
-                  </li>
-                );
-              })}
-            </ol>
-          </section>
+          <Reasoning result={result} />
           <form action={saveAnswers} className="card">
             <h2>Your reference answer</h2>
             <input type="hidden" name="case" value={id} />
