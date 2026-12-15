@@ -10,7 +10,7 @@ import {
 
 describe("configFromEnv", () => {
   it("accepts each supported provider with a pinned model id", () => {
-    for (const provider of PROVIDERS) {
+    for (const provider of PROVIDERS.filter((p) => p !== "azure")) {
       expect(configFromEnv({ AAG_MODEL_PROVIDER: provider, AAG_MODEL_ID: "m:1" })).toEqual({
         provider,
         modelId: "m:1",
@@ -20,7 +20,7 @@ describe("configFromEnv", () => {
 
   it("rejects an unknown provider instead of silently picking one", () => {
     expect(() => configFromEnv({ AAG_MODEL_PROVIDER: "gemini", AAG_MODEL_ID: "m-1" })).toThrow(
-      'AAG_MODEL_PROVIDER must be one of anthropic, openai, mistral, ollama; got "gemini"',
+      'AAG_MODEL_PROVIDER must be one of anthropic, openai, mistral, azure, ollama; got "gemini"',
     );
   });
 
@@ -36,7 +36,8 @@ describe("configFromEnv", () => {
 describe("resolveLanguageModel", () => {
   it("maps each provider to that provider's model with the pinned id", () => {
     for (const provider of PROVIDERS) {
-      const model = resolveLanguageModel({ provider, modelId: "pinned:1" });
+      const baseUrl = "https://invented.openai.azure.com/openai/v1";
+      const model = resolveLanguageModel({ provider, modelId: "pinned:1", baseUrl });
       if (typeof model === "string") throw new Error("expected a model object");
       expect(model.modelId).toBe("pinned:1");
       expect(model.provider.startsWith(provider)).toBe(true);
@@ -138,5 +139,55 @@ describe("ollama model ids", () => {
     for (const id of ["qwen2.5", "qwen2.5:", "qwen2.5:latest", ":7b"]) {
       expect(() => configFromEnv({ ...env, AAG_MODEL_ID: id })).toThrow(/tag/);
     }
+  });
+});
+
+describe("azure", () => {
+  const env = {
+    AAG_MODEL_PROVIDER: "azure",
+    AZURE_OPENAI_ENDPOINT: "https://invented.openai.azure.com/",
+    AZURE_OPENAI_API_KEY: "test-key",
+    AZURE_OPENAI_DEPLOYMENT: "gpt-5-mini",
+  };
+
+  it("takes the deployment as the model and uses the resource's OpenAI route", () => {
+    expect(configFromEnv(env)).toEqual({
+      provider: "azure",
+      modelId: "gpt-5-mini",
+      apiKey: "test-key",
+      baseUrl: "https://invented.openai.azure.com/openai/v1",
+    });
+    expect(configFromEnv({ ...env, AAG_MODEL_ID: "other" }).modelId).toBe("other");
+  });
+
+  it("needs a key and an https endpoint", () => {
+    expect(() => configFromEnv({ ...env, AZURE_OPENAI_API_KEY: "" })).toThrow(/API_KEY/);
+    for (const endpoint of ["", "not a url", "http://invented.openai.azure.com"]) {
+      expect(() => configFromEnv({ ...env, AZURE_OPENAI_ENDPOINT: endpoint })).toThrow(/https/);
+    }
+  });
+
+  it.each([
+    ["gpt-5-mini", undefined],
+    ["gpt-4o-mini", 0],
+  ])("sends %s the temperature it accepts", async (modelId, temperature) => {
+    const model = new MockLanguageModelV4({
+      doGenerate: {
+        content: [{ type: "text", text: "{}" }],
+        finishReason: { unified: "stop", raw: "stop" },
+        usage: {
+          inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+          outputTokens: { total: 1, text: 1, reasoning: 0 },
+        },
+        warnings: [],
+      },
+    });
+    await createModelGatewayFor(model, { provider: "azure", modelId }).complete({
+      system: "s",
+      prompt: "p",
+      jsonSchema: { type: "object" },
+      purpose: "test",
+    });
+    expect(model.doGenerateCalls[0]?.temperature).toBe(temperature);
   });
 });

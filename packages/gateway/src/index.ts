@@ -18,24 +18,42 @@ export class ModelResponseInvalidError extends Error {
   }
 }
 
-export const PROVIDERS = ["anthropic", "openai", "mistral", "ollama"] as const;
+export const PROVIDERS = ["anthropic", "openai", "mistral", "azure", "ollama"] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
 export interface GatewayConfig {
   readonly provider: Provider;
   /** Pinned model id, e.g. "claude-sonnet-5-5". Pinning keeps verdicts stable (D13). */
   readonly modelId: string;
-  /** Where a local Ollama listens. Only the "ollama" provider reads it. */
+  /** Where the model listens. Only the "ollama" and "azure" providers read it. */
   readonly baseUrl?: string;
+  /** Only the "azure" provider: the other SDKs read their own key from the environment. */
+  readonly apiKey?: string;
+  /** How often the SDK resends a failed request (its default is 2). */
+  readonly maxRetries?: number;
 }
 
 /** Ollama on this computer, through its OpenAI-compatible API. */
 const OLLAMA_URL = "http://localhost:11434/v1";
 
-/** Reads the gateway config from the environment (AAG_MODEL_PROVIDER, AAG_MODEL_ID). */
+/** The resource's OpenAI-compatible route, whatever path the portal's endpoint ends in. */
+function azureUrl(endpoint: string): string {
+  const url = URL.canParse(endpoint) ? new URL(endpoint) : undefined;
+  if (url?.protocol !== "https:") {
+    throw new Error("AZURE_OPENAI_ENDPOINT must be an https address");
+  }
+  return `${url.origin}/openai/v1`;
+}
+
+/**
+ * Reads the gateway config from the environment (AAG_MODEL_PROVIDER, AAG_MODEL_ID). Azure also
+ * needs AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY, and takes AZURE_OPENAI_DEPLOYMENT when no
+ * model id is given.
+ */
 export function configFromEnv(env: Readonly<Record<string, string | undefined>>): GatewayConfig {
   const provider = env.AAG_MODEL_PROVIDER;
-  const modelId = env.AAG_MODEL_ID;
+  const modelId =
+    env.AAG_MODEL_ID || (provider === "azure" ? env.AZURE_OPENAI_DEPLOYMENT : undefined);
   if (!provider || !isProvider(provider)) {
     throw new Error(
       `AAG_MODEL_PROVIDER must be one of ${PROVIDERS.join(", ")}; got "${provider ?? ""}"`,
@@ -47,6 +65,11 @@ export function configFromEnv(env: Readonly<Record<string, string | undefined>>)
   // An Ollama name without a tag means ":latest", which moves when the model is pulled again.
   if (provider === "ollama" && (!/^.+:[^:/]+$/.test(modelId) || modelId.endsWith(":latest"))) {
     throw new Error("AAG_MODEL_ID for ollama must include a tag, such as qwen2.5:7b");
+  }
+  if (provider === "azure") {
+    const apiKey = env.AZURE_OPENAI_API_KEY;
+    if (!apiKey) throw new Error("AZURE_OPENAI_API_KEY is not set");
+    return { provider, modelId, apiKey, baseUrl: azureUrl(env.AZURE_OPENAI_ENDPOINT ?? "") };
   }
   return provider === "ollama" && env.OLLAMA_BASE_URL
     ? { provider, modelId, baseUrl: env.OLLAMA_BASE_URL }
@@ -66,6 +89,14 @@ export function resolveLanguageModel(config: GatewayConfig): LanguageModel {
       return openai(config.modelId);
     case "mistral":
       return mistral(config.modelId);
+    case "azure":
+      // Never fall back to api.openai.com or OPENAI_API_KEY: an empty setting must fail.
+      return createOpenAI({
+        name: "azure",
+        baseURL: config.baseUrl ?? "",
+        apiKey: config.apiKey ?? "",
+        headers: { "api-key": config.apiKey ?? "" },
+      }).chat(config.modelId);
     case "ollama":
       // Ollama ignores the key, but the client insists on one.
       return createOpenAI({
@@ -76,7 +107,13 @@ export function resolveLanguageModel(config: GatewayConfig): LanguageModel {
   }
 }
 
-/** Creates the ModelPort the engine uses. Temperature 0 for repeatable verdicts (D13.4). */
+/** gpt-5 models accept only their default temperature. */
+const fixedTemperature = (modelId: string) => /gpt-5/i.test(modelId);
+
+/**
+ * Creates the ModelPort the engine uses. Temperature 0 for repeatable verdicts (D13.4), where the
+ * model lets it be set.
+ */
 export function createModelGateway(config: GatewayConfig): ModelPort {
   return createModelGatewayFor(resolveLanguageModel(config), config);
 }
@@ -89,7 +126,8 @@ export function createModelGatewayFor(model: LanguageModel, config: GatewayConfi
         model,
         system: request.system,
         prompt: request.prompt,
-        temperature: 0,
+        ...(fixedTemperature(config.modelId) ? {} : { temperature: 0 }),
+        ...(config.maxRetries === undefined ? {} : { maxRetries: config.maxRetries }),
         ...(request.signal ? { abortSignal: request.signal as AbortSignal } : {}),
         output: Output.object({ schema: jsonSchema(request.jsonSchema) }),
       });
