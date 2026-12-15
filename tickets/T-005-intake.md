@@ -53,6 +53,12 @@ Real model, invented text with a planted instruction (`ollama:qwen2.5:7b`): the 
 suggest emotion recognition, quoting the planted line. The guard against this is that the person
 must answer; the quote is shown so they can judge it. Warm reading 20–40 s; first load about 3 min.
 
+## Outcome
+
+T-012 (2026-12-15) narrows both risks below without fully closing them. The reading limit is per
+visitor only when `AAG_TRUSTED_IP_HEADER` is set (else all share one). The steering filter is a
+pattern list, so unknown wording still gets through.
+
 ## Open risks
 
 - **Injected page text can still produce a suggestion** (seen with the real model). It never counts

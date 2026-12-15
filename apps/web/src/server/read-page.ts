@@ -15,6 +15,8 @@ export type ReadResult =
       readonly status: "ok";
       readonly hints: readonly Hint[];
       readonly disagreed: readonly string[];
+      readonly steered?: true | undefined;
+      readonly model: string;
     }
   | { readonly status: "unreadable"; readonly reason: FetchFailure }
   | { readonly status: "bad-file"; readonly reason: DocumentFailure }
@@ -89,7 +91,13 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
     const hints = read.hints.filter(
       (hint) => findBannedWording(hint.quote.replace(/\s+/g, " ")).length === 0,
     );
-    return { status: "ok", hints, disagreed: read.disagreed };
+    return {
+      status: "ok",
+      hints,
+      disagreed: read.disagreed,
+      steered: read.steered,
+      model: read.model,
+    };
   } catch (error) {
     return { status: error instanceof CallCapError ? "capped" : "failed" };
   }

@@ -115,7 +115,7 @@ export const FACTS: readonly Fact[] = [
     options: [
       {
         value: "yes",
-        label: "Yes, it was placed on the market (offered to other organisations)",
+        label: "Yes, it was placed on the market (sold or offered to anyone else)",
       },
       {
         value: "in-house",
@@ -129,7 +129,7 @@ export const FACTS: readonly Fact[] = [
     id: "emotionOrBiometric",
     step: "transparency",
     question:
-      "Does the tool read people’s feelings or intentions, or sort people into groups, from their face, voice or body?",
+      "Does the tool read people’s feelings or intentions, or sort people into groups, from their face, voice, body or other biometric data?",
     help: "For example guessing mood from a camera, or age group from a voice. Reading typed text alone does not count.",
     why: "Deployers of emotion recognition or biometric categorisation systems must tell the people exposed to them (Article 50(3)). These systems work from biometric data, not from typed text alone (Article 3(39) and 3(40)).",
     options: yesNo("Yes", "No, or it only reads typed text"),

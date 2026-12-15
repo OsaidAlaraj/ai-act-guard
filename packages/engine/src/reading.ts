@@ -4,6 +4,7 @@ import { EXTRACTION_RUNS, compareExtractions } from "./extraction";
 import type { Answers, Fact } from "./facts";
 import { FULL_FACTS } from "./full/facts";
 import type { CancelSignal, ModelPort } from "./ports";
+import { readable, steersTheReader } from "./steering";
 
 /** Facts a product page cannot settle, each with the reason. */
 export const NOT_READ_FROM_A_PAGE: Readonly<Record<string, string>> = {
@@ -49,7 +50,16 @@ export interface PageReading {
   /** Facts the runs did not agree on, or one reply contradicted itself about (D13.4). */
   readonly disagreed: readonly string[];
   readonly model: string;
+  /** The text tried to steer the reading, so nothing was taken from it. */
+  readonly steered?: true;
 }
+
+/** Our own question ids: no product page writes "writesOwnText". */
+const OWN_IDS = new RegExp(
+  `\\b(${PAGE_FACTS.map((f) => f.id)
+    .filter((id) => /[A-Z]/.test(id) && id.length >= 8)
+    .join("|")})\\b`,
+);
 
 const SYSTEM = [
   "You read text about a software tool and report only what the text clearly says.",
@@ -124,6 +134,9 @@ export async function readFacts(
 ): Promise<PageReading> {
   const text = pageText.slice(0, PAGE_TEXT_LIMIT);
   if (!text.trim()) return { hints: [], disagreed: [], model: "" };
+  // Checked before any call: a planted line costs nothing and suggests nothing.
+  if (steersTheReader(text) || OWN_IDS.test(readable(text)))
+    return { hints: [], disagreed: [], model: "", steered: true };
   const runs: Hint[][] = [];
   const conflicts = new Set<string>();
   let used = "";

@@ -1,4 +1,7 @@
 // A sliding-window limit held in memory: enough for one server process.
+/** Page and document readings one visitor may start in ten minutes. */
+export const READINGS_PER_VISITOR = 20;
+
 export function createLimiter(max: number, windowMs: number, now: () => number = Date.now) {
   const held = new Map<string, number[]>();
   return (key: string): boolean => {

@@ -15,6 +15,7 @@ const reportFor = (id: string, extra: Partial<ReportInput> = {}) => {
     answers: scenario.facts,
     hints: [],
     disagreed: [],
+    model: "",
     result: runFull(scenario.facts).result,
     date: "2026-12-14",
     ruleTitle: (rule) => `Rule ${rule}`,
@@ -37,6 +38,12 @@ describe("buildReport", () => {
       expect(report.map((s) => s.id)).toEqual(REPORT_SECTIONS.map((s) => s.id));
       for (const section of report) expect(section.blocks.length, section.id).toBeGreaterThan(0);
     }
+  });
+
+  it("names the model that read the text, or says none did (D5.11)", () => {
+    const small = (model: string) => sectionText(reportFor("H1", { model }), "smallprint");
+    expect(small("ollama:qwen2.5:7b")).toContain("Model used: ollama:qwen2.5:7b");
+    expect(small("")).toContain("Model used: none");
   });
 
   it("never uses banned wording", () => {

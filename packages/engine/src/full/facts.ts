@@ -153,7 +153,7 @@ export const FULL_FACTS: readonly Fact[] = [
     why: "A listed tool is not high-risk if it only does one of a few limited tasks and does not materially influence decisions (Article 6(3)). The exceptions are read narrowly.",
     options: options(
       ["material", "It scores, ranks, filters, recommends or decides"],
-      ["narrow", "Only a small routine step, such as sorting files or changing format"],
+      ["narrow", "Only a narrow procedural task, such as sorting files or changing format"],
       ["improve", "Only improves work a person already finished"],
       [
         "patterns",
@@ -186,7 +186,7 @@ export const FULL_FACTS: readonly Fact[] = [
   {
     id: "onMarketHighRisk",
     step: "verdict",
-    question: "Will the tool be sold, offered or in use before 2 December 2027?",
+    question: "Has the tool been, or will it be, sold, offered or in use before 2 December 2027?",
     help: "High-risk tools already in use by then are treated differently until their design changes a lot.",
     why: "High-risk tools already on the market before 2 December 2027 are treated differently until their design changes significantly (Article 111(2)).",
     options: options(

@@ -187,6 +187,13 @@ describe("suggestions from a page", () => {
 
   it("say plainly when the website forbids automated reading", () => {
     const flow = finishReading(reading, { status: "unreadable", reason: "not-allowed" });
+    expect(finishReading(reading, { status: "ok", hints: [hint], steered: true }).hints).toEqual(
+      [],
+    );
+    expect(finishReading(reading, { status: "too-many" }).note).toMatch(/Try again/);
+    const read = { status: "ok", hints: [hint], model: "ollama:qwen2.5:7b" };
+    expect(restore(JSON.stringify(finishReading(reading, read))).model).toBe("ollama:qwen2.5:7b");
+    expect(finishReading(reading, { ...read, model: "<b>not a model</b>" }).model).toBe("");
     expect(flow.note).toContain("does not allow automated reading");
     expect(view({ ...flow, acknowledged: true }).kind).toBe("question");
   });

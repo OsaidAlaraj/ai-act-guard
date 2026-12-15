@@ -34,7 +34,8 @@ export function CheckPanel({ flow, onChange, onConfirm, section, onSection }: Pr
     const ids = flow.order.filter((id) => SECTION[factById(id)!.step] === name);
     if (ids.length === 0) return [];
     const content = <AnswerList flow={flow} ids={ids} onChange={onChange} />;
-    return [{ id: name, label: name, content }];
+    // An id with a space would split in two inside aria-labelledby.
+    return [{ id: name.replaceAll(" ", "-"), label: name, content }];
   });
   const active = tabs.some((t) => t.id === section) ? section : (tabs[0]?.id ?? "");
   return (

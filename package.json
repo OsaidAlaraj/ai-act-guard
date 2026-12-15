@@ -16,7 +16,7 @@
     "test": "vitest run",
     "e2e": "node scripts/e2e.mjs",
     "e2e:negative": "node scripts/e2e.mjs --negative-control",
-    "bench": "node bench/lighthouse.mjs",
+    "bench": "node bench/lighthouse.mjs && tsx bench/speed.ts",
     "test:mutation": "stryker run",
     "dev": "pnpm --filter @aag/web dev",
     "build": "pnpm --filter @aag/web build",

@@ -4,6 +4,9 @@
 **Built from:** PRODUCT.md, requirements (`2026-11-14-ai-act-guard.md`), Impeccable shape + direction round 2 (seed reference `seed:2d33afd64cd5a6c8`, re-roll 1). The chosen card was "Route Map"; its mechanics are kept, its transit imagery is removed.
 **No code.** This brief feeds Greenfield (stack/scaffold) and then the build.
 
+**Updated 2026-12-15:** section 10 records the screens as built. Where it differs from §1–§9, §10
+wins; the earlier sections are kept as the history of how the design got there.
+
 ---
 
 ## 1. The idea
@@ -264,3 +267,38 @@ screens + the Playwright runtime harness (Stage A week 1).
 
 **How Osaid wants to work:** one page at a time, few options, Osaid picks. Quiet over bold. A single
 finished screen beats several rough drafts. No pile of overlapping cards.
+
+## 10. As built (2026-12-15, T-011 and T-012)
+
+The source of truth for values is `apps/web/src/app/globals.css`.
+
+**Visual world.** One off-white background, white floating cards with a soft shadow, ink text, one
+orange used only as an accent (progress, current step, suggestion marks). IBM Plex Sans. The logo
+is an orange ring. No underlines, no heavy bold, no seals or scores. Motion is small and stops
+under reduced motion. Replaces the silver-grey and slate-blue palette of §8.1, Manrope and Inter,
+and the decision-path arc of §1–§2 and §8.5.
+
+**Start page** (one screen, no scroll). Ring mark, one large question and one pill-shaped field at
+a time, three steps with a three-part progress mark: tool name, company name, then the public
+product page (or a file or description from a popup with drag and drop). No example card (§8.3).
+
+**Reading.** A turning ring and "Reading <host>", with "Skip, just ask me". If nothing can be
+suggested, a plain notice says why and offers a file or description (§8.4's filling card is not
+built).
+
+**Questions.** Three columns on wide screens: the section list with a count and bar at the left,
+one question card of fixed size in the middle, the profile card at the right. One "does it do any
+of these?" screen covers the banned uses. Suggestions show their quote and are never preselected.
+
+**Profile card** ("Your profile"). Company and tool lines appear as answers land; a suggestion
+reads "Unconfirmed". It shows only what the legal test asks, so no size or sector.
+
+**Checkpoint.** "Check your answers" has three tabs on one line (Basics, Risk level,
+Transparency); the profile card beside it asks "Is this you?", with names edited in place and an
+Edit on each line. Below 1100px wide the card sits under the answers.
+
+**Result.** Counts of rules that apply, are still open and do not apply; a radar chart of rules by
+area (counts, never a score); the to-do list and the expert offer; the full report opens section by
+section and downloads as a PDF.
+
+**Screenshots:** `docs/screenshots/`.
