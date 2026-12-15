@@ -1947,21 +1947,6 @@ a.primary {
 .site-hero-art {
   position: relative;
 }
-.site-web {
-  position: absolute;
-  right: -30px;
-  top: -70px;
-  width: 520px;
-  max-width: 120%;
-  fill: none;
-  stroke: #c9c7c0;
-  stroke-width: 1;
-}
-.site-web .lit {
-  fill: rgb(255 77 36 / 13%);
-  stroke: var(--accent);
-  stroke-width: 2;
-}
 .site-hero-img {
   display: block;
   width: 100%;
@@ -1972,8 +1957,21 @@ a.primary {
 }
 .site-sample {
   position: relative;
-  margin-top: 30px;
-  transform: rotate(1.5deg);
+  padding: 36px 40px;
+}
+.site-sample-title {
+  margin: 0 0 4px;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+.site-why {
+  display: block;
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.site-rows li {
+  align-items: flex-start;
 }
 .site-label {
   margin: 0 0 14px;
@@ -2397,9 +2395,6 @@ a.primary {
     padding-top: 40px;
     min-height: 0;
   }
-  .site-web {
-    display: none;
-  }
   .site-contact {
     padding: 28px;
     gap: 32px;
@@ -2565,5 +2560,21 @@ a.primary {
   }
   .site-hero {
     padding-top: 56px;
+  }
+}
+.site-rows li > span:first-child {
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .site-sample {
+    padding: 24px 20px;
+  }
+}
+@media (max-width: 480px) {
+  .site-nav .site-btn {
+    padding: 0 12px;
+  }
+  .site-nav .site-in {
+    gap: 8px;
   }
 }

@@ -28,11 +28,24 @@ export const HOME_DEFAULTS = {
     note: "Usually under 30 minutes. No account needed.",
     image: "",
     sampleLabel: "Sample result · invented company",
+    sampleTitle: "Orchard Reply (sample)",
     sampleRows: [
-      { label: "Telling people they talk to AI", verdict: "Applies" },
-      { label: "AI literacy for your staff", verdict: "Applies" },
-      { label: "Rules for hiring tools", verdict: "Can’t tell yet" },
-      { label: "Banned practices", verdict: "Doesn’t apply" },
+      {
+        label: "Telling people they talk to AI",
+        why: "Art. 50: say so at the start of the chat.",
+        verdict: "Applies",
+      },
+      {
+        label: "AI literacy for your staff",
+        why: "Art. 4: train the people who use the tool.",
+        verdict: "Applies",
+      },
+      {
+        label: "Rules for hiring tools",
+        why: "We need to know if it ranks candidates.",
+        verdict: "Can’t tell yet",
+      },
+      { label: "Banned practices", why: "None of the listed uses fits.", verdict: "Doesn’t apply" },
     ],
   },
   facts: {

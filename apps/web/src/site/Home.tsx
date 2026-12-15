@@ -98,13 +98,20 @@ export function Home({ doc }: { doc: HomeDoc }) {
               <p className="muted small">{hero.note}</p>
             </div>
             <div className="site-hero-art">
-              {hero.image ? <Pic src={hero.image} className="site-hero-img" /> : <Web />}
+              {hero.image && <Pic src={hero.image} className="site-hero-img" />}
               <div className="card site-sample">
                 <p className="site-label">{hero.sampleLabel}</p>
+                <h2 className="site-sample-title">{hero.sampleTitle}</h2>
+                <p className="muted small">
+                  Indicative assessment, not legal advice. AI-generated.
+                </p>
                 <ul className="site-rows">
                   {hero.sampleRows.map((row) => (
                     <li key={row.label}>
-                      <span>{row.label}</span>
+                      <span>
+                        <b>{row.label}</b>
+                        <span className="site-why">{row.why}</span>
+                      </span>
                       <span className={`site-tag ${verdictClass(row.verdict)}`}>{row.verdict}</span>
                     </li>
                   ))}
@@ -269,23 +276,6 @@ export function Home({ doc }: { doc: HomeDoc }) {
         </div>
       </footer>
     </div>
-  );
-}
-
-/** The shape of a result, drawn behind the sample: a web with one lit area. */
-function Web() {
-  const ring = (r: number) =>
-    Array.from({ length: 6 }, (_, i) => {
-      const a = (i * Math.PI) / 3 - Math.PI / 2;
-      return `${(r * Math.cos(a)).toFixed(0)},${(r * Math.sin(a)).toFixed(0)}`;
-    }).join(" ");
-  return (
-    <svg className="site-web" viewBox="-200 -200 400 400" aria-hidden="true">
-      {[60, 120, 180].map((r) => (
-        <polygon key={r} points={ring(r)} />
-      ))}
-      <polygon className="lit" points="0,-150 100,-50 70,110 -20,90 -110,30 -80,-80" />
-    </svg>
   );
 }
 
