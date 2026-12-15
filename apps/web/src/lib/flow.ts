@@ -40,6 +40,8 @@ export interface Flow {
   readonly hints: readonly Hint[];
   /** True while the page is being read. Not restored after a reload. */
   readonly reading: boolean;
+  /** The model that did the reading, named in the report (D5.11). */
+  readonly model: string;
   /** Facts the three readings disagreed on: a reason for expert review. */
   readonly disagreed: readonly string[];
   /** The person asked for an expert (D5.11, D13.4). */
@@ -64,6 +66,7 @@ export const EMPTY_FLOW: Flow = {
   hints: [],
   reading: false,
   disagreed: [],
+  model: "",
   expertRequested: false,
   note: "",
 };
@@ -191,6 +194,10 @@ const NOTES: Readonly<Record<string, string>> = {
 
 const noteFor = (status = "") => (Object.hasOwn(NOTES, status) ? NOTES[status]! : NOTES.failed!);
 
+/** A model id as providers write them; anything else is not printed. It comes back from the browser. */
+const modelName = (value: unknown) =>
+  typeof value === "string" && /^[\w.:/-]{1,60}$/.test(value) ? value : "";
+
 /** Takes the server's reply. Anything unexpected means no suggestions, never an error screen. */
 export function finishReading(flow: Flow, reply: unknown): Flow {
   const data = (reply ?? {}) as {
@@ -199,6 +206,7 @@ export function finishReading(flow: Flow, reply: unknown): Flow {
     hints?: Hint[];
     disagreed?: unknown;
     steered?: unknown;
+    model?: unknown;
   };
   if (data.status === "ok" && data.steered === true) {
     return { ...flow, reading: false, hints: [], disagreed: [], note: NOTES.steered! };
@@ -207,7 +215,7 @@ export function finishReading(flow: Flow, reply: unknown): Flow {
     const hints = data.hints.filter(isHint);
     const note = hints.length ? "" : "We read it, but nothing in it settled a question.";
     const disagreed = knownFacts(data.disagreed);
-    return { ...flow, reading: false, hints, disagreed, note };
+    return { ...flow, reading: false, hints, disagreed, note, model: modelName(data.model) };
   }
   const why = data.reason === "not-allowed" ? data.reason : data.status;
   return { ...flow, reading: false, note: noteFor(why) };
@@ -227,6 +235,7 @@ export function restore(saved: string | null): Flow {
       description: String(data.description ?? "").slice(0, 2_000),
       hints: (data.hints ?? []).filter(isHint),
       disagreed: knownFacts(data.disagreed),
+      model: modelName(data.model),
       ticked: (Array.isArray(data.ticked) ? data.ticked : []).filter((r) => typeof r === "string"),
       expertRequested: data.expertRequested === true,
       // A reload during a reading loses it, and says so.

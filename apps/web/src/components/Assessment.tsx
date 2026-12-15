@@ -179,7 +179,7 @@ export function Assessment() {
       ...values,
       started: true,
       reading: reread,
-      ...(reread ? { hints: [], disagreed: [], note: "", acknowledged: false } : {}),
+      ...(reread ? { hints: [], disagreed: [], model: "", note: "", acknowledged: false } : {}),
       confirmed: false,
       editing: first ? { screen: first, from: "walk" } : null,
     });
