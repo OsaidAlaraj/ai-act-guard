@@ -100,7 +100,7 @@ async function startWithFile(page: Page, buffer: Buffer) {
   await page.getByLabel("Tool name").fill("Northstar Reply");
   await page.getByRole("button", { name: /Add a file or describe it/ }).click();
   const file = { name: "notes.pdf", mimeType: "application/pdf", buffer };
-  await page.getByLabel("Attach a document").setInputFiles(file);
+  await page.getByLabel("Drop a file here, or browse").setInputFiles(file);
   if (buffer.length > 2_000_000) return;
   await page.getByRole("button", { name: "Use this" }).click();
   await page.getByRole("button", { name: "Start" }).click();

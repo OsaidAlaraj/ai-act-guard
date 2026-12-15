@@ -28,8 +28,8 @@ export default function SignIn() {
       response?.status === 404
         ? "The expert area is not set up on this server."
         : response?.status === 429
-          ? "Too many attempts. Wait a few minutes and try again."
-          : !response
+          ? "Too many attempts. Wait up to 15 minutes and try again."
+          : !response || response.status >= 500
             ? "The server could not be reached. Try again."
             : joining
               ? "Could not create the account. Check the address, code and password."

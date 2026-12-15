@@ -23,7 +23,8 @@ jobs:
 
   # Test-strength (factor 14), kept out of the fast gate (adr-002). Runs on every PR.
   mutation:
-    timeout-minutes: 60
+    # The run itself now takes close to an hour.
+    timeout-minutes: 90
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:

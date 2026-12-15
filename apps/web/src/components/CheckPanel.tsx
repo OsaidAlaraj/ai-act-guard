@@ -1,7 +1,7 @@
 "use client";
 
 import { LEGAL_TEST_STEPS } from "@aag/engine";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { STEP_NAMES, factById, type Flow } from "../lib/flow";
 import { AnswerList } from "./AnswerList";
 import { Tabs } from "./Tabs";
@@ -10,9 +10,11 @@ interface Props {
   flow: Flow;
   onChange: (id: string) => void;
   onConfirm: () => void;
+  section: string;
+  onSection: (id: string) => void;
 }
 
-export function CheckPanel({ flow, onChange, onConfirm }: Props) {
+export function CheckPanel({ flow, onChange, onConfirm, section, onSection }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   const tabs = LEGAL_TEST_STEPS.flatMap((step) => {
@@ -21,7 +23,7 @@ export function CheckPanel({ flow, onChange, onConfirm }: Props) {
     const content = <AnswerList flow={flow} ids={ids} onChange={onChange} />;
     return [{ id: step, label: STEP_NAMES[step], content }];
   });
-  const [active, setActive] = useState<string>(tabs[0]?.id ?? "");
+  const active = tabs.some((t) => t.id === section) ? section : (tabs[0]?.id ?? "");
   return (
     <section className="sheet swap">
       <div className="sheet-body">
@@ -29,7 +31,7 @@ export function CheckPanel({ flow, onChange, onConfirm }: Props) {
           Check your answers
         </h1>
         <p className="help">Your result is built from these. Change any that are wrong.</p>
-        <Tabs label="Sections" tabs={tabs} active={active} onSelect={setActive} />
+        <Tabs label="Sections" tabs={tabs} active={active} onSelect={onSection} />
       </div>
       <div className="actions">
         <button type="button" className="primary" onClick={onConfirm}>

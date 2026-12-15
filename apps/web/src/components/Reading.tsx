@@ -41,10 +41,12 @@ export function Reading({ host, onSkip }: Props) {
 /** Why nothing was suggested, and what to do about it. */
 export function Notice({
   note,
+  value,
   onContinue,
   onAdd,
 }: {
   note: string;
+  value: Material;
   onContinue: () => void;
   onAdd: (value: Material) => void;
 }) {
@@ -70,12 +72,7 @@ export function Notice({
           Ask me the questions
         </button>
       </div>
-      <Describe
-        open={adding}
-        value={{ description: "" }}
-        onClose={() => setAdding(false)}
-        onSave={onAdd}
-      />
+      <Describe open={adding} value={value} onClose={() => setAdding(false)} onSave={onAdd} />
     </section>
   );
 }

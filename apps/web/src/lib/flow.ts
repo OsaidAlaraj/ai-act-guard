@@ -29,6 +29,8 @@ export interface Flow {
   /** Every answer ever given, so going back or changing one never loses the others. */
   readonly memory: Answers;
   /** The answered screen being looked at again: stepping back, or changing from the review. */
+  /** The banned-use rows really ticked. */
+  readonly ticked: readonly string[];
   readonly editing: { readonly screen: string; readonly from: "walk" | "review" } | null;
   /** The person has seen why nothing was suggested. */
   readonly acknowledged: boolean;
@@ -55,6 +57,7 @@ export const EMPTY_FLOW: Flow = {
   order: [],
   confirmed: false,
   memory: {},
+  ticked: [],
   editing: null,
   acknowledged: false,
   description: "",
@@ -76,7 +79,7 @@ export type View =
 /** What the review rules know beyond the answers (D13.4). */
 function contextOf(flow: Flow): ReviewContext {
   // A banned-use suggestion is met when its row is ticked, even beside other rows.
-  const ticked = toTicks(flow.answers).rows;
+  const ticked = toTicks(flow.answers, flow.ticked).rows;
   const differs = (h: Hint) =>
     flow.answers[h.factId] !== undefined &&
     flow.answers[h.factId] !== h.value &&
@@ -119,7 +122,7 @@ function replay(memory: Answers) {
 export const screens = (order: readonly string[]) => [...new Set(order.map(screenOf))];
 
 /** Takes one screen's answers: one question, or all the banned-use ones at once. */
-export function answerScreen(flow: Flow, values: Answers): Flow {
+export function answerScreen(flow: Flow, values: Answers, ticked = flow.ticked): Flow {
   nextFullStep(values); // throws InvalidAnswerError for a value that is not an option
   const memory = { ...flow.memory, ...values };
   const played = replay(memory);
@@ -130,7 +133,7 @@ export function answerScreen(flow: Flow, values: Answers): Flow {
     const next = list[list.indexOf(flow.editing.screen) + 1];
     if (next) editing = { screen: next, from: "walk" };
   }
-  return { ...flow, ...played, memory, editing, confirmed: false };
+  return { ...flow, ...played, memory, ticked, editing, confirmed: false };
 }
 
 export const answer = (flow: Flow, factId: string, value: string) =>
@@ -218,6 +221,7 @@ export function restore(saved: string | null): Flow {
       description: String(data.description ?? "").slice(0, 2_000),
       hints: (data.hints ?? []).filter(isHint),
       disagreed: knownFacts(data.disagreed),
+      ticked: (Array.isArray(data.ticked) ? data.ticked : []).filter((r) => typeof r === "string"),
       expertRequested: data.expertRequested === true,
       // A reload during a reading loses it, and says so.
       note: data.reading === true ? NOTES.failed! : String(data.note ?? ""),

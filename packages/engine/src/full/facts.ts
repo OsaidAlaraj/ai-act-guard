@@ -24,7 +24,8 @@ export const FULL_FACTS: readonly Fact[] = [
   {
     id: "euLink",
     step: "start",
-    question: "Are you or your users in the EU, or does the tool affect people in the EU?",
+    question:
+      "Are you in the EU, is the tool offered or its results used there, or does it affect people in the EU?",
     help: "It does if your business is in the EU, you offer the tool there, what it produces is used there, or it affects people there.",
     why: "The AI Act also reaches businesses outside the EU that offer a tool in the EU or whose tool’s output is used there, and covers affected people in the EU (Article 2(1)).",
     options: options(["yes", "Yes, at least one of these"], ["no", "No, none of these"]),
@@ -122,7 +123,7 @@ export const FULL_FACTS: readonly Fact[] = [
     options: options(
       [
         "area",
-        "Yes: biometrics, critical infrastructure, education, essential services (such as credit or benefits), law enforcement, migration, courts or elections",
+        "Yes: biometrics, critical infrastructure, education, essential services (such as credit or benefits), law enforcement, migration, the justice system or elections",
       ],
       ["product", "Yes: it is a regulated product, or a safety part of one"],
       ["no", "No"],
@@ -137,7 +138,10 @@ export const FULL_FACTS: readonly Fact[] = [
     options: options(
       ["name", "We put our name or brand on it"],
       ["substantial", "We changed it substantially"],
-      ["purpose", "We use it for something its maker did not intend"],
+      [
+        "purpose",
+        "We use it for something its maker did not intend, which puts it on the high-risk list",
+      ],
       ["no", "None of these"],
     ),
   },
@@ -182,7 +186,7 @@ export const FULL_FACTS: readonly Fact[] = [
   {
     id: "onMarketHighRisk",
     step: "verdict",
-    question: "Will the tool be in use before 2 December 2027?",
+    question: "Will the tool be sold, offered or in use before 2 December 2027?",
     help: "High-risk tools already in use by then are treated differently until their design changes a lot.",
     why: "High-risk tools already on the market before 2 December 2027 are treated differently until their design changes significantly (Article 111(2)).",
     options: options(

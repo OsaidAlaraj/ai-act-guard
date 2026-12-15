@@ -47,9 +47,11 @@ export function Radar({ obligations }: { obligations: readonly FullObligation[] 
   return (
     <div className="radar">
       <svg viewBox="-190 -135 380 265" aria-hidden="true">
-        {[25, 50, 75, 100].map((r) => (
-          <polygon key={r} className="web" points={ring(data.map(() => r))} />
-        ))}
+        {[0.25, 0.5, 0.75, 1]
+          .map((f) => 100 * Math.sqrt(f))
+          .map((r) => (
+            <polygon key={r} className="web" points={ring(data.map(() => r))} />
+          ))}
         {data.map((a, i) => {
           const [x, y] = point(i, n, 100);
           return <line key={a.name} className="web" x1="0" y1="0" x2={x} y2={y} />;

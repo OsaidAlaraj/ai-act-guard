@@ -1,12 +1,12 @@
 "use client";
 
-import { answerText } from "../lib/copy";
+import { adds, answerText } from "../lib/copy";
 import { factById, hintFor, type Flow } from "../lib/flow";
 import { GROUPS, SCREENING, screenOf, toTicks } from "../lib/screening";
 
 /** What the person answered on the banned-use screen, in one line each. */
 function ticked(flow: Flow): string[] {
-  const { rows, unsure } = toTicks(flow.answers);
+  const { rows, unsure } = toTicks(flow.answers, flow.ticked);
   const lines = GROUPS.flatMap((g) =>
     g.rows.filter(([v]) => rows.includes(`${g.factId}.${v}`)).map(([, label]) => label),
   );
@@ -46,7 +46,10 @@ export function AnswerList({
                 {group ? (
                   ticked(flow).map((line) => <strong key={line}>{line}</strong>)
                 ) : (
-                  <strong>{answerText(id, chosen).title}</strong>
+                  <>
+                    <strong>{answerText(id, chosen).title}</strong>
+                    {adds(answerText(id, chosen)) && <span>{answerText(id, chosen).detail}</span>}
+                  </>
                 )}
                 {other && (
                   <span>

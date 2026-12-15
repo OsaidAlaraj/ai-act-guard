@@ -69,7 +69,7 @@ function useExpertQueue(flow: Flow, needed: boolean) {
 
 const SENT = {
   sending: "Sending this to an expert…",
-  sent: "Sent to an expert, with your answers, company and tool name.",
+  sent: "Sent to an expert, with your answers, company and tool name, page address and quoted words.",
   failed: "This could not be sent to an expert. Download the report and share it yourself.",
 } as const;
 
@@ -85,10 +85,19 @@ function ToDo({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
     // "First: have a lawyer check" is said in its own card.
     return next.blocks.filter((b): b is Entry => b.type === "item" && /^\d+\./.test(b.heading));
   }, [flow, result]);
-  if (steps.length === 0) return <p className="muted">Nothing to do on these answers.</p>;
+  if (steps.length === 0) {
+    const open = result.obligations.some((o) => o.verdict === "cannot-tell");
+    return (
+      <p className="muted">
+        {open
+          ? "No steps yet: answer the points under “Still open” first."
+          : "Nothing to do on these answers."}
+      </p>
+    );
+  }
   return (
     <>
-      <ul className="rows">
+      <ol className="rows">
         {(all ? steps : steps.slice(0, FIRST)).map((step) => {
           const when = step.lines.find((l) => l.startsWith("By when:"));
           return (
@@ -105,7 +114,7 @@ function ToDo({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
             </li>
           );
         })}
-      </ul>
+      </ol>
       {steps.length > FIRST && (
         <button type="button" className="secondary" onClick={() => setAll(!all)}>
           {all ? "Show fewer" : `Show all ${steps.length}`}
@@ -257,7 +266,10 @@ export function Result({ flow, result, onChange, onAskExpert }: Props) {
       ) : (
         <aside className="box" aria-label="Expert help">
           <h2>Want a person to look?</h2>
-          <p className="muted">This sends your answers, company and tool name to an expert.</p>
+          <p className="muted">
+            This sends your answers, company and tool name, page address and quoted words to an
+            expert.
+          </p>
           <button type="button" className="secondary" onClick={onAskExpert}>
             Talk to an expert
           </button>

@@ -65,6 +65,8 @@ export function Assessment() {
   const [flow, setFlow] = useState<Flow>(EMPTY_FLOW);
   const [loaded, setLoaded] = useState(false);
   const [returned, setReturned] = useState(false);
+  // The open section of the review, kept while one answer is being changed.
+  const [section, setSection] = useState("");
 
   useEffect(() => {
     setFlow(restore(stored()));
@@ -230,7 +232,13 @@ export function Assessment() {
       <main className={current.kind === "result" ? "wide" : "flow"}>
         {current.kind !== "result" && (
           <Progress
-            current={current.kind === "question" ? current.fact.step : undefined}
+            current={
+              current.kind === "question"
+                ? current.fact.step
+                : current.kind === "check"
+                  ? undefined
+                  : "start"
+            }
             answered={answered}
             total={current.kind === "check" ? list.length : Math.max(total, answered + 1)}
           />
@@ -241,7 +249,8 @@ export function Assessment() {
               key={SCREENING}
               previous={flow.memory}
               hints={flow.hints}
-              onAnswer={(values) => setFlow(answerScreen(flow, values))}
+              ticked={flow.ticked}
+              onAnswer={(values, ticked) => setFlow(answerScreen(flow, values, ticked))}
               onBack={back}
             />
           ) : (
@@ -264,6 +273,7 @@ export function Assessment() {
           <Notice
             note={flow.note}
             onContinue={() => setFlow({ ...flow, acknowledged: true })}
+            value={{ description: flow.description, file: attached.current }}
             onAdd={({ file, description }) => {
               attached.current = file;
               setFlow({ ...flow, link: "", description, note: "", reading: true });
@@ -273,6 +283,8 @@ export function Assessment() {
         {current.kind === "check" && (
           <CheckPanel
             flow={flow}
+            section={section}
+            onSection={setSection}
             onChange={change}
             onConfirm={() => setFlow({ ...flow, confirmed: true })}
           />
@@ -286,6 +298,7 @@ export function Assessment() {
           />
         )}
       </main>
+      {current.kind !== "result" && <footer className="foot small">Not legal advice.</footer>}
       {current.kind === "result" && (
         <footer className="foot">AI-generated indicative assessment. Not legal advice.</footer>
       )}

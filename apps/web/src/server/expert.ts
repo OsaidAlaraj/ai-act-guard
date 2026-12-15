@@ -25,6 +25,8 @@ export function expertSettings(env: Record<string, string | undefined> = process
 
 /** Attempts per address and quarter hour, whatever address they come from. */
 const attempts = createLimiter(10, 900_000);
+/** All sign-ups together, so more source addresses do not buy more guesses at the invite code. */
+const signUps = createLimiter(30, 900_000);
 
 async function build(settings: NonNullable<ReturnType<typeof expertSettings>>) {
   return betterAuth({
@@ -42,7 +44,8 @@ async function build(settings: NonNullable<ReturnType<typeof expertSettings>>) {
         if (!signUp && ctx.path !== "/sign-in/email") return;
         const email = String(ctx.body?.email ?? "").toLowerCase();
         // Sign-ups are counted by caller, so the invite code cannot be guessed by changing address.
-        if (!attempts(signUp ? `sign-up:${callerKey(ctx.request!)}` : email)) {
+        const key = signUp ? `sign-up:${callerKey(ctx.request!)}` : `sign-in:${email}`;
+        if (!attempts(key) || (signUp && !signUps("all"))) {
           throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts. Try later." });
         }
         if (!signUp) return;

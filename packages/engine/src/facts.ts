@@ -109,7 +109,7 @@ export const FACTS: readonly Fact[] = [
   {
     id: "onMarketBeforeAug2026",
     step: "transparency",
-    question: "Was the tool already in use before 2 August 2026?",
+    question: "Was the tool already sold, offered or in use before 2 August 2026?",
     help: "Older content generators had until 2 December 2026 to start marking their output.",
     why: "Generators placed on the market before 2 August 2026 have until 2 December 2026 to mark their output (Article 111(4)). The Commission’s non-binding guidelines also extend this to tools only put into service (used in-house) by then.",
     options: [
@@ -138,7 +138,7 @@ export const FACTS: readonly Fact[] = [
     id: "deepfake",
     step: "transparency",
     question:
-      "Can it make pictures, audio or video that resembles existing persons, objects, places, entities or events and would falsely appear to be real?",
+      "Can it make or change pictures, audio or video that resembles existing persons, objects, places, entities or events and would falsely appear to be real?",
     help: "This is what the law calls a “deep fake”: made or changed by AI, and believable enough that someone could take it as genuine.",
     why: "Deployers must disclose deep fakes (Article 50(4)). That is the law’s definition of a deep fake (Article 3(60)).",
     options: yesNo("Yes", "No"),

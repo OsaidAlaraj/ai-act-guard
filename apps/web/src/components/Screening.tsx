@@ -9,7 +9,8 @@ interface Props {
   /** The answers given before, when the person came back to this screen. */
   previous: Answers;
   hints: readonly Hint[];
-  onAnswer: (values: Answers) => void;
+  ticked: readonly string[];
+  onAnswer: (values: Answers, ticked: readonly string[]) => void;
   onBack: () => void;
 }
 
@@ -17,9 +18,9 @@ const toggle = (list: readonly string[], item: string) =>
   list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
 
 /** All the banned uses on one card. Most tools tick "none of these". */
-export function Screening({ previous, hints, onAnswer, onBack }: Props) {
+export function Screening({ previous, hints, ticked, onAnswer, onBack }: Props) {
   const seen = SCREENING_FACTS.every((f) => previous[f.id] !== undefined);
-  const saved = seen ? toTicks(previous) : { rows: [], unsure: [] };
+  const saved = seen ? toTicks(previous, ticked) : { rows: [], unsure: [] };
   const [rows, setRows] = useState<readonly string[]>(saved.rows);
   const [unsure, setUnsure] = useState<readonly string[]>(saved.unsure);
   const [none, setNone] = useState(seen && saved.rows.length === 0 && saved.unsure.length === 0);
@@ -28,9 +29,9 @@ export function Screening({ previous, hints, onAnswer, onBack }: Props) {
     <Sheet
       fact={SCREENING_FACTS[0]!}
       title="Does your tool do any of these?"
-      help="The EU bans these uses. Most tools do none of them. Tick only what yours does."
+      help="The EU bans these uses, with narrow exceptions. Most tools do none of them. Tick only what yours does."
       ready={none || rows.length > 0 || unsure.length > 0}
-      onSubmit={() => onAnswer(toAnswers({ rows, unsure }))}
+      onSubmit={() => onAnswer(toAnswers({ rows, unsure }), rows)}
       onBack={onBack}
     >
       <label className="option none">
@@ -78,6 +79,8 @@ export function Screening({ previous, hints, onAnswer, onBack }: Props) {
                   onChange={() => {
                     setNone(false);
                     setRows(tickRow(rows, key));
+                    // A ticked row is a known fact, so its group is no longer "not sure".
+                    setUnsure(unsure.filter((id) => id !== group.factId));
                   }}
                 />
                 <span>

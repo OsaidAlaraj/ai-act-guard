@@ -56,7 +56,10 @@ export const GROUPS: readonly Group[] = [
         "sensitive",
         "Guesses race, politics, union membership, beliefs, sex life or sexual orientation from them",
       ],
-      ["remote-id", "Identifies people at a distance, live, for the police"],
+      [
+        "remote-id",
+        "Identifies people live and at a distance in public places, for law enforcement",
+      ],
     ],
     several: "several",
   },
@@ -114,10 +117,13 @@ export function toAnswers({ rows, unsure }: Ticks): Answers {
   );
 }
 
-export function toTicks(answers: Answers): Ticks {
+/** `kept` holds the rows really ticked: two of three rows cannot be told from the answer. */
+export function toTicks(answers: Answers, kept: readonly string[] = []): Ticks {
   const rows = GROUPS.flatMap((g) => {
     const value = answers[g.factId];
-    const values = value === g.several && g.several !== "yes" ? g.rows.map(([v]) => v) : [value];
+    const combined = value === g.several && g.several !== "yes";
+    const own = g.rows.map(([v]) => v).filter((v) => kept.includes(`${g.factId}.${v}`));
+    const values = !combined ? [value] : own.length > 1 ? own : g.rows.map(([v]) => v);
     return values.filter((v) => g.rows.some(([row]) => row === v)).map((v) => `${g.factId}.${v}`);
   });
   return { rows, unsure: GROUPS.map((g) => g.factId).filter((id) => answers[id] === "unknown") };

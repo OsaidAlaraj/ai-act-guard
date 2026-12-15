@@ -14,6 +14,8 @@ interface Props {
 /** The platform's modal dialog: it traps focus, closes on Escape and gives focus back. */
 export function Modal({ open, title, kind = "popup", onClose, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
+  // Where the press began: selecting text and letting go outside must not close the box.
+  const pressed = useRef<EventTarget | null>(null);
   useEffect(() => {
     if (open && !dialog.current?.open) dialog.current?.showModal();
     if (!open && dialog.current?.open) dialog.current.close();
@@ -25,7 +27,13 @@ export function Modal({ open, title, kind = "popup", onClose, children }: Props)
       aria-label={title}
       onClose={onClose}
       // A click on the dimmed page outside the box closes it.
-      onClick={(event) => event.target === dialog.current && onClose()}
+      onPointerDown={(event) => (pressed.current = event.target)}
+      onClick={(event) =>
+        event.target === dialog.current && pressed.current === dialog.current && onClose()
+      }
+      // A file dropped beside the drop area must not make the browser leave the app.
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={(event) => event.preventDefault()}
     >
       <div className="dialog-box">
         <div className="dialog-head">

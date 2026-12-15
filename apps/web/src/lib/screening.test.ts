@@ -42,4 +42,11 @@ describe("the banned-use screen", () => {
     expect(tickRow(["p5Scoring.social"], "p5Scoring.crime")).toHaveLength(2);
     expect(tickRow(["p5Scoring.social"], "p5Scoring.social")).toEqual([]);
   });
+
+  it("ticks only the rows really chosen when two of three share one answer", () => {
+    const rows = ["p5Biometric.scraping", "p5Biometric.sensitive"];
+    const answers = toAnswers({ rows, unsure: [] });
+    expect(toTicks(answers, rows).rows).toEqual(rows);
+    expect(toTicks(answers).rows).toHaveLength(3);
+  });
 });

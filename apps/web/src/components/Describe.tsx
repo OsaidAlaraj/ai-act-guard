@@ -29,7 +29,7 @@ function Form({ value, onSave }: Pick<Props, "value" | "onSave">) {
 
   function take(chosen: File | undefined) {
     if (!chosen) return;
-    if (!/\.(pdf|docx)$/i.test(chosen.name)) return setProblem("Choose a PDF or a Word file.");
+    if (!/\.(pdf|docx)$/i.test(chosen.name)) return setProblem("Choose a .pdf or .docx file.");
     if (chosen.size > MAX_FILE_BYTES) return setProblem("That file is larger than 2 MB.");
     setProblem("");
     setFile(chosen);
@@ -70,7 +70,7 @@ function Form({ value, onSave }: Pick<Props, "value" | "onSave">) {
           <input
             type="file"
             className="sr"
-            aria-label="Attach a document"
+            aria-label="Drop a file here, or browse"
             accept=".pdf,.docx"
             onChange={(event) => take(event.target.files?.[0])}
           />
@@ -80,7 +80,7 @@ function Form({ value, onSave }: Pick<Props, "value" | "onSave">) {
       <label className="write">
         Or say what the tool does, in your own words
         <textarea
-          aria-label="Description of the tool"
+          aria-label="Or say what the tool does, in your own words"
           maxLength={2000}
           value={description}
           placeholder="For example: it answers customers’ questions in a chat window on our website."

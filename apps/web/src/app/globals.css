@@ -228,6 +228,11 @@ button:active:enabled {
   font-size: 0.85rem;
 }
 
+.foot.small {
+  margin: 8px 0 0;
+  font-size: 0.75rem;
+}
+
 /* Start page: one screen. */
 .home {
   display: flex;
@@ -411,6 +416,7 @@ dialog::backdrop {
 dialog.popup {
   width: min(520px, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   border-radius: 28px;
   translate: 0 24px;
   scale: 0.96;
@@ -607,7 +613,7 @@ textarea {
 .sheet {
   display: flex;
   flex-direction: column;
-  height: clamp(440px, calc(100dvh - 104px), 620px);
+  height: clamp(440px, calc(100dvh - 140px), 620px);
   background: var(--paper);
   border-radius: 32px;
   box-shadow: var(--shadow);
@@ -827,7 +833,7 @@ legend {
 .rows summary::-webkit-details-marker {
   display: none;
 }
-.rows summary > span {
+.rows summary > span:first-child {
   flex: 1;
 }
 .rows summary em {
@@ -1107,7 +1113,7 @@ legend {
     clip-path: inset(50%);
   }
   .sheet {
-    height: clamp(420px, calc(100dvh - 132px), 700px);
+    height: clamp(420px, calc(100dvh - 164px), 700px);
   }
   .radar {
     grid-template-columns: minmax(0, 1fr);
@@ -1291,11 +1297,6 @@ legend {
 .sign-in button.quiet {
   width: 100%;
   white-space: normal;
-}
-.lost {
-  max-width: 420px;
-  margin: 96px auto;
-  text-align: center;
 }
 @media (max-width: 800px) {
   .expert-grid {
