@@ -47,4 +47,17 @@ No questions were put to the user (their instruction); each choice is recorded h
 
 ## Evidence
 
+On this machine, 2026-12-15, built app:
+
+```
+$ pnpm exec tsx bench/speed.ts
+next question: p95 1019 ms over 115 (budget 4000)
+PDF: worst 1254 ms over 9 (budget 5000)
+$ node bench/lighthouse.mjs
+median 97 (budget 90)
+```
+
+Not measured: model cost per assessment (needs a paid model) and Lighthouse on the report screen,
+which has no address of its own to open.
+
 ## Outcome
