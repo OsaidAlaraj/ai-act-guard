@@ -9,3 +9,4 @@ export {
   type NewCase,
 } from "./cases";
 export { openLocalDb } from "./local";
+export { openDb, databaseKind, type DatabaseSettings } from "./open";
