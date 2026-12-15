@@ -774,7 +774,9 @@ legend {
 .tabs {
   display: flex;
   gap: 4px;
-  flex-wrap: wrap;
+  /* One line always: a row too wide for a phone slides sideways. */
+  overflow-x: auto;
+  scrollbar-width: none;
   padding: 4px;
   margin: 0 0 8px;
   border-radius: 22px;
