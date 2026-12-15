@@ -143,10 +143,11 @@ export function restore(saved: string | null): Flow {
     let flow: Flow = {
       ...EMPTY_FLOW,
       started: data.started === true,
-      company: String(data.company ?? ""),
-      tool: String(data.tool ?? ""),
-      link: String(data.link ?? ""),
-      description: String(data.description ?? ""),
+      // The same ceilings as the form, for text that did not come through it.
+      company: String(data.company ?? "").slice(0, 200),
+      tool: String(data.tool ?? "").slice(0, 200),
+      link: String(data.link ?? "").slice(0, 2_000),
+      description: String(data.description ?? "").slice(0, 2_000),
       hints: (data.hints ?? []).filter(isHint),
       disagreed: knownFacts(data.disagreed),
       expertRequested: data.expertRequested === true,

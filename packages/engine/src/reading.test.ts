@@ -84,4 +84,14 @@ describe("readFacts", () => {
     const padded = model([fact("writesOwnText", "generates", "an          AI")]);
     expect((await readFacts(padded.port, PAGE)).hints).toEqual([]);
   });
+
+  it("counts two values in one reply as instability, even when every run does it", async () => {
+    const both = model([
+      fact("writesOwnText", "generates", "writes new answers"),
+      fact("writesOwnText", "selects-only", "writes new answers"),
+    ]);
+    const read = await readFacts(both.port, PAGE);
+    expect(read.hints).toEqual([]);
+    expect(read.disagreed).toEqual(["writesOwnText"]);
+  });
 });

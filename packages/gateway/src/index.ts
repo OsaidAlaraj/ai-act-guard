@@ -45,7 +45,7 @@ export function configFromEnv(env: Readonly<Record<string, string | undefined>>)
     throw new Error("AAG_MODEL_ID must name a pinned model id");
   }
   // An Ollama name without a tag means ":latest", which moves when the model is pulled again.
-  if (provider === "ollama" && (!/:[^:/]+$/.test(modelId) || modelId.endsWith(":latest"))) {
+  if (provider === "ollama" && (!/^.+:[^:/]+$/.test(modelId) || modelId.endsWith(":latest"))) {
     throw new Error("AAG_MODEL_ID for ollama must include a tag, such as qwen2.5:7b");
   }
   return provider === "ollama" && env.OLLAMA_BASE_URL

@@ -95,7 +95,7 @@ function onPage(text: string, quote: string): string | undefined {
 }
 
 /** Keeps only replies that name a real option and quote words that are really there. */
-function accept(reply: unknown, text: string): Hint[] {
+function accept(reply: unknown, text: string) {
   const conflicting = new Set<string>();
   const hints = new Map<string, Hint>();
   for (const { factId, value, quote } of (reply as { facts: Hint[] }).facts) {
@@ -114,7 +114,7 @@ function accept(reply: unknown, text: string): Hint[] {
     else if (!held) hints.set(factId, { factId, value, quote: found });
   }
   for (const id of conflicting) hints.delete(id);
-  return [...hints.values()];
+  return { hints: [...hints.values()], conflicting: [...conflicting] };
 }
 
 export async function readFacts(
@@ -125,6 +125,7 @@ export async function readFacts(
   const text = pageText.slice(0, PAGE_TEXT_LIMIT);
   if (!text.trim()) return { hints: [], disagreed: [], model: "" };
   const runs: Hint[][] = [];
+  const conflicts = new Set<string>();
   let used = "";
   for (let run = 0; run < EXTRACTION_RUNS; run += 1) {
     const response = await model.complete({
@@ -136,11 +137,15 @@ export async function readFacts(
       ...(signal ? { signal } : {}),
     });
     used = response.model;
-    runs.push(accept(response.json, text));
+    const accepted = accept(response.json, text);
+    runs.push(accepted.hints);
+    for (const id of accepted.conflicting) conflicts.add(id);
   }
   const answers = runs.map((hints): Answers =>
     Object.fromEntries(hints.map((h) => [h.factId, h.value])),
   );
-  const { agreed, disagreed } = compareExtractions(answers);
+  const { agreed, disagreed: differing } = compareExtractions(answers);
+  // Two values in one reply is instability too, even when every run does it (D13.4).
+  const disagreed = [...new Set([...differing, ...conflicts])];
   return { hints: runs[0]!.filter((h) => agreed[h.factId] === h.value), disagreed, model: used };
 }

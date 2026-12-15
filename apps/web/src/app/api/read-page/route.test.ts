@@ -3,8 +3,10 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { POST } from "./route";
 
 // A page server that never answers, so readings stay in flight until it is closed.
+let waiting = 0;
 const server = createServer((request, response) => {
   if (request.url === "/robots.txt") response.writeHead(404).end();
+  else waiting += 1;
 });
 let origin = "";
 
@@ -36,7 +38,7 @@ describe("read-page route", () => {
 
   it("turns a fourth reading away while three are running", async () => {
     const running = [1, 2, 3].map(() => post({ url: `${origin}/slow` }));
-    await new Promise((done) => setTimeout(done, 200));
+    await vi.waitFor(() => expect(waiting).toBe(3));
     const fourth = await post({ url: `${origin}/slow` });
     expect(fourth.status).toBe(429);
     expect(await fourth.json()).toEqual({ status: "busy" });

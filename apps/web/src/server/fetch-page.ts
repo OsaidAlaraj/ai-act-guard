@@ -53,7 +53,7 @@ function parseAddress(address: string, options: FetchOptions, base?: URL): URL {
 function request(url: URL, options: FetchOptions, signal: AbortSignal): Promise<IncomingMessage> {
   const secure = url.protocol === "https:";
   const agent =
-    url.origin === options.testOrigin
+    url.origin === options.testOrigin && !secure
       ? new HttpAgent()
       : secure
         ? new RequestFilteringHttpsAgent()

@@ -292,7 +292,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   });
   const contradictions = hints.filter((h) => answers[h.factId] && answers[h.factId] !== h.value);
   const unconfirmed = hints.filter((h) => answers[h.factId] === undefined);
-  const questions = all.flatMap((o) => (o.vendorQuestion ? [o.vendorQuestion] : []));
+  const questions = [...new Set(all.flatMap((o) => (o.vendorQuestion ? [o.vendorQuestion] : [])))];
   const changed = flips(answers, all);
   const role = result.role;
   const dated = duties

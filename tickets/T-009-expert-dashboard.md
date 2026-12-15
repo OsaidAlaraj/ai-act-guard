@@ -22,11 +22,18 @@ start screen, the result and the report say so.
 ## Not done
 
 - Neon and Vercel (need sign-ups). The queue is sorted by rules, not by a model.
-- No per-client limit on new cases: the queue stops at 500.
+- The queue stops at 500.
+
+## Security review
+
+Two findings, fixed: one caller could fill the queue (now 30 new cases an hour per caller), and the
+sign-in limit could be skipped by changing a header (now also 10 attempts per address a quarter
+hour). Residual: without `AAG_TRUSTED_IP_HEADER` all callers share the case limit, so set it at
+deploy time; someone can lock an expert's address for 15 minutes.
 
 ```
 $ pnpm verify
-Tests  227 passed (227)
+Tests  231 passed (231)
 $ node scripts/e2e.mjs
 27 passed
 ```

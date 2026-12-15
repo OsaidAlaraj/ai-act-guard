@@ -111,7 +111,7 @@ export function Question({
               />
               <span>
                 <strong>{title}</strong>
-                {hint?.value === option.value && <em className="suggested">Suggested</em>}
+                {hint?.value === option.value && <em className="suggested"> Suggested</em>}
                 {detail && <small>{detail}</small>}
               </span>
             </label>

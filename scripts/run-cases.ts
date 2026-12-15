@@ -33,7 +33,11 @@ const CASES = [
 function modelFor(name: string) {
   const at = name.indexOf(":");
   return createModelGateway(
-    configFromEnv({ AAG_MODEL_PROVIDER: name.slice(0, at), AAG_MODEL_ID: name.slice(at + 1) }),
+    configFromEnv({
+      ...process.env,
+      AAG_MODEL_PROVIDER: name.slice(0, at),
+      AAG_MODEL_ID: name.slice(at + 1),
+    }),
   );
 }
 
@@ -63,6 +67,7 @@ async function runCase(model: ModelPort, entry: (typeof CASES)[number]) {
       .filter((h) => questionsAsked.includes(h.factId) && scenario.facts[h.factId] !== h.value)
       .map((h) => h.factId),
     questionsAsked,
+    answers: Object.fromEntries(questionsAsked.map((id) => [id, scenario.facts[id]])),
     review: result.review.level,
     verdicts: result.obligations.map((o) => ({
       rule: o.ruleId,
@@ -72,7 +77,7 @@ async function runCase(model: ModelPort, entry: (typeof CASES)[number]) {
   };
 }
 
-const models = (process.env.AAG_CASE_MODELS ?? "ollama:qwen2.5:7b").split(",");
+const models = (process.env.AAG_CASE_MODELS ?? "ollama:qwen2.5:7b").split(",").map((m) => m.trim());
 const runs = [];
 for (const name of models) {
   for (const entry of CASES) {
