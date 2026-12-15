@@ -28,13 +28,14 @@ export function Modal({ open, title, kind = "popup", onClose, children }: Props)
       onClick={(event) => event.target === dialog.current && onClose()}
     >
       <div className="dialog-box">
-        <header className="dialog-head">
+        <div className="dialog-head">
           <h2>{title}</h2>
           <button type="button" className="icon" aria-label="Close" onClick={onClose}>
             ✕
           </button>
-        </header>
-        {children}
+        </div>
+        {/* Only while open, so a closed dialog holds no second copy of the page's content. */}
+        {open && children}
       </div>
     </dialog>
   );

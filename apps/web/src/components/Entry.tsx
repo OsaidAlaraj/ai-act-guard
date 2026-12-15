@@ -126,11 +126,16 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
         <summary>Invented details only. How your details are used</summary>
         <p>
           A page or description you add is sent to this app’s server and read by an AI model. Your
-          answers stay in your browser until you download the PDF; then they are sent to the server
-          to make it. If your result needs an expert’s check, they are stored there for the expert.
+          answers stay in your browser, with two exceptions: downloading the PDF sends them to the
+          server to make it; and when your result needs an expert’s check, the server stores them as
+          soon as the result is shown, with your company and tool name, page address and any quoted
+          words, for the expert.
         </p>
       </details>
-      <p className="fine">AI-generated indicative assessment. Not legal advice. No account.</p>
+      <p className="fine">
+        AI-generated indicative assessment. Not legal advice. No account. What you add is read by
+        AI.
+      </p>
       <Describe
         open={adding}
         value={material}

@@ -17,7 +17,10 @@ export async function POST(request: Request) {
   if (body === undefined) return new Response(null, { status: 413 });
   const entry = caseFrom(body);
   if (!entry) return new Response(null, { status: 400 });
+  const store = caseStore(await database());
+  // A case already held costs nothing, so a reload does not use up the hour's allowance.
+  if (await store.get(entry.id)) return Response.json({ saved: true });
   if (!allow(callerKey(request))) return new Response(null, { status: 429 });
-  const saved = await caseStore(await database()).save(entry);
+  const saved = await store.save(entry);
   return Response.json({ saved }, { status: saved ? 200 : 503 });
 }

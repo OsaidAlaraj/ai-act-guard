@@ -3,12 +3,14 @@
 /** The dashboard's top line, with the way out. */
 export function Head() {
   async function leave() {
-    await fetch("/api/auth/sign-out", {
+    const response = await fetch("/api/auth/sign-out", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: "{}",
-    });
-    window.location.assign("/expert/sign-in");
+    }).catch(() => undefined);
+    // Only a confirmed sign-out leaves the page: otherwise the session is still live.
+    if (response?.ok) window.location.assign("/expert/sign-in");
+    else window.alert("Sign out did not work. Try again.");
   }
 
   return (

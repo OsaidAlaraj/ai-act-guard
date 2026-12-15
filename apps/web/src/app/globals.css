@@ -269,7 +269,7 @@ button:active:enabled {
   z-index: -1;
   top: 50%;
   left: 50%;
-  width: min(880px, 110vw);
+  width: min(760px, 100vw);
   translate: -50% -50%;
   fill: none;
   stroke: var(--line);
@@ -774,7 +774,7 @@ legend {
 .tabs button {
   flex: 1 0 auto;
   min-height: 40px;
-  padding: 0 14px;
+  padding: 0 10px;
   border: 0;
   border-radius: 999px;
   background: none;
@@ -1145,6 +1145,13 @@ legend {
   }
   .rows summary em {
     display: none;
+  }
+}
+@media (max-width: 360px) {
+  .tools .pill,
+  .tools .quiet {
+    padding-inline: 12px;
+    font-size: 0.9rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

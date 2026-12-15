@@ -5,7 +5,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { headers } from "next/headers";
-import { createLimiter } from "./limit";
+import { callerKey, createLimiter } from "./limit";
 
 const globals = globalThis as { aagDb?: ReturnType<typeof openLocalDb> };
 
@@ -41,8 +41,8 @@ async function build(settings: NonNullable<ReturnType<typeof expertSettings>>) {
         const signUp = ctx.path === "/sign-up/email";
         if (!signUp && ctx.path !== "/sign-in/email") return;
         const email = String(ctx.body?.email ?? "").toLowerCase();
-        // Sign-ups share one bucket, so the invite code cannot be guessed by changing address.
-        if (!attempts(signUp ? "sign-up" : email)) {
+        // Sign-ups are counted by caller, so the invite code cannot be guessed by changing address.
+        if (!attempts(signUp ? `sign-up:${callerKey(ctx.request!)}` : email)) {
           throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts. Try later." });
         }
         if (!signUp) return;

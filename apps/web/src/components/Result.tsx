@@ -141,9 +141,11 @@ function Rules({
     <>
       {(common.tail.length > 0 || common.missing.length > 0) && (
         <div className="common">
-          <p>
-            For all {group.length}: {common.tail.join(" ")}
-          </p>
+          {common.tail.length > 0 && (
+            <p>
+              For all {group.length}: {common.tail.join(" ")}
+            </p>
+          )}
           {common.missing.map(ask)}
         </div>
       )}
@@ -153,9 +155,9 @@ function Rules({
             <details>
               <summary>
                 <span>{ruleTitle(o.ruleId)}</span>
-                <p className="verdict" data-verdict={o.verdict}>
+                <span className="verdict" data-verdict={o.verdict}>
                   {VERDICTS[o.verdict]}
-                </p>
+                </span>
               </summary>
               {o.verdict !== "does-not-apply" && dutySide(o.ruleId) && (
                 <p className="muted">{SIDE[dutySide(o.ruleId)!]}</p>

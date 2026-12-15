@@ -27,9 +27,13 @@ export default function SignIn() {
     setProblem(
       response?.status === 404
         ? "The expert area is not set up on this server."
-        : joining
-          ? "Could not create the account. Check the address, code and password."
-          : "Wrong address or password.",
+        : response?.status === 429
+          ? "Too many attempts. Wait a few minutes and try again."
+          : !response
+            ? "The server could not be reached. Try again."
+            : joining
+              ? "Could not create the account. Check the address, code and password."
+              : "Wrong address or password.",
     );
   }
 
@@ -69,7 +73,14 @@ export default function SignIn() {
         <button type="submit" className="primary" disabled={busy}>
           {joining ? "Create account" : "Sign in"}
         </button>
-        <button type="button" className="quiet" onClick={() => setJoining(!joining)}>
+        <button
+          type="button"
+          className="quiet"
+          onClick={() => {
+            setProblem("");
+            setJoining(!joining);
+          }}
+        >
           {joining ? "I already have an account" : "First time here? Use your invite"}
         </button>
       </form>

@@ -109,8 +109,8 @@ function Form({ value, onSave }: Pick<Props, "value" | "onSave">) {
 export function Describe({ open, value, onClose, onSave }: Props) {
   return (
     <Modal open={open} title="Tell us about the tool" onClose={onClose}>
-      {/* Mounted only while open, so it always starts from what is saved. */}
-      {open && <Form value={value} onSave={onSave} />}
+      {/* The dialog mounts it only while open, so it always starts from what is saved. */}
+      <Form value={value} onSave={onSave} />
     </Modal>
   );
 }

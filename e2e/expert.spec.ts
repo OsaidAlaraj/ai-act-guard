@@ -1,11 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import {
-  findBannedWording,
-  FULL_FACTS,
-  FULL_SCENARIOS,
-  runFull,
-} from "../packages/engine/src/index";
+import { findBannedWording, FULL_SCENARIOS } from "../packages/engine/src/index";
+import { answerAll } from "./answering";
 
 // Invented values that match playwright.config's webServer environment.
 const EMAIL = "expert@example.test";
@@ -56,14 +52,7 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   await customer.getByLabel("Company name").fill("TalentCo");
   await customer.getByLabel("Tool name").fill("TalentRank");
   await customer.getByRole("button", { name: "Start" }).click();
-  const form = customer.locator("form:not([inert]):has(fieldset)");
-  for (let i = 0; i < runFull(H2.facts).questionsAsked.length; i += 1) {
-    const question = await form.getByRole("heading", { level: 1 }).innerText();
-    const fact = FULL_FACTS.find((f) => f.question === question)!;
-    await form.locator(`input[value="${H2.facts[fact.id]}"]`).check();
-    await form.getByRole("button", { name: "Continue" }).click();
-    await expect(customer.getByRole("heading", { level: 1, name: question })).toHaveCount(0);
-  }
+  await answerAll(customer, H2.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
   await expect(customer.getByText("Sent to an expert", { exact: false })).toBeVisible();
 

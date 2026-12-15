@@ -20,5 +20,5 @@ export function createLimiter(max: number, windowMs: number, now: () => number =
  * give each caller as many buckets as they like.
  */
 export function callerKey(request: Request, header = process.env.AAG_TRUSTED_IP_HEADER): string {
-  return (header && request.headers.get(header)?.split(",")[0]?.trim()) || "everyone";
+  return (header && request.headers.get(header)?.split(",").at(-1)?.trim()) || "everyone";
 }
