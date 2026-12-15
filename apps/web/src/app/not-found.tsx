@@ -12,7 +12,7 @@ export default function NotFound() {
         <h1>This page does not exist</h1>
         <p className="muted">The address may be wrong, or the case is no longer there.</p>
         <p>
-          <Link href="/">Check an AI tool</Link>
+          <Link href="/check">Check an AI tool</Link>
         </p>
       </div>
     </main>
