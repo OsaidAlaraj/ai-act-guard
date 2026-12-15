@@ -1,0 +1,44 @@
+import { FULL_SCENARIOS, REPORT_SECTIONS, findBannedWording, runFull } from "@aag/engine";
+import { extractText, getDocumentProxy } from "unpdf";
+import { describe, expect, it } from "vitest";
+import { POST } from "../app/api/report/route";
+import { PDF_FOOTER } from "./report-pdf";
+
+const scenario = FULL_SCENARIOS.find((s) => s.id === "H1")!;
+const flow = {
+  started: true,
+  company: "Northstar Hiring Ltd",
+  tool: "CV Screener",
+  order: runFull(scenario.facts).questionsAsked,
+  answers: scenario.facts,
+};
+
+const post = (body: unknown, headers: Record<string, string> = {}) =>
+  POST(
+    new Request("http://x/api/report", {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: JSON.stringify(body),
+    }),
+  );
+
+describe("the report PDF", () => {
+  it("holds every section and the disclaimer on every page, quickly", async () => {
+    const started = Date.now();
+    const response = await post(flow);
+    const data = new Uint8Array(await response.arrayBuffer());
+    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(response.headers.get("content-type")).toBe("application/pdf");
+    const { text, totalPages } = await extractText(await getDocumentProxy(data));
+    expect(totalPages).toBeGreaterThan(1);
+    for (const page of text) expect(page).toContain(PDF_FOOTER);
+    const all = text.join("\n");
+    for (const { title } of REPORT_SECTIONS) expect(all).toContain(title);
+    expect(findBannedWording(all)).toEqual([]);
+  });
+
+  it("refuses unfinished answers and other sites", async () => {
+    expect((await post({ ...flow, order: ["usesAi"] })).status).toBe(400);
+    expect((await post(flow, { "sec-fetch-site": "cross-site" })).status).toBe(403);
+  });
+});

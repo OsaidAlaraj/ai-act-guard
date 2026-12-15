@@ -1,12 +1,17 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import {
-  FACTS,
-  SCENARIOS,
+  FULL_FACTS as FACTS,
+  FULL_SCENARIOS,
   findBannedWording,
-  runScripted,
-  type Scenario,
+  REPORT_SECTIONS,
+  runFull,
+  type FullScenario as Scenario,
 } from "../packages/engine/src/index";
+
+const pick = (id: string) => FULL_SCENARIOS.find((s) => s.id === id)!;
+/** A vendor chatbot at a private deployer: the short, ordinary path. */
+const CHATBOT = pick("H7");
 
 const VERDICT = {
   applies: "● Applies",
@@ -59,12 +64,12 @@ async function accessible(page: Page) {
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
 }
 
-for (const scenario of SCENARIOS.slice(0, 2)) {
+for (const scenario of [CHATBOT, pick("H1"), pick("H2")]) {
   test(`${scenario.id} ${scenario.title}: entry to result`, async ({ page }) => {
     await start(page);
-    expect(await answerAll(page, scenario)).toEqual(runScripted(scenario.facts).questionsAsked);
+    expect(await answerAll(page, scenario)).toEqual(runFull(scenario.facts).questionsAsked);
     await page.getByRole("button", { name: "Looks right, show my result" }).click();
-    const expected = runScripted(scenario.facts).result.obligations;
+    const expected = runFull(scenario.facts).result.obligations;
     // Grouped on screen: what applies, then what is open, then the rest.
     const order = ["applies", "cannot-tell", "does-not-apply"];
     const grouped = [...expected].sort(
@@ -72,14 +77,18 @@ for (const scenario of SCENARIOS.slice(0, 2)) {
     );
     await expect(page.locator("p.verdict")).toHaveText(grouped.map((o) => VERDICT[o.verdict]));
     const star = page.getByRole("navigation", { name: "Rules at a glance" }).getByRole("link");
-    await expect(star).toHaveCount(expected.length);
+    const attention = grouped.filter((o) => o.verdict !== "does-not-apply");
+    await expect(star).toHaveCount(attention.length);
     await star.last().click();
-    await expect(page.locator(`#duty-${grouped.at(-1)!.ruleId}`)).toBeInViewport();
-    for (const card of await page.locator("ul.duties > li").all()) {
+    await expect(page.locator(`#duty-${attention.at(-1)!.ruleId}`)).toBeInViewport();
+    await expect(page.getByRole("complementary", { name: "Expert review" })).toHaveCount(
+      runFull(scenario.facts).result.review.level === "automatic" ? 0 : 1,
+    );
+    await page.getByRole("heading", { name: /^Does not apply \(/ }).click();
+    for (const card of (await page.locator("ul.duties > li").all()).slice(0, 6)) {
       await card.getByText("Sources").click();
       await expect(card.getByRole("link").first()).toHaveAttribute("href", /^https?:/);
     }
-    await expect(page.getByText("Not assessed in this version:")).toBeVisible();
   });
 }
 
@@ -88,7 +97,7 @@ test("every screen passes axe and has no banned wording", async ({ page }) => {
   await accessible(page);
   await start(page);
   await accessible(page);
-  await answerAll(page, SCENARIOS[0]!);
+  await answerAll(page, CHATBOT);
   await accessible(page);
   await page.getByRole("button", { name: "Looks right, show my result" }).click();
   await accessible(page);
@@ -138,7 +147,7 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
 
 test("back, change and reload keep the answers right", async ({ page }) => {
   await start(page);
-  await answerOne(page, SCENARIOS[0]!);
+  await answerOne(page, CHATBOT);
   await page.reload();
   await expect(page.getByRole("heading", { level: 1, name: FACTS[1]!.question })).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();
@@ -146,7 +155,7 @@ test("back, change and reload keep the answers right", async ({ page }) => {
     FACTS[0]!.question,
   );
 
-  await answerAll(page, SCENARIOS[0]!);
+  await answerAll(page, CHATBOT);
   await page.getByRole("button", { name: `Change: ${FACTS[1]!.question}` }).click();
   await expect(questionForm(page).getByRole("heading", { level: 1 })).toHaveText(
     FACTS[1]!.question,
@@ -193,7 +202,7 @@ test("reduced motion removes travel", async ({ context }) => {
 
 test("an answer lands while the next card is still arriving", async ({ page }) => {
   await start(page);
-  await answerOne(page, SCENARIOS[0]!);
+  await answerOne(page, CHATBOT);
   const form = questionForm(page);
   await form.getByRole("radio").nth(1).check({ force: true });
   await expect(form.getByRole("button", { name: "Continue" })).toBeEnabled();
@@ -232,7 +241,7 @@ test("next question appears fast and no frame stalls while cards fly", async ({ 
 
 test("focus follows every screen change", async ({ page }) => {
   await start(page);
-  await answerAll(page, SCENARIOS[0]!);
+  await answerAll(page, CHATBOT);
   await expect(page.getByRole("heading", { name: "Check your answers" })).toBeFocused();
   await page.getByRole("button", { name: "Start over" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
@@ -260,7 +269,7 @@ test("a narrow screen keeps every step for screen readers, without side scroll",
 test("every new screen opens at its top, with the heading in view", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await start(page);
-  const scenario = SCENARIOS[0]!;
+  const scenario = CHATBOT;
   const check = page.getByRole("heading", { name: "Check your answers" });
   const atTop = async (name: ReturnType<Page["getByRole"]>) => {
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
@@ -273,4 +282,68 @@ test("every new screen opens at its top, with the heading in view", async ({ pag
   }
   await page.getByRole("button", { name: "Looks right, show my result" }).click();
   await atTop(page.getByRole("heading", { level: 1 }));
+});
+
+test("start cannot send the form before the page is ready", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Start" })).toBeDisabled();
+  await context.close();
+});
+
+test("the flow still works when the browser blocks storage", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "sessionStorage", {
+      get: () => {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+  });
+  await start(page);
+  await answerOne(page, CHATBOT);
+  await expect(page.getByText("What you told us (1)")).toBeVisible();
+});
+
+test("a missing field is marked and focused", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Company name").fill("Northstar");
+  await page.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByLabel("Tool name")).toBeFocused();
+  await expect(page.getByLabel("Tool name")).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByLabel("Company name")).not.toHaveAttribute("aria-invalid", "true");
+});
+
+test("the answers panel closes on Escape", async ({ page }) => {
+  await start(page);
+  const summary = page.getByText(/What you told us/);
+  await summary.click();
+  await expect(page.locator(".persona details")).toHaveAttribute("open", "");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".persona details")).not.toHaveAttribute("open");
+});
+
+test("a field's name focuses it, and typing clears its error", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start" }).click();
+  const company = page.getByLabel("Company name");
+  await expect(company).toHaveAttribute("aria-invalid", "true");
+  await page.getByText("Tool name", { exact: true }).click();
+  await expect(page.getByLabel("Tool name")).toBeFocused();
+  await company.fill("Northstar");
+  await expect(company).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("form [role=alert]")).toHaveText("Enter a tool name.");
+});
+
+test("the full report opens section by section and downloads as a PDF", async ({ page }) => {
+  await start(page);
+  await answerAll(page, pick("H1"));
+  await page.getByRole("button", { name: "Looks right, show my result" }).click();
+  const report = page.getByRole("region", { name: "Full report" });
+  await expect(report.locator("details")).toHaveCount(REPORT_SECTIONS.length);
+  for (const { title } of REPORT_SECTIONS) await report.getByText(title).first().click();
+  await accessible(page);
+  const file = page.waitForEvent("download");
+  await report.getByRole("button", { name: "Download PDF" }).click();
+  expect((await file).suggestedFilename()).toBe("ai-act-report.pdf");
 });

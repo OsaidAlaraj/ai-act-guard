@@ -1,0 +1,448 @@
+// The report (D5): one structure that the screen and the PDF both render, so they cannot differ.
+// Pure: the date is given, and every sentence comes from the answers, the rules or the knowledge base.
+import type { Answers } from "./facts";
+import { FULL_FACTS } from "./full/facts";
+import type { FullAssessmentResult } from "./full/assessment";
+import { evaluateFullRules, type FullObligation, type FullRuleId } from "./full/rules";
+import { LEGAL_TEST_STEPS, type LegalTestStep, type StepVerdict } from "./legal-test";
+import type { Hint } from "./reading";
+
+export const REPORT_SECTIONS = [
+  { id: "persona", title: "The company and the tool" },
+  { id: "role", title: "Your role" },
+  { id: "verdicts", title: "Verdicts" },
+  { id: "changes", title: "What would change this" },
+  { id: "rules", title: "Rules that apply" },
+  { id: "timeline", title: "Your deadlines" },
+  { id: "missing", title: "What is missing" },
+  { id: "next", title: "Next steps" },
+  { id: "vendor", title: "Questions for your vendor" },
+  { id: "reasoning", title: "How we reached this" },
+  { id: "smallprint", title: "Small print" },
+] as const;
+
+export type SectionId = (typeof REPORT_SECTIONS)[number]["id"];
+
+export type Block =
+  | { readonly type: "text"; readonly text: string }
+  | {
+      readonly type: "item";
+      readonly heading: string;
+      readonly lines: readonly string[];
+      readonly sources?: readonly string[];
+    }
+  /** Text the reader copies and sends. */
+  | { readonly type: "copy"; readonly text: string };
+
+export interface ReportSection {
+  readonly id: SectionId;
+  readonly title: string;
+  readonly blocks: readonly Block[];
+}
+
+export interface ReportInput {
+  readonly company: string;
+  readonly tool: string;
+  readonly link: string;
+  readonly answers: Answers;
+  readonly hints: readonly Hint[];
+  readonly disagreed: readonly string[];
+  readonly result: FullAssessmentResult;
+  /** The day the report is made, as YYYY-MM-DD. */
+  readonly date: string;
+  readonly ruleTitle: (ruleId: FullRuleId) => string;
+}
+
+const VERDICT: Record<StepVerdict, string> = {
+  applies: "Applies",
+  "does-not-apply": "Does not apply",
+  "cannot-tell": "Can’t tell yet",
+};
+
+const STEP_TITLE: Record<LegalTestStep, string> = {
+  start: "Start: is it an AI system the law reaches?",
+  prohibited: "Is it a banned practice?",
+  role: "Your role",
+  "high-risk": "Is it high-risk?",
+  exemption: "Does an exception apply?",
+  transparency: "Transparency duties",
+  literacy: "AI literacy",
+  verdict: "Duties that follow",
+};
+
+/** Who does what, as a concrete task. Typed by rule id, so no rule ships without one. */
+const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, effort: string]>> = {
+  "2-scope": [
+    "Management",
+    "Write down that the AI Act reaches this tool, and keep this report with it.",
+    "under an hour",
+  ],
+  "5-1-a": [
+    "Management and a lawyer",
+    "Do not place it on the market, put it into service or use it. Ask a lawyer whether the prohibition applies.",
+    "days",
+  ],
+  "5-1-b": [
+    "Management and a lawyer",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
+    "days",
+  ],
+  "5-1-ba": [
+    "Management and a lawyer",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
+    "days",
+  ],
+  "5-1-bb": [
+    "Management and a lawyer",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
+    "days",
+  ],
+  "5-1-c": [
+    "Management and a lawyer",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
+    "days",
+  ],
+  "5-1-d": [
+    "Management and a lawyer",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
+    "days",
+  ],
+  "5-1-e": [
+    "Management and a lawyer",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
+    "days",
+  ],
+  "5-1-f": [
+    "Management and a lawyer",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
+    "days",
+  ],
+  "5-1-g": [
+    "Management and a lawyer",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
+    "days",
+  ],
+  "5-1-h": [
+    "Management and a lawyer",
+    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
+    "days",
+  ],
+  "25-1": [
+    "Management and a lawyer",
+    "Decide whether you keep the change that makes you the provider, and record the decision.",
+    "days",
+  ],
+  "6-2": [
+    "Product owner",
+    "Record the tool as high-risk in your list of AI tools, with the intended purpose.",
+    "a day",
+  ],
+  "6-3": [
+    "Product owner and a lawyer",
+    "Check that the tool meets a listed condition and poses no significant risk of harm, and record why.",
+    "days",
+  ],
+  "6-4": ["Product owner", "Write the exception assessment and register the tool.", "days"],
+  "50-1": [
+    "Product and design",
+    "Add a clear “you are talking to AI” notice at first contact.",
+    "a few days",
+  ],
+  "50-2": [
+    "Engineering",
+    "Mark generated content so that it is machine-readable and detectable.",
+    "weeks",
+  ],
+  "50-3": [
+    "Operations",
+    "Add a notice telling people the tool is reading emotions or sorting them.",
+    "a few days",
+  ],
+  "50-4a": ["Communications", "Label deep fake content where people see it.", "a few days"],
+  "50-4b": [
+    "Communications",
+    "Label it, or have it go through human review or editorial control, with a person or organisation holding editorial responsibility.",
+    "a few days",
+  ],
+  Art4: [
+    "HR or team leads",
+    "Take measures to support the AI literacy of staff and others who operate or use the tool for you.",
+    "a few days",
+  ],
+  Art9: [
+    "Engineering and quality",
+    "Set up a risk management file and review it on a schedule.",
+    "weeks",
+  ],
+  Art10: [
+    "Data team",
+    "Govern the data sets so they are relevant and representative, and examine and reduce bias (testing data only, where no model is trained).",
+    "weeks",
+  ],
+  Art11: ["Engineering", "Write the technical documentation.", "weeks"],
+  Art12: ["Engineering", "Build automatic event logging into the tool.", "weeks"],
+  Art13: ["Product", "Write instructions for use for the businesses that run the tool.", "days"],
+  Art14: [
+    "Product and design",
+    "Design the controls a person uses to watch, override and stop the tool.",
+    "weeks",
+  ],
+  Art15: [
+    "Engineering",
+    "Design, build and test for accuracy, robustness and security, and state the accuracy figures.",
+    "weeks",
+  ],
+  Art16: [
+    "Management and quality",
+    "Put in place the quality system and the other provider duties in Article 16.",
+    "months",
+  ],
+  Art26: [
+    "Operations and HR",
+    "Follow the instructions for use; give trained people oversight; check the input data you control; monitor it and report risks and incidents; keep the logs you control for at least six months; if you are the employer, inform workers and their representatives before use at work; if it may present a risk, tell the provider or distributor and the authority and stop using it; tell people who are subject to its decisions.",
+    "weeks",
+  ],
+  Art27: [
+    "Management and data protection",
+    "Assess the impact on fundamental rights before first use, and notify the authority of the result.",
+    "weeks",
+  ],
+  Art86: [
+    "HR",
+    "On request, explain the tool’s role and the main elements of a decision with legal or similarly significant effect that the person sees as harming their health, safety or fundamental rights.",
+    "days",
+  ],
+  "49-1": ["Product owner", "Register yourself and the tool in the EU database.", "a day"],
+  "49-3": ["Operations", "Register your use of the tool in the EU database.", "a day"],
+};
+
+/** A deployer does not document the exception; it asks the provider for it (Article 6(4)). */
+function tasksFor(ruleId: FullRuleId, role: FullAssessmentResult["role"]) {
+  if (ruleId === "6-3" && role === "deployer") {
+    return [
+      "Operations",
+      "Ask the provider for its documented Article 6(3) assessment.",
+      "under an hour",
+    ] as const;
+  }
+  if (ruleId === "6-3" && role !== "provider") {
+    return [
+      "Product owner",
+      "Find out who the provider is and get their documented Article 6(3) assessment; if that is you, write it.",
+      "under an hour",
+    ] as const;
+  }
+  return TASKS[ruleId];
+}
+
+const factOf = (id: string) => FULL_FACTS.find((f) => f.id === id);
+const questionOf = (id: string) => factOf(id)?.question ?? id;
+const labelOf = (id: string, value: string | undefined) =>
+  factOf(id)?.options.find((o) => o.value === value)?.label ?? "not answered";
+
+/** For each rule, one answer that would give a different verdict. */
+function flips(answers: Answers, obligations: readonly FullObligation[]) {
+  const found = new Map<FullRuleId, { factId: string; value: string; verdict: StepVerdict }>();
+  for (const fact of FULL_FACTS) {
+    if (answers[fact.id] === undefined) continue;
+    for (const { value } of fact.options) {
+      if (value === "unknown" || value === answers[fact.id]) continue;
+      for (const other of evaluateFullRules({ ...answers, [fact.id]: value })) {
+        const now = obligations.find((o) => o.ruleId === other.ruleId)!;
+        if (other.verdict === now.verdict) continue;
+        const held = found.get(other.ruleId);
+        // A settled verdict says more than "we would not know".
+        if (!held || (held.verdict === "cannot-tell" && other.verdict !== "cannot-tell")) {
+          found.set(other.ruleId, { factId: fact.id, value, verdict: other.verdict });
+        }
+      }
+    }
+  }
+  return found;
+}
+
+/** Rules grouped by the answer that would move them and what they would then read. */
+function groupBy(all: readonly FullObligation[], changed: ReturnType<typeof flips>) {
+  const groups = new Map<string, FullRuleId[]>();
+  for (const { ruleId } of all) {
+    const flip = changed.get(ruleId);
+    if (!flip) continue;
+    const key = `${flip.factId}|${flip.value}|${VERDICT[flip.verdict]}`;
+    groups.set(key, [...(groups.get(key) ?? []), ruleId]);
+  }
+  return groups;
+}
+
+const when = (date: string, today: string) =>
+  date <= today ? `now (applies since ${date})` : `before ${date}`;
+
+export function buildReport(input: ReportInput): readonly ReportSection[] {
+  const { answers, result, ruleTitle, hints, date } = input;
+  const all = result.obligations;
+  const yes = all.filter((o) => o.verdict === "applies");
+  // "The Act reaches this tool" is a finding, not something with a task or a deadline.
+  const duties = yes.filter((o) => o.ruleId !== "2-scope");
+  const open = all.filter((o) => o.verdict === "cannot-tell");
+  const text = (value: string): Block => ({ type: "text", text: value });
+  const item = (heading: string, lines: readonly string[], ids?: readonly string[]): Block => ({
+    type: "item",
+    heading,
+    lines: lines.filter(Boolean),
+    ...(ids ? { sources: ids } : {}),
+  });
+  const contradictions = hints.filter((h) => answers[h.factId] && answers[h.factId] !== h.value);
+  const unconfirmed = hints.filter((h) => answers[h.factId] === undefined);
+  const questions = all.flatMap((o) => (o.vendorQuestion ? [o.vendorQuestion] : []));
+  const changed = flips(answers, all);
+  const role = result.role;
+  const dated = duties
+    .filter((o) => o.appliesFrom)
+    .sort((a, b) => a.appliesFrom!.localeCompare(b.appliesFrom!));
+
+  const blocks: Record<SectionId, readonly Block[]> = {
+    persona: [
+      item(input.company, [`Tool: ${input.tool}`, input.link && `Page given: ${input.link}`]),
+      ...unconfirmed.map((h) =>
+        item("Unconfirmed, suggested from your text", [
+          `${questionOf(h.factId)} ${labelOf(h.factId, h.value)}`,
+          `“${h.quote}”`,
+        ]),
+      ),
+    ],
+    role: [
+      text(
+        {
+          provider: "Provider: you develop the tool and offer it.",
+          deployer: "Deployer: you use a tool someone else developed.",
+          both: "Provider and deployer: you use the tool, and you also count as its provider (you developed it, or Article 25 applies).",
+          unknown: "Not known yet. Duties that depend on it are marked “Can’t tell yet”.",
+        }[role],
+      ),
+    ],
+    // What needs attention in full; a rule that does not apply gets its reason and main source.
+    verdicts: all.map((o) =>
+      o.verdict === "does-not-apply"
+        ? item(
+            `${VERDICT[o.verdict]}: ${ruleTitle(o.ruleId)}`,
+            [`${o.reason} (Confidence: ${o.confidence.level}.)`],
+            o.citations.slice(0, 1),
+          )
+        : item(
+            `${VERDICT[o.verdict]}: ${ruleTitle(o.ruleId)}`,
+            [
+              o.reason,
+              o.appliesTo ? `Role: ${o.appliesTo}` : "",
+              `Confidence: ${o.confidence.level}. ${o.confidence.reason}`,
+              ...o.missingFacts.map((id) => `Missing: ${questionOf(id)}`),
+            ],
+            o.citations,
+          ),
+    ),
+    // One entry per answer that would matter, naming every verdict it would move.
+    changes: [...groupBy(all, changed)].map(([key, rules]) => {
+      const { factId, value } = changed.get(rules[0]!)!;
+      return item(`If “${questionOf(factId)}” were “${labelOf(factId, value)}”`, [
+        `${key.split("|")[2]}: ${rules.map(ruleTitle).join("; ")}.`,
+      ]);
+    }),
+    rules: yes.map((o) =>
+      item(
+        ruleTitle(o.ruleId),
+        [o.reason, o.appliesFrom ? `Applies from ${o.appliesFrom}` : ""],
+        o.citations,
+      ),
+    ),
+    timeline: dated.map((o) =>
+      item(o.appliesFrom!, [
+        `${ruleTitle(o.ruleId)}${o.appliesFrom! <= date ? " — already applies" : ""}`,
+      ]),
+    ),
+    missing: [
+      ...open.map((o) =>
+        item(ruleTitle(o.ruleId), [o.reason, ...o.missingFacts.map((id) => questionOf(id))]),
+      ),
+      ...Object.entries(answers)
+        .filter(([, value]) => value === "unknown")
+        .map(([id]) => item("You answered “I don’t know”", [questionOf(id)])),
+      ...contradictions.map((h) =>
+        item("Your text and your answer differ", [
+          questionOf(h.factId),
+          `Your answer: ${labelOf(h.factId, answers[h.factId])}`,
+          `Your text says: “${h.quote}”`,
+        ]),
+      ),
+      ...input.disagreed.map((id) =>
+        item("Automated readings of your text disagreed", [questionOf(id)]),
+      ),
+    ],
+    next: [
+      ...(result.review.level === "automatic"
+        ? []
+        : [
+            item(
+              `First: have a ${result.review.level === "lawyer" ? "lawyer" : "compliance expert"} check this before you act`,
+              result.review.fired.map((f) => f.reason),
+            ),
+          ]),
+      ...[...duties]
+        // Banned practices first, then by the date each duty applies from.
+        .sort(
+          (a, b) =>
+            Number(b.step === "prohibited") - Number(a.step === "prohibited") ||
+            (a.appliesFrom ?? "").localeCompare(b.appliesFrom ?? ""),
+        )
+        .map((o, i) => {
+          const [who, task, effort] = tasksFor(o.ruleId, role);
+          return item(`${i + 1}. ${task}`, [
+            `Who: ${who}`,
+            `By when: ${o.appliesFrom ? when(o.appliesFrom, date) : "as soon as you can"}`,
+            `Rough effort: ${effort}`,
+            `Because of: ${ruleTitle(o.ruleId)}`,
+          ]);
+        }),
+    ],
+    vendor: questions.length
+      ? [
+          {
+            type: "copy",
+            text: `Hello,\n\nWe use your tool${input.tool ? ` (${input.tool})` : ""} and are checking our duties under the EU AI Act. Could you answer:\n\n${questions.map((q, i) => `${i + 1}. ${q}`).join("\n")}\n\nThank you,\n${input.company}`,
+          },
+        ]
+      : [],
+    reasoning: LEGAL_TEST_STEPS.map((step) => {
+      const found = all.filter((o) => o.step === step);
+      const asked = result.memo.facts.filter((f) => f.step === step);
+      return item(STEP_TITLE[step], [
+        ...asked.map((f) => `Your answer: ${f.question} ${f.answer}`),
+        ...found
+          .filter((o) => o.verdict !== "does-not-apply")
+          .map((o) => `${ruleTitle(o.ruleId)}: ${VERDICT[o.verdict]}`),
+        found.length && found.every((o) => o.verdict === "does-not-apply")
+          ? "Nothing at this step applies on your answers."
+          : "",
+      ]);
+    }),
+    smallprint: [
+      text("AI-generated indicative assessment, not legal advice."),
+      text(`Made on ${date}. Legal content version ${result.legalContentVersion}.`),
+      text("The next steps are a draft that no lawyer has reviewed."),
+      text(
+        "The verdicts come from fixed rules, not from an AI model. An AI model is used only to suggest answers from a page or description you add.",
+      ),
+      text(
+        "Data handling: a page or description you add is sent to this app’s server and read by an AI model, which may be run by another company. Your answers are sent to the server to make the PDF. The server does not keep them.",
+      ),
+      text(
+        result.review.level === "automatic"
+          ? "Talk to an expert if anything here is unclear to you."
+          : `Talk to a ${result.review.level === "lawyer" ? "lawyer" : "compliance expert"}: ${result.review.fired.map((f) => f.reason).join(" ")}`,
+      ),
+    ],
+  };
+
+  return REPORT_SECTIONS.map(({ id, title }) => ({
+    id,
+    title,
+    blocks: blocks[id].length ? blocks[id] : [text("Nothing to list here.")],
+  }));
+}

@@ -1,6 +1,7 @@
 // Public API of the hexagonal core (adr-001). Other packages import only from here.
 export type {
   LegalKnowledgePort,
+  CancelSignal,
   ModelPort,
   ModelRequest,
   ModelResponse,
@@ -69,3 +70,19 @@ export {
   type NextFullStep,
 } from "./full/assessment";
 export { FULL_SCENARIOS, type FullScenario } from "./full/scenarios";
+export {
+  NOT_READ_FROM_A_PAGE,
+  PAGE_FACTS,
+  PAGE_TEXT_LIMIT,
+  readFacts,
+  type Hint,
+  type PageReading,
+} from "./reading";
+export {
+  REPORT_SECTIONS,
+  buildReport,
+  type Block,
+  type ReportInput,
+  type ReportSection,
+  type SectionId,
+} from "./report";

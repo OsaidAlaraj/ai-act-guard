@@ -4,7 +4,7 @@
 
 | Started    | Completed |
 | ---------- | --------- |
-| 2026-12-14 |           |
+| 2026-12-14 | 2026-12-14 |
 
 ## Goal
 
@@ -67,4 +67,27 @@ tests pass; Lighthouse median 91. Not reviewed by the review agents.
 
 ## Outcome
 
-(filled at close)
+Before: no screens. After: the chatbot scenario runs from entry to result in a browser, with the
+browser harness in CI. Shipped in PRs #5, #6 and #7; Osaid asked for the merge on 2026-12-14.
+
+## Closing review (2026-12-14)
+
+Osaid tried the screens and asked for the merge (PRs #5, #6). The redesign was then reviewed:
+
+- correctness-reviewer: 3 medium, 2 low findings (form sent before the script loads; "Not known" on
+  a step never asked; blocked storage crashes the page; "about 1 more" on the last question; an open
+  duty hid one that applies).
+- a11y-reviewer: 9 findings (reflow, dial fade and dot contrast, focus under the action bar and
+  persona panel, hidden field labels and errors, step state shown by colour or size only).
+
+All fixed in PR #7 with tests in `flow.test.ts` and `e2e/flow.spec.ts`
+(`proven — driven`):
+
+```
+$ node scripts/e2e.mjs
+17 passed
+$ pnpm verify
+Tests  147 passed (147)
+```
+
+Not done: design-reviewer (the look is Osaid's own choice over the brief).

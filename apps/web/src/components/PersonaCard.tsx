@@ -8,12 +8,22 @@ export function PersonaCard({ flow }: { flow: Flow }) {
   const role = roleName(flow.answers);
   return (
     <aside className="persona" aria-label="Your persona">
-      <details>
+      <details
+        // Closed on Escape or when focus leaves, so it never covers what has focus.
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || !event.currentTarget.open) return;
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector("summary")?.focus();
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+        }}
+      >
         <summary>
           <strong>{flow.tool}</strong>
           <span>What you told us ({flow.order.length})</span>
         </summary>
-        <div className="panel">
+        <div className="panel" tabIndex={-1}>
           <p className="label">{flow.company}</p>
           {role && <strong>{role}</strong>}
           {flow.link && <p className="muted">{flow.link}</p>}

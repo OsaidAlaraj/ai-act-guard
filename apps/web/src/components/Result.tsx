@@ -1,15 +1,11 @@
 "use client";
 
-import {
-  STEP_STATUS,
-  type AssessmentResult,
-  type ObligationResult,
-  type StepVerdict,
-} from "@aag/engine";
+import type { FullAssessmentResult, FullObligation, ReviewLevel, StepVerdict } from "@aag/engine";
 import * as m from "motion/react-m";
 import { useEffect, useRef } from "react";
-import { STEP_NAMES, factById, provision, ruleTitle } from "../lib/flow";
+import { dutySide, factById, provision, ruleTitle, type Flow } from "../lib/flow";
 import { Octagram } from "./Octagram";
+import { Report } from "./Report";
 
 const VERDICTS: Record<StepVerdict, string> = {
   applies: "● Applies",
@@ -26,7 +22,14 @@ const GROUPS: readonly (readonly [StepVerdict, string])[] = [
 
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 
-function summary(obligations: readonly ObligationResult[]): string {
+const REVIEW: Record<Exclude<ReviewLevel, "automatic">, string> = {
+  "compliance-expert": "Have a compliance expert check this",
+  lawyer: "Have a lawyer check this before you act",
+};
+
+const SIDE = { provider: "Provider duty", deployer: "Deployer duty" } as const;
+
+function summary(obligations: readonly FullObligation[]): string {
   const count = (v: StepVerdict) => obligations.filter((o) => o.verdict === v).length;
   const applies = count("applies");
   const open = count("cannot-tell");
@@ -39,17 +42,15 @@ function summary(obligations: readonly ObligationResult[]): string {
 }
 
 interface Props {
-  result: AssessmentResult;
-  tool: string;
-  /** Facts the person answered, so an open verdict can lead back to the question. */
-  answered: readonly string[];
+  flow: Flow;
+  result: FullAssessmentResult;
   onChange: (id: string) => void;
 }
 
-export function Result({ result, tool, answered, onChange }: Props) {
+export function Result({ flow, result, onChange }: Props) {
+  const { tool, order: answered } = flow;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
-  const skipped = result.steps.filter((s) => STEP_STATUS[s.step] === "not-assessed");
   const ordered = GROUPS.flatMap(([verdict]) =>
     result.obligations.filter((o) => o.verdict === verdict),
   );
@@ -66,66 +67,94 @@ export function Result({ result, tool, answered, onChange }: Props) {
       </h1>
       <p className="lead">{summary(result.obligations)}</p>
       <p className="muted small">
-        Indicative assessment, not legal advice. Legal content version {result.legalContentVersion}.
+        AI-generated indicative assessment, not legal advice. Legal content version{" "}
+        {result.legalContentVersion}.
       </p>
-      <Octagram obligations={ordered} tool={tool} />
+      {result.review.level !== "automatic" && (
+        <aside className="review" aria-label="Expert review">
+          <h2>{REVIEW[result.review.level]}</h2>
+          <ul>
+            {result.review.fired.map((rule) => (
+              <li key={rule.ruleId}>{rule.reason}</li>
+            ))}
+          </ul>
+        </aside>
+      )}
+      {/* The star shows what needs attention; the rest is listed below. */}
+      <Octagram obligations={ordered.filter((o) => o.verdict !== "does-not-apply")} tool={tool} />
       {GROUPS.map(([verdict, title]) => {
         const group = ordered.filter((o) => o.verdict === verdict);
         if (group.length === 0) return null;
+        const cards = (
+          <ul className="duties">
+            {group.map((o) => (
+              <li key={o.ruleId} id={`duty-${o.ruleId}`} className="duty">
+                <p className="verdict" data-verdict={o.verdict}>
+                  {VERDICTS[o.verdict]}
+                </p>
+                <h3>{ruleTitle(o.ruleId)}</h3>
+                {o.verdict !== "does-not-apply" && dutySide(o.ruleId) && (
+                  <p className="label">{SIDE[dutySide(o.ruleId)!]}</p>
+                )}
+                <p>{o.reason}</p>
+                {o.appliesFrom && (
+                  <p className="muted small">From {day.format(new Date(o.appliesFrom))}</p>
+                )}
+                {o.missingFacts.map((id) => (
+                  <p key={id} className="missing">
+                    {factById(id)?.question ?? id}{" "}
+                    {answered.includes(id) && (
+                      <button type="button" className="quiet" onClick={() => onChange(id)}>
+                        Answer this
+                      </button>
+                    )}
+                  </p>
+                ))}
+                {o.vendorQuestion && <p>Ask your vendor: “{o.vendorQuestion}”</p>}
+                <details>
+                  <summary>Sources</summary>
+                  <ul>
+                    {o.citations.map((id) => {
+                      const source = provision(id);
+                      return (
+                        <li key={id}>
+                          <a href={source?.sourceUrl} target="_blank" rel="noreferrer">
+                            {source?.title ?? id}
+                          </a>{" "}
+                          <span className="muted">
+                            ({source?.binding ? "binding" : "guidance"})
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </details>
+              </li>
+            ))}
+          </ul>
+        );
+        // The long tail of rules that do not apply stays closed.
         return (
           <section key={verdict} className="group" data-verdict={verdict}>
-            <h2>{title}</h2>
-            <ul className="duties">
-              {group.map((o) => (
-                <li key={o.ruleId} id={`duty-${o.ruleId}`} className="duty">
-                  <p className="verdict" data-verdict={o.verdict}>
-                    {VERDICTS[o.verdict]}
-                  </p>
-                  <h3>{ruleTitle(o.ruleId)}</h3>
-                  <p>{o.reason}</p>
-                  {o.appliesFrom && (
-                    <p className="muted small">From {day.format(new Date(o.appliesFrom))}</p>
-                  )}
-                  {o.missingFacts.map((id) => (
-                    <p key={id} className="missing">
-                      {factById(id)?.question ?? id}{" "}
-                      {answered.includes(id) && (
-                        <button type="button" className="quiet" onClick={() => onChange(id)}>
-                          Answer this
-                        </button>
-                      )}
-                    </p>
-                  ))}
-                  {o.vendorQuestion && <p>Ask your vendor: “{o.vendorQuestion}”</p>}
-                  <details>
-                    <summary>Sources</summary>
-                    <ul>
-                      {o.citations.map((id) => {
-                        const source = provision(id);
-                        return (
-                          <li key={id}>
-                            <a href={source?.sourceUrl} target="_blank" rel="noreferrer">
-                              {source?.title ?? id}
-                            </a>{" "}
-                            <span className="muted">
-                              ({source?.binding ? "binding" : "guidance"})
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </details>
-                </li>
-              ))}
-            </ul>
+            {verdict === "does-not-apply" ? (
+              <details>
+                <summary>
+                  <h2>
+                    {title} ({group.length})
+                  </h2>
+                </summary>
+                {cards}
+              </details>
+            ) : (
+              <>
+                <h2>{title}</h2>
+                {cards}
+              </>
+            )}
           </section>
         );
       })}
-      {skipped.length > 0 && (
-        <p className="muted small">
-          Not assessed in this version: {skipped.map((s) => STEP_NAMES[s.step]).join(", ")}
-        </p>
-      )}
+      <Report flow={flow} result={result} />
     </m.section>
   );
 }

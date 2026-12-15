@@ -1,6 +1,6 @@
 "use client";
 
-import type { Fact } from "@aag/engine";
+import type { Fact, Hint } from "@aag/engine";
 import { useIsPresent, useReducedMotion } from "motion/react";
 import * as m from "motion/react-m";
 import { useEffect, useRef, useState, type Ref } from "react";
@@ -9,6 +9,9 @@ import { STEP_NAMES, type StepState } from "../lib/flow";
 
 interface Props {
   fact: Fact;
+  /** What an AI read on their page about this question, if anything. Never preselected. */
+  hint?: Hint | undefined;
+  note: string;
   number: number;
   steps: readonly { step: string; state: StepState }[];
   remaining: number;
@@ -18,7 +21,17 @@ interface Props {
   ref?: Ref<HTMLFormElement>;
 }
 
-export function Question({ fact, number, steps, remaining, onAnswer, onBack, ref }: Props) {
+export function Question({
+  fact,
+  hint,
+  note,
+  number,
+  steps,
+  remaining,
+  onAnswer,
+  onBack,
+  ref,
+}: Props) {
   const [value, setValue] = useState("");
   const present = useIsPresent();
   // Reduced motion: a plain fade, with no first frame away from the resting place.
@@ -57,15 +70,13 @@ export function Question({ fact, number, steps, remaining, onAnswer, onBack, ref
       }}
     >
       <div className="progress" aria-hidden="true">
-        {steps
-          .filter((s) => s.state !== "not-assessed")
-          .map((s) => (
-            <i key={s.step} data-state={s.state} />
-          ))}
+        {steps.map((s) => (
+          <i key={s.step} data-state={s.state} />
+        ))}
       </div>
       <p className="label">
-        Question {String(number).padStart(2, "0")} · {STEP_NAMES[fact.step]} · about {remaining}{" "}
-        more
+        Question {String(number).padStart(2, "0")} · {STEP_NAMES[fact.step]} ·{" "}
+        {remaining > 1 ? `about ${remaining - 1} more` : "nearly done"}
       </p>
       <fieldset>
         <legend>
@@ -77,6 +88,16 @@ export function Question({ fact, number, steps, remaining, onAnswer, onBack, ref
           <summary>Why we ask</summary>
           <p>{fact.why}</p>
         </details>
+        {note && <p className="muted small">{note}</p>}
+        {hint && (
+          <blockquote className="hint">
+            <p className="label">AI suggestion from what you gave us</p>
+            <p>“{hint.quote}”</p>
+            {value && value !== hint.value && (
+              <p className="muted small">Your text points to another answer. Yours counts.</p>
+            )}
+          </blockquote>
+        )}
         {fact.options.map((option) => {
           const { title, detail } = answerText(fact.id, option);
           return (
@@ -90,6 +111,7 @@ export function Question({ fact, number, steps, remaining, onAnswer, onBack, ref
               />
               <span>
                 <strong>{title}</strong>
+                {hint?.value === option.value && <em className="suggested">Suggested</em>}
                 {detail && <small>{detail}</small>}
               </span>
             </label>

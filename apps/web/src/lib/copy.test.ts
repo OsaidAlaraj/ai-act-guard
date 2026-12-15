@@ -1,4 +1,4 @@
-import { FACTS } from "@aag/engine";
+import { FULL_FACTS as FACTS } from "@aag/engine";
 import { describe, expect, it } from "vitest";
 import { HEADLINES, answerText } from "./copy";
 

@@ -1,0 +1,28 @@
+import { buildReport } from "@aag/engine";
+import { restore, view } from "../../../lib/flow";
+import { reportInput } from "../../../lib/report-input";
+import { readLimited } from "../../../server/read-page";
+import { reportPdf } from "../../../server/report-pdf";
+
+const MAX_BODY = 40_000;
+
+/** Makes the PDF from the answers alone: the verdicts are worked out again here, never taken in. */
+export async function POST(request: Request) {
+  const site = request.headers.get("sec-fetch-site");
+  const json = request.headers.get("content-type")?.startsWith("application/json");
+  if ((site && site !== "same-origin") || !json) return new Response(null, { status: 403 });
+  const body = await readLimited(request, MAX_BODY);
+  if (body === undefined) return new Response(null, { status: 413 });
+  const flow = restore(body);
+  const current = view({ ...flow, confirmed: true, reading: false });
+  if (current.kind !== "result") return new Response(null, { status: 400 });
+  const date = new Date().toISOString().slice(0, 10);
+  const sections = buildReport(reportInput(flow, current.result, date));
+  const pdf = await reportPdf(flow.tool, sections);
+  return new Response(new Uint8Array(pdf), {
+    headers: {
+      "content-type": "application/pdf",
+      "content-disposition": 'attachment; filename="ai-act-report.pdf"',
+    },
+  });
+}

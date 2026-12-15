@@ -8,6 +8,8 @@ import {
   answer,
   editFrom,
   estimateRemaining,
+  finishReading,
+  hintFor,
   restore,
   stepStates,
   view,
@@ -21,6 +23,7 @@ const features = () => import("./motion-features").then((module) => module.defau
 const loadPath = () => import("./DecisionPath").then((module) => module.DecisionPath);
 const loadCard = () => import("./PersonaCard").then((module) => module.PersonaCard);
 const loadQuestion = () => import("./Question").then((module) => module.Question);
+const loadReading = () => import("./Reading").then((module) => module.Reading);
 const loadCheck = () => import("./CheckPanel").then((module) => module.CheckPanel);
 const loadResult = () => import("./Result").then((module) => module.Result);
 const DecisionPath = dynamic(loadPath);
@@ -28,9 +31,36 @@ const PersonaCard = dynamic(loadCard);
 const Question = dynamic(loadQuestion);
 const Result = dynamic(loadResult);
 const CheckPanel = dynamic(loadCheck);
+const Reading = dynamic(loadReading, {
+  loading: () => (
+    <p className="card" role="status">
+      Reading…
+    </p>
+  ),
+});
 
 // Kept in this tab only, so a reload does not lose the answers.
 const KEY = "aag-flow";
+
+/** A file as base64, for the JSON request. */
+function encode(file: File | undefined): Promise<string> {
+  if (!file) return Promise.resolve("");
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(",")[1] ?? "");
+    reader.onerror = () => reject(new Error("The file could not be read"));
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Reading storage throws when the browser blocks site data. */
+function stored(): string | null {
+  try {
+    return sessionStorage.getItem(KEY);
+  } catch {
+    return null;
+  }
+}
 
 export function Assessment() {
   const [flow, setFlow] = useState<Flow>(EMPTY_FLOW);
@@ -38,20 +68,56 @@ export function Assessment() {
   const [returned, setReturned] = useState(false);
 
   useEffect(() => {
-    setFlow(restore(sessionStorage.getItem(KEY)));
+    setFlow(restore(stored()));
     setLoaded(true);
   }, []);
   useEffect(() => {
-    if (loaded) sessionStorage.setItem(KEY, JSON.stringify(flow));
+    if (!loaded) return;
+    try {
+      sessionStorage.setItem(KEY, JSON.stringify(flow));
+    } catch {
+      // Storage blocked or full: the flow goes on, only a reload loses it.
+    }
   }, [flow, loaded]);
 
   // Fetch the flow screens once the browser is idle, so Start stays instant.
   useEffect(() => {
     const id = window.setTimeout(() => {
-      void Promise.all([loadPath(), loadCard(), loadQuestion(), loadCheck(), loadResult()]);
+      void Promise.all([
+        loadPath(),
+        loadCard(),
+        loadQuestion(),
+        loadReading(),
+        loadCheck(),
+        loadResult(),
+      ]);
     }, 1500);
     return () => window.clearTimeout(id);
   }, []);
+
+  // Read the page once per start. Skipping or starting over aborts the request.
+  const { reading, link, description } = flow;
+  // The file itself is never saved with the answers.
+  const attached = useRef<File | undefined>(undefined);
+  useEffect(() => {
+    if (!reading) return;
+    const abort = new AbortController();
+    void encode(attached.current)
+      .then((file) =>
+        fetch("/api/read-page", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ url: link, description, file }),
+          signal: abort.signal,
+        }),
+      )
+      .then((response) => response.json())
+      .catch(() => undefined)
+      .then((reply) => {
+        if (!abort.signal.aborted) setFlow((now) => finishReading(now, reply));
+      });
+    return () => abort.abort();
+  }, [reading, link, description]);
 
   const current = view(flow);
 
@@ -75,8 +141,17 @@ export function Assessment() {
       <MotionConfig reducedMotion="user">
         {current.kind === "entry" ? (
           <Entry
+            ready={loaded}
             returned={returned}
-            onStart={(values) => setFlow({ ...EMPTY_FLOW, ...values, started: true })}
+            onStart={({ file, ...values }) => {
+              attached.current = file;
+              setFlow({
+                ...EMPTY_FLOW,
+                ...values,
+                started: true,
+                reading: !!(values.link || values.description || file),
+              });
+            }}
           />
         ) : (
           <>
@@ -101,6 +176,8 @@ export function Assessment() {
                     <Question
                       key={current.fact.id}
                       fact={current.fact}
+                      hint={hintFor(flow, current.fact.id)}
+                      note={flow.order.length === 0 ? flow.note : ""}
                       number={flow.order.length + 1}
                       steps={stepStates(flow.answers)}
                       remaining={estimateRemaining(flow.answers)}
@@ -109,6 +186,14 @@ export function Assessment() {
                     />
                   )}
                 </AnimatePresence>
+                {current.kind === "reading" && (
+                  <Reading
+                    host={
+                      URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined
+                    }
+                    onSkip={() => setFlow({ ...flow, reading: false })}
+                  />
+                )}
                 {current.kind === "check" && (
                   <CheckPanel
                     flow={flow}
@@ -118,9 +203,8 @@ export function Assessment() {
                 )}
                 {current.kind === "result" && (
                   <Result
+                    flow={flow}
                     result={current.result}
-                    tool={flow.tool}
-                    answered={flow.order}
                     onChange={(id) => setFlow(editFrom(flow, id))}
                   />
                 )}

@@ -11,16 +11,16 @@ import {
 describe("configFromEnv", () => {
   it("accepts each supported provider with a pinned model id", () => {
     for (const provider of PROVIDERS) {
-      expect(configFromEnv({ AAG_MODEL_PROVIDER: provider, AAG_MODEL_ID: "m-1" })).toEqual({
+      expect(configFromEnv({ AAG_MODEL_PROVIDER: provider, AAG_MODEL_ID: "m:1" })).toEqual({
         provider,
-        modelId: "m-1",
+        modelId: "m:1",
       });
     }
   });
 
   it("rejects an unknown provider instead of silently picking one", () => {
     expect(() => configFromEnv({ AAG_MODEL_PROVIDER: "gemini", AAG_MODEL_ID: "m-1" })).toThrow(
-      'AAG_MODEL_PROVIDER must be one of anthropic, openai, mistral; got "gemini"',
+      'AAG_MODEL_PROVIDER must be one of anthropic, openai, mistral, ollama; got "gemini"',
     );
   });
 
@@ -36,16 +36,16 @@ describe("configFromEnv", () => {
 describe("resolveLanguageModel", () => {
   it("maps each provider to that provider's model with the pinned id", () => {
     for (const provider of PROVIDERS) {
-      const model = resolveLanguageModel({ provider, modelId: "pinned-1" });
+      const model = resolveLanguageModel({ provider, modelId: "pinned:1" });
       if (typeof model === "string") throw new Error("expected a model object");
-      expect(model.modelId).toBe("pinned-1");
+      expect(model.modelId).toBe("pinned:1");
       expect(model.provider.startsWith(provider)).toBe(true);
     }
   });
 });
 
 describe("createModelGatewayFor", () => {
-  const config: GatewayConfig = { provider: "anthropic", modelId: "pinned-1" };
+  const config: GatewayConfig = { provider: "anthropic", modelId: "pinned:1" };
 
   function mockModel(text: string) {
     return new MockLanguageModelV4({
@@ -78,7 +78,7 @@ describe("createModelGatewayFor", () => {
     const response = await createModelGatewayFor(model, config).complete(request);
     expect(response).toEqual({
       json: { verdict: "applies" },
-      model: "anthropic:pinned-1",
+      model: "anthropic:pinned:1",
       usage: { inputTokens: 120, outputTokens: 30 },
     });
   });
@@ -119,5 +119,24 @@ describe("createModelGatewayFor", () => {
     });
     const response = await createModelGatewayFor(model, config).complete(request);
     expect(response.usage).toEqual({ inputTokens: 0, outputTokens: 0 });
+  });
+});
+
+describe("ollama", () => {
+  it("takes a local server address from the environment, only for itself", () => {
+    const env = { AAG_MODEL_ID: "qwen2.5:7b", OLLAMA_BASE_URL: "http://localhost:9999/v1" };
+    expect(configFromEnv({ ...env, AAG_MODEL_PROVIDER: "ollama" }).baseUrl).toBe(
+      "http://localhost:9999/v1",
+    );
+    expect(configFromEnv({ ...env, AAG_MODEL_PROVIDER: "openai" })).not.toHaveProperty("baseUrl");
+  });
+});
+
+describe("ollama model ids", () => {
+  it("needs a tag, so a pull cannot move the model", () => {
+    const env = { AAG_MODEL_PROVIDER: "ollama", AAG_MODEL_ID: "qwen2.5" };
+    for (const id of ["qwen2.5", "qwen2.5:", "qwen2.5:latest"]) {
+      expect(() => configFromEnv({ ...env, AAG_MODEL_ID: id })).toThrow(/tag/);
+    }
   });
 });
