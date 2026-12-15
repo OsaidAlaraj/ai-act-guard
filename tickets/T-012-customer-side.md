@@ -1,0 +1,43 @@
+# T-012: Finish the customer side of Stage A
+
+**Type:** Component · **Phase:** Stage A end · **Depends on:** T-011 · **ADR:** cites adr-001
+
+| Started    | Completed |
+| ---------- | --------- |
+| 2026-12-15 |           |
+
+## Goal
+
+The last customer-side pieces of Stage A: reading is safe to leave running, the person sees a
+profile of their company and tool build up (D14), the report names the model (D5.11), and the
+speed thresholds (adr-001) are measured.
+
+## Acceptance criteria
+
+- **C1** one visitor cannot start unlimited page or document readings ·
+  `apps/web/src/app/api/read-page/route.test.ts`
+- **C2** a text that tries to steer the model yields no suggestion, and the screen says why; an
+  ordinary product text still does · `packages/engine/src/reading.test.ts`
+- **C3** a profile card fills in as answers land, marks unconfirmed facts, and offers
+  "Is this you?" with edit at a checkpoint; no chat · `e2e/`
+- **C4** screen report and PDF name the model used, or say none was · engine and web tests
+- **C5** `bench/` measures the adr-001 thresholds that need no paid model
+
+## Decisions
+
+No questions were put to the user (their instruction); each choice is recorded here.
+
+- The reading limit is 20 readings per visitor per 10 minutes, held in memory. Without
+  `AAG_TRUSTED_IP_HEADER` all visitors share one bucket (as for sign-in, T-009).
+- A steering passage anywhere drops every suggestion, not only the one quoting it: a planted line
+  can ask for a fact and point at an innocent sentence. The cost of a false alarm is only that the
+  person answers without suggestions. No model call is made for such a text.
+
+## Open risks
+
+- The filter is a list of patterns. Wording it does not know still gets through; the guard that
+  holds is that a suggestion never counts as an answer and shows its words.
+
+## Evidence
+
+## Outcome

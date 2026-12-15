@@ -184,6 +184,8 @@ const NOTES: Readonly<Record<string, string>> = {
   unavailable: "Reading pages is not set up here.",
   capped: "The reading limit is reached.",
   busy: "Too many pages are being read right now.",
+  "too-many": "You have started many readings in a short time. Try again in a few minutes.",
+  steered: "This text tells software what to answer, so we took no suggestions from it.",
   failed: "Reading did not work this time.",
 };
 
@@ -196,7 +198,11 @@ export function finishReading(flow: Flow, reply: unknown): Flow {
     reason?: string;
     hints?: Hint[];
     disagreed?: unknown;
+    steered?: unknown;
   };
+  if (data.status === "ok" && data.steered === true) {
+    return { ...flow, reading: false, hints: [], disagreed: [], note: NOTES.steered! };
+  }
   if (data.status === "ok" && Array.isArray(data.hints)) {
     const hints = data.hints.filter(isHint);
     const note = hints.length ? "" : "We read it, but nothing in it settled a question.";
