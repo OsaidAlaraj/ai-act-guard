@@ -17,3 +17,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-015 | PDF report in the site's style, with a request limit | Small change | Needs review | A | [T-015](tickets/T-015-pdf-report.md) |
 | T-017 | Expert console: menu, overview, cases, team and system | Component | Needs review | A | [T-017](tickets/T-017-expert-console.md) |
 | T-018 | Log of every finished assessment, with dashboard and downloads | Component | Needs review | A | [T-018](tickets/T-018-assessment-log.md): merge T-017 first |
+| T-021 | Gemini as a free model provider | Component | Needs review | A | [T-021](tickets/T-021-gemini-provider.md): not yet run against the real Gemini API |

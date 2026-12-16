@@ -18,16 +18,16 @@ export class ModelResponseInvalidError extends Error {
   }
 }
 
-export const PROVIDERS = ["anthropic", "openai", "mistral", "azure", "ollama"] as const;
+export const PROVIDERS = ["anthropic", "openai", "mistral", "azure", "gemini", "ollama"] as const;
 export type Provider = (typeof PROVIDERS)[number];
 
 export interface GatewayConfig {
   readonly provider: Provider;
   /** Pinned model id, e.g. "claude-sonnet-5-5". Pinning keeps verdicts stable (D13). */
   readonly modelId: string;
-  /** Where the model listens. Only the "ollama" and "azure" providers read it. */
+  /** Where the model listens. Only the "ollama", "azure" and "gemini" providers read it. */
   readonly baseUrl?: string;
-  /** Only the "azure" provider: the other SDKs read their own key from the environment. */
+  /** Only the "azure" and "gemini" providers: the other SDKs read their own key from the environment. */
   readonly apiKey?: string;
   /** How often the SDK resends a failed request (its default is 2). */
   readonly maxRetries?: number;
@@ -35,6 +35,9 @@ export interface GatewayConfig {
 
 /** Ollama on this computer, through its OpenAI-compatible API. */
 const OLLAMA_URL = "http://localhost:11434/v1";
+
+/** Google's Gemini API through its OpenAI-compatible route; it has a free tier. */
+const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai";
 
 /** The resource's OpenAI-compatible route, whatever path the portal's endpoint ends in. */
 function azureUrl(endpoint: string): string {
@@ -71,6 +74,11 @@ export function configFromEnv(env: Readonly<Record<string, string | undefined>>)
     if (!apiKey) throw new Error("AZURE_OPENAI_API_KEY is not set");
     return { provider, modelId, apiKey, baseUrl: azureUrl(env.AZURE_OPENAI_ENDPOINT ?? "") };
   }
+  if (provider === "gemini") {
+    const apiKey = env.GEMINI_API_KEY;
+    if (!apiKey) throw new Error("GEMINI_API_KEY is not set");
+    return { provider, modelId, apiKey, baseUrl: GEMINI_URL };
+  }
   return provider === "ollama" && env.OLLAMA_BASE_URL
     ? { provider, modelId, baseUrl: env.OLLAMA_BASE_URL }
     : { provider, modelId };
@@ -96,6 +104,13 @@ export function resolveLanguageModel(config: GatewayConfig): LanguageModel {
         baseURL: config.baseUrl ?? "",
         apiKey: config.apiKey ?? "",
         headers: { "api-key": config.apiKey ?? "" },
+      }).chat(config.modelId);
+    case "gemini":
+      // Never fall back to api.openai.com or OPENAI_API_KEY: an empty key must fail.
+      return createOpenAI({
+        name: "gemini",
+        baseURL: config.baseUrl ?? GEMINI_URL,
+        apiKey: config.apiKey ?? "",
       }).chat(config.modelId);
     case "ollama":
       // Ollama ignores the key, but the client insists on one.
