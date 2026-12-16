@@ -40,8 +40,8 @@ export function Sheet({ fact, title, help, ready, onSubmit, onBack, children }: 
         </fieldset>
       </div>
       <div className="actions">
-        <button type="button" className="quiet" onClick={onBack}>
-          ← Back
+        <button type="button" className="quiet back" aria-label="Back" onClick={onBack}>
+          <span aria-hidden="true">←</span>
         </button>
         <button type="submit" className="primary" disabled={!ready}>
           Continue

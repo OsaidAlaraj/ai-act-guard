@@ -768,9 +768,39 @@ legend {
   margin: 2px 0;
 }
 .law {
-  margin-top: 16px;
-  color: var(--muted);
+  margin-top: 18px;
   font-size: 0.9rem;
+}
+.law summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none;
+}
+.law summary::-webkit-details-marker {
+  display: none;
+}
+.law summary::after {
+  content: "▾";
+  font-size: 0.8em;
+  transition: transform 0.2s;
+}
+.law[open] summary::after {
+  transform: rotate(180deg);
+}
+.law p {
+  margin: 12px 0 0;
+  padding: 12px 18px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 14px 14px 0;
+  background: #fff4f0;
+  color: var(--ink);
 }
 .notice {
   font-weight: 500;
@@ -2795,4 +2825,16 @@ a.primary {
   .site-qa {
     grid-template-columns: 1fr;
   }
+}
+
+.actions .back {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 1.2rem;
 }

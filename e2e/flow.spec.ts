@@ -154,14 +154,14 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
 test("going back keeps every answer, and so does the start page", async ({ page }) => {
   await start(page);
   await answerOne(page, CHATBOT.facts);
-  await page.getByRole("button", { name: "← Back" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
   await expect(title(page)).toHaveText(FACTS[0]!.question);
   await expect(sheet(page).locator(`input[value="${CHATBOT.facts.usesAi}"]`)).toBeChecked();
-  await page.getByRole("button", { name: "← Back" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByText("Step 3 of 3")).toBeVisible();
-  await page.getByRole("button", { name: "← Back" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Company name")).toHaveValue("Northstar Support Ltd");
-  await page.getByRole("button", { name: "← Back" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Tool name")).toHaveValue("Support Assistant");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
