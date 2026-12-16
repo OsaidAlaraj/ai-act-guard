@@ -67,6 +67,20 @@ function useExpertQueue(flow: Flow, needed: boolean) {
   return sent;
 }
 
+/** Adds every finished result to the log the experts read; it never blocks the screen. */
+function useAssessmentLog(flow: Flow) {
+  useEffect(() => {
+    const abort = new AbortController();
+    void fetch("/api/log", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(flow),
+      signal: abort.signal,
+    }).catch(() => undefined);
+    return () => abort.abort();
+  }, [flow]);
+}
+
 const SENT = {
   sending: "Sending this to an expert…",
   sent: "Sent to an expert, with your answers, company and tool name, page address and quoted words.",
@@ -202,6 +216,7 @@ export function Result({ flow, result, onChange, onAskExpert }: Props) {
   const { tool, order: answered } = flow;
   const level = result.review.level;
   const sent = useExpertQueue(flow, level !== "automatic");
+  useAssessmentLog(flow);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   const of = (verdict: StepVerdict) => result.obligations.filter((o) => o.verdict === verdict);
