@@ -235,7 +235,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
           { width: 18, height: 18, viewBox: "0 0 24 24" },
           h(Circle, { cx: 12, cy: 12, r: 8.5, stroke: "#ffffff", strokeWidth: 5, fill: "none" }),
         ),
-        h(Text, { style: styles.coverBrandName }, "AI Act Guard"),
+        h(Text, { style: styles.coverBrandName }, "Keel"),
       ),
       h(
         View,
