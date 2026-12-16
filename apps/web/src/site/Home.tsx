@@ -275,21 +275,20 @@ export function Home({ doc }: { doc: HomeDoc }) {
 }
 
 /** Two report pages drawn in CSS, until the admin uploads a picture of the real one. */
+/** Two real pages of the sample PDF, rendered from /sample-report.pdf. */
 function Pages() {
   return (
     <div className="site-pages" aria-hidden="true">
-      <div className="site-paper back">
-        <b>Your to-do list</b>
-        <p>Add an AI notice</p>
-        <p>Train staff</p>
-        <p>Ask the vendor</p>
-      </div>
-      <div className="site-paper front">
-        <p className="site-label">AI Act report</p>
-        <b>Report</b>
-        <p>Indicative assessment, not legal advice.</p>
-        <p>Applies · Doesn’t apply · Can’t tell yet</p>
-      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="site-paper back" src="/sample/cover.png" alt="" width={794} height={1123} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className="site-paper front"
+        src="/sample/verdicts.png"
+        alt=""
+        width={794}
+        height={1123}
+      />
     </div>
   );
 }

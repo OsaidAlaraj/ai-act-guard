@@ -330,7 +330,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
       : [h(Text, { key: "n", style: styles.line }, "Nothing to do on these answers yet.")]),
     ...(items(by("timeline")?.blocks).length
       ? [
-          title(titleOf("timeline"), "DATES"),
+          title(titleOf("timeline"), "DATES", false),
           ...items(by("timeline")?.blocks).map((t) =>
             h(
               View,
