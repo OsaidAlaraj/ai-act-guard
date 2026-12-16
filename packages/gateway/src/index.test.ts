@@ -231,14 +231,14 @@ describe("azure", () => {
 describe("gemini", () => {
   const env = {
     AAG_MODEL_PROVIDER: "gemini",
-    AAG_MODEL_ID: "gemini-2.5-flash",
+    AAG_MODEL_ID: "gemini-3.5-flash-lite",
     GEMINI_API_KEY: "test-key",
   };
 
   it("uses Google's OpenAI route with the key it was given", () => {
     expect(configFromEnv(env)).toEqual({
       provider: "gemini",
-      modelId: "gemini-2.5-flash",
+      modelId: "gemini-3.5-flash-lite",
       apiKey: "test-key",
       baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     });
@@ -277,7 +277,7 @@ describe("gemini", () => {
       {
         url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
         auth: "Bearer test-key",
-        model: "gemini-2.5-flash",
+        model: "gemini-3.5-flash-lite",
       },
     ]);
   });
