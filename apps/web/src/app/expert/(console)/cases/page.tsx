@@ -5,7 +5,7 @@ import { currentExpert, database } from "../../../../server/expert";
 import { LEVEL_LABELS } from "../../labels";
 import { day } from "../../Queue";
 
-export const metadata = { title: "Cases · AI Act Guard" };
+export const metadata = { title: "Cases" };
 
 const SHOW = { all: "All", waiting: "Waiting", answered: "Answered" } as const;
 type Show = keyof typeof SHOW;

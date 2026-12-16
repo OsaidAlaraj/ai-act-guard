@@ -4,7 +4,7 @@ import { currentExpert, database } from "../../../../../server/expert";
 import { fieldsFromCase } from "../../../test-case-form";
 import { TestCaseForm } from "../TestCaseForm";
 
-export const metadata = { title: "Test case · AI Act Guard" };
+export const metadata = { title: "Test case" };
 
 export default async function TestCasePage({
   params,

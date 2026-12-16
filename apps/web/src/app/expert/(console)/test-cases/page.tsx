@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { currentExpert, database } from "../../../../server/expert";
 import { day } from "../../Queue";
 
-export const metadata = { title: "Test cases · AI Act Guard" };
+export const metadata = { title: "Test cases" };
 
 export default async function TestCasesPage() {
   if (!(await currentExpert())) redirect("/expert/sign-in");

@@ -15,7 +15,10 @@ test("the front page is one page of sections, with a way to the tool and a way t
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Know which AI Act rules apply to your tool." }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Find out which EU AI Act rules apply to your AI tool.",
+    }),
   ).toBeVisible();
   const bar = page.getByRole("navigation", { name: "Sections", exact: true });
   // Every link in the bar leads to a section that is on the page (derived, not listed).
@@ -98,4 +101,31 @@ test("the front page moves, and stands still for a visitor who asks for less mot
   await still.waitForLoadState("networkidle");
   expect(await state(still)).toEqual({ title: "none", card: "none", hidden: 0 });
   await still.close();
+});
+
+test("agents can read the site: structured data, a plain-text summary and crawl rules", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const graph = JSON.parse(
+    (await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}",
+  )["@graph"];
+  expect(graph.map((n: { "@type": string }) => n["@type"])).toEqual(["WebApplication", "FAQPage"]);
+  // Every question the page shows is in the data (derived from the page, not listed).
+  const shown = await page.locator(".site-qa h3").allInnerTexts();
+  expect(shown.length).toBeGreaterThan(3);
+  for (const q of shown) expect(JSON.stringify(graph[1])).toContain(q.trim());
+  await expect(page.locator("h1")).toHaveCount(1);
+  expect(await page.title()).toMatch(/EU AI Act/);
+  expect(
+    (await page.locator('meta[name="description"]').getAttribute("content"))!.length,
+  ).toBeGreaterThan(130);
+
+  const llms = await page.request.get("/llms.txt");
+  expect(llms.headers()["content-type"]).toContain("text/plain");
+  const text = await llms.text();
+  expect(text).toMatch(/^# Keel\n/);
+  expect(findBannedWording(text)).toEqual([]);
+  const robots = await (await page.request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /expert");
 });

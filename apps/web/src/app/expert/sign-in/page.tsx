@@ -41,7 +41,7 @@ export default function SignIn() {
     <main className="page">
       <p className="brand">
         <Logo />
-        AI Act Guard · Expert dashboard
+        Keel · Expert dashboard
       </p>
       {/* Not action={...}: React clears an action form's fields after it runs, so a wrong code would
           wipe the email and password too. */}

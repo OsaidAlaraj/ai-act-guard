@@ -65,7 +65,7 @@ export function ConsoleNav({
     <aside className="console-side">
       <p className="brand">
         <Logo />
-        AI Act Guard
+        Keel
       </p>
       <p className="side-kind">{role === "admin" ? "Admin console" : "Expert console"}</p>
       <nav aria-label="Expert console">

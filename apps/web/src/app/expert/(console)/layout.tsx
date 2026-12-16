@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { currentExpert, database } from "../../../server/expert";
 import { ConsoleNav } from "../ConsoleNav";
 
-export const metadata = { title: "Expert console � AI Act Guard" };
+export const metadata = { title: "Expert console", robots: { index: false, follow: false } };
 
 /** Every expert page except sign-in: the navigation, and the check that someone is signed in. */
 export default async function ConsoleLayout({ children }: { children: ReactNode }) {

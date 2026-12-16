@@ -8,7 +8,7 @@ import { InvitePerson } from "../../InvitePerson";
 import { READINGS_PER_VISITOR } from "../../../../server/limit";
 import { day } from "../../Queue";
 
-export const metadata = { title: "Team and system · AI Act Guard" };
+export const metadata = { title: "Team and system" };
 
 const DEFAULT_CALL_CAP = 60;
 

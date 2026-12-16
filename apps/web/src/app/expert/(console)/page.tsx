@@ -7,7 +7,7 @@ import { LEVEL_LABELS } from "../labels";
 import { REFERENCE_LABELS } from "../parts";
 import { day } from "../Queue";
 
-export const metadata = { title: "Overview · AI Act Guard" };
+export const metadata = { title: "Overview" };
 
 export default async function OverviewPage() {
   const expert = await currentExpert();
