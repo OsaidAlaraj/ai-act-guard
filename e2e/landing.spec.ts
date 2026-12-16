@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 import { findBannedWording } from "../packages/engine/src/index";
 
 const checked = async (page: import("@playwright/test").Page) => {
+  // The audit judges the settled page: motion is off, so nothing is caught half faded.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
@@ -63,4 +65,23 @@ test("the front page fits a phone without sideways scrolling, with its menu in r
   expect(wide).toBe(false);
   await page.getByText("Menu", { exact: true }).click();
   await expect(page.getByRole("navigation", { name: "Sections (menu)" })).toBeVisible();
+});
+
+test("the front page moves, and stands still for a visitor who asks for less motion", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const moving = () =>
+    page.evaluate(() => ({
+      title: getComputedStyle(document.querySelector(".site-hero-text h1")!).animationName,
+      card: getComputedStyle(document.querySelector(".site-sample")!).animationName,
+      section: getComputedStyle(document.querySelector(".site-sec > *")!).animationName,
+    }));
+  expect(await moving()).toEqual({
+    title: "site-rise",
+    card: "site-slide",
+    section: "site-rise",
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await moving()).toEqual({ title: "none", card: "none", section: "none" });
 });

@@ -2582,3 +2582,156 @@ a.primary {
     gap: 8px;
   }
 }
+
+/* Motion: the verdicts land one by one on load, sections rise as they come into view, the path
+   draws itself. Everything is visible without it, and none of it runs when the visitor asks for
+   less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .site {
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes site-rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+  }
+  @keyframes site-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  @keyframes site-slide {
+    from {
+      opacity: 0;
+      transform: translateX(36px) rotate(1.5deg);
+    }
+  }
+  @keyframes site-draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes site-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+  }
+  .site-nav {
+    animation: site-drop 0.6s var(--ease) both;
+  }
+  .site-hero-text > * {
+    animation: site-rise 0.8s var(--ease) both;
+  }
+  .site-hero-text > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .site-hero-text > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .site-hero-text > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  .site-hero-text > :nth-child(5) {
+    animation-delay: 0.32s;
+  }
+  .site-sample {
+    animation: site-slide 1s var(--ease) 0.2s both;
+  }
+  .site-sample .site-rows li {
+    animation: site-rise 0.7s var(--ease) both;
+  }
+  .site-sample .site-rows li:nth-child(1) {
+    animation-delay: 0.7s;
+  }
+  .site-sample .site-rows li:nth-child(2) {
+    animation-delay: 0.95s;
+  }
+  .site-sample .site-rows li:nth-child(3) {
+    animation-delay: 1.2s;
+  }
+  .site-sample .site-rows li:nth-child(4) {
+    animation-delay: 1.45s;
+  }
+  .site-sample .site-tag {
+    animation: site-pop 0.5s var(--ease) both;
+  }
+  .site-sample .site-rows li:nth-child(1) .site-tag {
+    animation-delay: 1s;
+  }
+  .site-sample .site-rows li:nth-child(2) .site-tag {
+    animation-delay: 1.25s;
+  }
+  .site-sample .site-rows li:nth-child(3) .site-tag {
+    animation-delay: 1.5s;
+  }
+  .site-sample .site-rows li:nth-child(4) .site-tag {
+    animation-delay: 1.75s;
+  }
+
+  .site .card,
+  .site-facts li,
+  .site-btn,
+  .site-faq summary {
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease),
+      background-color 0.2s;
+  }
+  .site-two .card:hover,
+  .site-three .card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 18px 40px rgb(22 21 19 / 12%);
+  }
+  .site-btn:hover {
+    transform: translateY(-2px);
+  }
+  .site-btn:active {
+    transform: translateY(0);
+  }
+  .site-faq details[open] summary {
+    transform: translateX(4px);
+  }
+
+  @supports (animation-timeline: view()) {
+    .site-sec > *,
+    .site-facts li {
+      animation: site-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    .site-path::before {
+      transform-origin: left;
+      animation: site-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 70%;
+    }
+    .site-path li {
+      animation: site-rise linear both;
+      animation-timeline: view();
+    }
+    .site-path li:nth-child(1) {
+      animation-range: entry 10% entry 45%;
+    }
+    .site-path li:nth-child(2) {
+      animation-range: entry 25% entry 60%;
+    }
+    .site-path li:nth-child(3) {
+      animation-range: entry 40% entry 75%;
+    }
+    .site-path li::before {
+      animation: site-pop linear both;
+      animation-timeline: view();
+      animation-range: entry 20% entry 60%;
+    }
+    .site-nav {
+      animation-name: site-drop;
+    }
+  }
+}
+
+.site {
+  overflow-x: clip;
+}
