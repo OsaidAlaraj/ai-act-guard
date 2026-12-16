@@ -341,7 +341,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await page.getByRole("button", { name: "Reset to shipped words" }).click();
   await visitor.goto("/");
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
-    "Find out which EU AI Act rules apply to your AI tool.",
+    "Know which EU AI Act rules reach your AI tool.",
   );
   await expect(visitor.locator("img.site-logo")).toHaveCount(0);
 

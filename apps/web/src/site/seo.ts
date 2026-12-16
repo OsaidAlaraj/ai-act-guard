@@ -55,7 +55,7 @@ export function llmsText(doc: HomeDoc, base?: string): string {
     "## What it does",
     ...doc.how.steps.map((step, i) => `${i + 1}. ${step.title}. ${step.text}`),
     "",
-    "## What sets it apart",
+    "## What it checks",
     ...doc.facts.items.map((item) => `- ${item.title}: ${item.text}`),
     "",
     "## Pages",
