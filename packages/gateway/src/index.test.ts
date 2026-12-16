@@ -15,7 +15,7 @@ import {
 
 describe("configFromEnv", () => {
   it("accepts each supported provider with a pinned model id", () => {
-    for (const provider of PROVIDERS.filter((p) => p !== "azure")) {
+    for (const provider of PROVIDERS.filter((p) => p !== "azure" && p !== "gemini")) {
       expect(configFromEnv({ AAG_MODEL_PROVIDER: provider, AAG_MODEL_ID: "m:1" })).toEqual({
         provider,
         modelId: "m:1",
@@ -24,8 +24,8 @@ describe("configFromEnv", () => {
   });
 
   it("rejects an unknown provider instead of silently picking one", () => {
-    expect(() => configFromEnv({ AAG_MODEL_PROVIDER: "gemini", AAG_MODEL_ID: "m-1" })).toThrow(
-      'AAG_MODEL_PROVIDER must be one of anthropic, openai, mistral, azure, ollama; got "gemini"',
+    expect(() => configFromEnv({ AAG_MODEL_PROVIDER: "cohere", AAG_MODEL_ID: "m-1" })).toThrow(
+      'AAG_MODEL_PROVIDER must be one of anthropic, openai, mistral, azure, gemini, ollama; got "cohere"',
     );
   });
 
@@ -225,6 +225,61 @@ describe("azure", () => {
       purpose: "test",
     });
     expect(model.doGenerateCalls[0]?.temperature).toBe(temperature);
+  });
+});
+
+describe("gemini", () => {
+  const env = {
+    AAG_MODEL_PROVIDER: "gemini",
+    AAG_MODEL_ID: "gemini-2.5-flash",
+    GEMINI_API_KEY: "test-key",
+  };
+
+  it("uses Google's OpenAI route with the key it was given", () => {
+    expect(configFromEnv(env)).toEqual({
+      provider: "gemini",
+      modelId: "gemini-2.5-flash",
+      apiKey: "test-key",
+      baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
+    });
+  });
+
+  it("refuses to run without a key, and never borrows OPENAI_API_KEY", () => {
+    expect(() => configFromEnv({ ...env, GEMINI_API_KEY: "" })).toThrow(/GEMINI_API_KEY/);
+    expect(() =>
+      configFromEnv({ ...env, GEMINI_API_KEY: undefined, OPENAI_API_KEY: "other" }),
+    ).toThrow(/GEMINI_API_KEY/);
+  });
+
+  it("calls Google's chat route with the model and the key as a bearer token", async () => {
+    const sent: { url: string; auth: string | null; model: unknown }[] = [];
+    vi.stubGlobal("fetch", async (url: URL | string, init: RequestInit) => {
+      sent.push({
+        url: String(url),
+        auth: new Headers(init.headers).get("authorization"),
+        model: (JSON.parse(String(init.body)) as { model: unknown }).model,
+      });
+      return Response.json({
+        choices: [{ index: 0, message: { role: "assistant", content: "{}" } }],
+      });
+    });
+    try {
+      await createModelGateway(configFromEnv(env)).complete({
+        system: "s",
+        prompt: "p",
+        jsonSchema: { type: "object" },
+        purpose: "test",
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    expect(sent).toEqual([
+      {
+        url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        auth: "Bearer test-key",
+        model: "gemini-2.5-flash",
+      },
+    ]);
   });
 });
 

@@ -47,8 +47,8 @@ function modelFor(name: string) {
   return createCappedModel(createModelGateway({ ...config, maxRetries: 0 }), {
     cap,
     retries: provider === "ollama" ? 0 : 2,
-    // Mistral's free tier allows about one request a second.
-    pauseMs: provider === "mistral" ? 1_500 : 0,
+    // Mistral's free tier allowed about one request a second; Gemini's allows about ten a minute.
+    pauseMs: provider === "mistral" ? 1_500 : provider === "gemini" ? 6_500 : 0,
   });
 }
 
