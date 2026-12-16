@@ -11,7 +11,7 @@ import { day, Queue } from "../../Queue";
 import { Reasoning } from "../../Reasoning";
 import { REVIEW_LABELS, ROLE_LABELS } from "../../labels";
 
-export const metadata = { title: "Case · AI Act Guard" };
+export const metadata = { title: "Case" };
 
 /** Parts with a fixed set of answers, so they can be compared with a test run. */
 const PICKS: Readonly<Record<string, Readonly<Record<string, string>>>> = {

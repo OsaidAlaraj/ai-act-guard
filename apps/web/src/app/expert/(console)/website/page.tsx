@@ -5,7 +5,7 @@ import { loadPage } from "../../../../server/site-content";
 import { PAGE_KEYS, PAGE_TITLES, PAGES, type PageKey } from "../../../../site/defaults";
 import { ContentEditor } from "../../ContentEditor";
 
-export const metadata = { title: "Website · AI Act Guard" };
+export const metadata = { title: "Website" };
 
 export default async function WebsitePage({
   searchParams,

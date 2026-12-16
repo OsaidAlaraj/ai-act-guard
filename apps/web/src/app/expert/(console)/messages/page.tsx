@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { currentAdmin, currentExpert, database } from "../../../../server/expert";
 import { deleteMessage, setMessageStatus } from "../../admin-actions";
 
-export const metadata = { title: "Messages · AI Act Guard" };
+export const metadata = { title: "Messages" };
 
 const time = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",

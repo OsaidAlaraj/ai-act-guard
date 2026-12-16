@@ -9,7 +9,23 @@ const sans = IBM_Plex_Sans({
   variable: "--font-sans",
 });
 
+const base = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
+
 export const metadata: Metadata = {
+  ...(base ? { metadataBase: new URL(/^https?:\/\//.test(base) ? base : `https://${base}`) } : {}),
+  applicationName: "Keel",
+  category: "business software",
+  keywords: [
+    "EU AI Act",
+    "AI Act checker",
+    "which AI Act rules apply",
+    "AI Act deployer",
+    "AI Act provider",
+    "Article 50 transparency",
+    "AI literacy Article 4",
+    "high-risk AI Annex III",
+  ],
+  robots: { index: true, follow: true },
   title: {
     default: "Keel: which EU AI Act rules apply to your AI tool",
     template: "%s · Keel",

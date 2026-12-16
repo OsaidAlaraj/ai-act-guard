@@ -22,7 +22,7 @@ export const HOME_DEFAULTS = {
     show: true,
     kicker: "Steady under the EU AI Act",
     title: "Find out which EU AI Act rules apply to your AI tool.",
-    text: "Answer a few short questions. Get a clear verdict for each rule, with the reason, the source and your to-do list. A lawyer is one step away.",
+    text: "Paste a link. In under 30 minutes get a verdict per rule, the source for each, your deadlines and a to-do list. For EU firms. Not legal advice.",
     primary: link("Check your tool", "/check"),
     secondary: link("Expert sign in", "/expert/sign-in"),
     note: "Under 30 minutes. No account needed.",
@@ -32,7 +32,7 @@ export const HOME_DEFAULTS = {
     sampleRows: [
       {
         label: "Telling people they talk to AI",
-        why: "Art. 50: say so at the start of the chat.",
+        why: "Art. 50: tell users at the start of the chat.",
         verdict: "Applies",
       },
       {
@@ -42,7 +42,7 @@ export const HOME_DEFAULTS = {
       },
       {
         label: "Rules for hiring tools",
-        why: "We need to know if it ranks candidates.",
+        why: "Annex III: we need to know if it ranks candidates.",
         verdict: "Can’t tell yet",
       },
       { label: "Banned practices", why: "None of the listed uses fits.", verdict: "Doesn’t apply" },
@@ -52,31 +52,40 @@ export const HOME_DEFAULTS = {
     show: true,
     items: [
       {
-        title: "Sources, not guesses",
-        text: "Every rule comes from a versioned legal knowledge base.",
+        title: "6 legal checks, in order",
+        text: "Banned uses, your role, high-risk, exemptions, transparency, AI literacy.",
       },
-      { title: "3 verdicts, no score", text: "Applies, Doesn’t apply or Can’t tell yet." },
-      { title: "A to-do list", text: "Who does what, by when, and how big the job is." },
-      { title: "A lawyer when you want one", text: "We show exactly why a case needs one." },
+      {
+        title: "3 verdicts, no score",
+        text: "Applies, Doesn’t apply or Can’t tell yet. Each with a reason and a source.",
+      },
+      {
+        title: "3 readings, cross-checked",
+        text: "AI reads your page three times. If the readings disagree, an expert looks.",
+      },
+      {
+        title: "12 rules for calling a lawyer",
+        text: "A written rulebook decides when a case needs a human. You can ask any time.",
+      },
     ],
   },
   how: {
     show: true,
     kicker: "How it works",
     title: "From link to to-do list in 3 steps.",
-    text: "One question at a time. Every answer is suggested, and you can change it.",
+    text: "One question at a time, never a chat. We only ask what can change a verdict.",
     steps: [
       {
         title: "Paste a link",
-        text: "Or describe a product that has not launched yet.",
+        text: "Or describe a product that has not launched yet. Pages in any language are read.",
       },
       {
         title: "Confirm short answers",
-        text: "We read the page and suggest answers. You confirm each one.",
+        text: "We suggest answers from the page, with the quote behind each. You confirm every one.",
       },
       {
-        title: "Get your result",
-        text: "A verdict, reason and source for each rule, a to-do list and a PDF to forward.",
+        title: "Get your report",
+        text: "Verdicts, deadlines, tasks and questions for your vendor. One PDF to forward.",
       },
     ],
   },
@@ -89,7 +98,7 @@ export const HOME_DEFAULTS = {
       {
         label: "Deployers",
         title: "You use an AI tool someone else built",
-        text: "Small and mid-sized EU firms with no compliance team.",
+        text: "Small and mid-sized EU firms. No compliance team needed.",
         image: "",
         tags: ["Support chatbot", "CV screening", "AI writing tool", "Meeting notes"],
       },
@@ -108,7 +117,7 @@ export const HOME_DEFAULTS = {
     show: true,
     kicker: "Sample report",
     title: "See a finished report.",
-    text: "One entry per rule: verdict, reason, source, task. Forward it to a lawyer, a vendor or your management.",
+    text: "Each rule with its verdict, reason, source and task. Plus what would change the answer.",
     button: link("Download the sample PDF", "/sample-report.pdf"),
     image: "",
   },
@@ -153,11 +162,11 @@ export const HOME_DEFAULTS = {
       },
       {
         question: "What happens to my answers?",
-        answer: "We log each result so experts can improve the tool.",
+        answer: "They stay in your browser. We log each result so experts can improve the tool.",
       },
       {
         question: "How do you decide which rules apply?",
-        answer: "Fixed steps from the AI Act. AI suggests, you confirm, it never decides.",
+        answer: "Fixed legal steps decide. AI only suggests answers, and you confirm each.",
       },
       {
         question: "Which AI Act dates do you use?",
@@ -169,7 +178,7 @@ export const HOME_DEFAULTS = {
       },
       {
         question: "Can I check a tool before launch?",
-        answer: "Yes. Describe the product instead of pasting a link.",
+        answer: "Yes. Describe the product and add documents if you have them.",
       },
     ],
   },
