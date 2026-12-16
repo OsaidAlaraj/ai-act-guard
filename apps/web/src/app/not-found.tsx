@@ -6,7 +6,7 @@ export default function NotFound() {
     <main className="page">
       <p className="brand">
         <Logo />
-        AI Act Guard
+        Keel
       </p>
       <div className="lost">
         <h1>This page does not exist</h1>

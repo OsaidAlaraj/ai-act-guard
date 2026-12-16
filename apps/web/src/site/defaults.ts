@@ -5,7 +5,7 @@
 const link = (label: string, href: string) => ({ label, href });
 
 export const HOME_DEFAULTS = {
-  brand: { name: "AI Act Guard", logo: "" },
+  brand: { name: "Keel", logo: "" },
   nav: {
     links: [
       link("How it works", "#how"),
@@ -20,12 +20,12 @@ export const HOME_DEFAULTS = {
   },
   hero: {
     show: true,
-    kicker: "EU AI Act, one tool at a time",
-    title: "Know which AI Act rules apply to your tool.",
-    text: "Answer a few questions. Get a plain verdict for each rule, the reason, the source and what to do next, with a lawyer one step away when you want one.",
+    kicker: "Steady under the EU AI Act",
+    title: "Find out which EU AI Act rules apply to your AI tool.",
+    text: "Answer a few short questions. Get a clear verdict for each rule, with the reason, the source and your to-do list. A lawyer is one step away.",
     primary: link("Check your tool", "/check"),
     secondary: link("Expert sign in", "/expert/sign-in"),
-    note: "Usually under 30 minutes. No account needed.",
+    note: "Under 30 minutes. No account needed.",
     image: "",
     sampleLabel: "Sample result · invented company",
     sampleTitle: "Orchard Reply (sample)",
@@ -52,43 +52,43 @@ export const HOME_DEFAULTS = {
     show: true,
     items: [
       {
-        title: "Cited, not recalled",
+        title: "Sources, not guesses",
         text: "Every rule comes from a versioned legal knowledge base.",
       },
       { title: "3 verdicts, no score", text: "Applies, Doesn’t apply or Can’t tell yet." },
-      { title: "Tasks with owners", text: "Who, what, by when and how much work." },
-      { title: "A lawyer when you want one", text: "The tool shows exactly why a case needs one." },
+      { title: "A to-do list", text: "Who does what, by when, and how big the job is." },
+      { title: "A lawyer when you want one", text: "We show exactly why a case needs one." },
     ],
   },
   how: {
     show: true,
     kicker: "How it works",
-    title: "Three steps, one question at a time.",
-    text: "No chat. Short steps, each with a suggested answer you can change.",
+    title: "From link to to-do list in 3 steps.",
+    text: "One question at a time. Every answer is suggested, and you can change it.",
     steps: [
       {
-        title: "Tell us about the tool",
-        text: "Paste a link, or describe a product that has not launched yet.",
+        title: "Paste a link",
+        text: "Or describe a product that has not launched yet.",
       },
       {
-        title: "Answer short questions",
+        title: "Confirm short answers",
         text: "We read the page and suggest answers. You confirm each one.",
       },
       {
         title: "Get your result",
-        text: "Verdicts with reasons and sources, a to-do list and a PDF you can forward.",
+        text: "A verdict, reason and source for each rule, a to-do list and a PDF to forward.",
       },
     ],
   },
   customers: {
     show: true,
     kicker: "Customers",
-    title: "For firms that use or build AI.",
-    text: "Your role decides which rules reach you, so it is the first thing we work out.",
+    title: "Built for firms that use or build AI.",
+    text: "Your role decides which rules reach you. So we ask that first.",
     groups: [
       {
         label: "Deployers",
-        title: "You use a tool someone else built",
+        title: "You use an AI tool someone else built",
         text: "Small and mid-sized EU firms with no compliance team.",
         image: "",
         tags: ["Support chatbot", "CV screening", "AI writing tool", "Meeting notes"],
@@ -96,7 +96,7 @@ export const HOME_DEFAULTS = {
       {
         label: "Providers",
         title: "You build an AI product for the EU",
-        text: "Launched or not. Add documents about how it works and who it is sold to.",
+        text: "Launched or not. Add documents on how it works and who buys it.",
         image: "",
         tags: ["AI start-ups", "Product teams", "Pre-launch"],
       },
@@ -107,30 +107,30 @@ export const HOME_DEFAULTS = {
   sample: {
     show: true,
     kicker: "Sample report",
-    title: "A report you can forward.",
-    text: "To a lawyer, a vendor or your management. Each rule with its verdict, reason, source and a task.",
-    button: link("Download sample PDF", "/sample-report.pdf"),
+    title: "See a finished report.",
+    text: "One entry per rule: verdict, reason, source, task. Forward it to a lawyer, a vendor or your management.",
+    button: link("Download the sample PDF", "/sample-report.pdf"),
     image: "",
   },
   partners: {
     show: true,
     kicker: "Partners",
     title: "A lawyer, when you want one.",
-    text: "The tool tells you exactly why your case needs a lawyer and hands over the whole file, so the first conversation starts from facts. Our experts also write the reference answers the tool is tested against.",
+    text: "We show why your case needs a lawyer and hand over the whole file. Our experts also write the answers we test against.",
     cards: [
       {
         title: "Law firms",
-        text: "Review escalated cases and give your clients a clear starting point.",
+        text: "Review escalated cases. Give clients a clear starting point.",
         image: "",
       },
       {
         title: "Compliance advisers",
-        text: "Use the report as the first page of an engagement, with sources attached.",
+        text: "Open an engagement with a report that has its sources attached.",
         image: "",
       },
       {
         title: "Associations",
-        text: "Offer members a plain first check for their AI tools.",
+        text: "Give members a plain first check for their AI tools.",
         image: "",
       },
     ],
@@ -145,19 +145,19 @@ export const HOME_DEFAULTS = {
   faq: {
     show: true,
     kicker: "FAQ",
-    title: "Questions people ask.",
+    title: "Quick answers.",
     items: [
       {
-        question: "Can I rely on this instead of a lawyer?",
-        answer: "No. It is a clear starting point, and a lawyer takes it from there.",
+        question: "Can I use this instead of a lawyer?",
+        answer: "No. It is a clear starting point. A lawyer takes it from there.",
       },
       {
         question: "What happens to my answers?",
-        answer: "We keep a record of each result so experts can improve the tool.",
+        answer: "We log each result so experts can improve the tool.",
       },
       {
         question: "How do you decide which rules apply?",
-        answer: "Fixed steps from the AI Act. A model suggests, you confirm, it never decides.",
+        answer: "Fixed steps from the AI Act. AI suggests, you confirm, it never decides.",
       },
       {
         question: "Which AI Act dates do you use?",
@@ -168,7 +168,7 @@ export const HOME_DEFAULTS = {
         answer: "When the stakes are high or facts are missing, or when you ask.",
       },
       {
-        question: "Can I use it before launch?",
+        question: "Can I check a tool before launch?",
         answer: "Yes. Describe the product instead of pasting a link.",
       },
     ],
@@ -177,7 +177,7 @@ export const HOME_DEFAULTS = {
     show: true,
     kicker: "Contact us",
     title: "Talk to us.",
-    text: "A pilot, a partnership or a question. We reply within two working days.",
+    text: "Ask about a pilot, a partnership or anything else. We reply within two working days.",
     email: "hello@example.test",
     place: "Based in the EU",
     nameLabel: "Your name",
@@ -197,7 +197,7 @@ export const HOME_DEFAULTS = {
     thanks: "Thank you. We have your message and will reply within two working days.",
   },
   footer: {
-    text: "Which EU AI Act rules apply to one AI tool, with reasons and sources.",
+    text: "Keel shows which EU AI Act rules apply to one AI tool, with reasons and sources.",
     columns: [
       {
         title: "Product",
@@ -227,7 +227,7 @@ export const PRIVACY_DEFAULTS = {
   updated: "Draft of 15 December 2026",
   status: "Draft. A lawyer will review this text before the service is opened to real customers.",
   intro:
-    "AI Act Guard helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
+    "Keel helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
   sections: [
     {
       heading: "Who is responsible",

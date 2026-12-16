@@ -5,8 +5,13 @@ import { loadPage } from "../server/site-content";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  const { hero } = await loadPage("home");
-  return { title: "AI Act Guard", description: hero.text };
+  const { hero, brand } = await loadPage("home");
+  const title = `${brand.name}: which EU AI Act rules apply to your AI tool`;
+  return {
+    title: { absolute: title },
+    description: hero.text,
+    openGraph: { title, description: hero.text, type: "website" },
+  };
 }
 
 export default async function HomePage() {

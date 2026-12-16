@@ -10,8 +10,18 @@ const sans = IBM_Plex_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "AI Act Guard",
-  description: "Indicative EU AI Act assessment for one AI tool. Not legal advice.",
+  title: {
+    default: "Keel: which EU AI Act rules apply to your AI tool",
+    template: "%s · Keel",
+  },
+  description:
+    "Find out which EU AI Act rules apply to your AI tool. Answer a few short questions and get a verdict, a reason, a source and a to-do list. Not legal advice.",
+  openGraph: {
+    title: "Keel: which EU AI Act rules apply to your AI tool",
+    description:
+      "Find out which EU AI Act rules apply to your AI tool. Answer a few short questions and get a verdict, a reason, a source and a to-do list. Not legal advice.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

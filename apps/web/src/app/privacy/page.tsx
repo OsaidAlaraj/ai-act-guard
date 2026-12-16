@@ -4,7 +4,7 @@ import { loadPage } from "../../server/site-content";
 import { Prose } from "../../site/Prose";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Privacy and policy · AI Act Guard" };
+export const metadata = { title: "Privacy and policy" };
 
 export default async function PrivacyPage() {
   const doc = await loadPage("privacy");

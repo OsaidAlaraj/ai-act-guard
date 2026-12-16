@@ -15,7 +15,10 @@ test("the front page is one page of sections, with a way to the tool and a way t
 }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("heading", { level: 1, name: "Know which AI Act rules apply to your tool." }),
+    page.getByRole("heading", {
+      level: 1,
+      name: "Find out which EU AI Act rules apply to your AI tool.",
+    }),
   ).toBeVisible();
   const bar = page.getByRole("navigation", { name: "Sections", exact: true });
   // Every link in the bar leads to a section that is on the page (derived, not listed).
