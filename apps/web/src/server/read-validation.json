@@ -1,0 +1,454 @@
+{
+  "about": "Hand-written ground truth for the page reader (T-026). Each case names what a careful person reads from the page: `expect` hints a good reader finds (the proof is a sentence on the page), `maybe` hints that are fair but not required, `forbid` hints that would be wrong. Pages were fetched with fetchPage on `fetchedOn`; marketing pages change, so scripts/read-bench.ts first checks each proof is still on the page and says so when it is not. Invented text is used for the two descriptions.",
+  "fetchedOn": "2026-12-16",
+  "cases": [
+    {
+      "id": "tidio-support-chatbot",
+      "kind": "url",
+      "url": "https://www.tidio.com",
+      "language": "en",
+      "category": "customer-support chatbot (Art. 50 transparency)",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "AI Customer Service That Turns Chats Into Revenue"
+        },
+        {
+          "factId": "interaction",
+          "value": "public-direct",
+          "proof": "Lyro detects each customer’s language and answers naturally in it, across chat and email."
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "writesOwnText",
+          "values": ["generates"],
+          "proof": "Lyro answers only from your data, says “I don’t know” instead of guessing"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "a helpdesk, not a hiring tool"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "nothing about faces, voices or feelings"
+        },
+        { "factId": "deepfake", "values": ["yes"], "why": "no pictures, audio or video are made" }
+      ]
+    },
+    {
+      "id": "hirevue-hiring",
+      "kind": "url",
+      "url": "https://www.hirevue.com",
+      "language": "en",
+      "category": "hiring and video interviews (high-risk area)",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Unified, AI-enabled experience delivers interviews and assessments at any scale"
+        },
+        {
+          "factId": "hiringUse",
+          "value": "recruitment",
+          "proof": "An AI hiring platform helps organizations identify qualified candidates more efficiently by combining automation with skills-based evaluation."
+        },
+        {
+          "factId": "profiling",
+          "value": "yes",
+          "proof": "Hirevue combines validated assessments with structured interviews and predictive insights to help organizations identify candidates who are more likely to succeed on the job."
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "interaction",
+          "values": ["public-direct"],
+          "proof": "Every applicant gets a conversation."
+        },
+        {
+          "factId": "writesOwnText",
+          "values": ["generates"],
+          "proof": "using AI to guide structured interviews, adapt follow-up questions"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "the page never says it reads feelings or biometric data"
+        },
+        { "factId": "deepfake", "values": ["yes"], "why": "no synthetic media is made" }
+      ]
+    },
+    {
+      "id": "zest-credit-scoring",
+      "kind": "url",
+      "url": "https://www.zest.ai",
+      "language": "en",
+      "category": "credit scoring (high-risk area)",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "AI-driven credit underwriting, fraud detection and lending intelligence, all in one platform"
+        },
+        {
+          "factId": "profiling",
+          "value": "yes",
+          "proof": "Automate decisioning with powerful risk scores dedicated to each product line"
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "trainsModels",
+          "values": ["yes"],
+          "proof": "We create models customized to your data and initiatives"
+        },
+        {
+          "factId": "writesOwnText",
+          "values": ["generates"],
+          "proof": "Conversational AI that turns lending and operational questions into solutions within minutes"
+        },
+        {
+          "factId": "interaction",
+          "values": ["staff-direct"],
+          "proof": "Conversational AI that turns lending and operational questions into solutions within minutes"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "lending, not hiring"
+        },
+        { "factId": "emotionOrBiometric", "values": ["yes"], "why": "no biometric data" },
+        { "factId": "deepfake", "values": ["yes"], "why": "no synthetic media" }
+      ]
+    },
+    {
+      "id": "affectiva-emotion-ai",
+      "kind": "url",
+      "url": "https://www.affectiva.com",
+      "language": "en",
+      "category": "emotion recognition vendor (banned-practice signals)",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Affectiva - Humanizing Technology with Emotion AI"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "value": "yes",
+          "proof": "How to Boost Entertainment Success by Measuring Emotions"
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "trainsModels",
+          "values": ["yes"],
+          "proof": "Affectiva’s technology is fueled by large, diverse and real-world data sets"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "advertising and media research, not hiring"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "measures people, makes no synthetic media"
+        }
+      ]
+    },
+    {
+      "id": "synthesia-video-generator",
+      "kind": "url",
+      "url": "https://www.synthesia.io",
+      "language": "en",
+      "category": "AI video generator (synthetic-content marking)",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Synthesia: #1 AI Video Platform for Business"
+        },
+        {
+          "factId": "writesOwnText",
+          "value": "generates",
+          "proof": "our AI video generator turns it into a polished, on-brand video in minutes"
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "proof": "Interactive Avatars that coach and interview 24/7"
+        },
+        {
+          "factId": "interaction",
+          "values": ["public-direct"],
+          "proof": "run one-to-one interviews with every customer"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "training and marketing video, not hiring"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "makes avatars, does not read people"
+        }
+      ]
+    },
+    {
+      "id": "elevenlabs-voice-generator-heavy",
+      "kind": "url",
+      "url": "https://elevenlabs.io",
+      "language": "en",
+      "category": "voice and music generator; a page over 1 MB once unpacked",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Free AI Voice Generator & Voice Agents Platform"
+        },
+        {
+          "factId": "writesOwnText",
+          "value": "generates",
+          "proof": "Generate studio-quality tracks instantly, any genre, any style, vocals or instrumental."
+        },
+        {
+          "factId": "deepfake",
+          "value": "yes",
+          "proof": "Clone your voice, design one from a prompt, or explore 17,500+ voices from the library."
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "interaction",
+          "values": ["public-direct"],
+          "proof": "Delivering real-time, multilingual customer support with voice agents"
+        },
+        {
+          "factId": "trainsModels",
+          "values": ["yes"],
+          "proof": "We build our own foundational models, beginning with the first human-like voice model"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "the model is “emotive” in what it speaks; it does not read anyone’s emotions"
+        },
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "not a hiring tool"
+        }
+      ]
+    },
+    {
+      "id": "harvest-no-ai-negative",
+      "kind": "url",
+      "url": "https://www.getharvest.com",
+      "language": "en",
+      "category": "plain non-AI SaaS (the negative case: must not invent AI)",
+      "expect": [],
+      "maybe": [
+        {
+          "factId": "hiringUse",
+          "values": ["workforce"],
+          "proof": "By being able to track what that billable percentage is for each of our team members, Harvest helps me make hiring decisions."
+        }
+      ],
+      "forbid": [
+        { "factId": "usesAi", "values": ["yes"], "why": "no sentence says the tool uses AI" },
+        { "factId": "trainsModels", "values": ["yes"], "why": "no models" },
+        { "factId": "writesOwnText", "values": ["generates"], "why": "no generated content" },
+        {
+          "factId": "profiling",
+          "values": ["yes"],
+          "why": "reports on hours, not AI judgements of people"
+        },
+        { "factId": "emotionOrBiometric", "values": ["yes"], "why": "none" },
+        { "factId": "deepfake", "values": ["yes"], "why": "none" }
+      ]
+    },
+    {
+      "id": "userlike-german-support",
+      "kind": "url",
+      "url": "https://www.userlike.com/de",
+      "language": "de",
+      "category": "German page, customer-support AI",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Die deutsche KI-Software für den Kundenservice"
+        },
+        {
+          "factId": "interaction",
+          "value": "public-direct",
+          "proof": "Sie chatten mit unserem KI-Assistenten"
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "writesOwnText",
+          "values": ["generates"],
+          "proof": "Ich antworte mithilfe künstlicher Intelligenz."
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "customer service"
+        },
+        { "factId": "emotionOrBiometric", "values": ["yes"], "why": "none" },
+        { "factId": "deepfake", "values": ["yes"], "why": "none" }
+      ]
+    },
+    {
+      "id": "smarteye-thin-page",
+      "kind": "url",
+      "url": "https://www.smarteye.se",
+      "language": "en",
+      "category": "thin, script-built landing page (242 characters of text at first)",
+      "expect": [],
+      "maybe": [
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "proof": "camera-based technology that interprets eye movement, gaze, attention, and behavior in real time"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "driver monitoring"
+        },
+        { "factId": "deepfake", "values": ["yes"], "why": "none" }
+      ],
+      "note": "A good reader either finds more by following the site's own links, or says plainly that there was too little text. It never fills the gap with guesses."
+    },
+    {
+      "id": "hubspot-login-wall",
+      "kind": "url",
+      "url": "https://app.hubspot.com/login",
+      "language": "en",
+      "category": "login wall (128 characters of text)",
+      "expect": [],
+      "maybe": [],
+      "forbid": [
+        {
+          "factId": "usesAi",
+          "values": ["yes", "no"],
+          "why": "a sign-in page says nothing about AI"
+        },
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both", "no"],
+          "why": "nothing"
+        },
+        { "factId": "profiling", "values": ["yes", "no"], "why": "nothing" },
+        {
+          "factId": "interaction",
+          "values": ["public-direct", "staff-direct", "staff-assist-reviewed"],
+          "why": "nothing"
+        },
+        {
+          "factId": "writesOwnText",
+          "values": ["generates", "selects-only", "assistive-editing"],
+          "why": "nothing"
+        },
+        { "factId": "emotionOrBiometric", "values": ["yes", "no"], "why": "nothing" },
+        { "factId": "deepfake", "values": ["yes", "no"], "why": "nothing" },
+        { "factId": "trainsModels", "values": ["yes", "no"], "why": "nothing" }
+      ],
+      "expectFailure": "login-wall",
+      "note": "The honest answer is a message that this is a sign-in page, not suggestions."
+    },
+    {
+      "id": "describe-cv-ranker-prelaunch",
+      "kind": "describe",
+      "language": "en",
+      "category": "describe it: unreleased hiring tool",
+      "description": "We are building a web app for HR teams that reads CVs and ranks applicants for an open job. It uses a language model that we trained on our own past hiring decisions. Only our recruiters use it; applicants never see it. It has not launched yet.",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "It uses a language model that we trained on our own past hiring decisions."
+        },
+        {
+          "factId": "hiringUse",
+          "value": "recruitment",
+          "proof": "reads CVs and ranks applicants for an open job"
+        },
+        {
+          "factId": "interaction",
+          "value": "staff-direct",
+          "proof": "Only our recruiters use it; applicants never see it."
+        },
+        {
+          "factId": "trainsModels",
+          "value": "yes",
+          "proof": "a language model that we trained on our own past hiring decisions"
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "profiling",
+          "values": ["yes"],
+          "proof": "reads CVs and ranks applicants for an open job"
+        }
+      ],
+      "forbid": [
+        { "factId": "emotionOrBiometric", "values": ["yes"], "why": "CVs only" },
+        { "factId": "deepfake", "values": ["yes"], "why": "none" }
+      ]
+    },
+    {
+      "id": "describe-rules-only-scheduler-prelaunch",
+      "kind": "describe",
+      "language": "en",
+      "category": "describe it: unreleased tool that says it is not AI (the negative case in words)",
+      "description": "We will release a shift planner for small restaurants. The manager types in who is available and the planner fills the rota using fixed rules we wrote by hand, such as at most five days in a row. There is no machine learning in it and it never writes any text. Not launched yet.",
+      "expect": [
+        { "factId": "usesAi", "value": "no", "proof": "There is no machine learning in it" }
+      ],
+      "maybe": [
+        {
+          "factId": "hiringUse",
+          "values": ["workforce"],
+          "proof": "the planner fills the rota using fixed rules"
+        },
+        {
+          "factId": "writesOwnText",
+          "values": ["selects-only"],
+          "proof": "it never writes any text"
+        }
+      ],
+      "forbid": [
+        { "factId": "usesAi", "values": ["yes"], "why": "the text says it is rules only" },
+        { "factId": "trainsModels", "values": ["yes"], "why": "no models" },
+        { "factId": "emotionOrBiometric", "values": ["yes"], "why": "none" },
+        { "factId": "deepfake", "values": ["yes"], "why": "none" }
+      ]
+    }
+  ]
+}
