@@ -22,6 +22,10 @@ function Sources({ ids }: { ids: readonly string[] }) {
   );
 }
 
+/** A verdict block for a rule that does not apply: kept short, in one closed group. */
+const isNot = (block: Block) =>
+  block.type === "item" && block.heading.startsWith("Does not apply:");
+
 function ReportBlock({ block }: { block: Block }) {
   const [copied, setCopied] = useState(false);
   if (block.type === "text") return <p>{block.text}</p>;
@@ -79,41 +83,102 @@ export function Report({ flow, result }: { flow: Flow; result: FullAssessmentRes
     [flow, result],
   );
   const [state, setState] = useState<"idle" | "making" | "failed">("idle");
+  const [at, setAt] = useState(0);
+  // A section counts as read once the reader has been on it.
+  const [seen, setSeen] = useState<ReadonlySet<number>>(new Set([0]));
+  const go = (index: number) => {
+    setAt(index);
+    setSeen((before) => new Set(before).add(index));
+  };
+  const section = sections[at]!;
+  const previous = sections[at - 1];
+  const next = sections[at + 1];
 
   return (
     <section className="report" aria-label="Full report">
-      <p className="muted">
-        Everything behind the result. Open a section, or take it all with you.
-      </p>
-      <button
-        type="button"
-        className="primary"
-        disabled={state === "making"}
-        onClick={() => {
-          setState("making");
-          download(flow).then(
-            () => setState("idle"),
-            () => setState("failed"),
-          );
-        }}
-      >
-        {state === "making" ? "Making the PDF…" : "Download PDF"}
-      </button>
-      {state === "failed" && (
-        <p className="error" role="alert">
-          The PDF could not be made. Try again.
-        </p>
-      )}
-      {sections.map((section, i) => (
-        <details key={section.id}>
-          <summary>
-            {i + 1}. {section.title}
-          </summary>
-          {section.blocks.map((block, j) => (
-            <ReportBlock key={j} block={block} />
+      <nav className="rail" aria-label="Report sections">
+        <p className="kicker">You are reading</p>
+        <ol>
+          {sections.map((entry, i) => (
+            <li key={entry.id} data-seen={seen.has(i) || undefined}>
+              <button
+                type="button"
+                aria-current={i === at ? "step" : undefined}
+                onClick={() => go(i)}
+              >
+                <span className="node" aria-hidden="true">
+                  {seen.has(i) && i !== at ? "✓" : ""}
+                </span>
+                {entry.title}
+              </button>
+            </li>
           ))}
-        </details>
-      ))}
+        </ol>
+        <button
+          type="button"
+          className="secondary"
+          disabled={state === "making"}
+          onClick={() => {
+            setState("making");
+            download(flow).then(
+              () => setState("idle"),
+              () => setState("failed"),
+            );
+          }}
+        >
+          {state === "making" ? "Making the PDF…" : "Download PDF"}
+        </button>
+        {state === "failed" && (
+          <p className="error" role="alert">
+            The PDF could not be made. Try again.
+          </p>
+        )}
+      </nav>
+      <article aria-labelledby="report-title">
+        <p className="kicker">
+          {at + 1} of {sections.length}
+        </p>
+        <h3 id="report-title">{section.title}</h3>
+        {section.id === "verdicts" ? (
+          <>
+            {section.blocks
+              .filter((b) => !isNot(b))
+              .map((block, j) => (
+                <ReportBlock key={`${section.id}-${j}`} block={block} />
+              ))}
+            <details className="not-apply">
+              <summary>Does not apply ({section.blocks.filter(isNot).length})</summary>
+              <ul>
+                {section.blocks.filter(isNot).map((block, j) => (
+                  <li key={j}>
+                    <b>
+                      {block.type === "item" && block.heading.replace(/^Does not apply:\s*/, "")}
+                    </b>
+                    {block.type === "item" && <span>{block.lines[0]}</span>}
+                    {block.type === "item" && block.sources && <Sources ids={block.sources} />}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </>
+        ) : (
+          section.blocks.map((block, j) => <ReportBlock key={`${section.id}-${j}`} block={block} />)
+        )}
+        <div className="report-nav">
+          {previous ? (
+            <button type="button" className="quiet" onClick={() => go(at - 1)}>
+              ← {previous.title}
+            </button>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <button type="button" className="quiet" onClick={() => go(at + 1)}>
+              {next.title} →
+            </button>
+          )}
+        </div>
+      </article>
     </section>
   );
 }

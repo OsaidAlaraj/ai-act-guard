@@ -324,8 +324,12 @@ test("the full report opens section by section and downloads as a PDF", async ({
   await confirm(page);
   await page.getByRole("tab", { name: "Full report" }).click();
   const report = page.getByRole("region", { name: "Full report" });
-  await expect(report.locator("details")).toHaveCount(REPORT_SECTIONS.length);
-  for (const { title } of REPORT_SECTIONS) await report.getByText(title).first().click();
+  const rail = report.getByRole("navigation", { name: "Report sections" });
+  await expect(rail.getByRole("listitem")).toHaveCount(REPORT_SECTIONS.length);
+  for (const { title } of REPORT_SECTIONS) {
+    await rail.getByRole("button", { name: title, exact: true }).click();
+    await expect(report.getByRole("heading", { level: 3, name: title, exact: true })).toBeVisible();
+  }
   await accessible(page);
   const file = page.waitForEvent("download");
   await report.getByRole("button", { name: "Download PDF" }).click();
