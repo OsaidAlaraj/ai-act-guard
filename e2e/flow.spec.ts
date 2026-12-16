@@ -93,14 +93,15 @@ test("every screen passes axe and has no banned wording", async ({ page }) => {
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await accessible(page);
   await answerOne(page, CHATBOT.facts);
+  // The answers popup is on the question screens; the check screen lists them itself.
+  await answersButton(page).click();
+  await accessible(page);
+  await page.keyboard.press("Escape");
   await answerOne(page, CHATBOT.facts);
   await expect(title(page)).toHaveText(BANNED_SCREEN);
   await accessible(page);
   await answerAll(page, CHATBOT.facts);
   await accessible(page);
-  await answersButton(page).click();
-  await accessible(page);
-  await page.keyboard.press("Escape");
   await confirm(page);
   await accessible(page);
   for (const tab of await page.getByRole("tab").all()) {

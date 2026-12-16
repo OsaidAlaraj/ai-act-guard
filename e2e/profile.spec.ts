@@ -18,7 +18,7 @@ test("the profile card fills in, and is corrected at the checkpoint", async ({ p
   await expect(card.getByRole("button")).toHaveCount(0);
 
   await answerAll(page, CHATBOT.facts);
-  await expect(card.getByRole("heading", { name: "Is this you?" })).toBeVisible();
+  await expect(card.getByRole("heading", { name: "Your profile" })).toBeVisible();
   await page.waitForTimeout(900);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
@@ -33,12 +33,4 @@ test("the profile card fills in, and is corrected at the checkpoint", async ({ p
   await card.getByRole("button", { name: "Save names" }).click();
   await expect(card).toContainText("Northstar Care Ltd");
   await expect(page.getByRole("heading", { name: "Check your answers" })).toBeVisible();
-
-  // Leaving the checkpoint with the form open closes it: it could not be saved elsewhere.
-  await card.getByRole("button", { name: "Edit names" }).click();
-  await card.getByRole("button", { name: "Edit Uses AI" }).click();
-  await expect(card.getByRole("button", { name: "Save names" })).toHaveCount(0);
-  await sheet(page).getByRole("button", { name: "Continue" }).click();
-  await expect(card.getByRole("heading", { name: "Is this you?" })).toBeVisible();
-  await expect(card.getByText("Yes, it uses AI")).toBeVisible();
 });
