@@ -89,6 +89,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 8,
   },
+  letter: { fontSize: 9.5, lineHeight: 1.4 },
   summaryLine: { fontSize: 15, marginBottom: 4 },
   copy: {
     border: `1 solid ${LINE}`,
@@ -192,10 +193,10 @@ const footer = (numbered: boolean) =>
       : null,
   );
 
-const title = (text: string, kicker?: string) =>
+const title = (text: string, kicker?: string, newPage = true) =>
   h(
     View,
-    { style: styles.section, minPresenceAhead: 60 },
+    { style: newPage ? {} : styles.section, break: newPage },
     kicker ? h(Text, { style: styles.kicker }, kicker) : null,
     h(Text, { style: styles.h2 }, text),
   );
@@ -302,7 +303,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
         `${nApply} rules apply · ${nOpen} are open · ${nNo} do not apply`,
       ),
     ),
-    title(titleOf("next"), "DO THIS NEXT"),
+    title(titleOf("next"), "DO THIS NEXT", false),
     ...(tasks.length
       ? tasks.map((t) =>
           h(
@@ -340,7 +341,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
           ),
         ]
       : [
-          title(titleOf("timeline"), "DATES"),
+          title(titleOf("timeline"), "DATES", false),
           h(Text, { key: "tl-none", style: styles.rowText }, "Nothing to list here."),
         ]),
   ];
@@ -386,7 +387,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
     const list = items(by(id)?.blocks);
     if (!list.length)
       return [
-        title(titleOf(id), kicker),
+        title(titleOf(id), kicker, false),
         h(Text, { key: `${id}-none`, style: styles.rowText }, "Nothing to list here."),
       ];
     return [
@@ -413,14 +414,21 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
   const rest = [
     ...detail("rules", "WHAT APPLIES, IN FULL"),
     ...detail("missing", "WHAT WE COULD NOT SETTLE"),
-    ...detail("changes", "IF AN ANSWER CHANGED"),
     ...(vendor && vendor.type === "copy"
       ? [
           title(titleOf("vendor"), "SEND THIS TO YOUR VENDOR"),
-          h(View, { key: "v", style: styles.copy, wrap: false }, h(Text, null, vendor.text)),
+          h(
+            View,
+            { key: "v", style: styles.copy, wrap: false },
+            ...vendor.text
+              .split("\n\n")
+              .map((para, i) =>
+                h(Text, { key: i, style: [styles.letter, i === 0 ? {} : { marginTop: 8 }] }, para),
+              ),
+          ),
         ]
       : [
-          title(titleOf("vendor"), "SEND THIS TO YOUR VENDOR"),
+          title(titleOf("vendor"), "SEND THIS TO YOUR VENDOR", false),
           h(Text, { key: "v-none", style: styles.rowText }, "Nothing to list here."),
         ]),
     ...(steps.length
@@ -436,7 +444,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
           ),
         ]
       : [
-          title(titleOf("reasoning"), "THE STEPS WE TOOK"),
+          title(titleOf("reasoning"), "THE STEPS WE TOOK", false),
           h(Text, { key: "r-none", style: styles.rowText }, "Nothing to list here."),
         ]),
     title(titleOf("smallprint")),
@@ -463,7 +471,6 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
     Page,
     { size: "A4", style: styles.page },
     ...summary,
-    h(View, { break: true }),
     ...verdictPage,
     ...rest,
     footer(true),
