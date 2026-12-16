@@ -10,8 +10,8 @@ export const HOME_DEFAULTS = {
     links: [
       link("How it works", "#how"),
       link("Customers", "#customers"),
-      link("Partners", "#partners"),
       link("Sample report", "#sample"),
+      link("Partners", "#partners"),
       link("FAQ", "#faq"),
       link("Contact", "#contact"),
     ],
@@ -22,7 +22,7 @@ export const HOME_DEFAULTS = {
     show: true,
     kicker: "EU AI Act, one tool at a time",
     title: "Know which AI Act rules apply to your tool.",
-    text: "Answer a few questions. Get a plain verdict for each rule, the reason, the source and what to do next, with a lawyer on the hard cases.",
+    text: "Answer a few questions. Get a plain verdict for each rule, the reason, the source and what to do next, with a lawyer one step away when you want one.",
     primary: link("Check your tool", "/check"),
     secondary: link("Expert sign in", "/expert/sign-in"),
     note: "Usually under 30 minutes. No account needed.",
@@ -57,7 +57,7 @@ export const HOME_DEFAULTS = {
       },
       { title: "3 verdicts, no score", text: "Applies, Doesn’t apply or Can’t tell yet." },
       { title: "Tasks with owners", text: "Who, what, by when and how much work." },
-      { title: "Lawyers on hard cases", text: "A written rulebook decides who looks." },
+      { title: "A lawyer when you want one", text: "The tool shows exactly why a case needs one." },
     ],
   },
   how: {
@@ -101,7 +101,7 @@ export const HOME_DEFAULTS = {
         tags: ["AI start-ups", "Product teams", "Pre-launch"],
       },
     ],
-    note: "Sample customer types only. Pilot firms join in the next phase.",
+    note: "Sample customer types only. Pilot firms join in the next phase. (Phase 2)",
     noteLink: link("Want to be one? Contact us", "#contact"),
   },
   sample: {
@@ -110,14 +110,13 @@ export const HOME_DEFAULTS = {
     title: "A report you can forward.",
     text: "To a lawyer, a vendor or your management. Each rule with its verdict, reason, source and a task.",
     button: link("Download sample PDF", "/sample-report.pdf"),
-    note: "Invented company, made by the tool itself.",
     image: "",
   },
   partners: {
     show: true,
     kicker: "Partners",
-    title: "Lawyers make it sharper.",
-    text: "Hard cases go to a human expert. Experts also write the reference answers the tool is tested against.",
+    title: "A lawyer, when you want one.",
+    text: "The tool tells you exactly why your case needs a lawyer and hands over the whole file, so the first conversation starts from facts. Our experts also write the reference answers the tool is tested against.",
     cards: [
       {
         title: "Law firms",
@@ -136,6 +135,7 @@ export const HOME_DEFAULTS = {
       },
     ],
     button: link("Become a partner", "#contact"),
+    talk: link("Talk to a lawyer", "#contact"),
     expert: {
       title: "Are you one of our experts?",
       text: "Sign in to the case queue, reference answers and test cases.",
@@ -149,33 +149,27 @@ export const HOME_DEFAULTS = {
     items: [
       {
         question: "Can I rely on this instead of a lawyer?",
-        answer:
-          "No. Every result is an indicative assessment written by AI, and says so. It gives you a clear starting point and a lawyer can take it from there.",
+        answer: "No. It is a clear starting point, and a lawyer takes it from there.",
       },
       {
         question: "What happens to my answers?",
-        answer:
-          "Your answers stay in your browser while you work. When a result is shown we keep a record of it so our experts can learn from it. Read the privacy policy for the details.",
+        answer: "We keep a record of each result so experts can improve the tool.",
       },
       {
         question: "How do you decide which rules apply?",
-        answer:
-          "The rules are fixed steps written from the AI Act and kept in a versioned knowledge base. A model may suggest answers from your page, but only you confirm them, and it never decides a verdict.",
+        answer: "Fixed steps from the AI Act. A model suggests, you confirm, it never decides.",
       },
       {
         question: "Which AI Act dates do you use?",
-        answer:
-          "The timeline after the 2026 Omnibus change: transparency duties (Article 50) since 2 August 2026, and the high-risk rules for Annex III uses from 2 December 2027.",
+        answer: "The post-Omnibus timeline: Article 50 from 2 Aug 2026, Annex III from 2 Dec 2027.",
       },
       {
         question: "When does a lawyer look at my case?",
-        answer:
-          "When the stakes are high or something is missing, for example a hiring tool. A written rulebook decides, and you can also ask for an expert yourself.",
+        answer: "When the stakes are high or facts are missing, or when you ask.",
       },
       {
-        question: "Can I use it for a tool I have not launched?",
-        answer:
-          "Yes. Describe the product instead of pasting a link, and add documents about how it works if you have them.",
+        question: "Can I use it before launch?",
+        answer: "Yes. Describe the product instead of pasting a link.",
       },
     ],
   },
@@ -223,7 +217,7 @@ export const HOME_DEFAULTS = {
       },
       { title: "Legal", links: [link("Privacy and policy", "/privacy")] },
     ],
-    line: "Indicative assessment, not legal advice. AI-generated (Art. 50).",
+    line: "Indicative assessment, not legal advice.",
     side: "Prototype · invented data only",
   },
 };

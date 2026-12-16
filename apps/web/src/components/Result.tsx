@@ -256,7 +256,21 @@ export function Result({ flow, result, onChange, onAskExpert }: Props) {
       <ul className="tallies" aria-label="Rules by outcome">
         {GROUPS.map(([verdict, label]) => (
           <li key={verdict} data-verdict={verdict}>
-            <button type="button" onClick={() => setActive(verdict)}>
+            <button
+              type="button"
+              onClick={() => {
+                setActive(verdict);
+                // The list sits below the chart: take the visitor to it.
+                requestAnimationFrame(() =>
+                  document.getElementById("result-tabs")?.scrollIntoView({
+                    behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+                      ? "auto"
+                      : "smooth",
+                    block: "start",
+                  }),
+                );
+              }}
+            >
               <strong>{of(verdict).length}</strong>
               {label}
             </button>
@@ -294,7 +308,7 @@ export function Result({ flow, result, onChange, onAskExpert }: Props) {
         <h2>Where your tool meets the law</h2>
         <Radar obligations={result.obligations} />
       </div>
-      <div className="box">
+      <div className="box" id="result-tabs">
         <Tabs label="Your result" tabs={tabs} active={active} onSelect={setActive} />
       </div>
     </section>

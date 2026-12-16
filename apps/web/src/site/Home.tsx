@@ -104,9 +104,7 @@ export function Home({ doc }: { doc: HomeDoc }) {
               <div className="card site-sample">
                 <p className="site-label">{hero.sampleLabel}</p>
                 <h2 className="site-sample-title">{hero.sampleTitle}</h2>
-                <p className="muted small">
-                  Indicative assessment, not legal advice. AI-generated.
-                </p>
+                <p className="muted small">Indicative assessment, not legal advice.</p>
                 <ul className="site-rows">
                   {hero.sampleRows.map((row) => (
                     <li key={row.label}>
@@ -140,8 +138,8 @@ export function Home({ doc }: { doc: HomeDoc }) {
           <section id="how" className="site-in site-sec" aria-labelledby="how-h">
             <Head kicker={how.kicker} title={how.title} text={how.text} />
             <ol className="site-path">
-              {how.steps.map((s, i) => (
-                <li key={s.title} data-first={i === 0}>
+              {how.steps.map((s) => (
+                <li key={s.title}>
                   <h3>{s.title}</h3>
                   <p>{s.text}</p>
                 </li>
@@ -168,8 +166,9 @@ export function Home({ doc }: { doc: HomeDoc }) {
                 </article>
               ))}
             </div>
+            <p className="site-phase">{customers.note}</p>
             <p className="muted site-note">
-              {customers.note} <To href={customers.noteLink.href}>{customers.noteLink.label}</To>
+              <To href={customers.noteLink.href}>{customers.noteLink.label}</To>
             </p>
           </section>
         )}
@@ -184,7 +183,6 @@ export function Home({ doc }: { doc: HomeDoc }) {
                     {sample.button.label}
                   </a>
                 </p>
-                <p className="muted small">{sample.note}</p>
               </div>
               {sample.image ? <Pic src={sample.image} className="site-sample-img" /> : <Pages />}
             </div>
@@ -203,7 +201,10 @@ export function Home({ doc }: { doc: HomeDoc }) {
                 </li>
               ))}
             </ul>
-            <p className="site-gap">
+            <p className="site-gap site-cta-row">
+              <To href={partners.talk.href} className="primary site-btn">
+                {partners.talk.label}
+              </To>
               <To href={partners.button.href} className="secondary site-btn">
                 {partners.button.label}
               </To>
@@ -222,20 +223,15 @@ export function Home({ doc }: { doc: HomeDoc }) {
 
         {faq.show && (
           <section id="faq" className="site-in site-sec">
-            <div className="site-faq">
-              <div>
-                <p className="site-kick">{faq.kicker}</p>
-                <h2 className="site-h2">{faq.title}</h2>
-              </div>
-              <div>
-                {faq.items.map((item) => (
-                  <details key={item.question}>
-                    <summary>{item.question}</summary>
-                    <p>{item.answer}</p>
-                  </details>
-                ))}
-              </div>
-            </div>
+            <Head kicker={faq.kicker} title={faq.title} />
+            <ul className="site-qa">
+              {faq.items.map((item) => (
+                <li key={item.question} className="card">
+                  <h3>{item.question}</h3>
+                  <p className="muted">{item.answer}</p>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

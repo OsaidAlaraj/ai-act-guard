@@ -82,9 +82,15 @@ test("the front page moves, and stands still for a visitor who asks for less mot
   const m = await state(moving);
   expect([m.title, m.card]).toEqual(["site-rise", "site-slide"]);
   expect(m.hidden).toBeGreaterThan(5);
-  // Scrolling to the bottom reveals everything that was waiting.
-  await moving.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await moving.waitForFunction(() => document.querySelectorAll(".site .rv:not(.rv-in)").length < 3);
+  // Scrolling down, a screen at a time, reveals everything that was waiting.
+  const height = await moving.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y <= height; y += 500) {
+    await moving.evaluate((top) => window.scrollTo(0, top), y);
+    await moving.waitForTimeout(60);
+  }
+  await moving.waitForFunction(
+    () => document.querySelectorAll(".site .rv:not(.rv-in)").length === 0,
+  );
   await moving.close();
 
   const still = await browser.newPage({ reducedMotion: "reduce" });
