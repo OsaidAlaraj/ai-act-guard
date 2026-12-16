@@ -1,16 +1,20 @@
 // The expert area (D9): invite-only sign-in and the case database. Without a secret, an invite
 // code and at least one invited address it stays closed.
-import { openLocalDb, schema, staffStore, type Role } from "@aag/db";
+import { openDb, schema, staffStore, type Role } from "@aag/db";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { headers } from "next/headers";
 import { callerKey, createLimiter } from "./limit";
 
-const globals = globalThis as { aagDb?: ReturnType<typeof openLocalDb> };
+const globals = globalThis as { aagDb?: ReturnType<typeof openDb> };
 
 /** One database per process; PGlite must not open the same folder twice. */
-export const database = () => (globals.aagDb ??= openLocalDb(process.env.AAG_DB_DIR || ".data/db"));
+export const database = () =>
+  (globals.aagDb ??= openDb({
+    url: process.env.DATABASE_URL,
+    folder: process.env.AAG_DB_DIR || ".data/db",
+  }));
 
 export function expertSettings(env: Record<string, string | undefined> = process.env) {
   const secret = env.BETTER_AUTH_SECRET ?? "";

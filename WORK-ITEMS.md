@@ -14,6 +14,7 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-011 | Redesign of the customer screens | Component | Needs review | A | [T-011](tickets/T-011-redesign.md) |
 | T-012 | Finish the customer side | Component | Needs review | A | [T-012](tickets/T-012-customer-side.md): model cost not measured; set the trusted address header at deploy; planted text in unknown wording can still cause a suggestion |
 | T-013 | Testing side: Azure, case runner, expert test cases | Component | Needs review | A | [T-013](tickets/T-013-testing-side.md): Mistral needs an API plan; reference answers need an expert |
+| T-016 | Run on Neon when DATABASE_URL is set | Small change | Needs review | A | [T-016](tickets/T-016-neon-wiring.md): Neon not driven until the project exists |
 | T-015 | PDF report in the site's style, with a request limit | Small change | Needs review | A | [T-015](tickets/T-015-pdf-report.md) |
 | T-017 | Expert console: menu, overview, cases, team and system | Component | Needs review | A | [T-017](tickets/T-017-expert-console.md) |
 | T-018 | Log of every finished assessment, with dashboard and downloads | Component | Needs review | A | [T-018](tickets/T-018-assessment-log.md): merge T-017 first |
