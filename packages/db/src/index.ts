@@ -10,3 +10,4 @@ export {
   type NewCase,
 } from "./cases";
 export { openLocalDb } from "./local";
+export { logStore, MAX_LOG, type NewAssessment } from "./log";

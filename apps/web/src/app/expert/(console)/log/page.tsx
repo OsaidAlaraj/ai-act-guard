@@ -1,0 +1,201 @@
+import { logStore } from "@aag/db";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { currentExpert, database } from "../../../../server/expert";
+import { LEVEL_LABELS } from "../../labels";
+import { byDay, filterLog, LEVEL_FILTERS, PERIODS } from "../../log-data";
+
+export const metadata = { title: "Assessment log · AI Act Guard" };
+
+const time = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
+
+const ROLES = {
+  all: "Any role",
+  provider: "Provider",
+  deployer: "Deployer",
+  both: "Both",
+  unknown: "Unclear",
+} as const;
+
+const pick = <T extends object>(table: T, given: string | undefined, fallback: keyof T) =>
+  given && Object.hasOwn(table, given) ? given : String(fallback);
+
+const href = (f: Record<"period" | "level" | "role", string>) => {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(f)) if (value !== "all") query.set(key, value);
+  return `/expert/log${query.size ? `?${query}` : ""}`;
+};
+
+export default async function LogPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ period?: string; level?: string; role?: string }>;
+}) {
+  if (!(await currentExpert())) redirect("/expert/sign-in");
+  const given = await searchParams;
+  const filter = {
+    period: pick(PERIODS, given.period, "all"),
+    level: pick(LEVEL_FILTERS, given.level, "all"),
+    role: pick(ROLES, given.role, "all"),
+  };
+  const all = await logStore(await database()).list();
+  const rows = filterLog(all, filter);
+  const week = filterLog(all, { period: "7d" });
+  const today = filterLog(all, { period: "today" });
+  const sentToExpert = all.filter((r) => r.level !== "automatic");
+  const days = byDay(all, 14);
+  const most = Math.max(1, ...days.map((d) => d.count));
+  const link = (change: Partial<typeof filter>) => href({ ...filter, ...change });
+  const exportHref = (format: "csv" | "json") =>
+    `/expert/log/export?${new URLSearchParams({ format, ...filter })}`;
+
+  return (
+    <div className="expert">
+      <h1>Assessment log</h1>
+      <p className="muted">
+        Every assessment a visitor finished, whether or not it went to an expert. The same result
+        shown again counts once and raises “seen”.
+      </p>
+
+      <ul className="tiles" aria-label="Summary">
+        <li>
+          <Link href={link({ period: "all" })}>
+            <strong>{all.length}</strong>
+            <span>Assessments in total</span>
+          </Link>
+        </li>
+        <li>
+          <Link href={link({ period: "today" })}>
+            <strong>{today.length}</strong>
+            <span>Today</span>
+          </Link>
+        </li>
+        <li>
+          <Link href={link({ period: "7d" })}>
+            <strong>{week.length}</strong>
+            <span>Last 7 days</span>
+          </Link>
+        </li>
+        <li>
+          <Link href={link({ level: "expert" })}>
+            <strong>{sentToExpert.length}</strong>
+            <span>Sent to an expert</span>
+          </Link>
+        </li>
+      </ul>
+
+      <section className="card" aria-labelledby="days">
+        <h2 id="days">Last 14 days</h2>
+        <table className="bars">
+          <caption className="sr-only">Assessments per day, newest first</caption>
+          <tbody>
+            {days.map((d) => (
+              <tr key={d.day}>
+                <th scope="row">{d.day}</th>
+                <td>
+                  <span className="bar" style={{ width: `${(d.count / most) * 100}%` }} />
+                </td>
+                <td>{d.count}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <div className="filters">
+        <nav aria-label="Period">
+          {Object.entries(PERIODS).map(([key, label]) => (
+            <Link
+              key={key}
+              href={link({ period: key })}
+              aria-current={key === filter.period ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <nav aria-label="Result">
+          {Object.entries(LEVEL_FILTERS).map(([key, label]) => (
+            <Link
+              key={key}
+              href={link({ level: key })}
+              aria-current={key === filter.level ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+        <nav aria-label="Role">
+          {Object.entries(ROLES).map(([key, label]) => (
+            <Link
+              key={key}
+              href={link({ role: key })}
+              aria-current={key === filter.role ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+
+      <p className="download">
+        Download these {rows.length}:{" "}
+        <a href={exportHref("csv")} download>
+          Spreadsheet (CSV)
+        </a>
+        {" · "}
+        <a href={exportHref("json")} download>
+          Full data (JSON, with the answers)
+        </a>
+      </p>
+
+      {rows.length === 0 ? (
+        <p className="muted">No assessments match. Try another filter.</p>
+      ) : (
+        <div className="table-wrap">
+          <table className="data">
+            <caption className="sr-only">Assessments, {rows.length} shown</caption>
+            <thead>
+              <tr>
+                <th scope="col">Finished</th>
+                <th scope="col">Tool and company</th>
+                <th scope="col">Role</th>
+                <th scope="col">Result</th>
+                <th scope="col">Applies / open / not</th>
+                <th scope="col">Seen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.id}>
+                  <td>{time.format(r.createdAt)}</td>
+                  <th scope="row">
+                    <Link href={`/expert/log/${r.id}`}>
+                      {r.tool} · {r.company}
+                    </Link>
+                    {r.link && <span className="muted">{r.link}</span>}
+                  </th>
+                  <td>{r.role}</td>
+                  <td>
+                    {r.level === "automatic"
+                      ? "No expert needed"
+                      : `Sent: ${LEVEL_LABELS[r.level] ?? r.level}`}
+                  </td>
+                  <td>
+                    {r.applies} / {r.cannotTell} / {r.doesNotApply}
+                  </td>
+                  <td>{r.seen}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <p className="muted">Times are UTC. The log keeps up to 5,000 assessments.</p>
+    </div>
+  );
+}

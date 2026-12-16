@@ -152,10 +152,11 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
           <summary>How your details are used</summary>
           <p>
             A page or description you add is sent to this app’s server and read by an AI model. Your
-            answers stay in your browser, with two exceptions: downloading the PDF sends them to the
-            server to make it; and when your result needs an expert’s check, the server stores them
-            as soon as the result is shown, with your company and tool name, page address and any
-            quoted words, for the expert.
+            answers stay in your browser, with these exceptions: downloading the PDF sends them to
+            the server to make it; and as soon as a result is shown, the server keeps a record of it
+            in a log the experts can read, with your answers, company and tool name and page
+            address. When the result needs an expert’s check, it also goes to their queue with any
+            quoted words.
           </p>
         </details>
       )}

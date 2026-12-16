@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "../../components/Logo";
 
-function where(pathname: string): "overview" | "cases" | "test-cases" | "team" {
+function where(pathname: string): "overview" | "cases" | "log" | "test-cases" | "team" {
   const second = pathname.split("/")[2];
   if (!second) return "overview";
-  if (second === "test-cases" || second === "team") return second;
+  if (second === "test-cases" || second === "team" || second === "log") return second;
   // The case list, and every case opened from it (its id is the second segment).
   return "cases";
 }
@@ -18,6 +18,7 @@ export function ConsoleNav({ email, waiting }: { email: string; waiting: number 
   const items = [
     { id: "overview", href: "/expert", label: "Overview" },
     { id: "cases", href: "/expert/cases", label: "Cases", badge: waiting },
+    { id: "log", href: "/expert/log", label: "Assessment log" },
     { id: "test-cases", href: "/expert/test-cases", label: "Test cases" },
     { id: "team", href: "/expert/team", label: "Team and system" },
   ] as const;
