@@ -797,8 +797,7 @@ legend {
 .law p {
   margin: 12px 0 0;
   padding: 12px 18px;
-  border-left: 4px solid var(--accent);
-  border-radius: 0 14px 14px 0;
+  border-radius: 14px;
   background: #fff4f0;
   color: var(--ink);
 }
@@ -2945,7 +2944,24 @@ a.primary {
   .board {
     grid-template-columns: 1fr;
   }
+  .steps-done {
+    gap: 0;
+  }
+  .steps-done li {
+    padding: 0 0 18px 36px;
+  }
   .steps-done li::before {
+    top: 24px;
+    bottom: 0;
+    left: 10px;
+    right: auto;
+    width: 3px;
+    height: auto;
+  }
+  .steps-done li:last-child {
+    padding-bottom: 0;
+  }
+  .steps-done li:last-child::before {
     display: none;
   }
 }
