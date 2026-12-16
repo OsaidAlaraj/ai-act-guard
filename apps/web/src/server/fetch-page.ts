@@ -2,11 +2,11 @@
 // http(s) only, no private addresses (checked on every hop), size and time limits, HTML only.
 import { Agent as HttpAgent, get as httpGet, type IncomingMessage } from "node:http";
 import { get as httpsGet } from "node:https";
-import { brotliDecompressSync, gunzipSync, inflateSync } from "node:zlib";
-import { Readability } from "@mozilla/readability";
-import { parseHTML } from "linkedom";
+import { Readable } from "node:stream";
+import { createBrotliDecompress, createGunzip, createInflate } from "node:zlib";
 import { RequestFilteringHttpAgent, RequestFilteringHttpsAgent } from "request-filtering-agent";
 import robotsParser from "robots-parser";
+import { extractPage, type PageLink } from "./read-extract";
 
 export const MAX_PAGE_BYTES = 1_000_000;
 const TIMEOUT_MS = 10_000;
@@ -15,12 +15,43 @@ const MAX_REDIRECTS = 3;
 const MAX_DEPTH = 500;
 const USER_AGENT = "AIActGuard/0.1 (reads one page on request)";
 
+/**
+ * Why a page was not read. "not-allowed" is robots.txt, "refused" is the site turning visitors
+ * like us away (401, 403, 429), and "blocked" is this app's own guard against private addresses.
+ */
 export type FetchFailure =
-  "bad-address" | "blocked" | "too-large" | "not-html" | "not-allowed" | "unreachable";
+  | "bad-address"
+  | "blocked"
+  | "too-large"
+  | "not-html"
+  | "not-allowed"
+  | "refused"
+  | "not-found"
+  | "server-error"
+  | "timeout"
+  | "unreachable"
+  | "login-wall"
+  | "too-little-text";
 
 export type FetchedPage =
-  | { readonly ok: true; readonly title: string; readonly text: string }
-  | { readonly ok: false; readonly reason: FetchFailure };
+  | {
+      readonly ok: true;
+      readonly title: string;
+      readonly text: string;
+      /** The page's own language code, or "". */
+      readonly lang?: string;
+      /** Where the page ended up after redirects. */
+      readonly finalUrl?: string;
+      readonly links?: readonly PageLink[];
+      /** Only the first part of a page over the size limit was read. */
+      readonly truncated?: boolean;
+    }
+  | {
+      readonly ok: false;
+      readonly reason: FetchFailure;
+      /** The robots.txt line that said no, or the HTTP status, for the message. */
+      readonly detail?: string;
+    };
 
 export interface FetchOptions {
   /** Ends the read when the caller has given up. */
@@ -31,9 +62,23 @@ export interface FetchOptions {
 }
 
 class PageError extends Error {
-  constructor(readonly reason: FetchFailure) {
+  constructor(
+    readonly reason: FetchFailure,
+    readonly detail?: string,
+  ) {
     super(reason);
   }
+}
+
+/** A read that ran out of time says so; any other abort is the caller giving up. */
+const stopped = (signal: AbortSignal): FetchFailure =>
+  (signal.reason as Error | undefined)?.name === "TimeoutError" ? "timeout" : "unreachable";
+
+/** What a reply other than 200 means for a reader that is not signed in. */
+function failureForStatus(status: number): FetchFailure {
+  if (status === 401 || status === 403 || status === 429 || status === 451) return "refused";
+  if (status === 404 || status === 410) return "not-found";
+  return status >= 500 ? "server-error" : "unreachable";
 }
 
 function parseAddress(address: string, options: FetchOptions, base?: URL): URL {
@@ -60,7 +105,15 @@ function request(url: URL, options: FetchOptions, signal: AbortSignal): Promise<
         : new RequestFilteringHttpAgent();
   return new Promise((resolve, reject) => {
     const fail = (error: Error) =>
-      reject(new PageError(/not allowed/i.test(error.message) ? "blocked" : "unreachable"));
+      reject(
+        new PageError(
+          /not allowed/i.test(error.message)
+            ? "blocked"
+            : signal.aborted
+              ? stopped(signal)
+              : "unreachable",
+        ),
+      );
     try {
       const send = secure ? httpsGet : httpGet;
       const headers = { "user-agent": USER_AGENT, accept: "text/html,text/plain" };
@@ -70,47 +123,70 @@ function request(url: URL, options: FetchOptions, signal: AbortSignal): Promise<
         socket.destroy();
         reject(new PageError("unreachable"));
       });
-      signal.addEventListener("abort", () => reject(new PageError("unreachable")));
+      signal.addEventListener("abort", () => reject(new PageError(stopped(signal))));
     } catch (error) {
       fail(error as Error);
     }
   });
 }
 
-async function body(response: IncomingMessage): Promise<string> {
+/**
+ * The text of a reply, up to the size limit. A page past the limit is cut there, not refused:
+ * heavy marketing pages are common and their first megabyte says what the product is.
+ */
+async function body(
+  response: IncomingMessage,
+  signal: AbortSignal,
+): Promise<{ text: string; truncated: boolean }> {
+  const encoding = response.headers["content-encoding"]?.trim().toLowerCase();
+  const decoder =
+    encoding === "gzip"
+      ? createGunzip()
+      : encoding === "br"
+        ? createBrotliDecompress()
+        : encoding === "deflate"
+          ? createInflate()
+          : undefined;
+  const stream: Readable = decoder ? response.pipe(decoder) : response;
   const chunks: Buffer[] = [];
   let size = 0;
-  for await (const chunk of response as AsyncIterable<Buffer>) {
-    size += chunk.length;
-    if (size > MAX_PAGE_BYTES) throw new PageError("too-large");
-    chunks.push(chunk);
+  let truncated = false;
+  try {
+    for await (const chunk of stream as AsyncIterable<Buffer>) {
+      size += chunk.length;
+      if (size > MAX_PAGE_BYTES) {
+        chunks.push(chunk.subarray(0, chunk.length - (size - MAX_PAGE_BYTES)));
+        truncated = true;
+        break;
+      }
+      chunks.push(chunk);
+    }
+  } catch (error) {
+    if (error instanceof PageError) throw error;
+    throw new PageError(signal.aborted ? stopped(signal) : "unreachable");
+  } finally {
+    stream.destroy();
+    response.destroy();
   }
-  return decode(Buffer.concat(chunks), response.headers["content-encoding"]);
+  return { text: Buffer.concat(chunks).toString("utf8"), truncated };
 }
 
-function decode(raw: Buffer, header: string | undefined): string {
-  const encoding = header?.trim().toLowerCase();
-  const limit = { maxOutputLength: MAX_PAGE_BYTES };
-  if (encoding === "gzip") return gunzipSync(raw, limit).toString("utf8");
-  if (encoding === "br") return brotliDecompressSync(raw, limit).toString("utf8");
-  if (encoding === "deflate") return inflateSync(raw, limit).toString("utf8");
-  return raw.toString("utf8");
-}
-
-async function allowedByRobots(url: URL, options: FetchOptions, signal: AbortSignal) {
+/** Undefined when the page may be read; otherwise the robots.txt line that forbids it. */
+async function robotsVerdict(url: URL, options: FetchOptions, signal: AbortSignal) {
   const robots = new URL("/robots.txt", url);
   try {
     const response = await request(robots, options, signal);
     if (response.statusCode !== 200) {
       response.destroy();
-      return true;
+      return undefined;
     }
-    return (
-      robotsParser(robots.href, await body(response)).isAllowed(url.href, USER_AGENT) !== false
-    );
+    const parsed = robotsParser(robots.href, (await body(response, signal)).text);
+    if (parsed.isAllowed(url.href, USER_AGENT) !== false) return undefined;
+    const line = parsed.getMatchingLineNumber(url.href, USER_AGENT);
+    return line > 0 ? `line ${line}` : "a rule for all robots";
   } catch {
     // No readable robots.txt: the page request below applies the same guard and reports why.
-    return true;
+    return undefined;
   }
 }
 
@@ -119,7 +195,8 @@ async function getHtml(address: string, options: FetchOptions, signal: AbortSign
   // The exception is for an address typed as such: no other page can redirect into it.
   if (url.origin !== options.testOrigin) options = { ...options, testOrigin: undefined };
   for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
-    if (!(await allowedByRobots(url, options, signal))) throw new PageError("not-allowed");
+    const forbidden = await robotsVerdict(url, options, signal);
+    if (forbidden) throw new PageError("not-allowed", forbidden);
     const response = await request(url, options, signal);
     const status = response.statusCode ?? 0;
     if (status >= 300 && status < 400 && response.headers.location) {
@@ -129,15 +206,15 @@ async function getHtml(address: string, options: FetchOptions, signal: AbortSign
     }
     if (status !== 200) {
       response.destroy();
-      throw new PageError("unreachable");
+      throw new PageError(failureForStatus(status), String(status));
     }
     if (!/^text\/html\b/i.test(response.headers["content-type"] ?? "")) {
       response.destroy();
       throw new PageError("not-html");
     }
-    return body(response);
+    return { url, ...(await body(response, signal)) };
   }
-  throw new PageError("unreachable");
+  throw new PageError("unreachable", "too many redirects");
 }
 
 const VOID = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/i;
@@ -160,24 +237,38 @@ function tooDeep(html: string): boolean {
   return false;
 }
 
-/** The main text of a page. Hidden text can survive, so nothing read here is trusted. */
-function readableText(html: string): { title: string; text: string } {
+const SIGN_IN =
+  /log\s?in|sign\s?in|anmelden|einloggen|connexion|se connecter|iniciar sesi[oó]n|accedi/i;
+
+function readableText(html: string, url: URL) {
   if (tooDeep(html)) throw new PageError("too-large");
-  const { document } = parseHTML(html);
-  const article = new Readability(document as unknown as Document).parse();
-  const text = (article?.textContent ?? "").trim();
-  if (!text) throw new PageError("not-html");
-  return { title: article?.title ?? "", text };
+  const page = extractPage(html);
+  // A sign-in page says nothing about the product, however it is dressed up.
+  const signIn = page.passwordField || SIGN_IN.test(page.title) || SIGN_IN.test(url.pathname);
+  if (signIn && page.bodyLength < 800) throw new PageError("login-wall");
+  if (page.bodyLength === 0) throw new PageError("not-html");
+  return page;
 }
 
 export async function fetchPage(address: string, options: FetchOptions = {}): Promise<FetchedPage> {
   const timeout = AbortSignal.timeout(options.timeoutMs ?? TIMEOUT_MS);
   const signal = options.signal ? AbortSignal.any([options.signal, timeout]) : timeout;
   try {
-    return { ok: true, ...readableText(await getHtml(address, options, signal)) };
+    const { url, text: html, truncated } = await getHtml(address, options, signal);
+    const page = readableText(html, url);
+    return {
+      ok: true,
+      title: page.title,
+      text: page.text,
+      lang: page.lang,
+      finalUrl: url.href,
+      links: page.links,
+      ...(truncated ? { truncated: true } : {}),
+    };
   } catch (error) {
-    // zlib throws a RangeError when the unpacked page passes the limit.
-    if (error instanceof RangeError) return { ok: false, reason: "too-large" };
-    return { ok: false, reason: error instanceof PageError ? error.reason : "unreachable" };
+    if (error instanceof PageError) {
+      return { ok: false, reason: error.reason, ...(error.detail ? { detail: error.detail } : {}) };
+    }
+    return { ok: false, reason: signal.aborted ? stopped(signal) : "unreachable" };
   }
 }
