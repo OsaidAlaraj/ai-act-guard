@@ -72,7 +72,7 @@ export const HOME_DEFAULTS = {
   how: {
     show: true,
     kicker: "How it works",
-    title: "From link to to-do list in 3 steps.",
+    title: "From link to to‑do list in 3 steps.",
     text: "One question at a time, never a chat. We only ask what can change a verdict.",
     steps: [
       {
@@ -110,7 +110,7 @@ export const HOME_DEFAULTS = {
         tags: ["AI start-ups", "Product teams", "Pre-launch"],
       },
     ],
-    note: "Sample customer types only. Pilot firms join in the next phase. (Phase 2)",
+    note: "(Phase 2)",
     noteLink: link("Want to be one? Contact us", "#contact"),
   },
   sample: {

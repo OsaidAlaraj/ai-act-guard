@@ -58,12 +58,12 @@ export default function SignIn() {
           <input name="email" type="email" required autoComplete="username" />
         </label>
         <label className="field">
-          Password (at least 12 characters)
+          Password{joining && " (at least 12 characters)"}
           <input
             name="password"
             type="password"
             required
-            minLength={12}
+            {...(joining ? { minLength: 12 } : {})}
             autoComplete={joining ? "new-password" : "current-password"}
           />
         </label>

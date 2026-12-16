@@ -166,10 +166,10 @@ export function Home({ doc }: { doc: HomeDoc }) {
                 </article>
               ))}
             </div>
-            <p className="site-phase">{customers.note}</p>
             <p className="muted site-note">
               <To href={customers.noteLink.href}>{customers.noteLink.label}</To>
             </p>
+            <p className="site-phase">{customers.note}</p>
           </section>
         )}
 
@@ -205,16 +205,13 @@ export function Home({ doc }: { doc: HomeDoc }) {
               <To href={partners.talk.href} className="primary site-btn">
                 {partners.talk.label}
               </To>
-              <To href={partners.button.href} className="secondary site-btn">
-                {partners.button.label}
-              </To>
             </p>
             <div className="card site-expert">
               <div>
                 <h3>{partners.expert.title}</h3>
                 <p className="muted">{partners.expert.text}</p>
               </div>
-              <To href={partners.expert.button.href} className="primary site-btn">
+              <To href={partners.expert.button.href} className="site-quiet">
                 {partners.expert.button.label}
               </To>
             </div>
