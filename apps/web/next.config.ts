@@ -6,6 +6,12 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
   // Pictures for the public pages are uploaded through a server action (the limit there is 1.5 MB).
   experimental: { serverActions: { bodySizeLimit: "2mb" } },
+  // The PDF reads the site typeface from disk; tracing cannot see that on its own.
+  outputFileTracingIncludes: {
+    "/api/report": [
+      "./node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-{400,500,600}-normal.woff",
+    ],
+  },
   transpilePackages: ["@aag/engine", "@aag/gateway", "@aag/db"],
 };
 
