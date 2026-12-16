@@ -1,0 +1,621 @@
+/* Expert console polish: one calm set of patterns for every console page. Quiet over bold:
+   white cards on the page colour, ink for the one thing that is current, orange only for what
+   needs a person. Rules here sit after the base rules in globals.css and refine them. */
+
+/* A page: title, one line that says what it is for, then the work. */
+.expert > h1 {
+  margin-bottom: 6px;
+}
+.expert > h1 + p.muted,
+.expert > h1 + p {
+  max-width: 68ch;
+  margin: 0 0 20px;
+}
+.expert > p.muted.small {
+  margin-top: 16px;
+}
+.expert a:not([class]) {
+  text-underline-offset: 3px;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.cap {
+  text-transform: capitalize;
+}
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons here are a little shorter than on the customer's pages; links can be buttons too. */
+.expert .primary,
+.expert .secondary,
+.expert .quiet,
+.console-side .quiet {
+  min-height: 40px;
+  padding-inline: 18px;
+}
+.expert a.primary,
+.expert a.secondary {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.expert a.primary {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 500;
+}
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 24px;
+}
+.people-actions .quiet,
+.message .quiet {
+  color: var(--accent-text);
+}
+.console-side .quiet {
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+}
+.console-side .quiet:hover {
+  background: var(--bg);
+}
+
+/* Side menu */
+.console-side {
+  gap: 0;
+}
+.console-side .brand {
+  gap: 10px;
+}
+.console-side nav a {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+.console-side nav a:focus-visible {
+  outline-offset: -2px;
+}
+.console-side .count {
+  background: var(--accent-strong);
+  margin: 0;
+}
+.console-side .side-foot p {
+  color: var(--muted);
+  line-height: 1.4;
+}
+.console-main {
+  max-width: 1120px;
+  padding-bottom: 72px;
+}
+
+/* Summary tiles */
+.tiles {
+  margin: 20px 0 16px;
+}
+.tiles a {
+  border: 1px solid transparent;
+  padding: 16px 20px;
+  gap: 2px;
+}
+.tiles a:hover {
+  box-shadow: none;
+  border-color: var(--line-strong);
+}
+.tiles strong {
+  font-size: 1.75rem;
+  font-variant-numeric: tabular-nums;
+}
+.tiles span {
+  line-height: 1.35;
+}
+
+/* Cards */
+.expert .card {
+  box-shadow: 0 1px 2px rgb(22 21 19 / 5%);
+  padding: 22px 28px 24px;
+}
+.expert .card > h2:first-child,
+.expert .card > summary:first-child h2 {
+  font-size: 1rem;
+}
+.expert .card > p.muted:first-of-type {
+  margin-top: 0;
+}
+
+/* Link rows inside a card (overview) */
+.rows li + li {
+  border-top: 1px solid var(--line);
+}
+.rows a {
+  border-top: 0;
+  margin: 0 -14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+}
+.rows a:hover {
+  background: var(--bg);
+}
+.rows a:hover strong {
+  text-decoration: none;
+}
+
+/* Filters: a segmented control per question */
+.filters {
+  margin: 16px 0;
+  gap: 8px 12px;
+}
+.filters nav {
+  flex-wrap: wrap;
+}
+.filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 14px;
+}
+.filters a:hover:not([aria-current]) {
+  background: var(--bg);
+}
+.filters a:focus-visible {
+  outline-offset: 0;
+}
+
+/* Tables */
+.table-wrap {
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgb(22 21 19 / 5%);
+}
+.table-wrap:focus-visible {
+  outline-offset: 2px;
+}
+.card .table-wrap {
+  background: none;
+  box-shadow: none;
+  border-radius: 0;
+  margin: 0 -16px;
+  padding: 0;
+}
+.data th,
+.data td {
+  padding: 12px 16px;
+  line-height: 1.4;
+}
+.data thead th {
+  padding-block: 11px;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--line);
+}
+.data tbody tr:hover > * {
+  background: #fafaf8;
+}
+.data tbody th a {
+  text-decoration: none;
+}
+.data tbody th a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.data tbody th .muted {
+  margin-top: 2px;
+  font-weight: 400;
+}
+.data td {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status: a round node and a word, never colour alone */
+.status {
+  display: inline-grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 8px;
+  align-items: baseline;
+}
+.status .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  align-self: center;
+  background: var(--accent-strong);
+}
+.status.done .dot {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.status .muted {
+  grid-column: 2;
+  font-weight: 400;
+}
+
+/* Empty state */
+.empty {
+  margin: 8px 0 0;
+  padding: 28px 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 20px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* Fact lists */
+.facts div {
+  padding: 11px 0;
+}
+.facts dt {
+  font-size: 0.9rem;
+}
+
+/* The log's chart: a faint track under each bar, nothing for a day with none */
+.bars th {
+  font-variant-numeric: tabular-nums;
+  padding-block: 4px;
+}
+.bars td {
+  padding: 4px 0;
+}
+.bars td:nth-child(2) {
+  padding-inline: 4px;
+  background: linear-gradient(var(--line), var(--line)) center / 100% 6px no-repeat;
+}
+.bars .bar {
+  height: 6px;
+  background: var(--ink);
+}
+.bars .bar.zero {
+  min-width: 0;
+}
+.bars td:last-child {
+  font-variant-numeric: tabular-nums;
+}
+.download {
+  margin: 8px 0 12px;
+  color: var(--muted);
+}
+
+/* Case rail beside the case */
+.expert-grid {
+  gap: 28px;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+}
+.expert-grid > .queue {
+  position: sticky;
+  top: 24px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  padding: 4px;
+  margin: -4px;
+}
+.queue h2 {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  margin: 0 0 8px;
+}
+.queue a {
+  border: 1px solid transparent;
+  padding: 11px 14px;
+  gap: 2px;
+  line-height: 1.4;
+  box-shadow: none;
+}
+.queue a:hover {
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+.queue a[aria-current] {
+  border-color: var(--ink);
+  box-shadow: none;
+}
+.queue a span {
+  color: var(--muted);
+}
+.queue a strong {
+  color: var(--ink);
+}
+.expert > .queue ul {
+  display: grid;
+  gap: 0;
+}
+
+/* Forms */
+.expert .field {
+  font-size: 0.9375rem;
+}
+.expert textarea,
+.expert input,
+.expert select,
+.sign-in input {
+  min-height: 44px;
+  line-height: 1.4;
+  border-radius: 12px;
+}
+.expert textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+.expert select {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23161513' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+}
+.expert input[type="checkbox"],
+.expert input[type="radio"] {
+  min-height: 0;
+  width: 18px;
+  height: 18px;
+}
+.expert input[type="file"] {
+  padding: 8px 12px;
+}
+.expert textarea:focus-visible,
+.expert input:focus-visible,
+.expert select:focus-visible,
+.sign-in input:focus-visible {
+  outline-offset: 1px;
+  border-color: var(--ink);
+}
+.expert .field .muted.small {
+  margin-top: 4px;
+}
+.expert summary {
+  min-height: 32px;
+}
+.expert > form.card > button.primary {
+  margin-top: 4px;
+}
+
+/* Team: add a person */
+.invite-row {
+  align-items: start;
+}
+.invite-row .primary {
+  margin-top: 29px;
+}
+.invite h2 {
+  margin-bottom: 12px;
+}
+.code-box {
+  border-radius: 16px;
+}
+
+/* Messages */
+.message {
+  padding-bottom: 20px;
+}
+.message header h2 {
+  font-size: 1.05rem;
+}
+.message-body {
+  margin: 12px 0 16px;
+}
+.status.wait strong,
+strong.status.wait {
+  font-weight: 600;
+}
+
+/* Rules and reasoning */
+.rules summary {
+  min-height: 44px;
+  align-items: center;
+}
+.rules summary:hover {
+  color: var(--accent-text);
+}
+.verdict {
+  font-variant-numeric: normal;
+}
+
+/* The website editor: sections are an accordion */
+.editor-section > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+}
+.editor-section > summary::-webkit-details-marker {
+  display: none;
+}
+.editor-section > summary::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(-45deg);
+}
+.editor-section[open] > summary::before {
+  transform: rotate(45deg);
+}
+.editor-section {
+  padding-block: 14px;
+}
+.editor-section[open] {
+  padding-bottom: 24px;
+}
+.editor-bar {
+  bottom: 12px;
+  z-index: 2;
+  border: 1px solid var(--line);
+}
+.editor-bar a.secondary {
+  min-height: 40px;
+}
+.editor .item {
+  border-radius: 16px;
+}
+.editor .check input {
+  width: 18px;
+}
+
+/* Fix-with-AI */
+.offer {
+  border: 1px solid var(--line);
+}
+
+/* Sign-in */
+.sign-in {
+  margin-top: 40px;
+  padding: 28px 32px 32px;
+}
+.sign-in h1 {
+  margin-bottom: 4px;
+}
+.sign-in .lede {
+  margin: 0 0 20px;
+  color: var(--muted);
+}
+.sign-in .error {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  font-weight: 500;
+}
+.sign-in button.quiet {
+  min-height: 40px;
+}
+
+/* Loading and trouble */
+.console-state {
+  max-width: 480px;
+  margin: 12vh auto 0;
+  text-align: center;
+}
+.console-state p {
+  margin: 8px 0 20px;
+  color: var(--muted);
+}
+.skeleton {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+.skeleton i {
+  display: block;
+  height: 88px;
+  border-radius: 20px;
+  background: var(--paper);
+}
+.skeleton i:first-child {
+  height: 28px;
+  width: 40%;
+  border-radius: 10px;
+  background: var(--line);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tiles a,
+  .console-side nav a,
+  .filters a,
+  .queue a,
+  .rows a,
+  .data tbody tr > * {
+    transition:
+      background-color 140ms var(--ease),
+      border-color 140ms var(--ease);
+  }
+  .editor-section > summary::before {
+    transition: transform 160ms var(--ease);
+  }
+  .skeleton i {
+    animation: console-pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes console-pulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+@media (max-width: 800px) {
+  .console-side {
+    padding: 14px 16px 12px;
+  }
+  .console-side .brand {
+    display: inline-flex;
+    margin-right: 10px;
+  }
+  .console-side .side-kind {
+    display: inline;
+    margin: 0 0 10px;
+  }
+  .console-side nav {
+    margin: 0 -16px;
+  }
+  .console-side nav ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 2px 16px;
+    scrollbar-width: none;
+  }
+  .console-side nav li {
+    flex: none;
+  }
+  .console-side nav a {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+  .console-side .side-foot {
+    margin-top: 10px;
+  }
+  .console-main {
+    padding-top: 20px;
+  }
+  .tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tiles a {
+    padding: 14px 16px;
+  }
+  .expert .card {
+    padding: 18px 18px 20px;
+    border-radius: 20px;
+  }
+  .data {
+    min-width: 680px;
+  }
+  .data tbody th {
+    min-width: 220px;
+  }
+  .rows a {
+    margin: 0 -10px;
+    padding: 12px 10px;
+  }
+  .expert-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .expert-grid > .queue {
+    position: static;
+    max-height: none;
+    order: 2;
+    margin-top: 8px;
+  }
+  .invite-row .primary {
+    margin-top: 0;
+  }
+  .sign-in {
+    margin: 24px auto;
+    padding: 22px 20px 24px;
+  }
+  .editor-bar {
+    padding: 12px 14px;
+  }
+}
+
+strong.status {
+  display: inline;
+}
+.filters nav {
+  border-radius: 20px;
+}

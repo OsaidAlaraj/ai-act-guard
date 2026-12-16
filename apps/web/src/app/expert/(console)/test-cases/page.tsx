@@ -15,16 +15,19 @@ export default async function TestCasesPage() {
       <p className="muted">
         Invented cases only. The download holds these and your corrections, for the test runner.
       </p>
-      <p>
-        <Link href="/expert/test-cases/new">Write a test case</Link>
-        {" · "}
-        <a href="/expert/export" download>
+      <p className="page-actions">
+        <Link href="/expert/test-cases/new" className="primary">
+          Write a test case
+        </Link>
+        <a href="/expert/export" download className="secondary">
           Download for the test runner
         </a>
       </p>
       <nav className="queue" aria-label="Test cases">
         <h2>Written ({held.length})</h2>
-        {held.length === 0 && <p className="muted">None yet.</p>}
+        {held.length === 0 && (
+          <p className="empty">No test cases yet. Write the first one above.</p>
+        )}
         <ul>
           {held.map((row) => (
             <li key={row.id}>
