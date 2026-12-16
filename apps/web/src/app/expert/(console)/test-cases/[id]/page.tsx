@@ -1,8 +1,7 @@
 import { testCaseStore } from "@aag/db";
 import { notFound, redirect } from "next/navigation";
-import { currentExpert, database } from "../../../../server/expert";
-import { Head } from "../../Head";
-import { fieldsFromCase } from "../../test-case-form";
+import { currentExpert, database } from "../../../../../server/expert";
+import { fieldsFromCase } from "../../../test-case-form";
 import { TestCaseForm } from "../TestCaseForm";
 
 export const metadata = { title: "Test case · AI Act Guard" };
@@ -21,8 +20,7 @@ export default async function TestCasePage({
   if (!isNew && !found) notFound();
   const { saved } = await searchParams;
   return (
-    <main className="page expert">
-      <Head />
+    <div className="expert">
       <h1>{found ? found.data.title : "New test case"}</h1>
       {saved && <p role="status">Saved.</p>}
       <TestCaseForm
@@ -30,6 +28,6 @@ export default async function TestCasePage({
         id={found?.id ?? ""}
         fields={found ? fieldsFromCase(found.data) : {}}
       />
-    </main>
+    </div>
   );
 }

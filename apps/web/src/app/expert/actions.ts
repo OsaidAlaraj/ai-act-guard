@@ -8,6 +8,8 @@ import { redirect } from "next/navigation";
 import { restore, view } from "../../lib/flow";
 import { currentExpert, database } from "../../server/expert";
 import { describeCase } from "../../server/describe-case";
+import { createLimiter } from "../../server/limit";
+import { NOTE_LIMIT, polishText } from "../../server/polish-text";
 import { configuredModel } from "../../server/model";
 import { REFERENCE_PARTS } from "./parts";
 import { caseFromFields, type Fields } from "./test-case-form";
@@ -29,7 +31,7 @@ export async function saveAnswers(form: FormData) {
       await store.answer(found.id, part, value.trim().slice(0, 4_000), expert.email);
     }
   }
-  revalidatePath(`/expert/${found.id}`);
+  revalidatePath("/expert", "layout");
 }
 
 export async function writeDescription(form: FormData) {
@@ -40,6 +42,22 @@ export async function writeDescription(form: FormData) {
   const text = await describeCase(model, found.tool, current.result.memo).catch(() => undefined);
   if (text) await store.describe(found.id, text);
   revalidatePath(`/expert/${found.id}`);
+}
+
+const allowPolish = createLimiter(30, 600_000);
+
+/** An expert's note, tidied by the model. The expert reads it and decides; nothing is saved here. */
+export async function polishNote(note: string): Promise<{ text?: string; problem?: string }> {
+  const expert = await currentExpert();
+  if (!expert) throw new Error("Not signed in");
+  if (typeof note !== "string" || !note.trim()) return { problem: "Write something first." };
+  if (note.length > NOTE_LIMIT) return { problem: "The note is too long to tidy." };
+  const model = configuredModel("summary");
+  if (!model) return { problem: "No AI model is set up." };
+  if (!allowPolish(expert.email))
+    return { problem: "Too many requests. Try again in a few minutes." };
+  const text = await polishText(model, note).catch(() => undefined);
+  return text ? { text } : { problem: "The AI gave nothing usable. Your text is unchanged." };
 }
 
 export interface TestCaseState {
@@ -73,6 +91,6 @@ export async function saveTestCase(
     throw error;
   }
   if (!(await store.save(entry, expert.email))) return refused("The list of test cases is full.");
-  revalidatePath("/expert/test-cases");
+  revalidatePath("/expert", "layout");
   redirect(`/expert/test-cases/${id}?saved=1`);
 }

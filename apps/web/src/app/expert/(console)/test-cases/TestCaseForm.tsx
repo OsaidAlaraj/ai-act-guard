@@ -2,10 +2,10 @@
 
 import { FULL_FACTS, FULL_RULES, LEGAL_TEST_STEPS } from "@aag/engine";
 import { useActionState } from "react";
-import { ruleTitle, STEP_NAMES } from "../../../lib/flow";
-import { saveTestCase } from "../actions";
-import type { Fields } from "../test-case-form";
-import { REVIEW_LABELS, ROLE_LABELS, VERDICT_LABELS } from "./labels";
+import { ruleTitle, STEP_NAMES } from "../../../../lib/flow";
+import { saveTestCase } from "../../actions";
+import type { Fields } from "../../test-case-form";
+import { REVIEW_LABELS, ROLE_LABELS, VERDICT_LABELS } from "../../labels";
 
 /** A select whose empty choice means "not given". */
 function Choice({

@@ -2,6 +2,7 @@
 export * as schema from "./schema";
 export {
   caseStore,
+  expertStore,
   testCaseStore,
   MAX_CASES,
   MAX_TEST_CASES,
@@ -10,3 +11,4 @@ export {
 } from "./cases";
 export { openLocalDb } from "./local";
 export { openDb, databaseKind, type DatabaseSettings } from "./open";
+export { logStore, MAX_LOG, type NewAssessment } from "./log";
