@@ -68,20 +68,28 @@ test("the front page fits a phone without sideways scrolling, with its menu in r
 });
 
 test("the front page moves, and stands still for a visitor who asks for less motion", async ({
-  page,
+  browser,
 }) => {
-  await page.goto("/");
-  const moving = () =>
+  const state = (page: import("@playwright/test").Page) =>
     page.evaluate(() => ({
       title: getComputedStyle(document.querySelector(".site-hero-text h1")!).animationName,
       card: getComputedStyle(document.querySelector(".site-sample")!).animationName,
-      section: getComputedStyle(document.querySelector(".site-sec > *")!).animationName,
+      hidden: document.querySelectorAll(".site .rv").length,
     }));
-  expect(await moving()).toEqual({
-    title: "site-rise",
-    card: "site-slide",
-    section: "site-rise",
-  });
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  expect(await moving()).toEqual({ title: "none", card: "none", section: "none" });
+  const moving = await browser.newPage({ reducedMotion: "no-preference" });
+  await moving.goto("/");
+  await moving.waitForSelector(".site .rv");
+  const m = await state(moving);
+  expect([m.title, m.card]).toEqual(["site-rise", "site-slide"]);
+  expect(m.hidden).toBeGreaterThan(5);
+  // Scrolling to the bottom reveals everything that was waiting.
+  await moving.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await moving.waitForFunction(() => document.querySelectorAll(".site .rv:not(.rv-in)").length < 3);
+  await moving.close();
+
+  const still = await browser.newPage({ reducedMotion: "reduce" });
+  await still.goto("/");
+  await still.waitForLoadState("networkidle");
+  expect(await state(still)).toEqual({ title: "none", card: "none", hidden: 0 });
+  await still.close();
 });

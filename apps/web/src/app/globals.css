@@ -2695,40 +2695,41 @@ a.primary {
     transform: translateX(4px);
   }
 
-  @supports (animation-timeline: view()) {
-    .site-sec > *,
-    .site-facts li {
-      animation: site-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 45%;
-    }
-    .site-path::before {
-      transform-origin: left;
-      animation: site-draw linear both;
-      animation-timeline: view();
-      animation-range: entry 10% entry 70%;
-    }
-    .site-path li {
-      animation: site-rise linear both;
-      animation-timeline: view();
-    }
-    .site-path li:nth-child(1) {
-      animation-range: entry 10% entry 45%;
-    }
-    .site-path li:nth-child(2) {
-      animation-range: entry 25% entry 60%;
-    }
-    .site-path li:nth-child(3) {
-      animation-range: entry 40% entry 75%;
-    }
-    .site-path li::before {
-      animation: site-pop linear both;
-      animation-timeline: view();
-      animation-range: entry 20% entry 60%;
-    }
-    .site-nav {
-      animation-name: site-drop;
-    }
+  /* Reveal on scroll: Reveal.tsx hides these just after load and adds .rv-in as each one comes
+     into view. Works in every browser; without script nothing is ever hidden. */
+  .site .rv {
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+      opacity 0.9s var(--ease),
+      transform 0.9s var(--ease);
+    transition-delay: var(--d, 0s);
+  }
+  .site .rv.rv-in {
+    opacity: 1;
+    transform: none;
+  }
+  .site-path.rv-in::before {
+    transform-origin: left;
+    animation: site-draw 1.2s var(--ease) 0.2s both;
+  }
+  .site-path.rv-in li {
+    animation: site-rise 0.8s var(--ease) both;
+  }
+  .site-path.rv-in li::before {
+    animation: site-pop 0.6s var(--ease) both;
+  }
+  .site-path.rv-in li:nth-child(1),
+  .site-path.rv-in li:nth-child(1)::before {
+    animation-delay: 0.2s;
+  }
+  .site-path.rv-in li:nth-child(2),
+  .site-path.rv-in li:nth-child(2)::before {
+    animation-delay: 0.6s;
+  }
+  .site-path.rv-in li:nth-child(3),
+  .site-path.rv-in li:nth-child(3)::before {
+    animation-delay: 1s;
   }
 }
 

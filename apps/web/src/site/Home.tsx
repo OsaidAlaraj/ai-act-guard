@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "../components/Logo";
 import { ContactForm } from "./ContactForm";
+import { Reveal } from "./Reveal";
 import type { HomeDoc } from "./defaults";
 
 const Pic = ({ src, className }: { src: string; className: string }) =>
@@ -51,6 +52,7 @@ export function Home({ doc }: { doc: HomeDoc }) {
   );
   return (
     <div className="site">
+      <Reveal />
       <header className="site-nav">
         <div className="site-in">
           <Brand />
