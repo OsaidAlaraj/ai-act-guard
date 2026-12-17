@@ -249,10 +249,16 @@ function transition(a: Answers, side: AppliesTo, duty: FullOutcome): FullOutcome
       reason: `${duty.reason} As the tool is meant for public authorities, Article 111(2) requires the necessary steps by 2 August 2030 even if its design does not change.`,
     };
   }
-  return unresolved(
-    open2030 ? [publicFact] : ["onMarketHighRisk"],
-    `We can’t tell yet whether this reaches you. ${ON_MARKET}${open2030 ? `; ${AUTHORITIES}` : ""}. Have a lawyer confirm your case.`,
-  );
+  if (open2030) {
+    return unresolved(
+      [publicFact],
+      `We can’t tell yet whether this reaches you. ${ON_MARKET}; ${AUTHORITIES}. Have a lawyer confirm your case.`,
+    );
+  }
+  return {
+    ...unresolved([], `A lawyer has to decide whether the 2027 rule covers you. ${ON_MARKET}.`),
+    variant: "lawyer-2027",
+  };
 }
 
 interface Definition extends FullRule {
@@ -499,7 +505,12 @@ function inScope(a: Answers, outcome: FullOutcome): FullOutcome {
 export function evaluateFullRules(answers: Answers): FullObligation[] {
   const base = evaluateRules(answers);
   return DEFINITIONS.map((rule) => {
-    const outcome = inScope(answers, rule.evaluate(answers, base));
+    const found = inScope(answers, rule.evaluate(answers, base));
+    // A question already answered is never listed as missing, even where the finding stays open.
+    const outcome = {
+      ...found,
+      missingFacts: found.missingFacts.filter((id) => !answered(answers, id)),
+    };
     return {
       ruleId: rule.id,
       step: rule.step,

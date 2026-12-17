@@ -12,6 +12,7 @@ export {
   BANNED_WORDING,
   LEGAL_TEST_STEPS,
   findBannedWording,
+  maskBannedWording,
   type LegalTestStep,
   type Role,
   type StepVerdict,

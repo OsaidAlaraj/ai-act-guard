@@ -185,11 +185,12 @@ const NOTES: Readonly<Record<string, string>> = {
     "That website does not allow automated reading (its robots.txt says so), so we did not read it.",
   "bad-file": "We could not read that file.",
   unavailable: "Reading pages is not set up here.",
-  capped: "The reading limit is reached.",
+  capped:
+    "We can’t read pages right now. Answer the questions instead; you still get a full report.",
   busy: "Too many pages are being read right now.",
   "too-many": "You have started many readings in a short time. Try again in a few minutes.",
-  steered: "This text tells software what to answer, so we took no suggestions from it.",
-  failed: "Reading did not work this time.",
+  steered: "We took no suggestions from this page. Answer the questions instead.",
+  failed: "We couldn’t read it just now. Try again, or answer the questions instead.",
 };
 
 const noteFor = (status = "") => (Object.hasOwn(NOTES, status) ? NOTES[status]! : NOTES.failed!);
@@ -208,6 +209,7 @@ export function finishReading(flow: Flow, reply: unknown): Flow {
     hints?: Hint[];
     disagreed?: unknown;
     steered?: unknown;
+    truncated?: unknown;
     model?: unknown;
   };
   if (data.status === "ok" && data.steered === true) {
@@ -215,7 +217,8 @@ export function finishReading(flow: Flow, reply: unknown): Flow {
   }
   if (data.status === "ok" && Array.isArray(data.hints)) {
     const hints = data.hints.filter(isHint);
-    const note = hints.length ? "" : "We read it, but nothing in it settled a question.";
+    const cut = data.truncated === true ? "We read the first part of a very large page. " : "";
+    const note = hints.length ? "" : `${cut}We read it, but nothing in it settled a question.`;
     const disagreed = knownFacts(data.disagreed);
     return { ...flow, reading: false, hints, disagreed, note, model: modelName(data.model) };
   }

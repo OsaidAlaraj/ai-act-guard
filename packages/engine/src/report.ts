@@ -1,5 +1,6 @@
 // The report (D5): one structure that the screen and the PDF both render, so they cannot differ.
 // Pure: the date is given, and every sentence comes from the answers, the rules or the knowledge base.
+import { unsettledReadings } from "./escalation";
 import type { Answers } from "./facts";
 import { FULL_FACTS } from "./full/facts";
 import type { FullAssessmentResult } from "./full/assessment";
@@ -293,9 +294,10 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
     ...(ids ? { sources: ids } : {}),
   });
   const contradictions = hints.filter((h) => answers[h.factId] && answers[h.factId] !== h.value);
-  const unconfirmed = hints.filter((h) => answers[h.factId] === undefined);
   const questions = [...new Set(all.flatMap((o) => (o.vendorQuestion ? [o.vendorQuestion] : [])))];
   const changed = flips(answers, all);
+  // Art. 111(2): answered, and still not ours to decide.
+  const deferred = open.filter((o) => o.variant?.includes("lawyer-2027"));
   const role = result.role;
   const dated = duties
     .filter((o) => o.appliesFrom)
@@ -304,12 +306,6 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   const blocks: Record<SectionId, readonly Block[]> = {
     persona: [
       item(input.company, [`Tool: ${input.tool}`, input.link && `Page given: ${input.link}`]),
-      ...unconfirmed.map((h) =>
-        item("Unconfirmed, suggested from your text", [
-          `${questionOf(h.factId)} ${labelOf(h.factId, h.value)}`,
-          `“${h.quote}”`,
-        ]),
-      ),
     ],
     role: [
       text(
@@ -373,7 +369,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
           `Your text says: “${h.quote}”`,
         ]),
       ),
-      ...input.disagreed.map((id) =>
+      ...unsettledReadings(answers, input.disagreed).map((id) =>
         item("Automated readings of your text disagreed", [questionOf(id)]),
       ),
     ],
@@ -386,6 +382,16 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
               result.review.fired.map((f) => f.reason),
             ),
           ]),
+      ...(deferred.length
+        ? [
+            item("1. Ask a lawyer whether the 2027 rule covers you", [
+              "Who: Management and a lawyer",
+              "By when: now",
+              "Rough effort: days",
+              `If it does, these duties follow: ${deferred.map((o) => ruleTitle(o.ruleId)).join("; ")}`,
+            ]),
+          ]
+        : []),
       ...[...duties]
         // Banned practices first, then by the date each duty applies from.
         .sort(
@@ -395,7 +401,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
         )
         .map((o, i) => {
           const [who, task, effort] = tasksFor(o.ruleId, role);
-          return item(`${i + 1}. ${task}`, [
+          return item(`${i + (deferred.length ? 2 : 1)}. ${task}`, [
             `Who: ${who}`,
             `By when: ${o.appliesFrom ? when(o.appliesFrom, date) : "as soon as you can"}`,
             `Rough effort: ${effort}`,
@@ -434,7 +440,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
           : "Model used: none. The verdicts come from fixed rules, not from an AI model.",
       ),
       text(
-        "Data handling: a page or description you add is sent to this app’s server and read by an AI model, which may be run by another company. Your answers are sent to the server to make the PDF. If your result needs an expert’s check, the server stores them, with your company and tool name, page address and quoted words, for the expert; otherwise it does not keep them. An expert may ask an AI model to summarise a stored case.",
+        "Data handling: a page, file or description you add is sent to this app’s server and read by an AI model, which may be run by another company such as Google. Your answers are sent to the server to make the PDF. Every result shown is recorded, with your answers, company and tool name, page address and any quoted words, in a log our experts can read. If your result needs an expert’s check, it also goes to their queue. An expert may ask an AI model to summarise a stored case.",
       ),
       text(
         result.review.level === "automatic"

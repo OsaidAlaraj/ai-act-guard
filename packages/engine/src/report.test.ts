@@ -84,14 +84,15 @@ describe("buildReport", () => {
     expect(sectionText(reportFor("H1"), "changes")).toContain("Does not apply: ");
   });
 
-  it("records a contradiction and an unconfirmed suggestion apart", () => {
+  it("records a contradiction, and leaves out a suggestion for a question never asked", () => {
     const hints = [
       { factId: "usesAi", value: "no", quote: "only fixed rules" },
       { factId: "trainsModels", value: "yes", quote: "trained on past hires" },
     ];
     const report = reportFor("H1", { hints });
     expect(sectionText(report, "missing")).toContain("only fixed rules");
-    expect(sectionText(report, "persona")).toContain("trained on past hires");
+    const all = report.flatMap((s) => s.blocks.map(words)).join(" ");
+    expect(all).not.toContain("trained on past hires");
     expect(sectionText(report, "persona")).not.toContain("only fixed rules");
   });
 
@@ -102,5 +103,44 @@ describe("buildReport", () => {
       const blocks = reportFor(id).find((s) => s.id === "vendor")!.blocks;
       expect(blocks[0]?.type === "copy", id).toBe(asks);
     }
+  });
+});
+
+describe("statements the report makes (T-028)", () => {
+  it("says every shown result is recorded in a log, not that it is not kept", () => {
+    const small = sectionText(reportFor("H1"), "smallprint");
+    expect(small).toContain("Every result shown is recorded");
+    expect(small).toMatch(/page address and any quoted words, in a log/);
+    expect(small).not.toContain("does not keep");
+  });
+
+  it("puts the 2027 rule to a lawyer as the first task, with the duties under it", () => {
+    const answers = {
+      ...FULL_SCENARIOS.find((s) => s.id === "H1")!.facts,
+      onMarketHighRisk: "yes-unchanged",
+      publicSector: "no",
+    };
+    const extra = { answers, result: runFull(answers).result };
+    const next = reportFor("H1", extra)
+      .find((s) => s.id === "next")!
+      .blocks.map(words);
+    const task = next.find((t) => t.startsWith("1. "))!;
+    expect(task).toContain("Ask a lawyer whether the 2027 rule covers you");
+    expect(task).toContain("By when: now");
+    expect(task).toContain("Rule Art26");
+    expect(sectionText(reportFor("H1"), "next")).not.toContain("2027 rule covers you");
+  });
+});
+
+describe("readings that disagreed (J1)", () => {
+  it("lists only a disagreement on a question answered I don't know", () => {
+    const answers = { ...FULL_SCENARIOS.find((s) => s.id === "H1")!.facts, profiling: "unknown" };
+    const extra = {
+      answers,
+      result: runFull(answers).result,
+      disagreed: ["profiling", "trainsModels"],
+    };
+    const missing = sectionText(reportFor("H1", extra), "missing");
+    expect(missing.match(/readings of your text disagreed/g)).toHaveLength(1);
   });
 });

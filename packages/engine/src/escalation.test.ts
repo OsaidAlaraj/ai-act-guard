@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { nextStep } from "./assessment";
 import { ESCALATION_RULES, reviewAssessment } from "./escalation";
 import { nextFullStep, runFull } from "./full/assessment";
+import { FULL_FACTS } from "./full/facts";
 import { FULL_RULES, evaluateFullRules } from "./full/rules";
 import { FULL_SCENARIOS } from "./full/scenarios";
 import { randomAnswers } from "./full/testing";
@@ -35,7 +36,7 @@ describe("review levels (D13.3, D14)", () => {
     if (!CLEAR) throw new Error("no automatic scenario");
     expect(runFull(CLEAR.facts).result.review).toEqual({
       level: "automatic",
-      rulebookVersion: "1",
+      rulebookVersion: "2",
       fired: [],
       handOver: false,
     });
@@ -43,7 +44,6 @@ describe("review levels (D13.3, D14)", () => {
 
   const contexts = [
     { context: { expertRequested: true }, rule: "user-asks", level: "lawyer" },
-    { context: { disagreements: ["hiringUse"] }, rule: "disagreement", level: "lawyer" },
     {
       context: { unresolvedContradictions: ["emotion"] },
       rule: "contradiction",
@@ -83,7 +83,7 @@ describe("review levels (D13.3, D14)", () => {
       expertRequested: true,
       customerCannotHelp: true,
       unresolvedContradictions: ["x"],
-      disagreements: ["y"],
+      disagreements: FULL_FACTS.map((f) => f.id),
     };
     for (const answers of randomAnswers(500)) {
       const review = reviewAssessment(answers, evaluateFullRules(answers), context);
@@ -103,3 +103,62 @@ describe("review levels (D13.3, D14)", () => {
     }
   });
 });
+
+describe("disagreeing readings (J1)", () => {
+  const answers = { ...FULL_SCENARIOS.find((s) => s.id === "H1")!.facts, profiling: "unknown" };
+  const review = (disagreements: string[], given: Record<string, string> = answers) =>
+    reviewAssessment(given, evaluateFullRules(given), { disagreements }).fired.find(
+      (f) => f.ruleId === "disagreement",
+    );
+
+  it("goes to a lawyer only for a question asked and answered I don't know, and names it", () => {
+    expect(review(["profiling"])?.level).toBe("lawyer");
+    expect(review(["profiling"])?.reason).toMatch(/different answers about: .+\?/);
+    expect(review(["trainsModels"])).toBeUndefined();
+    expect(review(["hiringUse"])).toBeUndefined();
+    expect(review(["profiling"], { ...answers, profiling: "no" })).toBeUndefined();
+    expect(findBannedWording(review(["profiling"])!.reason)).toEqual([]);
+  });
+});
+
+describe("I don't know that changes nothing (J13)", () => {
+  const lowRisk = () => {
+    if (!CLEAR) throw new Error("no automatic scenario");
+    return CLEAR.facts;
+  };
+  const fired = (answers: Record<string, string>) =>
+    runFull(answers).result.review.fired.map((f) => f.ruleId);
+
+  it("does not escalate an unknown public-body answer for a tool that is not high-risk", () => {
+    const answers = {
+      ...lowRisk(),
+      role: "deployer",
+      publicSector: "unknown",
+    };
+    const run = runFull(answers);
+    expect(run.questionsAsked).toContain("publicSector");
+    expect(fired(answers)).not.toContain("unclear-answers");
+    const help = nextFullStepFor(answers, "publicSector");
+    expect(help).toBe("Public bodies should have an expert look at their AI tools.");
+  });
+
+  it("still escalates an unknown that decides a rule", () => {
+    const rest = Object.fromEntries(
+      FULL_FACTS.map((f) => [
+        f.id,
+        (f.options.find((o) => o.value === "no") ?? f.options[0]!).value,
+      ]),
+    );
+    expect(fired({ ...rest, ...lowRisk(), role: "unknown" })).toContain("unclear-answers");
+  });
+});
+
+/** The help shown when the flow reaches this question. */
+function nextFullStepFor(script: Record<string, string>, factId: string) {
+  const answers: Record<string, string> = {};
+  for (let next = nextFullStep(answers); next.kind === "question"; next = nextFullStep(answers)) {
+    if (next.fact.id === factId) return next.fact.help;
+    answers[next.fact.id] = script[next.fact.id]!;
+  }
+  return undefined;
+}

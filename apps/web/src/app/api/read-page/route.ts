@@ -20,6 +20,7 @@ function parse(body: string): ReadInput | undefined {
     const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
     const input = {
       url: text(data.url),
+      tool: text(data.tool).slice(0, 200),
       description: text(data.description),
       file: text(data.file),
     };

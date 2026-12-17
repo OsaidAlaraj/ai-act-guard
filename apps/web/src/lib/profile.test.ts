@@ -27,6 +27,11 @@ describe("profile", () => {
     ]);
   });
 
+  it("drops a suggestion for a question the finished flow never asked (J13)", () => {
+    const done = { ...answer(flow, "usesAi", "no"), hints: [hint] };
+    expect(profile(done).tool.map((r) => r.id)).toEqual(["usesAi"]);
+  });
+
   it("marks I don’t know, and sums the banned-use screen in one row", () => {
     let next = answer(answer(flow, "usesAi", "yes"), "euLink", "unknown");
     expect(profile(next).company[0]).toMatchObject({ id: "euLink", state: "unsure" });
