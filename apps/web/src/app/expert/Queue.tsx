@@ -2,6 +2,7 @@ import { caseStore } from "@aag/db";
 import Link from "next/link";
 import { database } from "../../server/expert";
 import { CaseRow } from "./CaseRow";
+import { QueuePanel } from "./QueuePanel";
 
 export const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -9,8 +10,7 @@ export const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZ
 export async function Queue({ open }: { open?: string }) {
   const held = await caseStore(await database()).list();
   return (
-    <nav className="queue" aria-label="Cases">
-      <h2>Cases ({held.length})</h2>
+    <QueuePanel count={held.length}>
       {held.length === 0 && <p className="muted">Nothing is waiting.</p>}
       <ul>
         {held.map((c) => (
@@ -28,6 +28,6 @@ export async function Queue({ open }: { open?: string }) {
           </li>
         ))}
       </ul>
-    </nav>
+    </QueuePanel>
   );
 }
