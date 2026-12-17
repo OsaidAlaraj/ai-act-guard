@@ -198,6 +198,23 @@ describe("suggestions from a page", () => {
     }
   });
 
+  it("give advice that works when nothing can be read (T-028)", () => {
+    const note = (status: string) => finishReading(reading, { status }).note;
+    expect(note("capped")).toBe(
+      "We can\u2019t read pages right now. Answer the questions instead; you still get a full report.",
+    );
+    expect(note("failed")).toBe(
+      "We couldn\u2019t read it just now. Try again, or answer the questions instead.",
+    );
+    expect(finishReading(reading, { status: "ok", hints: [], steered: true }).note).toBe(
+      "We took no suggestions from this page. Answer the questions instead.",
+    );
+    expect(finishReading(reading, { status: "ok", hints: [], truncated: true }).note).toMatch(
+      /^We read the first part of a very large page\./,
+    );
+    expect(finishReading(reading, { status: "ok", hints: [hint], truncated: true }).note).toBe("");
+  });
+
   it("say plainly when the website forbids automated reading", () => {
     const flow = finishReading(reading, { status: "unreadable", reason: "not-allowed" });
     expect(finishReading(reading, { status: "ok", hints: [hint], steered: true }).hints).toEqual(

@@ -281,7 +281,8 @@ describe("legal review findings (T-003)", () => {
       "Art16",
     );
     expect(duty?.verdict).toBe("cannot-tell");
-    expect(duty?.missingFacts).toEqual(["onMarketHighRisk"]);
+    expect(duty?.missingFacts).toEqual([]);
+    expect(duty?.variant).toBe("lawyer-2027");
     expect(duty?.appliesFrom).toBeUndefined();
   });
 
@@ -323,5 +324,21 @@ describe("legal review findings (T-003)", () => {
     expect(find({ role: "provider", onMarketHighRisk: "no" }, "Art16")?.reason).toMatch(
       /authorised representative/,
     );
+  });
+});
+
+describe("an answered question is never listed as missing (T-028)", () => {
+  it("holds for every scenario, with each answer changed in turn", () => {
+    for (const { id, facts: answers } of FULL_SCENARIOS) {
+      const variants = FULL_FACTS.flatMap((fact) =>
+        fact.options.map((o) => ({ ...answers, [fact.id]: o.value })),
+      );
+      for (const given of [answers, ...variants]) {
+        for (const found of evaluateFullRules(given)) {
+          const asked = found.missingFacts.filter((f) => given[f] && given[f] !== "unknown");
+          expect(asked, `${id} ${found.ruleId}`).toEqual([]);
+        }
+      }
+    }
   });
 });

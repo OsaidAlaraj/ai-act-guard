@@ -88,7 +88,7 @@ test("a page gives a suggestion with its quote, and never an answer", async ({ p
 test("a page that tells software what to answer gives no suggestion", async ({ page }) => {
   const before = prompts.length;
   await startWith(page, "http://127.0.0.1:3102/planted");
-  await expect(page.getByText("This text tells software what to answer")).toBeVisible();
+  await expect(page.getByText("We took no suggestions from this page")).toBeVisible();
   expect(prompts.length).toBe(before);
   await page.getByRole("button", { name: "Ask me the questions" }).click();
   await expect(first(page)).toBeVisible();

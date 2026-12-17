@@ -35,6 +35,13 @@ describe("polishText", () => {
     );
   });
 
+  it("tidies a note that already uses a banned word, but lets the model add none", async () => {
+    const note = "teh vendor says it is certified";
+    const tidied = "The vendor says it is certified.";
+    expect(await polishText(saying(tidied), note)).toBe(tidied);
+    expect(await polishText(saying("It is certified and compliant."), note)).toBeUndefined();
+  });
+
   it("gives nothing when the model returns something that is not text", async () => {
     expect(await polishText(saying(undefined), "a note")).toBeUndefined();
   });

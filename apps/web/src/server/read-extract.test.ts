@@ -148,3 +148,64 @@ describe("chooseLinks", () => {
     expect(found.map((u) => u.pathname)).toEqual(["/product", "/pricing"]);
   });
 });
+
+describe("consent blocks (T-028)", () => {
+  const words = "The assistant writes new answers for every customer. ".repeat(4);
+
+  it("reads a page whose <html> and <body> carry a consent class", () => {
+    const page = extractPage(
+      `<html class="cookie-consent-pending"><body class="cookie-consent"><main class="consent-wall"><p>${words}</p></main></body></html>`,
+    );
+    expect(page.text).toContain("writes new answers");
+  });
+
+  it("keeps blocks that only share letters with a banner, and drops real banners", () => {
+    const page = extractPage(
+      `<body><p>${words}</p><div class="cmp-text"><p>ADOBE-BLOCK drafts replies to shoppers.</p></div>` +
+        `<div class="has-consent"><p>WRAPPED-BLOCK sorts incoming tickets.</p></div>` +
+        `<div class="onetrust-pc">ONETRUST-TEXT</div><div class="site-cookie-banner">BANNER-TEXT</div>` +
+        `<div id="cmp-ui">CMPUI-TEXT</div></body>`,
+    );
+    expect(page.text).toContain("ADOBE-BLOCK");
+    expect(page.text).toContain("WRAPPED-BLOCK");
+    for (const gone of ["ONETRUST-TEXT", "BANNER-TEXT", "CMPUI-TEXT"])
+      expect(page.text).not.toContain(gone);
+  });
+
+  it("never drops a block that holds most of the page", () => {
+    const page = extractPage(`<body><div class="cookie-banner"><p>${words}</p></div></body>`);
+    expect(page.text).toContain("writes new answers");
+  });
+});
+
+describe("which links are followed (T-028)", () => {
+  const base = new URL("https://www.example.com/");
+  const pick = (hrefs: string[], max = 10) =>
+    chooseLinks(
+      base,
+      hrefs.map((href) => ({ href, text: "" })),
+      max,
+    ).map((u) => u.pathname);
+
+  it("follows product pages whose name only contains a skipped word", () => {
+    const hrefs = [
+      "/solutions/accounting",
+      "/product/job-matching",
+      "/features/express-replies",
+      "/ai-support-agent",
+    ];
+    expect(pick(hrefs).sort()).toEqual([...hrefs].sort());
+  });
+
+  it("still skips those sections themselves, and does not read 'ai' inside a word", () => {
+    expect(
+      pick(["/help/product", "/support", "/jobs/ai", "/press/ai", "/terms-of-service", "/moinai"]),
+    ).toEqual([]);
+  });
+
+  it("ranks the pages about the product above security, pricing and company pages", () => {
+    expect(
+      pick(["/security", "/pricing", "/about", "/use/agent", "/candidate-screening"], 2),
+    ).toEqual(["/candidate-screening", "/use/agent"]);
+  });
+});

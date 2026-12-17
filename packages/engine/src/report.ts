@@ -296,6 +296,8 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   const unconfirmed = hints.filter((h) => answers[h.factId] === undefined);
   const questions = [...new Set(all.flatMap((o) => (o.vendorQuestion ? [o.vendorQuestion] : [])))];
   const changed = flips(answers, all);
+  // Art. 111(2): answered, and still not ours to decide.
+  const deferred = open.filter((o) => o.variant?.includes("lawyer-2027"));
   const role = result.role;
   const dated = duties
     .filter((o) => o.appliesFrom)
@@ -386,6 +388,16 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
               result.review.fired.map((f) => f.reason),
             ),
           ]),
+      ...(deferred.length
+        ? [
+            item("1. Ask a lawyer whether the 2027 rule covers you", [
+              "Who: Management and a lawyer",
+              "By when: now",
+              "Rough effort: days",
+              `If it does, these duties follow: ${deferred.map((o) => ruleTitle(o.ruleId)).join("; ")}`,
+            ]),
+          ]
+        : []),
       ...[...duties]
         // Banned practices first, then by the date each duty applies from.
         .sort(
@@ -395,7 +407,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
         )
         .map((o, i) => {
           const [who, task, effort] = tasksFor(o.ruleId, role);
-          return item(`${i + 1}. ${task}`, [
+          return item(`${i + (deferred.length ? 2 : 1)}. ${task}`, [
             `Who: ${who}`,
             `By when: ${o.appliesFrom ? when(o.appliesFrom, date) : "as soon as you can"}`,
             `Rough effort: ${effort}`,
@@ -434,7 +446,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
           : "Model used: none. The verdicts come from fixed rules, not from an AI model.",
       ),
       text(
-        "Data handling: a page or description you add is sent to this app’s server and read by an AI model, which may be run by another company. Your answers are sent to the server to make the PDF. If your result needs an expert’s check, the server stores them, with your company and tool name, page address and quoted words, for the expert; otherwise it does not keep them. An expert may ask an AI model to summarise a stored case.",
+        "Data handling: a page, file or description you add is sent to this app’s server and read by an AI model, which may be run by another company such as Google. Your answers are sent to the server to make the PDF. Every result shown is recorded, with your answers, company and tool name and page address, in a log our experts can read. If your result needs an expert’s check, it also goes to their queue with any quoted words. An expert may ask an AI model to summarise a stored case.",
       ),
       text(
         result.review.level === "automatic"

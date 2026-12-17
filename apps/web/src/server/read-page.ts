@@ -1,6 +1,7 @@
 // One reading of a product page or description: fetch, ask the model, filter. No state beyond
 // the call budget; nothing typed or fetched is stored.
 import {
+  QUOTE_WITHHELD,
   findBannedWording,
   readFacts,
   type Hint,
@@ -58,6 +59,8 @@ export type ReadResult =
       readonly model: string;
       /** The pages of the website that were read (paths only). */
       readonly pages?: readonly string[];
+      /** Only the first part of a very large page was read. */
+      readonly truncated?: true;
     }
   | {
       readonly status: "unreadable";
@@ -70,6 +73,8 @@ export type ReadResult =
 
 export interface ReadInput {
   readonly url?: string | undefined;
+  /** The name the person gave the tool. */
+  readonly tool?: string | undefined;
   readonly description?: string | undefined;
   /** A PDF or Word file, as base64. */
   readonly file?: string | undefined;
@@ -103,11 +108,21 @@ export async function readLimited(request: Request, limit: number): Promise<stri
   return Buffer.concat(chunks).toString("utf8");
 }
 
-/** Refuses model calls past the cap, for as long as the server runs. */
-export function createCallBudget(model: ModelPort, cap: number): ModelPort {
+/** Refuses model calls past the cap, counted per day (UTC) while the server runs. */
+export function createCallBudget(
+  model: ModelPort,
+  cap: number,
+  now: () => number = Date.now,
+): ModelPort {
   let used = 0;
+  let day = 0;
   return {
     async complete(request: ModelRequest) {
+      const today = Math.floor(now() / 86_400_000);
+      if (today !== day) {
+        day = today;
+        used = 0;
+      }
       if (used >= cap) throw new CallCapError(`Model call cap of ${cap} reached`);
       used += 1;
       return model.complete(request);
@@ -169,6 +184,8 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
   let text = input.description ?? "";
   let lang = "";
   let pages: readonly string[] | undefined;
+  let pageText = "";
+  let truncated = false;
   if (input.file) {
     const document = await readDocument(
       Buffer.from(input.file, "base64"),
@@ -197,13 +214,21 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
     }
     lang = site.lang;
     pages = site.pages;
-    // What the person wrote comes first, so the length limit never cuts it off.
-    text = [text, site.text].filter(Boolean).join("\n");
+    pageText = site.text;
+    truncated = page.truncated === true;
   }
   try {
-    const read = await readFacts(deps.model, text, { lang, signal: deps.signal });
-    const hints = read.hints.filter(
-      (hint) => findBannedWording(hint.quote.replace(/\s+/g, " ")).length === 0,
+    const read = await readFacts(deps.model, pageText, {
+      lang,
+      signal: deps.signal,
+      productName: input.tool,
+      userWords: text,
+    });
+    // The suggestion is kept, but a sentence with wording we never print is not shown.
+    const hints = read.hints.map((hint) =>
+      findBannedWording(hint.quote.replace(/\s+/g, " ")).length === 0
+        ? hint
+        : { ...hint, quote: QUOTE_WITHHELD },
     );
     return {
       status: "ok",
@@ -212,8 +237,12 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
       steered: read.steered,
       model: read.model,
       ...(pages ? { pages } : {}),
+      ...(truncated ? { truncated: true as const } : {}),
     };
   } catch (error) {
-    return { status: error instanceof CallCapError ? "capped" : "failed" };
+    const status = error instanceof CallCapError ? "capped" : "failed";
+    // The status and the error's name only: a message can carry page text.
+    console.error(`Page reading ${status}:`, (error as Error).constructor.name);
+    return { status };
   }
 }

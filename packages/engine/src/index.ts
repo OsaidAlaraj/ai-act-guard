@@ -74,6 +74,7 @@ export {
   NOT_READ_FROM_A_PAGE,
   PAGE_FACTS,
   PAGE_TEXT_LIMIT,
+  QUOTE_WITHHELD,
   readFacts,
   type Hint,
   type PageReading,

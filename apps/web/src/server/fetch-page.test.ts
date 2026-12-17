@@ -211,6 +211,53 @@ describe("fetchPage", () => {
     expect(Date.now() - started).toBeLessThan(5_000);
   });
 
+  it("reads a script-built page from its description, and says one without is too thin", async () => {
+    const page = (head: string) =>
+      serve((_request, response) => {
+        response.writeHead(200, { "content-type": "text/html" });
+        response.end(`<html><head><title>T</title>${head}</head><body></body></html>`);
+      });
+    const about = "Our assistant writes new answers for shop customers. ".repeat(5);
+    const described = await page(`<meta name="description" content="${about}">`);
+    const read = await fetchPage(described, { testOrigin: described });
+    expect(read.ok && read.text).toContain("writes new answers");
+    server!.closeAllConnections();
+    await new Promise((done) => server!.close(done));
+    const bare = await page("");
+    expect(await fetchPage(bare, { testOrigin: bare })).toEqual({
+      ok: false,
+      reason: "too-little-text",
+    });
+  });
+
+  it.each([
+    ["the header", "text/html; charset=ISO-8859-1", ""],
+    ["a meta tag", "text/html", '<meta charset="iso-8859-1">'],
+    ["a header naming no known charset", "text/html; charset=nonsense", '<meta charset="latin1">'],
+  ])("decodes by the charset in %s", async (_name, type, meta) => {
+    const origin = await serve((_request, response) => {
+      response.writeHead(200, { "content-type": type });
+      response.end(
+        Buffer.from(
+          `<html><head>${meta}</head><body><p>M\u00fcller Pr\u00fcfsoftware</p></body></html>`,
+          "latin1",
+        ),
+      );
+    });
+    const read = await fetchPage(origin, { testOrigin: origin });
+    expect(read.ok && read.text).toContain("M\u00fcller Pr\u00fcfsoftware");
+  });
+
+  it("names itself Keel to the sites it reads", async () => {
+    let agent = "";
+    const origin = await serve((request, response) => {
+      agent = String(request.headers["user-agent"]);
+      html(ARTICLE)(request, response);
+    });
+    await fetchPage(origin, { testOrigin: origin });
+    expect(agent).toBe("Keel/0.1 (reads up to four pages on request)");
+  });
+
   it("keeps the test exception off addresses reached from elsewhere", async () => {
     const origin = await serve(html(ARTICLE));
     const other = createServer((_request, response) => {
