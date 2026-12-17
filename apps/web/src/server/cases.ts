@@ -28,7 +28,10 @@ export function inputOf(flow: ReturnType<typeof restore>): string {
 export function checkId(saved: string): string | undefined {
   try {
     const { check } = JSON.parse(saved) as { check?: unknown };
-    return typeof check === "string" && /^[0-9a-f-]{36}$/.test(check) ? check : undefined;
+    return typeof check === "string" &&
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(check)
+      ? check
+      : undefined;
   } catch {
     return undefined;
   }
