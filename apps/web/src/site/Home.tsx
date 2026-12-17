@@ -82,6 +82,8 @@ export function Home({ doc }: { doc: HomeDoc }) {
           <details className="site-menu">
             <summary>Menu</summary>
             <nav aria-label="Sections (menu)">
+              {/* The header has no room for it on a phone. */}
+              <To href={nav.signIn.href}>{nav.signIn.label}</To>
               {nav.links.map((l) => (
                 <To key={l.label} href={l.href}>
                   {l.label}

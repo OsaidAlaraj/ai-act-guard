@@ -4094,3 +4094,107 @@ dialog::backdrop {
   border-top: 0;
   padding-top: 4px;
 }
+
+/* On a phone the report is one column, exactly as wide as the screen; long lines wrap. */
+@media (max-width: 800px) {
+  .report {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .report > *,
+  .report article * {
+    min-width: 0;
+  }
+  .report .vtag,
+  .report .task-facts div {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .report p.row {
+    flex-wrap: wrap;
+  }
+}
+
+/* Previous and next share the phone's width, one above the other when their names are long. */
+@media (max-width: 800px) {
+  .report .report-nav {
+    flex-wrap: wrap;
+  }
+  .report .report-nav button {
+    flex: 1 1 140px;
+    max-width: 100%;
+    margin: 0;
+    white-space: normal;
+  }
+}
+
+.report .section-pick {
+  display: none;
+}
+@media (max-width: 800px) {
+  /* One drop-down instead of a screenful of section names. */
+  .report .rail {
+    position: static;
+    gap: 10px;
+  }
+  .report .rail ol {
+    display: none;
+  }
+  .report .section-pick {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+  }
+  .report article {
+    scroll-margin-top: 12px;
+  }
+  /* Labels over their words, and a source's kind over its title. */
+  .report .meta {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    margin: 10px 0;
+  }
+  .source-chips a {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .source-chips small {
+    order: -1;
+  }
+  /* Three tabs share the width; a long name takes two lines instead of being cut. */
+  .tabs button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 4px 6px;
+    line-height: 1.25;
+    font-size: 0.85rem;
+  }
+  /* A period with nothing in it is not worth a screen's height. */
+  .board section[data-empty] {
+    display: none;
+  }
+}
+
+/* Section names are in the drop-down above; the two buttons only need to say which way. */
+.report .nav-short {
+  display: none;
+}
+@media (max-width: 800px) {
+  .report .nav-long {
+    display: none;
+  }
+  .report .nav-short {
+    display: inline;
+  }
+  .report .report-nav button {
+    flex: 1 1 0;
+    min-height: 48px;
+    white-space: nowrap;
+  }
+}

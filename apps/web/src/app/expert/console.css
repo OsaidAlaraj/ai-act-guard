@@ -1380,3 +1380,56 @@ nav.filters {
     grid-template-columns: 40px minmax(0, 1fr);
   }
 }
+
+/* On a phone each person is a small block, so nothing hides off the side. */
+@media (max-width: 600px) {
+  .data.team thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .data.team,
+  .data.team tbody,
+  .data.team tr {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .data.team tr {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .data.team th,
+  .data.team td {
+    display: block;
+    padding: 3px 16px;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .data.team tr > :last-child {
+    text-align: left;
+  }
+}
+
+/* On a phone the filter menus open from the screen's edge, never past it. */
+@media (max-width: 600px) {
+  .menu-drops {
+    position: relative;
+  }
+  .menu-drop {
+    position: static;
+  }
+  .menu-drop > nav {
+    inset-inline: 0;
+    min-width: 0;
+  }
+}
+@media (max-width: 600px) {
+  .menu-drop > div {
+    inset-inline: 0;
+    min-width: 0;
+  }
+}
