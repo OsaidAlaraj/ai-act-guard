@@ -1328,3 +1328,55 @@ nav.filters {
   margin: 0;
   line-height: 18px;
 }
+
+/* The case list folds to one round button; the case takes the room. */
+.queue-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 6px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.queue-toggle i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.queue-toggle i::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border: solid var(--accent);
+  border-width: 0 0 2px 2px;
+  translate: 2px 0;
+  rotate: 45deg;
+}
+.queue[data-closed] .queue-toggle {
+  flex-direction: column-reverse;
+  width: 40px;
+  padding: 5px 5px 14px;
+}
+.queue[data-closed] .queue-toggle span {
+  writing-mode: vertical-rl;
+}
+.queue[data-closed] .queue-toggle i::before {
+  translate: -2px 0;
+  rotate: 225deg;
+}
+@media (min-width: 801px) {
+  .expert-grid:has(> .queue[data-closed]) {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+}

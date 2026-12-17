@@ -1,0 +1,39 @@
+"use client";
+
+import { useSyncExternalStore, type ReactNode } from "react";
+
+const KEY = "keel-cases-closed";
+const CHANGE = "keel-cases";
+
+const subscribe = (done: () => void) => {
+  window.addEventListener(CHANGE, done);
+  return () => window.removeEventListener(CHANGE, done);
+};
+
+/** The case list folds away to give the case the whole width, and stays as it was left. */
+export function QueuePanel({ count, children }: { count: number; children: ReactNode }) {
+  const closed = useSyncExternalStore(
+    subscribe,
+    () => window.localStorage.getItem(KEY) === "yes",
+    () => false,
+  );
+  return (
+    <nav className="queue" aria-label="Cases" data-closed={closed || undefined}>
+      <h2>
+        <button
+          type="button"
+          className="queue-toggle"
+          aria-expanded={!closed}
+          onClick={() => {
+            window.localStorage.setItem(KEY, closed ? "" : "yes");
+            window.dispatchEvent(new Event(CHANGE));
+          }}
+        >
+          <span>Cases ({count})</span>
+          <i aria-hidden="true" />
+        </button>
+      </h2>
+      {!closed && children}
+    </nav>
+  );
+}
