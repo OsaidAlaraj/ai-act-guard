@@ -60,7 +60,10 @@ export function NoteField({
               type="button"
               className="primary"
               onClick={() => {
-                if (box.current) box.current.value = offer;
+                if (box.current) {
+                  box.current.value = offer;
+                  box.current.dispatchEvent(new Event("input", { bubbles: true }));
+                }
                 setOffer(undefined);
                 setMessage("Replaced. Save to keep it.");
               }}

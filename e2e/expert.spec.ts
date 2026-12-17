@@ -72,6 +72,9 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   await expect(page.getByText(`Saved by ${EMAIL}`, { exact: false })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Expected role")).toHaveValue("provider");
+  // Saved text alone does not take a case out of Waiting.
+  await page.getByRole("button", { name: "Mark as answered" }).click();
+  await expect(page.getByText("Marked as answered.")).toBeVisible();
 
   // The model here is a stand-in that cannot describe; the case still works without it.
   await page.context().clearCookies();
@@ -113,7 +116,7 @@ test("the menu reaches every expert page, and each page tells the expert where t
 }) => {
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
-  const menu = page.getByRole("navigation", { name: "Expert console" });
+  const menu = page.getByRole("navigation", { name: "Expert area" });
   const pages = [
     ["Overview", "Overview"],
     ["Cases", "Cases"],
@@ -232,6 +235,10 @@ test("an expert can have a note tidied by the AI, and chooses whether to use it"
       .click();
     const note = page.getByLabel("Step: Risk level");
     await note.fill("the tol screns CVs so its hi-risk");
+    // Leaving with typed text asks first; staying keeps it.
+    page.once("dialog", (d) => void d.dismiss());
+    await page.getByRole("link", { name: "← All cases" }).click();
+    await expect(note).toHaveValue("the tol screns CVs so its hi-risk");
     await page
       .locator("label.field", { hasText: "Step: Risk level" })
       .getByRole("button", { name: "Fix with AI" })
@@ -282,7 +289,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
 
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
-  const menu = page.getByRole("navigation", { name: "Expert console" });
+  const menu = page.getByRole("navigation", { name: "Expert area" });
   await expect(menu.getByRole("link", { name: /^Messages/ })).toContainText("1");
   await menu.getByRole("link", { name: /^Messages/ }).click();
   await expect(page.getByText("We would like to be a pilot firm.")).toBeVisible();
@@ -349,6 +356,24 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   );
   await expect(visitor.locator("img.site-logo")).toHaveCount(0);
 
+  // And the version before that can be brought back, then dropped again.
+  page.once("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: "Undo last publish" }).click();
+  await expect
+    .poll(async () => {
+      await visitor.goto("/");
+      return visitor.getByRole("heading", { level: 1 }).innerText();
+    })
+    .toBe("A headline the admin wrote");
+  page.once("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: "Undo last publish" }).click();
+  await expect
+    .poll(async () => {
+      await visitor.goto("/");
+      return visitor.getByRole("heading", { level: 1 }).innerText();
+    })
+    .toBe("Know which EU AI Act rules reach your AI tool.");
+
   // The admin adds a lawyer, who signs up with the one-time code and sees fewer pages.
   await menu.getByRole("link", { name: "Team and system" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Team and system" })).toBeVisible();
@@ -368,7 +393,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await lawyer.getByLabel("Invite code").fill(code);
   await lawyer.getByRole("button", { name: "Create account" }).click();
   await expect(lawyer).toHaveURL(/\/expert$/);
-  const lawyerMenu = lawyer.getByRole("navigation", { name: "Expert console" });
+  const lawyerMenu = lawyer.getByRole("navigation", { name: "Expert area" });
   await expect(lawyerMenu.getByRole("link", { name: /^Cases/ })).toBeVisible();
   await expect(lawyerMenu.getByRole("link", { name: "Website" })).toHaveCount(0);
   await expect(lawyerMenu.getByRole("link", { name: /^Messages/ })).toHaveCount(0);
@@ -379,6 +404,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
 
   // Removing the lawyer ends their access at once.
   await page.reload();
+  page.once("dialog", (d) => void d.accept());
   await page
     .getByRole("row", { name: new RegExp(LAWYER) })
     .getByRole("button", { name: "Remove" })

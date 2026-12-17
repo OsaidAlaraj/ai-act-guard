@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { currentExpert, database, expertSettings } from "../../../../server/expert";
 import { changeRole, removePerson } from "../../admin-actions";
 import { InvitePerson } from "../../InvitePerson";
+import { ConfirmButton } from "../../ConfirmButton";
 import { READINGS_PER_VISITOR } from "../../../../server/limit";
 import { day } from "../../Queue";
 
@@ -107,15 +108,21 @@ export default async function TeamPage() {
                                   name="role"
                                   value={p.role === "admin" ? "expert" : "admin"}
                                 />
-                                <button type="submit" className="secondary">
+                                <ConfirmButton
+                                  className="secondary"
+                                  ask={`Make ${p.email} ${p.role === "admin" ? "an expert" : "an admin"}?`}
+                                >
                                   Make {p.role === "admin" ? "expert" : "admin"}
-                                </button>
+                                </ConfirmButton>
                               </form>
                               <form action={removePerson}>
                                 <input type="hidden" name="email" value={p.email} />
-                                <button type="submit" className="quiet">
+                                <ConfirmButton
+                                  className="quiet"
+                                  ask={`Remove ${p.email}? They can no longer sign in.`}
+                                >
                                   Remove
-                                </button>
+                                </ConfirmButton>
                               </form>
                             </span>
                           )}

@@ -1,16 +1,27 @@
-import { findBannedWording } from "@aag/engine";
+// J4: the card on the front page and the sample PDF are about the same tool and must agree.
+import { evaluateFullRules, type FullRuleId } from "@aag/engine";
 import { describe, expect, it } from "vitest";
-import { samplePdf, sampleSections } from "./sample-report";
+import { HOME_DEFAULTS } from "../site/defaults";
+import { sampleFlow } from "./sample-report";
 
-describe("the sample report", () => {
-  it("is the tool's own report for an invented company, with no banned wording", async () => {
-    const sections = sampleSections();
-    expect(sections.length).toBeGreaterThan(3);
-    const text = JSON.stringify(sections);
-    expect(text).toContain("Orchard");
-    expect(text).not.toContain("Northstar");
-    expect(findBannedWording(text)).toEqual([]);
-    const pdf = await samplePdf();
-    expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
+const ROWS: Record<string, FullRuleId> = {
+  "Telling people they talk to AI": "50-1",
+  "AI literacy for your staff": "Art4",
+  "Telling people if it reads emotions": "50-3",
+  "Banned practices": "5-1-a",
+};
+const WORDS = {
+  applies: "Applies",
+  "does-not-apply": "Doesn’t apply",
+  "cannot-tell": "Can’t tell yet",
+};
+
+describe("sample card on the front page", () => {
+  it("states the verdicts of the sample report", () => {
+    const found = evaluateFullRules(sampleFlow().answers);
+    for (const row of HOME_DEFAULTS.hero.sampleRows) {
+      const verdict = found.find((o) => o.ruleId === ROWS[row.label])!.verdict;
+      expect(row.verdict, row.label).toBe(WORDS[verdict]);
+    }
   });
 });

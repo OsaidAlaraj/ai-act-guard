@@ -27,14 +27,15 @@ const STATUS: Record<Sent, string> = {
 /** What has happened so far, and the one next step: a lawyer or expert looking at it. */
 export function ResultProgress({ result, answers, fromPage, sent, onAskExpert }: Props) {
   const level = result.review.level;
-  const count = (verdict: string) => result.obligations.filter((o) => o.verdict === verdict).length;
+  const count = (verdict: string) =>
+    result.obligations.filter((o) => o.ruleId !== "2-scope" && o.verdict === verdict).length;
   const steps: readonly [string, string, boolean][] = [
     [
       fromPage ? "Tool read from its page" : "Tool described",
       fromPage ? "Answers suggested, with quotes" : "In your own words",
       true,
     ],
-    ["You confirmed your answers", `${answers} answers`, true],
+    ["You confirmed your answers", `${answers} ${answers === 1 ? "answer" : "answers"}`, true],
     [
       "Report generated",
       `${count("applies")} apply · ${count("cannot-tell")} open · PDF ready`,

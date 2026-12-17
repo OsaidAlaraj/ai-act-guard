@@ -8,21 +8,35 @@ const COMPANY = "Orchard Support Ltd";
 const TOOL = "Orchard Reply (sample)";
 const DATE = "2026-12-15";
 
-/** A vendor chatbot at a private deployer: the ordinary case. */
-const SCENARIO = FULL_SCENARIOS.find((s) => s.id === "H7")!;
+/**
+ * A chatbot the firm built and runs: two transparency duties apply and one point is open, the same
+ * as the sample card on the front page (sample-report.test.ts holds them together).
+ */
+const FACTS: Record<string, string> = {
+  ...FULL_SCENARIOS.find((s) => s.id === "H7")!.facts,
+  role: "both",
+  interaction: "public-direct",
+  writesOwnText: "generates",
+  onMarketBeforeAug2026: "no",
+  emotionOrBiometric: "unknown",
+};
 
-export function sampleSections() {
-  const flow = restore(
+export function sampleFlow() {
+  return restore(
     JSON.stringify({
       started: true,
       confirmed: true,
       company: COMPANY,
       tool: TOOL,
       link: "",
-      answers: SCENARIO.facts,
-      order: Object.keys(SCENARIO.facts),
+      answers: FACTS,
+      order: Object.keys(FACTS),
     }),
   );
+}
+
+export function sampleSections() {
+  const flow = sampleFlow();
   const current = view({ ...flow, confirmed: true, reading: false });
   if (current.kind !== "result") throw new Error("The sample scenario did not reach a result");
   return buildReport(reportInput(flow, current.result, DATE));

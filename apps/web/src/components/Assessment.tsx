@@ -156,11 +156,22 @@ export function Assessment() {
     shown.current = screen;
   }, [screen, loaded]);
 
+  // A change made from the result goes straight back to it, without confirming again.
+  const fromResult = useRef(false);
+  useEffect(() => {
+    if (!fromResult.current || current.kind !== "check") return;
+    fromResult.current = false;
+    setFlow({ ...flow, confirmed: true });
+  }, [current.kind, flow]);
+
   const back = () => {
     setReturned(true);
     setFlow(goBack(flow));
   };
-  const change = (id: string) => setFlow(edit(flow, id));
+  const change = (id: string) => {
+    fromResult.current ||= current.kind === "result";
+    setFlow(edit(flow, id));
+  };
 
   function start({ file, ...values }: EntryValues) {
     const same = values.tool === flow.tool && values.company === flow.company;
@@ -225,6 +236,8 @@ export function Assessment() {
             type="button"
             className="quiet"
             onClick={() => {
+              if (flow.order.length > 0 && !window.confirm("Delete all your answers?")) return;
+              fromResult.current = false;
               setReturned(true);
               attached.current = undefined;
               setFlow(EMPTY_FLOW);

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
-import { resetPage, savePage, uploadImage } from "./admin-actions";
+import { useRef, useState, useTransition } from "react";
+import { resetPage, savePage, undoPublish, uploadImage } from "./admin-actions";
+import { useLeaveWarning } from "./Unsaved";
 
 type Node = string | boolean | Node[] | { [key: string]: Node };
 type Path = readonly (string | number)[];
@@ -74,13 +75,7 @@ export function ContentEditor({
   const [busy, start] = useTransition();
   const edits = useRef(0);
 
-  useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (dirty) event.preventDefault();
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useLeaveWarning(dirty);
 
   const change = (path: Path, value: Node) => {
     edits.current += 1;
@@ -105,6 +100,15 @@ export function ContentEditor({
       const result = await resetPage(page);
       if (result.saved) window.location.reload();
       else setMessage(result.problem ?? "Could not reset.");
+    });
+  };
+
+  const undo = () => {
+    if (!window.confirm("Put the page back to how it was before the last publish?")) return;
+    start(async () => {
+      const result = await undoPublish(page);
+      if (result.saved) window.location.reload();
+      else setMessage(result.problem ?? "Could not undo.");
     });
   };
 
@@ -252,6 +256,9 @@ export function ContentEditor({
         <a href={viewHref} target="_blank" rel="noreferrer" className="secondary">
           View the page
         </a>
+        <button type="button" className="quiet" onClick={undo} disabled={busy}>
+          Undo last publish
+        </button>
         <button type="button" className="quiet" onClick={reset} disabled={busy}>
           Reset to shipped words
         </button>

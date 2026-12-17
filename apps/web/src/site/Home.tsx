@@ -169,7 +169,7 @@ export function Home({ doc }: { doc: HomeDoc }) {
             <p className="muted site-note">
               <To href={customers.noteLink.href}>{customers.noteLink.label}</To>
             </p>
-            <p className="site-phase">{customers.note}</p>
+            {customers.note && <p className="site-phase">{customers.note}</p>}
           </section>
         )}
 

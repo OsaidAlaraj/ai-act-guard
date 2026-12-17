@@ -42,7 +42,7 @@ export default function SignIn() {
     <main className="page">
       <p className="brand">
         <Logo />
-        Keel · Expert dashboard
+        Keel · Expert area
       </p>
       {/* Not action={...}: React clears an action form's fields after it runs, so a wrong code would
           wipe the email and password too. */}

@@ -3,7 +3,8 @@ import { LEGAL_CONTENT_VERSION } from "@aag/engine";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentExpert, database } from "../../../server/expert";
-import { LEVEL_LABELS } from "../labels";
+import { expertReason, LEVEL_LABELS } from "../labels";
+import { ANSWERED, inState } from "../case-state";
 import { REFERENCE_LABELS } from "../parts";
 import { day } from "../Queue";
 
@@ -13,10 +14,12 @@ export default async function OverviewPage() {
   const expert = await currentExpert();
   if (!expert) redirect("/expert/sign-in");
   const db = await database();
-  const cases = await caseStore(db).listWithState();
-  const recent = await caseStore(db).recentAnswers(5);
+  const cases = await inState(caseStore(db));
+  const recent = (await caseStore(db).recentAnswers(50))
+    .filter((a) => a.part !== ANSWERED)
+    .slice(0, 5);
   const tests = await testCaseStore(db).list();
-  const waiting = cases.filter((c) => c.answers === 0);
+  const waiting = cases.filter((c) => !c.done);
   const lawyer = waiting.filter((c) => c.level === "lawyer");
   const byId = new Map(cases.map((c) => [c.id, c]));
   const withReference = tests.filter((t) => t.data.reference).length;
@@ -71,7 +74,7 @@ export default async function OverviewPage() {
                     {LEVEL_LABELS[c.level] ?? c.level} ·{" "}
                     {c.highStakes ? "High stakes" : "Not high stakes"} · {day.format(c.createdAt)}
                   </span>
-                  <span className="muted">{c.reasons[0]}</span>
+                  <span className="muted">{expertReason(c.reasons[0] ?? "")}</span>
                 </Link>
               </li>
             ))}

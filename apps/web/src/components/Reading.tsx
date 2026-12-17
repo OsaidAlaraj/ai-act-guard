@@ -21,6 +21,7 @@ export function Reading({ host, onSkip }: Props) {
     <section className="sheet swap">
       <div className="sheet-body centred">
         <div className="scan" aria-hidden="true" />
+        <p className="still">Reading…</p>
         <h1 ref={heading} tabIndex={-1}>
           Reading {host ?? "what you added"}
         </h1>

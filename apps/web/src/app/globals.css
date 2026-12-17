@@ -1447,7 +1447,7 @@ legend {
 .facts {
   margin: 0;
 }
-.facts div {
+.facts > div {
   display: grid;
   grid-template-columns: minmax(160px, 1fr) 2fr;
   gap: 16px;
@@ -1455,7 +1455,7 @@ legend {
   border-top: 1px solid var(--line);
   font-size: 0.9375rem;
 }
-.facts div:first-child {
+.facts > div:first-child {
   border-top: 0;
 }
 .facts dt {
@@ -1493,7 +1493,7 @@ legend {
   .console-main {
     padding: 24px 16px 40px;
   }
-  .facts div {
+  .facts > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
@@ -3080,4 +3080,46 @@ a.primary {
 .not-apply li span {
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+/* The question card grows when the law text is opened, so it is never cut off. */
+.sheet:has(.law[open]) {
+  height: auto;
+  min-height: clamp(440px, calc(100dvh - 140px), 620px);
+}
+.entry-label {
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: -8px;
+}
+.scope {
+  margin: 4px 0;
+  font-weight: 500;
+}
+.blocked h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+/* Headings take focus for screen readers only; a ring around them reads as a text box. */
+h1[tabindex="-1"]:focus,
+h1[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+.foot a,
+.site-foot a,
+.why summary,
+.entry .fine summary {
+  display: inline-block;
+  min-height: 24px;
+}
+.still {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan {
+    display: none;
+  }
+  .still {
+    display: block;
+  }
 }

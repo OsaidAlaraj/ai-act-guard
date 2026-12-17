@@ -41,8 +41,8 @@ export const HOME_DEFAULTS = {
         verdict: "Applies",
       },
       {
-        label: "Rules for hiring tools",
-        why: "Annex III: we need to know if it ranks candidates.",
+        label: "Telling people if it reads emotions",
+        why: "Art. 50: we need to know if it does.",
         verdict: "Can’t tell yet",
       },
       { label: "Banned practices", why: "None of the listed uses fits.", verdict: "Doesn’t apply" },
@@ -60,8 +60,8 @@ export const HOME_DEFAULTS = {
         text: "AI reads your page three times. Where the readings disagree, an expert looks.",
       },
       {
-        title: "12 rules for calling a lawyer",
-        text: "A written rulebook decides when a case needs a human. You can ask for one any time.",
+        title: "12 rules for when a person should check",
+        text: "A written rulebook decides when a case needs an expert. You can ask for one any time.",
       },
       {
         title: "A verdict and a source per rule",
@@ -110,7 +110,7 @@ export const HOME_DEFAULTS = {
         tags: ["AI start-ups", "Product teams", "Pre-launch"],
       },
     ],
-    note: "(Phase 2)",
+    note: "",
     noteLink: link("Want to be one? Contact us", "#contact"),
   },
   sample: {
@@ -125,7 +125,7 @@ export const HOME_DEFAULTS = {
     show: true,
     kicker: "Partners",
     title: "A lawyer one step away.",
-    text: "Twelve written rules flag the cases that need a human. A partner gets the whole file with its sources, and our experts write the answers we test against.",
+    text: "Twelve written rules flag the cases that need an expert. A partner gets the whole file with its sources, and our experts write the answers we test against.",
     cards: [
       {
         title: "Law firms",
@@ -159,7 +159,7 @@ export const HOME_DEFAULTS = {
       {
         question: "Does it replace a lawyer?",
         answer:
-          "No. It is an indicative first answer, not legal advice. Twelve written rules decide when to send you to a lawyer, and you can ask for one any time.",
+          "No. It is an indicative first answer, not legal advice. Twelve written rules decide when an expert or a lawyer should check, and you can ask for an expert any time.",
       },
       {
         question: "What happens to my answers?",

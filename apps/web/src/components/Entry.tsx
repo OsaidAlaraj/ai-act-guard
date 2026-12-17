@@ -81,7 +81,7 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
     ["Who is checking it?", "Company name", "Your company name"],
     [
       `Anything to read about ${names.tool.trim()}?`,
-      "Product page, if it is public",
+      "Product page (optional)",
       "Link to its public page",
     ],
   ][step]!;
@@ -94,12 +94,15 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
         {title}
       </h1>
       <form onSubmit={submit} noValidate>
+        <label className="entry-label" htmlFor="entry-field">
+          {label}
+        </label>
         <div className="one">
           <input
             key={at}
             ref={input}
             type={at === "material" ? "url" : "text"}
-            aria-label={label}
+            id="entry-field"
             placeholder={placeholder}
             aria-invalid={problem ? true : undefined}
             aria-describedby={problem ? "entry-error" : undefined}

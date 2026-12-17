@@ -4,6 +4,7 @@ import { buildReport, type Block, type FullAssessmentResult } from "@aag/engine"
 import { useMemo, useState } from "react";
 import { provision, type Flow } from "../lib/flow";
 import { reportInput } from "../lib/report-input";
+import { readable } from "../lib/report-view";
 
 function Sources({ ids }: { ids: readonly string[] }) {
   return (
@@ -79,7 +80,7 @@ async function download(flow: Flow) {
 
 export function Report({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
   const sections = useMemo(
-    () => buildReport(reportInput(flow, result, new Date().toISOString().slice(0, 10))),
+    () => readable(buildReport(reportInput(flow, result, new Date().toISOString().slice(0, 10)))),
     [flow, result],
   );
   const [state, setState] = useState<"idle" | "making" | "failed">("idle");

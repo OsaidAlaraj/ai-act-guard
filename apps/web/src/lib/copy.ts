@@ -40,9 +40,23 @@ export const HEADLINES: Readonly<Record<string, string>> = {
   "onMarketHighRisk.changing": "Yes, but the design will change",
 };
 
+/** Answers whose full sentence only says the headline again: one line is shown. */
+export const REPEATS: ReadonlySet<string> = new Set([
+  "usesAi.no",
+  "p5Emotion.medical-safety",
+  "writesOwnText.generates",
+  "writesOwnText.selects-only",
+  "writesOwnText.assistive-editing",
+  "humanEditorialControl.no",
+  "publicSector.public-service",
+  "onMarketHighRisk.yes-unchanged",
+]);
+
 export function answerText(factId: string, option: { value: string; label: string }) {
-  const title = HEADLINES[`${factId}.${option.value}`];
-  return title ? { title, detail: option.label } : { title: option.label, detail: undefined };
+  const key = `${factId}.${option.value}`;
+  const title = HEADLINES[key];
+  if (!title) return { title: option.label, detail: undefined };
+  return { title, detail: REPEATS.has(key) ? undefined : option.label };
 }
 
 /** A full label that only repeats its headline at length is left out. */
