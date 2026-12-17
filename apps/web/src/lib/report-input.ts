@@ -16,17 +16,28 @@ export function reportInput(flow: Flow, result: FullAssessmentResult, date: stri
 /** The letter's question about telling people they talk to an AI, as the engine words it. */
 const AI_NOTICE =
   "Does your tool tell people that they are dealing with an AI, at the latest when they first interact with it?";
-/** A firm that bought its tool is never asked who talks to it, so both say "if". */
+/** Used when the firm could not say who talks to the tool, so both say "if". */
 const IF_ASKED =
   "If people talk to your tool directly, does it tell them that they are dealing with an AI, at the latest when they first interact with it?";
 
-function checkVendorNotice(blocks: readonly Block[]): Block[] {
+/** Art. 50(1) protects everyone who talks to it, staff included unless it is obvious to them. */
+function noticeTask(who: string | undefined): string {
+  if (who === "public-direct") {
+    return "Check that your vendor tells the people who talk to this tool that it is AI.";
+  }
+  if (who === "staff-direct" || who === "staff-assist-reviewed") {
+    return "Check that your vendor tells your staff it is AI, unless that is obvious to them.";
+  }
+  return "If people talk to this tool, check that your vendor tells them it is AI.";
+}
+
+function checkVendorNotice(blocks: readonly Block[], who: string | undefined): Block[] {
   const tasks = blocks.filter((b) => b.type === "item" && /^\d+\./.test(b.heading)).length;
   return [
     ...blocks.filter((b) => b.type !== "text"),
     {
       type: "item",
-      heading: `${tasks + 1}. If the public talks to this tool, check that your vendor tells them it is AI.`,
+      heading: `${tasks + 1}. ${noticeTask(who)}`,
       lines: [
         "Who: Operations",
         "By when: now",
@@ -48,11 +59,15 @@ export function reportSections(
     s.blocks.some((b) => b.type === "copy" && b.text.includes(AI_NOTICE)),
   );
   if (!asked) return [...sections];
+  const who = flow.answers.interaction;
+  const known = who !== undefined && who !== "unknown";
   return sections.map((section) => {
-    if (section.id === "next") return { ...section, blocks: checkVendorNotice(section.blocks) };
+    if (section.id === "next") {
+      return { ...section, blocks: checkVendorNotice(section.blocks, who) };
+    }
     if (section.id !== "vendor") return section;
     const blocks = section.blocks.map((b) =>
-      b.type === "copy" ? { ...b, text: b.text.replace(AI_NOTICE, IF_ASKED) } : b,
+      b.type === "copy" && !known ? { ...b, text: b.text.replace(AI_NOTICE, IF_ASKED) } : b,
     );
     return { ...section, blocks };
   });
