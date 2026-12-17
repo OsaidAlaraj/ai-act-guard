@@ -22,15 +22,15 @@ describe("the vendor's duty to say it is AI", () => {
     expect(bought).not.toContain(IF);
   });
 
-  it("is no task when only staff talk to it, and the letter still asks", () => {
-    const bought = sections("H7", "staff-direct");
-    expect(bought).not.toContain(TASK);
+  it.each(["staff-direct", "staff-assist-reviewed"])("covers staff too (%s)", (who) => {
+    const bought = sections("H7", who);
+    expect(bought).toContain("Check that your vendor tells your staff it is AI, unless");
     expect(bought).toContain("Does your tool tell people that they are dealing with an AI");
   });
 
   it("stays conditional when the firm cannot say who talks to it", () => {
     const bought = sections("H7", "unknown");
-    expect(bought).toContain("If the public talks to this tool, check that your vendor");
+    expect(bought).toContain("If people talk to this tool, check that your vendor");
     expect(bought).toContain(IF);
   });
 
