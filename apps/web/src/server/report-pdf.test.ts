@@ -3,7 +3,8 @@ import { extractText, getDocumentProxy } from "unpdf";
 import { describe, expect, it, vi } from "vitest";
 import { POST } from "../app/api/report/route";
 import { REPORTS_PER_VISITOR } from "./limit";
-import { PDF_FOOTER } from "./report-pdf";
+import { PDF_FOOTER, reportPdf } from "./report-pdf";
+import { sampleSections } from "./sample-report";
 
 const scenario = FULL_SCENARIOS.find((s) => s.id === "H1")!;
 const flow = {
@@ -40,6 +41,12 @@ describe("the report PDF", () => {
       if (!LEFT_ON_SCREEN.has(id)) expect(all).toContain(title);
     expect(all).not.toContain("What would change this");
     expect(findBannedWording(all)).toEqual([]);
+  });
+
+  it("keeps the advice to ask an expert when no expert check is needed", async () => {
+    const response = await reportPdf("Orchard Reply", sampleSections());
+    const { text } = await extractText(await getDocumentProxy(new Uint8Array(response)));
+    expect(text.join(" ").replace(/\s+/g, " ")).toContain("Talk to an expert if anything here");
   });
 
   it("refuses unfinished answers and other sites", async () => {

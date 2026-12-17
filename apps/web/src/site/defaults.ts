@@ -20,9 +20,9 @@ export const HOME_DEFAULTS = {
   },
   hero: {
     show: true,
-    kicker: "Steady under the EU AI Act",
-    title: "Find out which EU AI Act rules apply to your AI tool.",
-    text: "Paste a link. In under 30 minutes get a verdict per rule, the source for each, your deadlines and a to-do list. For EU firms. Not legal advice.",
+    kicker: "EU AI Act, answered per tool",
+    title: "Know which EU AI Act rules reach your AI tool.",
+    text: "Paste a link. Six legal checks and three cross-checked readings give you a verdict per rule with its source, your deadlines, a to-do list and one PDF to forward. A lawyer is one step away. Not legal advice.",
     primary: link("Check your tool", "/check"),
     secondary: link("Expert sign in", "/expert/sign-in"),
     note: "Under 30 minutes. No account needed.",
@@ -52,28 +52,28 @@ export const HOME_DEFAULTS = {
     show: true,
     items: [
       {
-        title: "6 legal checks, in order",
-        text: "Banned uses, your role, high-risk, exemptions, transparency, AI literacy.",
-      },
-      {
-        title: "3 verdicts, no score",
-        text: "Applies, Doesn’t apply or Can’t tell yet. Each with a reason and a source.",
+        title: "6 legal checks",
+        text: "Banned uses, your role, high-risk, exemptions, transparency, AI literacy. Fixed steps decide, not a model’s opinion.",
       },
       {
         title: "3 readings, cross-checked",
-        text: "AI reads your page three times. If the readings disagree, an expert looks.",
+        text: "AI reads your page three times. Where the readings disagree, an expert looks.",
       },
       {
         title: "12 rules for calling a lawyer",
-        text: "A written rulebook decides when a case needs a human. You can ask any time.",
+        text: "A written rulebook decides when a case needs a human. You can ask for one any time.",
+      },
+      {
+        title: "A verdict and a source per rule",
+        text: "Applies, Doesn’t apply or Can’t tell yet, with the reason and the provision behind it. No score.",
       },
     ],
   },
   how: {
     show: true,
     kicker: "How it works",
-    title: "From link to to‑do list in 3 steps.",
-    text: "One question at a time, never a chat. We only ask what can change a verdict.",
+    title: "From a link to a report you can forward.",
+    text: "One question at a time, never a chat. We only ask what can change a verdict. Most checks take under 30 minutes.",
     steps: [
       {
         title: "Paste a link",
@@ -85,15 +85,15 @@ export const HOME_DEFAULTS = {
       },
       {
         title: "Get your report",
-        text: "Verdicts, deadlines, tasks and questions for your vendor. One PDF to forward.",
+        text: "A verdict per rule with its source, your deadlines, a to-do list and questions for your vendor. One PDF to forward.",
       },
     ],
   },
   customers: {
     show: true,
     kicker: "Customers",
-    title: "Built for firms that use or build AI.",
-    text: "Your role decides which rules reach you. So we ask that first.",
+    title: "Built for the firms the Act reaches.",
+    text: "Your role decides which rules apply to you, so the first check settles it.",
     groups: [
       {
         label: "Deployers",
@@ -117,15 +117,15 @@ export const HOME_DEFAULTS = {
     show: true,
     kicker: "Sample report",
     title: "See a finished report.",
-    text: "Each rule with its verdict, reason, source and task. Plus what would change the answer.",
+    text: "Every rule with its verdict, reason, source and task, the deadlines that apply, and what would change the answer.",
     button: link("Download the sample PDF", "/sample-report.pdf"),
     image: "",
   },
   partners: {
     show: true,
     kicker: "Partners",
-    title: "A lawyer, when you want one.",
-    text: "We show why your case needs a lawyer and hand over the whole file. Our experts also write the answers we test against.",
+    title: "A lawyer one step away.",
+    text: "Twelve written rules flag the cases that need a human. A partner gets the whole file with its sources, and our experts write the answers we test against.",
     cards: [
       {
         title: "Law firms",
@@ -157,8 +157,9 @@ export const HOME_DEFAULTS = {
     title: "Quick answers.",
     items: [
       {
-        question: "Can I use this instead of a lawyer?",
-        answer: "No. It is a clear starting point. A lawyer takes it from there.",
+        question: "Does it replace a lawyer?",
+        answer:
+          "No. It is an indicative first answer, not legal advice. Twelve written rules decide when to send you to a lawyer, and you can ask for one any time.",
       },
       {
         question: "What happens to my answers?",
@@ -166,7 +167,8 @@ export const HOME_DEFAULTS = {
       },
       {
         question: "How do you decide which rules apply?",
-        answer: "Fixed legal steps decide. AI only suggests answers, and you confirm each.",
+        answer:
+          "Six fixed legal checks decide, in order. AI only suggests answers, reading your page three times, and you confirm each one.",
       },
       {
         question: "Which AI Act dates do you use?",

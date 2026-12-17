@@ -449,7 +449,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
         ]),
     title(titleOf("smallprint")),
     ...smallprint
-      .filter((t) => !t.startsWith("Talk to"))
+      .filter((t) => !review || !t.startsWith("Talk to")) // the note below says it
       .map((t, i) => h(Text, { key: `sp${i}`, style: [styles.line, { marginBottom: 4 }] }, t)),
     review
       ? h(

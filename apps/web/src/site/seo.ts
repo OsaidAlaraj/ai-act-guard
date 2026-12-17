@@ -10,7 +10,8 @@ export function siteUrl(env: Record<string, string | undefined> = process.env): 
   return url.replace(/\/+$/, "");
 }
 
-const at = (base: string | undefined, path: string) => (base ? `${base}${path}` : path);
+const at = (base: string | undefined, path: string) =>
+  base && !/^[a-z][a-z0-9+.-]*:/i.test(path) ? `${base}${path}` : path;
 
 /** Schema.org data for the front page: the app, its features and its FAQ. */
 export function structuredData(doc: HomeDoc, base?: string) {
@@ -55,7 +56,7 @@ export function llmsText(doc: HomeDoc, base?: string): string {
     "## What it does",
     ...doc.how.steps.map((step, i) => `${i + 1}. ${step.title}. ${step.text}`),
     "",
-    "## What sets it apart",
+    "## What it checks",
     ...doc.facts.items.map((item) => `- ${item.title}: ${item.text}`),
     "",
     "## Pages",

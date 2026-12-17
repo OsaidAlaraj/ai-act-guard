@@ -1831,7 +1831,7 @@ a.primary {
 .site-hero {
   position: relative;
   display: grid;
-  grid-template-columns: 1.1fr 1fr;
+  grid-template-columns: 1.2fr 1fr;
   gap: 40px;
   align-items: center;
   padding-top: 72px;
@@ -1952,15 +1952,17 @@ a.primary {
 }
 .site-facts strong {
   display: block;
+  margin-bottom: 6px;
   font-size: 1.2rem;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 .site-facts span {
   color: var(--muted);
   font-size: 0.9rem;
 }
 .site-sec {
-  padding-top: 84px;
+  padding-top: clamp(64px, 9vw, 112px);
   scroll-margin-top: 68px;
 }
 .site-h2 {

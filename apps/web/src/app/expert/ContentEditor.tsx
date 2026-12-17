@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { resetPage, savePage, uploadImage } from "./admin-actions";
 
 type Node = string | boolean | Node[] | { [key: string]: Node };
@@ -72,6 +72,7 @@ export function ContentEditor({
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState("");
   const [busy, start] = useTransition();
+  const edits = useRef(0);
 
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
@@ -82,6 +83,7 @@ export function ContentEditor({
   }, [dirty]);
 
   const change = (path: Path, value: Node) => {
+    edits.current += 1;
     setDoc((d) => put(d, path, value));
     setDirty(true);
     setMessage("");
@@ -90,9 +92,10 @@ export function ContentEditor({
 
   const save = () =>
     start(async () => {
+      const sent = edits.current;
       const result = await savePage(page, doc);
       setMessage(result.problem ?? "Saved. The page is live.");
-      if (result.saved) setDirty(false);
+      if (result.saved && edits.current === sent) setDirty(false);
     });
   const reset = () => {
     if (!window.confirm("Put every word and picture on this page back to what it shipped with?")) {

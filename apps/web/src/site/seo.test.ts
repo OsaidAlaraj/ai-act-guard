@@ -22,6 +22,19 @@ describe("what agents read", () => {
     expect(llmsText(HOME_DEFAULTS)).toMatch(/^# Keel\n/);
   });
 
+  it("leaves a full address the admin typed as it is", () => {
+    const doc = {
+      ...HOME_DEFAULTS,
+      hero: {
+        ...HOME_DEFAULTS.hero,
+        primary: { ...HOME_DEFAULTS.hero.primary, href: "https://other.example/start" },
+      },
+    };
+    const app = structuredData(doc, "https://keel.example")["@graph"][0];
+    expect(app.potentialAction.target).toBe("https://other.example/start");
+    expect(llmsText(doc, "https://keel.example")).toContain("](https://other.example/start)");
+  });
+
   it("never uses banned wording, in the summary or the structured data", () => {
     expect(findBannedWording(llmsText(HOME_DEFAULTS, "https://keel.example"))).toEqual([]);
     expect(findBannedWording(JSON.stringify(structuredData(HOME_DEFAULTS)))).toEqual([]);

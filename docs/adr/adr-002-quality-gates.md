@@ -38,8 +38,9 @@ Runs, in order, failing on the first red step:
 ### Separate steps (never in the fast gate)
 
 - **Test-strength (factor 14):** Stryker with the Vitest runner, `pnpm test:mutation`,
-  incremental. Runs in `/work` Phase 5b on changed files, and as the `mutation` CI job on every
-  PR. Break threshold 60% (high 80, low 70) on mutated engine and adapter code.
+  incremental. Runs in `/work` Phase 5b on changed files, and as the `mutation` CI job after each
+  merge to `main` (not on PRs since 2026-12-17: it took about an hour per push). A red run on
+  `main` is fixed next. Break threshold 60% (high 80, low 70) on mutated engine and adapter code.
   Static mutants (code that runs when a module loads) are ignored (`ignoreStatic`, 2026-12-17):
   they were 39% of mutants and about 81% of the run time, which pushed the CI job past 90 minutes.
   The score therefore says nothing about module-level constants.
@@ -68,7 +69,7 @@ diffs it against a committed expected output; the ticket's Evidence cites the ru
 
 - Every commit on every branch is green; `main` changes only through PRs with green CI.
 - A missing or disabled hook fails the gate itself.
-- Mutation and benchmarks cost CI minutes on PRs, not developer seconds on every commit.
+- Mutation and benchmarks cost CI minutes, not developer seconds on every commit.
 
 ## Alternatives considered
 

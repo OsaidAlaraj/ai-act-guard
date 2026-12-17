@@ -291,6 +291,10 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await expect(menu.getByRole("link", { name: /^Messages/ })).not.toContainText("1");
   await page.getByRole("button", { name: "Archive" }).click();
   await expect(page.getByText("Nothing here.")).toBeVisible();
+  // An archived message offers no "Mark as read", which would move it back to the inbox.
+  await page.getByRole("link", { name: "Archived" }).click();
+  await expect(page.getByText("We would like to be a pilot firm.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mark as read" })).toHaveCount(0);
 
   // The admin changes a headline; the front page shows it at once.
   await menu.getByRole("link", { name: "Website" }).click();
@@ -341,7 +345,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await page.getByRole("button", { name: "Reset to shipped words" }).click();
   await visitor.goto("/");
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
-    "Find out which EU AI Act rules apply to your AI tool.",
+    "Know which EU AI Act rules reach your AI tool.",
   );
   await expect(visitor.locator("img.site-logo")).toHaveCount(0);
 
@@ -360,7 +364,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await lawyer.getByLabel(/^Password/).fill(PASSWORD);
   await lawyer.getByLabel("Invite code").fill("not-the-code-not-the-code");
   await lawyer.getByRole("button", { name: "Create account" }).click();
-  await expect(lawyer.getByRole("alert")).toBeVisible();
+  await expect(lawyer.getByRole("alert").filter({ hasText: "Could not create" })).toBeVisible();
   await lawyer.getByLabel("Invite code").fill(code);
   await lawyer.getByRole("button", { name: "Create account" }).click();
   await expect(lawyer).toHaveURL(/\/expert$/);

@@ -21,11 +21,12 @@ jobs:
       # The fast gate cannot see bundler resolution; the real build can (adr-002).
       - run: pnpm build
 
-  # Test-strength (factor 14), kept out of the fast gate (adr-002). Runs on every PR.
+  # Test-strength (factor 14), kept out of the fast gate (adr-002). Runs after a merge
+  # to main, not on PRs (adr-002, 2026-12-17).
   mutation:
     # The run itself now takes close to an hour.
     timeout-minutes: 90
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
