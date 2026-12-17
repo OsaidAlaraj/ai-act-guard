@@ -185,6 +185,19 @@ describe("suggestions from a page", () => {
     },
   );
 
+  it("shows the reason the server gives for an unread page, and falls back when it gives none", () => {
+    const said = finishReading(reading, {
+      status: "unreadable",
+      reason: "login-wall",
+      message: "That link leads to a sign-in page.",
+    });
+    expect(said.note).toBe("That link leads to a sign-in page.");
+    for (const message of [undefined, "", 7, "x".repeat(401)]) {
+      const flow = finishReading(reading, { status: "unreadable", reason: "refused", message });
+      expect(flow.note).toBe("We could not reach that page.");
+    }
+  });
+
   it("say plainly when the website forbids automated reading", () => {
     const flow = finishReading(reading, { status: "unreadable", reason: "not-allowed" });
     expect(finishReading(reading, { status: "ok", hints: [hint], steered: true }).hints).toEqual(

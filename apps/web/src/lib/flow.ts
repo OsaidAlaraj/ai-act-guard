@@ -203,6 +203,8 @@ export function finishReading(flow: Flow, reply: unknown): Flow {
   const data = (reply ?? {}) as {
     status?: string;
     reason?: string;
+    /** The server's own sentence for why nothing was read (T-026). */
+    message?: unknown;
     hints?: Hint[];
     disagreed?: unknown;
     steered?: unknown;
@@ -216,6 +218,11 @@ export function finishReading(flow: Flow, reply: unknown): Flow {
     const note = hints.length ? "" : "We read it, but nothing in it settled a question.";
     const disagreed = knownFacts(data.disagreed);
     return { ...flow, reading: false, hints, disagreed, note, model: modelName(data.model) };
+  }
+  // The server names the real reason; it is shown as text, and only a plain sentence is taken.
+  if (data.status === "unreadable" && typeof data.message === "string") {
+    const message = data.message.trim();
+    if (message && message.length <= 400) return { ...flow, reading: false, note: message };
   }
   const why = data.reason === "not-allowed" ? data.reason : data.status;
   return { ...flow, reading: false, note: noteFor(why) };
