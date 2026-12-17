@@ -360,7 +360,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await lawyer.getByLabel(/^Password/).fill(PASSWORD);
   await lawyer.getByLabel("Invite code").fill("not-the-code-not-the-code");
   await lawyer.getByRole("button", { name: "Create account" }).click();
-  await expect(lawyer.getByRole("alert")).toBeVisible();
+  await expect(lawyer.getByRole("alert").filter({ hasText: "Could not create" })).toBeVisible();
   await lawyer.getByLabel("Invite code").fill(code);
   await lawyer.getByRole("button", { name: "Create account" }).click();
   await expect(lawyer).toHaveURL(/\/expert$/);

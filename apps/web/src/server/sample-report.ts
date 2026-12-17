@@ -29,4 +29,8 @@ export function sampleSections() {
 }
 
 let held: Promise<Buffer> | undefined;
-export const samplePdf = () => (held ??= reportPdf(TOOL, sampleSections()));
+export const samplePdf = () =>
+  (held ??= reportPdf(TOOL, sampleSections()).catch((error: unknown) => {
+    held = undefined; // a failed render must not be served for the life of the server
+    throw error;
+  }));
