@@ -92,7 +92,30 @@ export async function savePage(page: string, doc: unknown): Promise<SaveState> {
   const held = new Set(await site.imageIds());
   const missing = imagesIn(checked.doc).find((id) => !held.has(id));
   if (missing) return { problem: "A picture on the page is no longer there. Upload it again." };
+  await keep(site, page, me.email);
   await site.savePage(page, checked.doc, me.email);
+  revalidatePath("/");
+  revalidatePath("/privacy");
+  return { saved: true };
+}
+
+/** Where the version before the last change is kept, so it can be brought back. */
+const before = (page: PageKey) => `${page}:before`;
+
+async function keep(site: ReturnType<typeof siteStore>, page: PageKey, by: string) {
+  const current = (await site.page(page))?.doc ?? PAGES[page];
+  await site.savePage(before(page), current, by);
+}
+
+/** Swaps the page with the version before the last change, so undoing twice redoes it. */
+export async function undoPublish(page: string): Promise<SaveState> {
+  const me = await admin();
+  if (!isPage(page)) return { problem: "No such page." };
+  const site = siteStore(await database());
+  const earlier = await site.page(before(page));
+  if (!earlier) return { problem: "There is no earlier version to go back to." };
+  await keep(site, page, me.email);
+  await site.savePage(page, earlier.doc, me.email);
   revalidatePath("/");
   revalidatePath("/privacy");
   return { saved: true };
@@ -100,9 +123,11 @@ export async function savePage(page: string, doc: unknown): Promise<SaveState> {
 
 /** Puts a page back to the words it shipped with. */
 export async function resetPage(page: string): Promise<SaveState> {
-  await admin();
+  const me = await admin();
   if (!isPage(page)) return { problem: "No such page." };
-  await siteStore(await database()).resetPage(page);
+  const site = siteStore(await database());
+  await keep(site, page, me.email);
+  await site.resetPage(page);
   revalidatePath("/");
   revalidatePath("/privacy");
   return { saved: true };

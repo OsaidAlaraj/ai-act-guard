@@ -1,5 +1,6 @@
 // The expert's test case form, and the export the test runner reads (D9, D15). Pure: no session,
 // no database.
+import { NOT_REFERENCE } from "./case-state";
 import {
   FULL_FACTS,
   FULL_RULES,
@@ -116,7 +117,9 @@ export interface Correction {
  * description or link may still name them. Nothing when there is no correction, or no text a model
  * could read (an uploaded document is not kept).
  */
-export function caseFromCorrection({ id, input, answers }: Correction): TestCase | undefined {
+export function caseFromCorrection({ id, input, answers: all }: Correction): TestCase | undefined {
+  // The queue's own notes, and the customer's email, are not part of the reference answer.
+  const answers = all.filter((a) => !NOT_REFERENCE.has(a.part));
   if (!answers.length) return undefined;
   const part = new Map(answers.map((a) => [a.part, a.answer]));
   // The key, or the words shown for it, as older answers were typed.

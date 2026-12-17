@@ -1,9 +1,10 @@
 "use client";
 
-import { buildReport, type Block, type FullAssessmentResult } from "@aag/engine";
+import { type Block, type FullAssessmentResult } from "@aag/engine";
 import { useMemo, useState } from "react";
 import { provision, type Flow } from "../lib/flow";
-import { reportInput } from "../lib/report-input";
+import { reportSections } from "../lib/report-input";
+import { readable } from "../lib/report-view";
 
 function Sources({ ids }: { ids: readonly string[] }) {
   return (
@@ -79,7 +80,7 @@ async function download(flow: Flow) {
 
 export function Report({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
   const sections = useMemo(
-    () => buildReport(reportInput(flow, result, new Date().toISOString().slice(0, 10))),
+    () => readable(reportSections(flow, result, new Date().toISOString().slice(0, 10))),
     [flow, result],
   );
   const [state, setState] = useState<"idle" | "making" | "failed">("idle");
@@ -128,6 +129,9 @@ export function Report({ flow, result }: { flow: Flow; result: FullAssessmentRes
         >
           {state === "making" ? "Making the PDF…" : "Download PDF"}
         </button>
+        <p className="small muted">
+          The PDF is not tagged. With a screen reader, read the report on this page.
+        </p>
         {state === "failed" && (
           <p className="error" role="alert">
             The PDF could not be made. Try again.

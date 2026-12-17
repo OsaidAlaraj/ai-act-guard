@@ -17,6 +17,7 @@ import {
   type Flow,
 } from "../lib/flow";
 import { SCREENING, screenOf } from "../lib/screening";
+import { checkId, newCheck } from "../lib/check-id";
 import { Entry, type EntryValues } from "./Entry";
 import { Logo } from "./Logo";
 
@@ -103,7 +104,7 @@ export function Assessment() {
   }, []);
 
   // Read the page once per start. Skipping or starting over aborts the request.
-  const { reading, link, description } = flow;
+  const { reading, link, description, tool } = flow;
   // The file itself is never saved with the answers.
   const attached = useRef<File | undefined>(undefined);
   useEffect(() => {
@@ -114,7 +115,7 @@ export function Assessment() {
         fetch("/api/read-page", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ url: link, description, file }),
+          body: JSON.stringify({ url: link, description, file, tool }),
           signal: abort.signal,
         }),
       )
@@ -124,7 +125,7 @@ export function Assessment() {
         if (!abort.signal.aborted) setFlow((now) => finishReading(now, reply));
       });
     return () => abort.abort();
-  }, [reading, link, description]);
+  }, [reading, link, description, tool]);
 
   // The browser's own Back button steps back inside the flow instead of leaving the page.
   const latest = useRef(flow);
@@ -156,11 +157,22 @@ export function Assessment() {
     shown.current = screen;
   }, [screen, loaded]);
 
+  // A change made from the result goes straight back to it, without confirming again.
+  const fromResult = useRef(false);
+  useEffect(() => {
+    if (!fromResult.current || current.kind !== "check") return;
+    fromResult.current = false;
+    setFlow({ ...flow, confirmed: true });
+  }, [current.kind, flow]);
+
   const back = () => {
     setReturned(true);
     setFlow(goBack(flow));
   };
-  const change = (id: string) => setFlow(edit(flow, id));
+  const change = (id: string) => {
+    fromResult.current ||= current.kind === "result";
+    setFlow(edit(flow, id));
+  };
 
   function start({ file, ...values }: EntryValues) {
     const same = values.tool === flow.tool && values.company === flow.company;
@@ -172,6 +184,8 @@ export function Assessment() {
     const reread = !!(values.link || values.description || file) && (newText || !flow.order.length);
     attached.current = file;
     // Coming back to the start page keeps the answers for the same tool.
+    // Another tool is another check.
+    if (!same) newCheck();
     const kept = same ? flow : EMPTY_FLOW;
     const first = screens(kept.order)[0];
     setFlow({
@@ -225,6 +239,9 @@ export function Assessment() {
             type="button"
             className="quiet"
             onClick={() => {
+              if (flow.order.length > 0 && !window.confirm("Delete all your answers?")) return;
+              fromResult.current = false;
+              newCheck();
               setReturned(true);
               attached.current = undefined;
               setFlow(EMPTY_FLOW);
@@ -298,6 +315,7 @@ export function Assessment() {
           <Result
             flow={flow}
             result={current.result}
+            check={checkId()}
             onChange={change}
             onAskExpert={() => setFlow({ ...flow, expertRequested: true })}
           />

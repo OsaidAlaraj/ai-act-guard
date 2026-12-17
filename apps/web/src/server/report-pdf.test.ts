@@ -1,10 +1,17 @@
-import { FULL_SCENARIOS, REPORT_SECTIONS, findBannedWording, runFull } from "@aag/engine";
+import {
+  buildReport,
+  FULL_SCENARIOS,
+  REPORT_SECTIONS,
+  findBannedWording,
+  runFull,
+} from "@aag/engine";
 import { extractText, getDocumentProxy } from "unpdf";
 import { describe, expect, it, vi } from "vitest";
 import { POST } from "../app/api/report/route";
+import { restore } from "../lib/flow";
+import { reportInput } from "../lib/report-input";
 import { REPORTS_PER_VISITOR } from "./limit";
 import { PDF_FOOTER, reportPdf } from "./report-pdf";
-import { sampleSections } from "./sample-report";
 
 const scenario = FULL_SCENARIOS.find((s) => s.id === "H1")!;
 const flow = {
@@ -35,8 +42,9 @@ describe("the report PDF", () => {
     expect(totalPages).toBeGreaterThan(1);
     for (const page of text) expect(page).toContain(PDF_FOOTER);
     const all = text.join("\n");
-    // "What would change this" is a long what-if list; it stays on screen and out of the paper copy.
-    const LEFT_ON_SCREEN = new Set(["changes"]);
+    // "What would change this" is a long what-if list, and the rules that apply are already in
+    // full under Verdicts; both stay on screen only.
+    const LEFT_ON_SCREEN = new Set(["changes", "rules"]);
     for (const { id, title } of REPORT_SECTIONS)
       if (!LEFT_ON_SCREEN.has(id)) expect(all).toContain(title);
     expect(all).not.toContain("What would change this");
@@ -44,7 +52,16 @@ describe("the report PDF", () => {
   });
 
   it("keeps the advice to ask an expert when no expert check is needed", async () => {
-    const response = await reportPdf("Orchard Reply", sampleSections());
+    // H7: nothing high-risk and nothing open, so no expert check.
+    const quiet = FULL_SCENARIOS.find((s) => s.id === "H7")!.facts;
+    const sections = buildReport(
+      reportInput(
+        restore(JSON.stringify({ ...flow, answers: quiet, order: runFull(quiet).questionsAsked })),
+        runFull(quiet).result,
+        "2026-12-15",
+      ),
+    );
+    const response = await reportPdf("Orchard Reply", sections);
     const { text } = await extractText(await getDocumentProxy(new Uint8Array(response)));
     expect(text.join(" ").replace(/\s+/g, " ")).toContain("Talk to an expert if anything here");
   });

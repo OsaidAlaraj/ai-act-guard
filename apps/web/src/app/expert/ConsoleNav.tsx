@@ -67,8 +67,8 @@ export function ConsoleNav({
         <Logo />
         Keel
       </p>
-      <p className="side-kind">{role === "admin" ? "Admin console" : "Expert console"}</p>
-      <nav aria-label="Expert console">
+      <p className="side-kind">Expert area</p>
+      <nav aria-label="Expert area">
         <ul>
           {items.map((item) => (
             <li key={item.id}>

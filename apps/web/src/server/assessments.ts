@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import type { NewAssessment } from "@aag/db";
 import { restore, view } from "../lib/flow";
-import { HIGH_STAKES, inputOf } from "./cases";
+import { checkId, HIGH_STAKES, inputOf } from "./cases";
 
 /** Nothing when the saved flow has no finished result. */
 export function assessmentFrom(saved: string): NewAssessment | undefined {
@@ -13,7 +13,9 @@ export function assessmentFrom(saved: string): NewAssessment | undefined {
   const input = inputOf(flow);
   const count = (verdict: string) => obligations.filter((o) => o.verdict === verdict).length;
   return {
-    id: createHash("sha256").update(input).digest("hex").slice(0, 24),
+    id:
+      checkId(saved)?.replaceAll("-", "") ??
+      createHash("sha256").update(input).digest("hex").slice(0, 24),
     company: flow.company.slice(0, 200),
     tool: flow.tool.slice(0, 200),
     link: flow.link.slice(0, 500),

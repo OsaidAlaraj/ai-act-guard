@@ -2,6 +2,7 @@ import { messageStore } from "@aag/db";
 import { redirect } from "next/navigation";
 import { currentAdmin, currentExpert, database } from "../../../../server/expert";
 import { deleteMessage, setMessageStatus } from "../../admin-actions";
+import { ConfirmButton } from "../../ConfirmButton";
 
 export const metadata = { title: "Messages" };
 
@@ -99,9 +100,12 @@ export default async function MessagesPage({
             )}
             <form action={deleteMessage}>
               <input type="hidden" name="id" value={m.id} />
-              <button type="submit" className="quiet">
+              <ConfirmButton
+                className="quiet"
+                ask={`Delete the message from ${m.name}? This cannot be undone.`}
+              >
                 Delete for good
-              </button>
+              </ConfirmButton>
             </form>
           </div>
         </article>

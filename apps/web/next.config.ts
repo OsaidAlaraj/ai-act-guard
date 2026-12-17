@@ -4,6 +4,22 @@ const PDF_FONTS =
   "./node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-{400,500,600}-normal.woff";
 
 const nextConfig: NextConfig = {
+  // Do not say what serves the site, and do not let another site frame it.
+  poweredByHeader: false,
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        {
+          key: "Content-Security-Policy",
+          value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+        },
+      ],
+    },
+  ],
   // Workspace packages ship TypeScript source; Next compiles them.
   // PGlite loads its own WebAssembly files, so it is not bundled.
   serverExternalPackages: ["@electric-sql/pglite"],

@@ -21,3 +21,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-020 | Public website the admin controls: front page, privacy, contact inbox, sample PDF, people | Component | Needs review | A | [T-020](tickets/T-020-website.md): privacy text is a draft for the lawyer; contact address is a placeholder; email notice of new messages is not built |
 | T-021 | Gemini as a free model provider | Component | Needs review | A | [T-021](tickets/T-021-gemini-provider.md): not yet run against the real Gemini API |
 | T-026 | A smarter website reader, scored on 12 cases | Component | Needs review | A | [T-026](tickets/T-026-reader.md): 28 right, 0 wrong, 4 missed (was 11 / 1 / 12) |
+| — | After the demo (review of 2026-12-17): G3 Gemini billing and company details on the privacy page (the professor decides) | Small change | Not started | after A | none yet |

@@ -11,6 +11,7 @@ import { describeCase } from "../../server/describe-case";
 import { createLimiter } from "../../server/limit";
 import { NOTE_LIMIT, polishText } from "../../server/polish-text";
 import { configuredModel } from "../../server/model";
+import { ANSWERED } from "./case-state";
 import { REFERENCE_PARTS } from "./parts";
 import { caseFromFields, type Fields } from "./test-case-form";
 
@@ -34,14 +35,33 @@ export async function saveAnswers(form: FormData) {
   revalidatePath("/expert", "layout");
 }
 
-export async function writeDescription(form: FormData) {
+export async function markAnswered(form: FormData) {
+  const { expert, store, found } = await open(form.get("case"));
+  await store.answer(found.id, ANSWERED, form.get("done") ? "yes" : "", expert.email);
+  revalidatePath("/expert", "layout");
+}
+
+const NOTHING = "The description could not be written. Try again.";
+
+export async function writeDescription(
+  _previous: { problem: string },
+  form: FormData,
+): Promise<{ problem: string }> {
   const { store, found } = await open(form.get("case"));
+  if (found.description) return { problem: "" };
   const model = configuredModel("summary");
-  const current = view(restore(found.input));
-  if (found.description || !model || current.kind !== "result") return;
-  const text = await describeCase(model, found.tool, current.result.memo).catch(() => undefined);
-  if (text) await store.describe(found.id, text);
+  if (!model) return { problem: "No AI model is set up." };
+  const flow = restore(found.input);
+  const current = view(flow);
+  if (current.kind !== "result") return { problem: NOTHING };
+  const quotes = flow.hints.map((h) => h.quote);
+  const text = await describeCase(model, found.tool, current.result.memo, quotes).catch(
+    () => undefined,
+  );
+  if (!text) return { problem: NOTHING };
+  await store.describe(found.id, text);
   revalidatePath(`/expert/${found.id}`);
+  return { problem: "" };
 }
 
 const allowPolish = createLimiter(30, 600_000);

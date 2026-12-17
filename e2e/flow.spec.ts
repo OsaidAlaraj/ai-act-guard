@@ -61,7 +61,10 @@ for (const scenario of [CHATBOT, pick("H1"), pick("H2")]) {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Support Assistant");
     const { result } = runFull(scenario.facts);
     for (const verdict of ["applies", "cannot-tell", "does-not-apply"] as const) {
-      const count = result.obligations.filter((o) => o.verdict === verdict).length;
+      // Whether the Act covers the tool is a sentence on the result, not a counted rule.
+      const count = result.obligations.filter(
+        (o) => o.ruleId !== "2-scope" && o.verdict === verdict,
+      ).length;
       await page.getByRole("tab", { name: new RegExp(`^${TABS[verdict]}`) }).click();
       await expect(page.locator("span.verdict")).toHaveText(Array(count).fill(VERDICT[verdict]));
     }
@@ -134,7 +137,7 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
   await expect(page.getByLabel("Company name")).toBeFocused();
   await page.keyboard.type("Northstar");
   await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Product page, if it is public")).toBeFocused();
+  await expect(page.getByLabel("Product page (optional)")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(sheet(page)).toBeVisible();
   while (!(await check(page).isVisible())) {
@@ -258,6 +261,7 @@ test("focus follows every screen change", async ({ page }) => {
   await start(page);
   await answerAll(page, CHATBOT.facts);
   await expect(check(page)).toBeFocused();
+  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Start over" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });

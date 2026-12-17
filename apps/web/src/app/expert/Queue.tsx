@@ -1,7 +1,7 @@
 import { caseStore } from "@aag/db";
 import Link from "next/link";
 import { database } from "../../server/expert";
-import { LEVEL_LABELS } from "./labels";
+import { expertReason, LEVEL_LABELS } from "./labels";
 
 export const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -24,7 +24,7 @@ export async function Queue({ open }: { open?: string }) {
                 {c.highStakes ? "High stakes" : "Not high stakes"} · {c.role} ·{" "}
                 {day.format(c.createdAt)}
               </span>
-              <span className="muted">{c.reasons[0]}</span>
+              <span className="muted">{expertReason(c.reasons[0] ?? "")}</span>
             </Link>
           </li>
         ))}

@@ -16,6 +16,7 @@ import {
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { createElement as h, type ReactNode } from "react";
+import { readable, SCOPE_TITLE } from "../lib/report-view";
 
 export const PDF_FOOTER = "AI-generated indicative assessment, not legal advice.";
 
@@ -60,7 +61,7 @@ const styles = StyleSheet.create({
   h2: { fontSize: 14, fontWeight: 600, marginBottom: 8 },
   muted: { color: MUTED },
   line: { fontSize: 9.5, lineHeight: 1.45 },
-  section: { marginTop: 22 },
+  section: { marginTop: 14 },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -111,7 +112,7 @@ const styles = StyleSheet.create({
     borderLeft: `4 solid ${ACCENT}`,
     backgroundColor: "#fff4f0",
     padding: "12 14",
-    marginTop: 26,
+    marginBottom: 16,
   },
   source: { color: MUTED, fontSize: 7.5, marginTop: 3 },
   sourceLink: { color: MUTED, textDecoration: "none" },
@@ -131,6 +132,9 @@ const styles = StyleSheet.create({
   coverLead: { fontSize: 15, fontWeight: 600, lineHeight: 1.3, maxWidth: 420, marginBottom: 10 },
   coverCounts: { flexDirection: "row", marginTop: 14 },
   coverCount: { marginRight: 34 },
+  answer: { flexDirection: "row", paddingVertical: 2.5, borderBottom: `1 solid ${LINE}` },
+  question: { flex: 3, paddingRight: 12, fontSize: 8.5, color: MUTED, lineHeight: 1.35 },
+  reply: { flex: 2, fontSize: 8.5, fontWeight: 600, lineHeight: 1.35 },
   coverNumber: { fontSize: 26, fontWeight: 600 },
   footer: {
     position: "absolute",
@@ -146,6 +150,9 @@ const styles = StyleSheet.create({
   },
 });
 
+/** "Article 50(1): AI systems that…" is cited as "Article 50(1)"; the link still opens the text. */
+const short = (title: string) => title.replace(/^((?:Article|Annex) [^:]+):.*$/, "$1");
+
 function sources(ids: readonly string[]): ReactNode {
   return h(
     Text,
@@ -156,7 +163,7 @@ function sources(ids: readonly string[]): ReactNode {
       const link = h(
         Link,
         { key: id, src: found?.sourceUrl ?? "", style: styles.sourceLink },
-        `${found?.title ?? id} [${kind}]`,
+        `${short(found?.title ?? id)} [${kind}]`,
       );
       return i ? ["; ", link] : ["Sources: ", link];
     }),
@@ -193,18 +200,38 @@ const footer = (numbered: boolean) =>
       : null,
   );
 
-const title = (text: string, kicker?: string, newPage = true) =>
+// Sections follow each other; a heading is never left alone at the foot of a page.
+const title = (text: string, kicker?: string) =>
   h(
     View,
-    { style: newPage ? {} : styles.section, break: newPage },
+    { style: styles.section, minPresenceAhead: 90 },
     kicker ? h(Text, { style: styles.kicker }, kicker) : null,
     h(Text, { style: styles.h2 }, text),
   );
 
-export function reportPdf(tool: string, sections: readonly ReportSection[]): Promise<Buffer> {
+/** "Your answer: Question? Answer" on two lines; any other line as it is. */
+function step(line: string, key: number): ReactNode {
+  const cut = line.lastIndexOf("? ");
+  if (!line.startsWith("Your answer: ") || cut < 0) {
+    return h(Text, { key, style: styles.rowText }, line);
+  }
+  return h(
+    View,
+    { key, style: styles.answer, wrap: false },
+    h(Text, { style: styles.question }, line.slice("Your answer: ".length, cut + 1)),
+    h(Text, { style: styles.reply }, line.slice(cut + 2)),
+  );
+}
+
+export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<Buffer> {
+  const sections = readable(raw);
   const by = (id: string) => sections.find((s) => s.id === id);
   const titleOf = (id: string) => by(id)?.title ?? id;
   const verdicts = items(by("verdicts")?.blocks).map((b) => ({ ...b, ...verdictOf(b.heading) }));
+  // Said in words on the cover, so it is read before readable() takes it out of the rules.
+  const scope = items(raw.find((s) => s.id === "verdicts")?.blocks)
+    .map((b) => verdictOf(b.heading))
+    .find((v) => v.title === SCOPE_TITLE);
   const count = (label: string) => verdicts.filter((v) => v.label === label).length;
   const nApply = count("Applies");
   const nOpen = verdicts.filter((v) => v.label.startsWith("Can")).length;
@@ -214,12 +241,13 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
   const tasks = next.filter((b) => /^\d+\./.test(b.heading));
   const persona = items(by("persona")?.blocks)[0];
   const made = texts(by("smallprint")?.blocks).find((t) => t.startsWith("Made on"));
-  const date = made?.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? "";
-  const scope = verdicts.find((v) => v.title.startsWith("The AI Act reaches"));
+  const date = made?.match(/\d{1,2} [A-Z][a-z]+ \d{4}/)?.[0] ?? "";
   const lead =
     scope?.label === "Applies"
-      ? "The AI Act reaches this tool."
-      : "The AI Act may not reach this tool.";
+      ? "The AI Act covers this tool."
+      : scope?.label === "Does not apply"
+        ? "On your answers, the AI Act does not cover this tool."
+        : "We can’t tell yet whether the AI Act covers this tool.";
 
   const cover = h(
     Page,
@@ -271,7 +299,22 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
   );
 
   const role = texts(by("role")?.blocks)[0] ?? "";
+  const warning = review
+    ? h(
+        View,
+        { key: "lawyer", style: styles.note, wrap: false },
+        h(
+          Text,
+          { style: { fontSize: 11, fontWeight: 600 } },
+          review.heading.replace(/^First:\s*/i, "").replace(/^h/, "H"),
+        ),
+        ...review.lines.map((l, i) =>
+          h(Text, { key: i, style: [styles.rowText, { fontSize: 9 }] }, l),
+        ),
+      )
+    : null;
   const summary = [
+    warning,
     h(
       Text,
       {
@@ -300,10 +343,10 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
       h(
         Text,
         { style: styles.summaryLine },
-        `${nApply} rules apply · ${nOpen} are open · ${nNo} do not apply`,
+        `Rules: ${nApply} apply · ${nOpen} open · ${nNo} do not apply`,
       ),
     ),
-    title(titleOf("next"), "DO THIS NEXT", false),
+    title(titleOf("next"), "DO THIS NEXT"),
     ...(tasks.length
       ? tasks.map((t) =>
           h(
@@ -330,7 +373,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
       : [h(Text, { key: "n", style: styles.line }, "Nothing to do on these answers yet.")]),
     ...(items(by("timeline")?.blocks).length
       ? [
-          title(titleOf("timeline"), "DATES", false),
+          title(titleOf("timeline"), "DATES"),
           ...items(by("timeline")?.blocks).map((t) =>
             h(
               View,
@@ -341,14 +384,27 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
           ),
         ]
       : [
-          title(titleOf("timeline"), "DATES", false),
+          title(titleOf("timeline"), "DATES"),
           h(Text, { key: "tl-none", style: styles.rowText }, "Nothing to list here."),
         ]),
   ];
 
+  // The banned practices differ only in their letter, so they share one reason.
+  const reasonOf = (v: { lines: readonly string[] }) =>
+    (v.lines[0] ?? "").replace(
+      /^Your answer does not point to the practice in Article 5\(1\)\([a-z]+\)\.$/,
+      "Your answers do not point to these practices in Article 5(1).",
+    );
   const open = verdicts.filter((v) => v.label.startsWith("Can"));
   const applies = verdicts.filter((v) => v.label === "Applies");
   const none = verdicts.filter((v) => !v.label.startsWith("Can") && v.label !== "Applies");
+  /** "Applies from …", taken from the rules section so it is said once. */
+  const since = (rule: string) => {
+    const from = items(by("rules")?.blocks)
+      .find((b) => b.heading === rule)
+      ?.lines.find((l) => l.startsWith("Applies from"));
+    return from ? h(Text, { style: styles.rowText }, from) : null;
+  };
   const verdictPage = [
     title(titleOf("verdicts"), "THE ANSWER, RULE BY RULE"),
     ...[...applies, ...open].map((v) =>
@@ -360,6 +416,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
           { style: styles.rowMain },
           h(Text, { style: styles.rowTitle }, v.title),
           h(Text, { style: styles.rowText }, v.lines[0] ?? ""),
+          since(v.title),
           v.sources?.length ? sources(v.sources) : null,
         ),
         tag(v.label),
@@ -368,14 +425,23 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
     ...(none.length
       ? [
           h(Text, { key: "nk", style: [styles.kicker, { marginTop: 16 }] }, "DO NOT APPLY"),
-          h(
-            View,
-            { key: "ng", style: styles.grid },
-            ...none.map((v) =>
+          // One reason, then every rule it holds for.
+          ...[...new Set(none.map(reasonOf))].map((reason) =>
+            h(
+              View,
+              { key: reason, style: styles.row, wrap: false },
               h(
                 View,
-                { key: v.heading, style: styles.gridCell, wrap: false },
-                h(Text, { style: { fontSize: 8.5, flex: 1, paddingRight: 6 } }, v.title),
+                { style: styles.rowMain },
+                h(Text, { style: styles.rowTitle }, reason),
+                h(
+                  Text,
+                  { style: styles.rowText },
+                  none
+                    .filter((v) => reasonOf(v) === reason)
+                    .map((v) => v.title)
+                    .join("; "),
+                ),
               ),
             ),
           ),
@@ -387,7 +453,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
     const list = items(by(id)?.blocks);
     if (!list.length)
       return [
-        title(titleOf(id), kicker, false),
+        title(titleOf(id), kicker),
         h(Text, { key: `${id}-none`, style: styles.rowText }, "Nothing to list here."),
       ];
     return [
@@ -412,7 +478,6 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
   const steps = items(by("reasoning")?.blocks);
   const smallprint = texts(by("smallprint")?.blocks);
   const rest = [
-    ...detail("rules", "WHAT APPLIES, IN FULL"),
     ...detail("missing", "WHAT WE COULD NOT SETTLE"),
     ...(vendor && vendor.type === "copy"
       ? [
@@ -428,7 +493,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
           ),
         ]
       : [
-          title(titleOf("vendor"), "SEND THIS TO YOUR VENDOR", false),
+          title(titleOf("vendor"), "SEND THIS TO YOUR VENDOR"),
           h(Text, { key: "v-none", style: styles.rowText }, "Nothing to list here."),
         ]),
     ...(steps.length
@@ -437,34 +502,20 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
           ...steps.map((b, i) =>
             h(
               View,
-              { key: `s${i}`, style: styles.row, wrap: false },
-              h(Text, { style: styles.rowTitle }, b.heading),
-              h(Text, { style: [styles.rowText, { maxWidth: 260 }] }, b.lines.join(" ")),
+              { key: `s${i}`, style: styles.section },
+              h(Text, { style: styles.rowTitle, minPresenceAhead: 40 }, b.heading),
+              ...b.lines.map(step),
             ),
           ),
         ]
       : [
-          title(titleOf("reasoning"), "THE STEPS WE TOOK", false),
+          title(titleOf("reasoning"), "THE STEPS WE TOOK"),
           h(Text, { key: "r-none", style: styles.rowText }, "Nothing to list here."),
         ]),
     title(titleOf("smallprint")),
     ...smallprint
       .filter((t) => !review || !t.startsWith("Talk to")) // the note below says it
       .map((t, i) => h(Text, { key: `sp${i}`, style: [styles.line, { marginBottom: 4 }] }, t)),
-    review
-      ? h(
-          View,
-          { key: "lawyer", style: styles.note, wrap: false },
-          h(
-            Text,
-            { style: { fontSize: 11, fontWeight: 600 } },
-            review.heading.replace(/^First:\s*/i, "").replace(/^h/, "H"),
-          ),
-          ...review.lines.map((l, i) =>
-            h(Text, { key: i, style: [styles.rowText, { fontSize: 9 }] }, l),
-          ),
-        )
-      : null,
   ];
 
   const pages = h(
@@ -475,5 +526,7 @@ export function reportPdf(tool: string, sections: readonly ReportSection[]): Pro
     ...rest,
     footer(true),
   );
-  return renderToBuffer(h(Document, { title: `AI Act report: ${tool}` }, cover, pages));
+  return renderToBuffer(
+    h(Document, { title: `AI Act report: ${tool}`, language: "en" }, cover, pages),
+  );
 }

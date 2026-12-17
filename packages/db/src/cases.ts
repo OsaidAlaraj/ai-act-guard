@@ -21,6 +21,13 @@ export function caseStore(db: Db) {
       await db.insert(cases).values(entry).onConflictDoNothing();
       return true;
     },
+    /** A changed answer replaces what the case was worked out from; its description is stale. */
+    async update({ id, ...entry }: NewCase) {
+      await db
+        .update(cases)
+        .set({ ...entry, description: null })
+        .where(eq(cases.id, id));
+    },
     /** Lawyer cases first, then the newest. */
     list: () =>
       db

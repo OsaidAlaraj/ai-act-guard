@@ -20,7 +20,7 @@ export async function begin(
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Company name").fill(company);
   await page.getByRole("button", { name: "Continue" }).click();
-  if (link) await page.getByLabel("Product page, if it is public").fill(link);
+  if (link) await page.getByLabel("Product page (optional)").fill(link);
   await page.getByRole("button", { name: "Start", exact: true }).click();
 }
 

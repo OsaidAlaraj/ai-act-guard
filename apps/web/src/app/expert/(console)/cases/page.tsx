@@ -2,7 +2,8 @@ import { caseStore } from "@aag/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentExpert, database } from "../../../../server/expert";
-import { LEVEL_LABELS } from "../../labels";
+import { inState } from "../../case-state";
+import { expertReason, LEVEL_LABELS } from "../../labels";
 import { day } from "../../Queue";
 
 export const metadata = { title: "Cases" };
@@ -31,10 +32,10 @@ export default async function CasesPage({
   const given = await searchParams;
   const show: Show = given.show && Object.hasOwn(SHOW, given.show) ? (given.show as Show) : "all";
   const level = given.level && Object.hasOwn(LEVELS, given.level) ? given.level : "all";
-  const all = await caseStore(await database()).listWithState();
+  const all = await inState(caseStore(await database()));
   const rows = all.filter(
     (c) =>
-      (show === "all" || (show === "waiting") === (c.answers === 0)) &&
+      (show === "all" || (show === "waiting") === !c.done) &&
       (level === "all" || c.level === level),
   );
 
@@ -89,24 +90,26 @@ export default async function CasesPage({
                     <Link href={`/expert/${c.id}`}>
                       {c.tool} · {c.company}
                     </Link>
-                    <span className="muted">{c.reasons[0]}</span>
+                    <span className="muted">{expertReason(c.reasons[0] ?? "")}</span>
+                    {c.contact && <span className="muted">Asks for a reply: {c.contact}</span>}
+                    {c.changed && <span className="muted">Changed: {c.changed}</span>}
                   </th>
                   <td>{LEVEL_LABELS[c.level] ?? c.level}</td>
                   <td className="cap">{c.role}</td>
                   <td>{c.highStakes ? "High" : "Normal"}</td>
                   <td className="nowrap">{day.format(c.createdAt)}</td>
                   <td>
-                    {c.answers === 0 ? (
+                    {!c.done && c.parts === 0 ? (
                       <span className="status wait">
                         <span className="dot" aria-hidden="true" />
                         Waiting
                       </span>
                     ) : (
-                      <span className="status done">
+                      <span className={c.done ? "status done" : "status wait"}>
                         <span className="dot" aria-hidden="true" />
-                        Answered
+                        {c.done ? "Answered" : "In progress"}
                         <span className="muted">
-                          {c.answers} {c.answers === 1 ? "part" : "parts"} · {c.lastAnswerBy}
+                          {c.parts} {c.parts === 1 ? "part" : "parts"} · {c.lastAnswerBy}
                         </span>
                       </span>
                     )}
