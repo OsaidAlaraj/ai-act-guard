@@ -129,3 +129,45 @@ test("agents can read the site: structured data, a plain-text summary and crawl 
   const robots = await (await page.request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /expert");
 });
+
+test("moving between sections leaves one press of Back to leave the page", async ({ page }) => {
+  await page.goto("/privacy");
+  await page.goto("/");
+  const links = page.getByRole("navigation", { name: "Sections" }).getByRole("link");
+  const names = await links.allInnerTexts();
+  for (const name of names) {
+    await links.filter({ hasText: name }).click();
+    await expect(page).toHaveURL(/#/);
+  }
+  await page.getByRole("link", { name: "Expert sign in" }).first().click();
+  await expect(page).toHaveURL(/\/expert\/sign-in$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/#/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/privacy$/);
+});
+
+test("the logo leads to the front page from every public page", async ({ page }) => {
+  for (const path of ["/privacy", "/check", "/expert/sign-in", "/no-such-page"]) {
+    await page.goto(path);
+    await page.getByRole("link", { name: "Keel, front page" }).first().click();
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
+  }
+});
+
+test("on a phone the search field stays put from step to step", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/check");
+  const field = page.locator("#entry-field");
+  const top = async () => (await field.boundingBox())!.y;
+  await page.waitForTimeout(2000);
+  const first = await top();
+  await field.fill("Reply bot");
+  await field.press("Enter");
+  await expect(page.getByRole("heading", { name: "Who is checking it?" })).toBeVisible();
+  expect(Math.abs((await top()) - first)).toBeLessThan(2);
+  await field.fill("Northwind");
+  await field.press("Enter");
+  await expect(page.getByRole("heading", { name: /Anything to read/ })).toBeVisible();
+  expect(Math.abs((await top()) - first)).toBeLessThan(2);
+});

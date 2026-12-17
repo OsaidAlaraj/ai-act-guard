@@ -282,14 +282,6 @@
   gap: 28px;
   grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
 }
-.expert-grid > .queue {
-  position: sticky;
-  top: 24px;
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  padding: 4px;
-  margin: -4px;
-}
 .queue h2 {
   font-size: 0.8125rem;
   font-weight: 500;
@@ -424,16 +416,16 @@ strong.status.wait {
 .editor-section > summary::-webkit-details-marker {
   display: none;
 }
-.editor-section > summary::before {
+.editor-section > summary::after {
   content: "";
   flex: none;
   width: 8px;
   height: 8px;
-  border-right: 2px solid var(--muted);
-  border-bottom: 2px solid var(--muted);
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
   transform: rotate(-45deg);
 }
-.editor-section[open] > summary::before {
+.editor-section[open] > summary::after {
   transform: rotate(45deg);
 }
 .editor-section {
@@ -524,7 +516,7 @@ strong.status.wait {
       background-color 140ms var(--ease),
       border-color 140ms var(--ease);
   }
-  .editor-section > summary::before {
+  .editor-section > summary::after {
     transition: transform 160ms var(--ease);
   }
   .skeleton i {
@@ -596,8 +588,6 @@ strong.status.wait {
     grid-template-columns: minmax(0, 1fr);
   }
   .expert-grid > .queue {
-    position: static;
-    max-height: none;
     order: 2;
     margin-top: 8px;
   }
@@ -618,4 +608,723 @@ strong.status {
 }
 .filters nav {
   border-radius: 20px;
+}
+
+/* A case row: the tool is the title; company, marks and date are quieter. */
+.case-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px 16px;
+}
+.case-name {
+  display: grid;
+}
+.case-name strong {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.case-name span,
+.case-marks {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.case-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.case-chip {
+  padding: 2px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+}
+.case-chip.high {
+  border-color: rgb(255 77 36 / 14%);
+  background: rgb(255 77 36 / 14%);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* The log's filters: one small menu each, the download at the far end. */
+.menu-drops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0;
+}
+.menu-drop {
+  position: relative;
+}
+.menu-drop.end {
+  margin-left: auto;
+}
+.menu-drop summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.9rem;
+  list-style: none;
+  cursor: pointer;
+}
+.menu-drop summary::-webkit-details-marker {
+  display: none;
+}
+.menu-drop summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid var(--accent);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+  translate: 0 -2px;
+}
+.menu-drop > nav,
+.menu-drop > div {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  display: grid;
+  gap: 2px;
+  min-width: 190px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+.menu-drop.end > div {
+  right: 0;
+  left: auto;
+}
+.menu-drop a {
+  padding: 8px 12px;
+  border-radius: 10px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+.menu-drop a:hover {
+  background: var(--bg);
+}
+.menu-drop a[aria-current] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* A switcher that is the row itself gets the same white pill as one inside a row. */
+nav.filters {
+  width: fit-content;
+  max-width: 100%;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 20px;
+  background: var(--paper);
+}
+
+.side-foot small {
+  font-size: 0.7rem;
+}
+
+.dropped {
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+}
+.dropped h3 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.dropped ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+.dropped li {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 0.9rem;
+}
+
+/* What the customer said, as a table: every answer starts on the same line down the page. */
+.expert .facts.told > div {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 32px;
+  align-items: baseline;
+}
+.expert .facts.told dd {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+@media (max-width: 700px) {
+  .expert .facts.told > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+/* The eye sits inside the password box, at its right. */
+.password {
+  position: relative;
+}
+.password input {
+  padding-right: 52px;
+}
+.password .peek {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+.password .peek svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+/* A test case in three tabs, with the way on and Save always at the foot of the screen. */
+.tc-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--paper);
+}
+.tc-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 16px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.tc-tabs button span {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.tc-tabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tc-panel[hidden] {
+  display: none;
+}
+.tc-panel details {
+  border-top: 1px solid var(--line);
+}
+.tc-panel summary {
+  padding: 12px 0;
+  font-weight: 500;
+  cursor: pointer;
+}
+.tc-panel details > .field {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: center;
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px dashed var(--line);
+  font-weight: 400;
+}
+.tc-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 12px 0;
+  background: var(--bg);
+}
+@media (max-width: 700px) {
+  .tc-panel details > .field {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+
+/* Website editor: the title on the left, its arrow at the far end, the same room above and below. */
+.editor .editor-section,
+.editor .editor-section[open] {
+  padding: 18px 28px;
+}
+.editor .editor-section > summary {
+  justify-content: space-between;
+  min-height: 32px;
+  margin: 0;
+}
+.editor .editor-section > summary h2 {
+  margin: 0;
+}
+.editor .editor-section > summary::after {
+  margin-right: 6px;
+}
+.editor .editor-section[open] > summary {
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+.editor label.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.editor label.check input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--ink);
+}
+.expert .picture input[type="file"] {
+  padding: 8px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+.expert .picture input[type="file"]::file-selector-button {
+  margin-right: 12px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.data-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 16px 0 8px;
+}
+.data-actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.data-actions svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Short fields pair up; long ones, pictures and lists take the whole width. */
+.editor .item > .group,
+.editor .group .group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 16px;
+  align-items: end;
+}
+.editor .group .group > :is(.group-title, fieldset, .picture, .check),
+.editor .item > .group > :is(.picture, fieldset, .check),
+.editor .group > .field:has(textarea),
+.editor .item > .group > .field:has(textarea) {
+  grid-column: 1 / -1;
+}
+.editor .group .group[role="group"] {
+  margin-bottom: 4px;
+  padding: 14px 16px 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.editor .group-title {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.editor .item-bar span {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.editor .item-bar .quiet {
+  min-height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.8rem;
+}
+.editor .item-bar .quiet:disabled {
+  opacity: 0.4;
+}
+.editor .item-bar {
+  margin-bottom: 10px;
+}
+.editor .picture {
+  margin: 4px 0 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.editor .picture .label {
+  margin: 0;
+  font-weight: 600;
+}
+.editor .picture .field {
+  margin: 8px 0 0;
+  font-weight: 400;
+}
+
+/* One message, as plain as it can be: who, what they wrote, what to do about it. */
+.expert .card.message {
+  padding: 18px 22px;
+}
+.message-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.message-head h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.message-head > :last-child {
+  margin-left: auto;
+}
+.message > p {
+  margin: 2px 0 0;
+}
+.expert .message .message-body {
+  margin: 12px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.message .people-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.message .people-actions form {
+  margin: 0;
+}
+.message .people-actions .quiet {
+  min-height: 32px;
+  padding: 0;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The actions are a short column of round buttons down the left of the message. */
+.expert .card.message {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 18px;
+  align-content: start;
+}
+.message > :not(.people-actions) {
+  grid-column: 2;
+}
+.message .people-actions {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-self: start;
+  gap: 8px;
+}
+.message .people-actions .quiet {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+.message .icon-face {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+}
+.message .icon-face svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The buttons sit in a row at the card's bottom right. */
+.expert .card.message {
+  grid-template-columns: minmax(0, 1fr);
+}
+.message > :not(.people-actions) {
+  grid-column: 1;
+}
+.message .people-actions {
+  grid-row: auto;
+  flex-direction: row;
+  justify-self: end;
+}
+
+.bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.bulk .select-all {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: auto;
+}
+.bulk input,
+.message-head input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--ink);
+}
+.message-head input {
+  align-self: center;
+  margin: 0;
+}
+
+/* The people table: one calm line each, the role as a tag, the changes small and at the end. */
+.data.team th,
+.data.team td {
+  vertical-align: middle;
+  padding-block: 10px;
+}
+.data.team th {
+  font-weight: 500;
+}
+.data.team tr > :last-child {
+  text-align: right;
+}
+.data.team .role {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.8rem;
+}
+.data.team .role.admin {
+  background: var(--ink);
+  color: var(--paper);
+}
+.data.team .people-actions {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.data.team .people-actions form {
+  margin: 0;
+}
+.data.team .people-actions .quiet {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.data.team .people-actions .quiet:hover {
+  background: var(--bg);
+}
+.data.team .remove {
+  color: var(--accent-ink, #b3361a);
+}
+
+/* One slim line above the messages; the actions appear once something is ticked. */
+.bulk {
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--paper);
+}
+.bulk .quiet {
+  display: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+.bulk:has(~ .message input:checked) .quiet {
+  display: grid;
+}
+.bulk .icon-face {
+  display: grid;
+  place-items: center;
+}
+.bulk .icon-face svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.bulk input,
+.message-head input {
+  appearance: none;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--paper);
+  cursor: pointer;
+}
+.bulk input:checked,
+.message-head input:checked {
+  border: 5px solid var(--accent);
+}
+
+/* A small helper under the box, not a second main button. */
+.polish .ai-fix {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.polish .ai-fix svg {
+  width: 14px;
+  height: 14px;
+  fill: var(--accent);
+}
+.polish .ai-fix:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+.polish .ai-fix:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* A day's bar lies exactly on its track, both rounded. */
+.bars td:nth-child(2) {
+  position: relative;
+  padding-inline: 8px;
+  background: none;
+}
+.bars td:nth-child(2)::before {
+  content: "";
+  position: absolute;
+  inset-inline: 8px;
+  top: 50%;
+  height: 6px;
+  margin-top: -3px;
+  border-radius: 999px;
+  background: var(--line);
+}
+.bars .bar {
+  position: relative;
+  display: block;
+  margin: 0;
+  border-radius: 999px;
+}
+
+/* The tick boxes: a true small circle that fills and shows a tick. */
+.expert .bulk input[type="checkbox"],
+.expert .message-head input[type="checkbox"] {
+  box-sizing: border-box;
+  display: grid;
+  place-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.expert .bulk input[type="checkbox"]:checked,
+.expert .message-head input[type="checkbox"]:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.expert .bulk input[type="checkbox"]:checked::before,
+.expert .message-head input[type="checkbox"]:checked::before {
+  content: "";
+  width: 4px;
+  height: 8px;
+  margin-top: -2px;
+  border: solid var(--paper);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+/* Tick box, name and date share one centre line. */
+.expert .message-head {
+  align-items: center;
+}
+.expert .message-head h2 {
+  margin: 0;
+  line-height: 18px;
 }

@@ -9,7 +9,7 @@ const longDate = (text: string) =>
   text.replace(/\d{4}-\d{2}-\d{2}/g, (iso) => day.format(new Date(`${iso}T00:00:00Z`)));
 
 /** Only lines the report wrote itself: a date inside a quote or an address stays as it was. */
-const DATED = /^(By when:|Applies from|Made on)/;
+const DATED = /^(By when:|Applies from)/;
 
 const words = (line: string) => {
   if (DATED.test(line)) return longDate(line);
@@ -34,7 +34,10 @@ export function readable(sections: readonly ReportSection[]): ReportSection[] {
 
   const block = (id: string, b: Block): Block[] => {
     if (b.type === "copy") return [b];
-    if (b.type === "text") return [{ ...b, text: words(b.text) }];
+    if (b.type === "text") {
+      // The version the sources come from is for the record, not for the reader.
+      return b.text.startsWith("Legal content version") ? [] : [{ ...b, text: words(b.text) }];
+    }
     if (id === "rules" && b.heading === SCOPE_TITLE) return [];
     let lines = b.lines;
     if (id === "verdicts") {

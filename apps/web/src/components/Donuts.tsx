@@ -73,7 +73,10 @@ export function Donuts({ obligations }: { obligations: readonly FullObligation[]
           <li key={a.name}>
             <div className="ring">
               <Ring applies={a.applies} open={a.open} none={a.none} />
-              <strong>{a.total}</strong>
+              <strong>
+                {a.total}
+                <small>{a.total === 1 ? "rule" : "rules"}</small>
+              </strong>
             </div>
             <b>{a.name}</b>
             <span>
@@ -84,7 +87,7 @@ export function Donuts({ obligations }: { obligations: readonly FullObligation[]
       </ul>
       <p className="legend">
         <i className="applies" /> Applies <i className="open" /> Still open <i className="none" />{" "}
-        Does not apply. The number in the ring is how many rules we checked.
+        Does not apply
       </p>
     </div>
   );

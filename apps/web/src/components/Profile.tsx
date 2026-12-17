@@ -39,8 +39,15 @@ function Names({ flow, onRename }: Pick<Props, "flow" | "onRename">) {
       <span className="name">{flow.company}</span>
       <span className="muted">{flow.tool}</span>
       {onRename && (
-        <button type="button" className="edit" onClick={() => setOpen(true)}>
-          Edit names
+        <button
+          type="button"
+          className="edit"
+          aria-label="Edit names"
+          onClick={() => setOpen(true)}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4ZM13.5 6.5l4 4" />
+          </svg>
         </button>
       )}
     </p>

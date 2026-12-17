@@ -228,9 +228,17 @@ export function ContentEditor({
         </fieldset>
       );
     }
-    // An object: its own fields, in the order the page shows them.
+    // An object: its own fields, in the order the page shows them. One inside a section is named,
+    // so two "Label" boxes can be told apart.
+    const named = path.length > 1 && typeof path.at(-1) === "string";
     return (
-      <div key={id} className="group">
+      <div
+        key={id}
+        className="group"
+        role={named ? "group" : undefined}
+        aria-label={named ? label : undefined}
+      >
+        {named && <p className="group-title">{label}</p>}
         {Object.entries(value).map(([k, v]) => field([...path, k], v, k, humanize(k)))}
       </div>
     );

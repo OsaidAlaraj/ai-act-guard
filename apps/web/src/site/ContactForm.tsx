@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Logo } from "../components/Logo";
 import type { HomeDoc } from "./defaults";
 
 /** The contact form. What is sent reaches the admin's inbox; it is never shown back as HTML. */
@@ -32,9 +33,11 @@ export function ContactForm({ words }: { words: HomeDoc["contact"] }) {
 
   if (state === "sent") {
     return (
-      <p className="site-thanks" role="status">
-        {words.thanks}
-      </p>
+      <div className="sent-done" role="status">
+        <Logo large />
+        <h3>Message sent.</h3>
+        <p>{words.thanks}</p>
+      </div>
     );
   }
   return (

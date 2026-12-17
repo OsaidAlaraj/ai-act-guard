@@ -1,6 +1,7 @@
 import { LEGAL_TEST_STEPS, type FullAssessmentResult, type FullObligation } from "@aag/engine";
-import { factById, provision, ruleTitle, STEP_NAMES } from "../../lib/flow";
+import { factById, ruleTitle, STEP_NAMES } from "../../lib/flow";
 import { own, shared } from "../../lib/shared";
+import { Sources } from "../../components/ReportBlock";
 
 const VERDICTS = {
   applies: "Applies",
@@ -8,22 +9,24 @@ const VERDICTS = {
   "cannot-tell": "Can’t tell yet",
 } as const;
 
+/** The engine's sentence when it only knows that something is unanswered. */
+const GENERIC = "We can’t tell yet: we need to know more";
+
 const question = (id: string) => factById(id)?.question ?? id;
 
 /** One rule: the title and verdict on one line, the reasoning and sources behind a click. */
 function Rule({
   o,
   tail,
-  commonMissing,
   commonCites,
 }: {
   o: FullObligation;
   tail: readonly string[];
-  commonMissing: readonly string[];
   commonCites: readonly string[];
 }) {
   const reason = o.verdict === "cannot-tell" ? own(o.reason, tail) : o.reason;
-  const missing = o.missingFacts.filter((id) => !commonMissing.includes(id));
+  // An open rule names every question it waits for, shared ones included.
+  const missing = o.missingFacts;
   return (
     <li>
       <details>
@@ -33,40 +36,56 @@ function Rule({
             {VERDICTS[o.verdict]}
           </span>
         </summary>
-        <p>{reason}</p>
+        {!(missing.length > 0 && reason.startsWith(GENERIC)) && <p>{reason}</p>}
         {missing.length > 0 && (
-          <ul className="need">
-            {missing.map((id) => (
-              <li key={id}>{question(id)}</li>
-            ))}
-          </ul>
+          <>
+            <p>
+              <strong>To decide this we still need an answer to:</strong>
+            </p>
+            <ul className="need">
+              {missing.map((id) => (
+                <li key={id}>{question(id)}</li>
+              ))}
+            </ul>
+          </>
         )}
         {o.citations.some((id) => !commonCites.includes(id)) && (
-          <p className="sources">
-            {o.citations.filter((id) => !commonCites.includes(id)).map(cite)}
-          </p>
+          <Sources ids={o.citations.filter((id) => !commonCites.includes(id))} />
         )}
       </details>
     </li>
   );
 }
 
-const cite = (id: string, i: number) => {
-  const source = provision(id);
+const BANNED = "Possible banned practice: ";
+
+/** The rules that drop out, as lists; the banned practices share one heading, not a prefix each. */
+function Dropped({ titles }: { titles: readonly string[] }) {
+  const banned = titles.filter((t) => t.startsWith(BANNED)).map((t) => t.slice(BANNED.length));
+  const groups: readonly [string, readonly string[]][] = [
+    ["Banned practices", banned.map((t) => t.charAt(0).toUpperCase() + t.slice(1))],
+    ["Other rules", titles.filter((t) => !t.startsWith(BANNED))],
+  ];
   return (
-    <span key={id}>
-      {i > 0 && "; "}
-      {source?.sourceUrl ? (
-        <a href={source.sourceUrl} target="_blank" rel="noreferrer">
-          {source.title}
-        </a>
-      ) : (
-        (source?.title ?? id)
-      )}{" "}
-      ({source?.binding ? "binding" : "guidance"})
-    </span>
+    <div className="dropped">
+      {groups.map(
+        ([heading, list]) =>
+          list.length > 0 && (
+            <div key={heading}>
+              <h3>
+                {heading} ({list.length})
+              </h3>
+              <ul>
+                {list.map((title) => (
+                  <li key={title}>{title}</li>
+                ))}
+              </ul>
+            </div>
+          ),
+      )}
+    </div>
   );
-};
+}
 
 /** Sources every rule in a group cites: said once, above the group. */
 const commonCitations = (group: readonly FullObligation[]) =>
@@ -109,9 +128,7 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
                 </p>
               )}
               {commonCites.length > 0 && (
-                <p className="sources">
-                  <strong>Sources for all {open.length}:</strong> {commonCites.map(cite)}
-                </p>
+                <Sources ids={commonCites} label={`Sources for all ${open.length}`} />
               )}
               {common.missing.length > 0 && (
                 <>
@@ -129,13 +146,7 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
           )}
           <ul className="rules">
             {open.map((o) => (
-              <Rule
-                key={o.ruleId}
-                o={o}
-                tail={common.tail}
-                commonMissing={common.missing}
-                commonCites={commonCites}
-              />
+              <Rule key={o.ruleId} o={o} tail={common.tail} commonCites={commonCites} />
             ))}
           </ul>
         </section>
@@ -146,7 +157,7 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
           <h2>Rules that apply</h2>
           <ul className="rules">
             {applying.map((o) => (
-              <Rule key={o.ruleId} o={o} tail={[]} commonMissing={[]} commonCites={[]} />
+              <Rule key={o.ruleId} o={o} tail={[]} commonCites={[]} />
             ))}
           </ul>
         </section>
@@ -158,7 +169,7 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
             <summary className="plain">
               <h2>Rules that don’t apply ({out.length})</h2>
             </summary>
-            <p className="muted">{out.map((o) => ruleTitle(o.ruleId)).join(" · ")}</p>
+            <Dropped titles={out.map((o) => ruleTitle(o.ruleId))} />
           </details>
         </section>
       )}
@@ -171,7 +182,7 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
           {answered.map(({ step, facts }) => (
             <div key={step}>
               <h3>{STEP_NAMES[step]}</h3>
-              <dl className="facts">
+              <dl className="facts told">
                 {facts.map((f) => (
                   <div key={f.factId}>
                     <dt>{f.question}</dt>

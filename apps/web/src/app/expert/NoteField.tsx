@@ -18,6 +18,8 @@ export function NoteField({
 }) {
   const box = useRef<HTMLTextAreaElement>(null);
   const [offer, setOffer] = useState<string>();
+  // Nothing to tidy in an empty box.
+  const [empty, setEmpty] = useState(!String(defaultValue ?? "").trim());
   const [message, setMessage] = useState("");
   const [busy, start] = useTransition();
 
@@ -40,10 +42,14 @@ export function NoteField({
         aria-label={label}
         maxLength={4000}
         defaultValue={defaultValue}
+        onChange={(event) => setEmpty(!event.target.value.trim())}
       />
       {canPolish && (
         <span className="polish">
-          <button type="button" className="secondary" onClick={ask} disabled={busy}>
+          <button type="button" className="ai-fix" onClick={ask} disabled={busy || empty}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6ZM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z" />
+            </svg>
             {busy ? "Working…" : "Fix with AI"}
           </button>
           <span role="status" className="muted small">

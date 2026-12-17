@@ -111,7 +111,7 @@ export const HOME_DEFAULTS = {
       },
     ],
     note: "",
-    noteLink: link("Want to be one? Contact us", "#contact"),
+    noteLink: link("Not sure which one you are? Ask us", "#contact"),
   },
   sample: {
     show: true,

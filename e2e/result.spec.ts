@@ -33,8 +33,8 @@ test("one open answer is named, and changing it returns to the result", async ({
   await expect(blocked).toHaveCount(0);
 
   // Starting over asks first, and keeps everything when the answer is no.
-  page.once("dialog", (dialog) => void dialog.dismiss());
   await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "What applies to Support Assistant",
   );

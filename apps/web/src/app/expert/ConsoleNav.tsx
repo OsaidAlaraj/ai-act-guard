@@ -1,5 +1,6 @@
 "use client";
 
+import { LEGAL_CONTENT_VERSION } from "@aag/engine";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "../../components/Logo";
@@ -64,8 +65,10 @@ export function ConsoleNav({
   return (
     <aside className="console-side">
       <p className="brand">
-        <Logo />
-        Keel
+        <Link href="/" className="brand-home" aria-label="Keel, front page">
+          <Logo />
+          Keel
+        </Link>
       </p>
       <p className="side-kind">Expert area</p>
       <nav aria-label="Expert area">
@@ -94,6 +97,7 @@ export function ConsoleNav({
         <button type="button" className="quiet" onClick={() => void leave()}>
           Sign out
         </button>
+        <small className="muted">Legal content version {LEGAL_CONTENT_VERSION}</small>
       </div>
     </aside>
   );

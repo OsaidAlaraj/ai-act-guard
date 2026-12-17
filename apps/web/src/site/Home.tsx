@@ -2,24 +2,31 @@ import Link from "next/link";
 import { Logo } from "../components/Logo";
 import { ContactForm } from "./ContactForm";
 import { Reveal } from "./Reveal";
+import { SectionLink } from "./SectionLink";
 import type { HomeDoc } from "./defaults";
 
 const Pic = ({ src, className }: { src: string; className: string }) =>
   // eslint-disable-next-line @next/next/no-img-element -- an uploaded picture, served as it is
   src ? <img src={src} alt="" className={className} /> : null;
 
-/** A link that stays on the page when it points at one of its sections. */
+/** A link to another page, or to a section of this one. */
 const To = ({
   href,
   className,
   children,
 }: {
   href: string;
-  className?: string;
+  className?: string | undefined;
   children: string;
-}) =>
-  href.startsWith("/") ? (
-    <Link href={href} className={className}>
+}) => {
+  if (href.startsWith("#"))
+    return (
+      <SectionLink href={href} className={className}>
+        {children}
+      </SectionLink>
+    );
+  return href.startsWith("/") ? (
+    <Link href={href} className={className} replace={href.startsWith("/#")}>
       {children}
     </Link>
   ) : (
@@ -27,6 +34,7 @@ const To = ({
       {children}
     </a>
   );
+};
 
 const verdictClass = (label: string) =>
   label === "Applies" ? "a" : label.startsWith("Can") ? "o" : "";
@@ -46,8 +54,10 @@ export function Home({ doc }: { doc: HomeDoc }) {
   const { brand, nav, hero, facts, how, customers, sample, partners, faq, contact, footer } = doc;
   const Brand = () => (
     <p className="brand">
-      {brand.logo ? <Pic src={brand.logo} className="site-logo" /> : <Logo />}
-      {brand.name}
+      <Link href="/" replace className="brand-home" aria-label={`${brand.name}, front page`}>
+        {brand.logo ? <Pic src={brand.logo} className="site-logo" /> : <Logo />}
+        {brand.name}
+      </Link>
     </p>
   );
   return (

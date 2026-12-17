@@ -240,8 +240,6 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
   const review = next.find((b) => b.heading.startsWith("First:"));
   const tasks = next.filter((b) => /^\d+\./.test(b.heading));
   const persona = items(by("persona")?.blocks)[0];
-  const made = texts(by("smallprint")?.blocks).find((t) => t.startsWith("Made on"));
-  const date = made?.match(/\d{1,2} [A-Z][a-z]+ \d{4}/)?.[0] ?? "";
   const lead =
     scope?.label === "Applies"
       ? "The AI Act covers this tool."
@@ -270,7 +268,7 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
         null,
         h(Text, { style: styles.coverKicker }, "EU AI ACT REPORT"),
         h(Text, { style: styles.coverTitle }, tool),
-        h(Text, { style: styles.coverSub }, [persona?.heading, date].filter(Boolean).join(" · ")),
+        h(Text, { style: styles.coverSub }, persona?.heading ?? ""),
       ),
     ),
     h(View, { style: styles.coverStripe }),

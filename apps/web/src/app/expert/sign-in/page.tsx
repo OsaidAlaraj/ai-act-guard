@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Logo } from "../../../components/Logo";
 import { useState } from "react";
 import "../console.css";
@@ -9,6 +10,11 @@ export default function SignIn() {
   const [joining, setJoining] = useState(false);
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
+
+  // The rule for a new password shows once typing starts, and says when it is met.
+  const [typed, setTyped] = useState(0);
+
+  const [shown, setShown] = useState(false);
 
   async function submit(form: FormData) {
     setBusy(true);
@@ -41,8 +47,10 @@ export default function SignIn() {
   return (
     <main className="page">
       <p className="brand">
-        <Logo />
-        Keel · Expert area
+        <Link href="/" className="brand-home" aria-label="Keel, front page">
+          <Logo />
+          Keel · Expert area
+        </Link>
       </p>
       {/* Not action={...}: React clears an action form's fields after it runs, so a wrong code would
           wipe the email and password too. */}
@@ -61,16 +69,40 @@ export default function SignIn() {
           Email
           <input name="email" type="email" required autoComplete="username" />
         </label>
-        <label className="field">
-          Password{joining && " (at least 12 characters)"}
-          <input
-            name="password"
-            type="password"
-            required
-            {...(joining ? { minLength: 12 } : {})}
-            autoComplete={joining ? "new-password" : "current-password"}
-          />
-        </label>
+        <div className="password">
+          <label className="field">
+            Password
+            <input
+              name="password"
+              type={shown ? "text" : "password"}
+              required
+              {...(joining ? { minLength: 12, "aria-describedby": "password-rule" } : {})}
+              onChange={(event) => setTyped(event.target.value.length)}
+              autoComplete={joining ? "new-password" : "current-password"}
+            />
+          </label>
+          <button
+            type="button"
+            className="peek"
+            aria-label="Show password"
+            aria-pressed={shown}
+            onClick={() => setShown(!shown)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" />
+              <circle cx="12" cy="12" r="3" />
+              {shown && <path d="M4 20 20 4" />}
+            </svg>
+          </button>
+        </div>
+        {joining && (
+          <p id="password-rule" className="rule" data-met={typed >= 12 || undefined} role="status">
+            {typed > 0 &&
+              (typed >= 12
+                ? "✓ At least 12 characters"
+                : `At least 12 characters: ${12 - typed} to go`)}
+          </p>
+        )}
         {joining && (
           <label className="field">
             Invite code
