@@ -40,6 +40,9 @@ Runs, in order, failing on the first red step:
 - **Test-strength (factor 14):** Stryker with the Vitest runner, `pnpm test:mutation`,
   incremental. Runs in `/work` Phase 5b on changed files, and as the `mutation` CI job on every
   PR. Break threshold 60% (high 80, low 70) on mutated engine and adapter code.
+  Static mutants (code that runs when a module loads) are ignored (`ignoreStatic`, 2026-12-17):
+  they were 39% of mutants and about 81% of the run time, which pushed the CI job past 90 minutes.
+  The score therefore says nothing about module-level constants.
 - **Performance (factor 17):** the four benchmarks in adr-001, each built by the first ticket that
   creates its surface, as a script under `bench/` with its threshold failing the run (non-zero
   exit). Run pre-merge for tickets that touch the surface. Profiling on a breach: Chrome DevTools

@@ -7,7 +7,7 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import * as schema from "./schema";
 
 /** Found from where the process runs: the repo root in tests, apps/web for the app. */
-function migrations(): string {
+export function migrations(): string {
   const found = ["packages/db/migrations", "../../packages/db/migrations"]
     .map((path) => resolve(/* turbopackIgnore: true */ process.cwd(), path))
     .find((path) => existsSync(path));

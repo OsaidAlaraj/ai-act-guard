@@ -1,4 +1,5 @@
 import { createServer, type RequestListener, type Server } from "node:http";
+import { gzipSync } from "node:zlib";
 import { afterEach, describe, expect, it } from "vitest";
 import { MAX_PAGE_BYTES, fetchPage } from "./fetch-page";
 
@@ -81,12 +82,74 @@ describe("fetchPage", () => {
     });
   });
 
-  it("gives up on a page that is too large", async () => {
-    const origin = await serve(html("x".repeat(MAX_PAGE_BYTES + 1)));
-    expect(await fetchPage(origin, { testOrigin: origin })).toEqual({
-      ok: false,
-      reason: "too-large",
+  it("reads the first part of a page past the size limit, and says it was cut", async () => {
+    const origin = await serve(html(`<p>${"x".repeat(MAX_PAGE_BYTES * 2)}</p>`));
+    const page = await fetchPage(origin, { testOrigin: origin });
+    expect(page).toMatchObject({ ok: true, truncated: true });
+    expect(page.ok && page.text.length).toBeLessThanOrEqual(MAX_PAGE_BYTES);
+  });
+
+  it("does not unpack a compressed page without limit", async () => {
+    const bomb = gzipSync(
+      Buffer.from(`<html><body><p>${"y".repeat(60_000_000)}</p></body></html>`),
+    );
+    const origin = await serve((_request, response) => {
+      response.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" });
+      response.end(bomb);
     });
+    const page = await fetchPage(origin, { testOrigin: origin });
+    expect(page).toMatchObject({ ok: true, truncated: true });
+    expect(page.ok && page.text.length).toBeLessThanOrEqual(MAX_PAGE_BYTES);
+  });
+
+  it("names what the site answered, and only reads a page that answered 200", async () => {
+    const reply = (status: number) =>
+      serve((_request, response) => void response.writeHead(status).end());
+    for (const [status, reason] of [
+      [401, "refused"],
+      [403, "refused"],
+      [429, "refused"],
+      [404, "not-found"],
+      [410, "not-found"],
+      [500, "server-error"],
+      [503, "server-error"],
+      [418, "unreachable"],
+    ] as const) {
+      const origin = await reply(status);
+      expect(await fetchPage(origin, { testOrigin: origin }), String(status)).toMatchObject({
+        ok: false,
+        reason,
+      });
+      server?.closeAllConnections();
+      await new Promise((done) => server!.close(done));
+    }
+  });
+
+  it("says a sign-in page is a sign-in page, and still reads a long page with a sign-in box", async () => {
+    const wall = await serve(
+      html('<form><h1>Log in</h1><input type="email"><input type="password"></form>'),
+    );
+    expect(await fetchPage(wall, { testOrigin: wall })).toMatchObject({
+      ok: false,
+      reason: "login-wall",
+    });
+    await new Promise((done) => server!.close(done));
+    const product = await serve(
+      html(
+        `${ARTICLE}<p>${"More about what the product does for shops. ".repeat(30)}</p><form><input type="password"></form>`,
+      ),
+    );
+    expect(await fetchPage(product, { testOrigin: product })).toMatchObject({ ok: true });
+  });
+
+  it("says a robots.txt refusal is a robots.txt refusal, with its line", async () => {
+    const origin = await serve((request, response) => {
+      if (request.url !== "/robots.txt") return html(ARTICLE)(request, response);
+      response.writeHead(200, { "content-type": "text/plain" });
+      response.end("User-agent: *\nDisallow:\n");
+    });
+    // An empty Disallow allows everything: the neighbour that must not be refused.
+    expect(await fetchPage(origin, { testOrigin: origin })).toMatchObject({ ok: true });
   });
 
   it("refuses something that is not HTML", async () => {
@@ -104,7 +167,7 @@ describe("fetchPage", () => {
     const origin = await serve(() => {});
     expect(await fetchPage(origin, { testOrigin: origin, timeoutMs: 100 })).toEqual({
       ok: false,
-      reason: "unreachable",
+      reason: "timeout",
     });
   });
 
@@ -117,6 +180,7 @@ describe("fetchPage", () => {
     expect(await fetchPage(origin, { testOrigin: origin })).toEqual({
       ok: false,
       reason: "not-allowed",
+      detail: "line 2",
     });
   });
 

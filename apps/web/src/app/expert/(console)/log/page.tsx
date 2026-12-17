@@ -97,7 +97,10 @@ export default async function LogPage({
               <tr key={d.day}>
                 <th scope="row">{d.day}</th>
                 <td>
-                  <span className="bar" style={{ width: `${(d.count / most) * 100}%` }} />
+                  <span
+                    className={d.count ? "bar" : "bar zero"}
+                    style={{ width: `${(d.count / most) * 100}%` }}
+                  />
                 </td>
                 <td>{d.count}</td>
               </tr>
@@ -154,9 +157,9 @@ export default async function LogPage({
       </p>
 
       {rows.length === 0 ? (
-        <p className="muted">No assessments match. Try another filter.</p>
+        <p className="empty">No assessments match. Try another filter.</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Assessments table">
           <table className="data">
             <caption className="sr-only">Assessments, {rows.length} shown</caption>
             <thead>
@@ -166,36 +169,38 @@ export default async function LogPage({
                 <th scope="col">Role</th>
                 <th scope="col">Result</th>
                 <th scope="col">Applies / open / not</th>
-                <th scope="col">Seen</th>
+                <th scope="col" className="num">
+                  Seen
+                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td>{time.format(r.createdAt)}</td>
+                  <td className="nowrap">{time.format(r.createdAt)}</td>
                   <th scope="row">
                     <Link href={`/expert/log/${r.id}`}>
                       {r.tool} · {r.company}
                     </Link>
                     {r.link && <span className="muted">{r.link}</span>}
                   </th>
-                  <td>{r.role}</td>
+                  <td className="cap">{r.role}</td>
                   <td>
                     {r.level === "automatic"
                       ? "No expert needed"
                       : `Sent: ${LEVEL_LABELS[r.level] ?? r.level}`}
                   </td>
-                  <td>
+                  <td className="nowrap">
                     {r.applies} / {r.cannotTell} / {r.doesNotApply}
                   </td>
-                  <td>{r.seen}</td>
+                  <td className="num">{r.seen}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-      <p className="muted">Times are UTC. The log keeps up to 5,000 assessments.</p>
+      <p className="muted small">Times are UTC. The log keeps up to 5,000 assessments.</p>
     </div>
   );
 }

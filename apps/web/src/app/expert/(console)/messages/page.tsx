@@ -36,20 +36,22 @@ export default async function MessagesPage({
       <p className="muted">
         What visitors wrote in the contact form on the front page. {unread} unread.
       </p>
-      <nav className="filters" aria-label="Show">
-        {(
-          [
-            ["open", "Inbox", "/expert/messages"],
-            ["archived", "Archived", "/expert/messages?show=archived"],
-            ["all", "All", "/expert/messages?show=all"],
-          ] as const
-        ).map(([id, label, href]) => (
-          <a key={id} href={href} aria-current={filter === id ? "page" : undefined}>
-            {label}
-          </a>
-        ))}
-      </nav>
-      {rows.length === 0 && <p className="card">Nothing here.</p>}
+      <div className="filters">
+        <nav aria-label="Show">
+          {(
+            [
+              ["open", "Inbox", "/expert/messages"],
+              ["archived", "Archived", "/expert/messages?show=archived"],
+              ["all", "All", "/expert/messages?show=all"],
+            ] as const
+          ).map(([id, label, href]) => (
+            <a key={id} href={href} aria-current={filter === id ? "page" : undefined}>
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+      {rows.length === 0 && <p className="empty">Nothing here.</p>}
       {rows.map((m) => (
         <article key={m.id} className="card message" data-status={m.status}>
           <header>
@@ -57,7 +59,12 @@ export default async function MessagesPage({
               {m.name} <span className="muted">· {m.kind}</span>
             </h2>
             <p className="muted small">
-              {m.status === "new" && <strong className="status wait">New · </strong>}
+              {m.status === "new" && (
+                <>
+                  <strong className="status wait">New</strong>
+                  {" · "}
+                </>
+              )}
               {time.format(m.createdAt)} UTC ·{" "}
               <a href={`mailto:${encodeURIComponent(m.email).replace("%40", "@")}`}>{m.email}</a>
             </p>

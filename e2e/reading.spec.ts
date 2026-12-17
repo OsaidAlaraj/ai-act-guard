@@ -35,7 +35,9 @@ test.beforeAll(async () => {
       const of = (role: string) =>
         JSON.stringify(messages.filter((m) => m.role === role).map((m) => m.content));
       prompts.push({ system: of("system"), user: of("user") });
-      const content = JSON.stringify({ facts: [{ factId: "usesAi", value: "yes", quote: QUOTE }] });
+      const content = JSON.stringify({
+        facts: [{ factId: "usesAi", value: "yes", quote: QUOTE, confidence: "high" }],
+      });
       response.writeHead(200, { "content-type": "application/json" });
       response.end(
         JSON.stringify({
@@ -96,8 +98,9 @@ test("a page that tells software what to answer gives no suggestion", async ({ p
 test("a private address is refused and the questions still run", async ({ page }) => {
   const reply = page.waitForResponse("**/api/read-page");
   await startWith(page, "http://192.168.0.1/");
-  expect(await (await reply).json()).toEqual({ status: "unreadable", reason: "blocked" });
-  await expect(page.getByText("We could not reach that page.")).toBeVisible();
+  expect(await (await reply).json()).toMatchObject({ status: "unreadable", reason: "blocked" });
+  // The page says the real reason, not a general "could not reach".
+  await expect(page.getByText("That address is not one we are allowed to visit.")).toBeVisible();
   await page.getByRole("button", { name: "Ask me the questions" }).click();
   await expect(first(page)).toBeVisible();
 });
