@@ -25,8 +25,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@electric-sql/pglite"],
   // Pictures for the public pages are uploaded through a server action (the limit there is 1.5 MB).
   experimental: { serverActions: { bodySizeLimit: "2mb" } },
-  // The PDF reads the site typeface from disk; tracing cannot see that on its own.
+  // The PDF typeface and the database migrations are read from disk; tracing cannot see either.
   outputFileTracingIncludes: {
+    "/**": ["../../packages/db/migrations/**/*"],
     "/api/report": [PDF_FONTS],
     "/sample-report.pdf": [PDF_FONTS],
   },
