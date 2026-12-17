@@ -67,6 +67,13 @@ function isRelevant(answers: Answers, fact: Fact): boolean {
 }
 
 /**
+ * A firm that bought its tool gets the same verdicts whoever talks to it, but not the same to-do:
+ * it checks the vendor's AI notice when its customers do. So it is asked all the same (J12).
+ */
+const askedForTheTask = (answers: Answers, fact: Fact): boolean =>
+  fact.id === "interaction" && answers.role === "deployer" && answers.usesAi === "yes";
+
+/**
  * "I don't know" answers no rule depends on. Being a public body does not count on its own: it
  * matters where a duty depends on it, which the obligations already show (J13).
  */
@@ -107,7 +114,9 @@ function memo(answers: Answers, obligations: readonly FullObligation[], review: 
 
 export function nextFullStep(answers: Answers, context: ReviewContext = {}): NextFullStep {
   assertValidAnswers(answers, FULL_FACTS);
-  const fact = FULL_FACTS.find((f) => answers[f.id] === undefined && isRelevant(answers, f));
+  const fact = FULL_FACTS.find(
+    (f) => answers[f.id] === undefined && (isRelevant(answers, f) || askedForTheTask(answers, f)),
+  );
   if (fact) return { kind: "question", fact: asked(answers, fact) };
   const obligations = evaluateFullRules(answers);
   const review = reviewAssessment(answers, obligations, {

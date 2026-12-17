@@ -16,6 +16,7 @@
     "changedTool": "no",
     "taskType": "unknown",
     "profiling": "no",
+    "interaction": "staff-direct",
     "emotionOrBiometric": "no",
     "deepfake": "no",
     "publicInterestText": "no",

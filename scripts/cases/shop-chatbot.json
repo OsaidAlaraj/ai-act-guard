@@ -13,6 +13,7 @@
     "role": "deployer",
     "hiringUse": "no",
     "otherAnnexIII": "no",
+    "interaction": "public-direct",
     "emotionOrBiometric": "no",
     "deepfake": "no",
     "publicInterestText": "no",

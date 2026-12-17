@@ -15,6 +15,7 @@
     "otherAnnexIII": "no",
     "changedTool": "no",
     "taskType": "material",
+    "interaction": "public-direct",
     "emotionOrBiometric": "yes",
     "deepfake": "no",
     "publicInterestText": "no",
