@@ -1,12 +1,14 @@
-import { caseStore, expertStore, testCaseStore } from "@aag/db";
+import { caseStore, expertStore, staffStore, testCaseStore } from "@aag/db";
 import { LEGAL_CONTENT_VERSION, RULEBOOK_VERSION } from "@aag/engine";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentExpert, database, expertSettings } from "../../../../server/expert";
+import { changeRole, removePerson } from "../../admin-actions";
+import { InvitePerson } from "../../InvitePerson";
 import { READINGS_PER_VISITOR } from "../../../../server/limit";
 import { day } from "../../Queue";
 
-export const metadata = { title: "Team and system · AI Act Guard" };
+export const metadata = { title: "Team and system" };
 
 const DEFAULT_CALL_CAP = 60;
 
@@ -17,7 +19,10 @@ export default async function TeamPage() {
   const joined = await expertStore(db).list();
   const cases = await caseStore(db).listWithState();
   const tests = await testCaseStore(db).list();
-  const invited = expertSettings()?.emails ?? [];
+  const hosted = expertSettings()?.emails ?? [];
+  const staff = await staffStore(db).list();
+  const isAdmin = me.role === "admin";
+  const now = new Date();
   const provider = process.env.AAG_MODEL_PROVIDER;
   const model = process.env.AAG_MODEL_ID;
   const settings: readonly (readonly [string, string])[] = [
@@ -45,46 +50,98 @@ export default async function TeamPage() {
       <h1>Team and system</h1>
       <p className="muted">Who can sign in, how the tool is set up, and what it holds.</p>
 
-      <section className="card" aria-labelledby="experts">
-        <h2 id="experts">Experts</h2>
+      <section className="card" aria-labelledby="people">
+        <h2 id="people">People</h2>
         <p className="muted">
-          Only invited addresses can create an account. You are signed in as {me.email}.
+          You are signed in as {me.email} ({me.role}).{" "}
+          {isAdmin
+            ? "Admins run the site; experts work on cases and test cases."
+            : "Only an admin can add or remove people."}
         </p>
         <div className="table-wrap">
           <table className="data">
-            <caption className="sr-only">Invited experts</caption>
+            <caption className="sr-only">People who can sign in</caption>
             <thead>
               <tr>
                 <th scope="col">Address</th>
+                <th scope="col">Role</th>
                 <th scope="col">Account</th>
+                {isAdmin && <th scope="col">Change</th>}
               </tr>
             </thead>
             <tbody>
-              {invited.map((email) => {
-                const account = joined.find((u) => u.email.toLowerCase() === email);
-                return (
-                  <tr key={email}>
-                    <th scope="row">{email}</th>
-                    <td>
-                      {account
-                        ? `Created ${day.format(account.createdAt)}`
-                        : "Invited, not signed up yet"}
-                    </td>
-                  </tr>
-                );
-              })}
+              {[
+                ...hosted.map((email) => ({ email, role: "admin", fixed: true as const })),
+                ...staff,
+              ]
+                .filter((p, i, all) => all.findIndex((q) => q.email === p.email) === i)
+                .map((p) => {
+                  const account = joined.find((u) => u.email.toLowerCase() === p.email);
+                  const fixed = "fixed" in p || p.email === me.email;
+                  const waiting =
+                    "inviteExpires" in p && p.inviteExpires
+                      ? p.inviteExpires > now
+                        ? `Invited, code valid until ${day.format(p.inviteExpires)}`
+                        : "Invited, the code ran out"
+                      : "Invited";
+                  return (
+                    <tr key={p.email}>
+                      <th scope="row">{p.email}</th>
+                      <td>{p.role === "admin" ? "Admin" : "Expert"}</td>
+                      <td>
+                        {account ? `Created ${day.format(account.createdAt)}` : waiting}
+                        {"fixed" in p && (
+                          <span className="muted small"> · set where the site is hosted</span>
+                        )}
+                      </td>
+                      {isAdmin && (
+                        <td>
+                          {fixed ? (
+                            <span className="muted">—</span>
+                          ) : (
+                            <span className="people-actions">
+                              <form action={changeRole}>
+                                <input type="hidden" name="email" value={p.email} />
+                                <input
+                                  type="hidden"
+                                  name="role"
+                                  value={p.role === "admin" ? "expert" : "admin"}
+                                />
+                                <button type="submit" className="secondary">
+                                  Make {p.role === "admin" ? "expert" : "admin"}
+                                </button>
+                              </form>
+                              <form action={removePerson}>
+                                <input type="hidden" name="email" value={p.email} />
+                                <button type="submit" className="quiet">
+                                  Remove
+                                </button>
+                              </form>
+                            </span>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                  );
+                })}
               {joined
-                .filter((u) => !invited.includes(u.email.toLowerCase()))
+                .filter(
+                  (u) =>
+                    !hosted.includes(u.email.toLowerCase()) &&
+                    !staff.some((p) => p.email === u.email.toLowerCase()),
+                )
                 .map((u) => (
                   <tr key={u.id}>
                     <th scope="row">{u.email}</th>
-                    <td>Has an account, no longer on the invite list</td>
+                    <td>—</td>
+                    <td>Has an account, no longer allowed in</td>
+                    {isAdmin && <td />}
                   </tr>
                 ))}
             </tbody>
           </table>
         </div>
-        <p className="muted">The invite list is changed where the site is set up, not here.</p>
+        {isAdmin && <InvitePerson />}
       </section>
 
       <section className="card" aria-labelledby="system">

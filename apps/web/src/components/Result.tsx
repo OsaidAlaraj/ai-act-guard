@@ -5,14 +5,14 @@ import {
   type Block,
   type FullAssessmentResult,
   type FullObligation,
-  type ReviewLevel,
   type StepVerdict,
 } from "@aag/engine";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dutySide, factById, provision, ruleTitle, type Flow } from "../lib/flow";
 import { reportInput } from "../lib/report-input";
 import { own, shared } from "../lib/shared";
-import { Radar } from "./Radar";
+import { Donuts } from "./Donuts";
+import { ResultProgress } from "./ResultProgress";
 import { Report } from "./Report";
 import { Tabs, type Tab } from "./Tabs";
 
@@ -30,15 +30,7 @@ const GROUPS: readonly (readonly [StepVerdict, string])[] = [
 
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 
-const REVIEW: Record<Exclude<ReviewLevel, "automatic">, string> = {
-  "compliance-expert": "Have a compliance expert check this",
-  lawyer: "Have a lawyer check this before you act",
-};
-
 const SIDE = { provider: "Provider duty", deployer: "Deployer duty" } as const;
-
-/** How many to-dos show before "show all". */
-const FIRST = 4;
 
 interface Props {
   flow: Flow;
@@ -81,17 +73,25 @@ function useAssessmentLog(flow: Flow) {
   }, [flow]);
 }
 
-const SENT = {
-  sending: "Sending this to an expert…",
-  sent: "Sent to an expert, with your answers, company and tool name, page address and quoted words.",
-  failed: "This could not be sent to an expert. Download the report and share it yourself.",
-} as const;
-
 type Entry = Extract<Block, { type: "item" }>;
 
-/** The report's next steps, short: what to do and by when. The rest opens on demand. */
-function ToDo({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
-  const [all, setAll] = useState(false);
+const LANES = ["Now", "Next 12 months", "Later"] as const;
+
+/** Which lane a to-do falls in, from its "By when" line: now, within a year, or later. */
+function laneOf(when: string, today: Date): { lane: (typeof LANES)[number]; label: string } {
+  const date = when.match(/\d{4}-\d{2}-\d{2}/)?.[0];
+  if (!date || /^(now|as soon)/i.test(when)) return { lane: "Now", label: "Now" };
+  const from = new Date(`${date}T00:00:00Z`);
+  const year = new Date(today);
+  year.setUTCFullYear(year.getUTCFullYear() + 1);
+  return {
+    lane: from <= year ? "Next 12 months" : "Later",
+    label: `By ${day.format(from)}`,
+  };
+}
+
+/** The report's next steps as three lanes: what to do now, within a year, and later. */
+function Board({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
   const steps = useMemo(() => {
     const date = new Date().toISOString().slice(0, 10);
     const sections = buildReport(reportInput(flow, result, date));
@@ -109,32 +109,53 @@ function ToDo({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
       </p>
     );
   }
+  const today = new Date();
+  const cards = steps.map((step) => {
+    const line = (prefix: string) =>
+      step.lines
+        .find((l) => l.startsWith(prefix))
+        ?.slice(prefix.length)
+        .trim() ?? "";
+    const { lane, label } = laneOf(line("By when:"), today);
+    return {
+      step,
+      lane,
+      label,
+      who: line("Who:"),
+      effort: line("Rough effort:"),
+      because: line("Because of:"),
+    };
+  });
   return (
-    <>
-      <ol className="rows">
-        {(all ? steps : steps.slice(0, FIRST)).map((step) => {
-          const when = step.lines.find((l) => l.startsWith("By when:"));
-          return (
-            <li key={step.heading}>
-              <details>
-                <summary>
-                  <span>{step.heading.replace(/^\d+\.\s*/, "")}</span>
-                  {when && <em>{when.replace(/^By when:\s*/, "").split(" (")[0]}</em>}
-                </summary>
-                {step.lines.map((line) => (
-                  <p key={line}>{line}</p>
+    <div className="board">
+      {LANES.map((lane) => {
+        const inLane = cards.filter((c) => c.lane === lane);
+        return (
+          <section key={lane} aria-label={lane} data-empty={inLane.length === 0 || undefined}>
+            <h3>{lane}</h3>
+            {inLane.length === 0 ? (
+              <p className="muted">Nothing here.</p>
+            ) : (
+              <ol>
+                {inLane.map((c) => (
+                  <li key={c.step.heading}>
+                    <b title={c.step.heading.replace(/^\d+\.\s*/, "")}>
+                      {c.step.heading.replace(/^\d+\.\s*/, "")}
+                    </b>
+                    <span className="who">{c.who}</span>
+                    <span className="tags">
+                      {lane !== "Now" && <em>{c.label}</em>}
+                      <em>{c.effort}</em>
+                    </span>
+                    {c.because && <span className="because">{c.because}</span>}
+                  </li>
                 ))}
-              </details>
-            </li>
-          );
-        })}
-      </ol>
-      {steps.length > FIRST && (
-        <button type="button" className="secondary" onClick={() => setAll(!all)}>
-          {all ? "Show fewer" : `Show all ${steps.length}`}
-        </button>
-      )}
-    </>
+              </ol>
+            )}
+          </section>
+        );
+      })}
+    </div>
   );
 }
 
@@ -222,7 +243,6 @@ export function Result({ flow, result, onChange, onAskExpert }: Props) {
   const of = (verdict: StepVerdict) => result.obligations.filter((o) => o.verdict === verdict);
 
   const tabs: Tab[] = [
-    { id: "todo", label: "What to do", content: <ToDo flow={flow} result={result} /> },
     ...GROUPS.map(([verdict, label]) => ({
       id: verdict,
       label,
@@ -240,7 +260,7 @@ export function Result({ flow, result, onChange, onAskExpert }: Props) {
     })),
     { id: "report", label: "Full report", content: <Report flow={flow} result={result} /> },
   ];
-  const [active, setActive] = useState("todo");
+  const [active, setActive] = useState<string>(GROUPS[0]![0]);
 
   return (
     <section className="result swap">
@@ -249,52 +269,26 @@ export function Result({ flow, result, onChange, onAskExpert }: Props) {
           What applies to {tool}
         </h1>
         <p className="muted">
-          AI-generated indicative assessment, not legal advice. Legal content version{" "}
+          Indicative assessment, not legal advice. AI-generated. Legal content version{" "}
           {result.legalContentVersion}.
         </p>
       </header>
-      <ul className="tallies" aria-label="Rules by outcome">
-        {GROUPS.map(([verdict, label]) => (
-          <li key={verdict} data-verdict={verdict}>
-            <button type="button" onClick={() => setActive(verdict)}>
-              <strong>{of(verdict).length}</strong>
-              {label}
-            </button>
-          </li>
-        ))}
-      </ul>
-      {level !== "automatic" ? (
-        <aside className="box review" aria-label="Expert review">
-          <h2>{REVIEW[level]}</h2>
-          <details>
-            <summary>Why ({result.review.fired.length})</summary>
-            <ul>
-              {result.review.fired.map((rule) => (
-                <li key={rule.ruleId}>{rule.reason}</li>
-              ))}
-            </ul>
-          </details>
-          <p className="muted" role="status">
-            {SENT[sent]}
-          </p>
-        </aside>
-      ) : (
-        <aside className="box" aria-label="Expert help">
-          <h2>Want a person to look?</h2>
-          <p className="muted">
-            This sends your answers, company and tool name, page address and quoted words to an
-            expert.
-          </p>
-          <button type="button" className="secondary" onClick={onAskExpert}>
-            Talk to an expert
-          </button>
-        </aside>
-      )}
+      <ResultProgress
+        result={result}
+        answers={answered.length}
+        fromPage={flow.link !== ""}
+        sent={sent}
+        onAskExpert={onAskExpert}
+      />
       <div className="box">
         <h2>Where your tool meets the law</h2>
-        <Radar obligations={result.obligations} />
+        <Donuts obligations={result.obligations} />
       </div>
       <div className="box">
+        <h2>What to do, by when</h2>
+        <Board flow={flow} result={result} />
+      </div>
+      <div className="box" id="result-tabs">
         <Tabs label="Your result" tabs={tabs} active={active} onSelect={setActive} />
       </div>
     </section>

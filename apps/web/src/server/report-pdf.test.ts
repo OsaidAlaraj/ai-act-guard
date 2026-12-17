@@ -34,7 +34,11 @@ describe("the report PDF", () => {
     expect(totalPages).toBeGreaterThan(1);
     for (const page of text) expect(page).toContain(PDF_FOOTER);
     const all = text.join("\n");
-    for (const { title } of REPORT_SECTIONS) expect(all).toContain(title);
+    // "What would change this" is a long what-if list; it stays on screen and out of the paper copy.
+    const LEFT_ON_SCREEN = new Set(["changes"]);
+    for (const { id, title } of REPORT_SECTIONS)
+      if (!LEFT_ON_SCREEN.has(id)) expect(all).toContain(title);
+    expect(all).not.toContain("What would change this");
     expect(findBannedWording(all)).toEqual([]);
   });
 

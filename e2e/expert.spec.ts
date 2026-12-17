@@ -55,7 +55,7 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   browser,
 }) => {
   const customer = await (await browser.newContext()).newPage();
-  await customer.goto("/");
+  await customer.goto("/check");
   await begin(customer, "TalentCo", "TalentRank");
   await answerAll(customer, H2.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
@@ -119,6 +119,8 @@ test("the menu reaches every expert page, and each page tells the expert where t
     ["Cases", "Cases"],
     ["Assessment log", "Assessment log"],
     ["Test cases", "Test cases"],
+    ["Messages", "Messages"],
+    ["Website", "Website"],
     ["Team and system", "Team and system"],
   ] as const;
   for (const [link, heading] of pages) {
@@ -161,7 +163,7 @@ test("every finished assessment is logged, and the expert can open it and downlo
 }) => {
   const quiet = FULL_SCENARIOS.find((s) => runFull(s.facts).result.review.level === "automatic")!;
   const customer = await (await browser.newContext()).newPage();
-  await customer.goto("/");
+  await customer.goto("/check");
   await begin(customer, "Logco", "LogTool");
   await answerAll(customer, quiet.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
@@ -256,4 +258,127 @@ test("an expert can have a note tidied by the AI, and chooses whether to use it"
   } finally {
     server.close();
   }
+});
+
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==",
+  "base64",
+);
+const LAWYER = "lawyer@example.test";
+
+test("the admin runs the site: messages, every word and picture, and who may sign in", async ({
+  page,
+  browser,
+}) => {
+  const visitor = await (await browser.newContext()).newPage();
+
+  // A visitor writes in; the admin finds it, reads it and files it.
+  await visitor.goto("/");
+  await visitor.getByLabel("Your name").fill("Ada Visitor");
+  await visitor.getByLabel("Email", { exact: true }).fill("ada@example.test");
+  await visitor.getByLabel("Message").fill("We would like to be a pilot firm.");
+  await visitor.getByRole("button", { name: "Send message" }).click();
+  await expect(visitor.getByText("We have your message")).toBeVisible();
+
+  await signIn(page);
+  await expect(page).toHaveURL(/\/expert$/);
+  const menu = page.getByRole("navigation", { name: "Expert console" });
+  await expect(menu.getByRole("link", { name: /^Messages/ })).toContainText("1");
+  await menu.getByRole("link", { name: /^Messages/ }).click();
+  await expect(page.getByText("We would like to be a pilot firm.")).toBeVisible();
+  await accessible(page);
+  await page.getByRole("button", { name: "Mark as read" }).click();
+  await expect(menu.getByRole("link", { name: /^Messages/ })).not.toContainText("1");
+  await page.getByRole("button", { name: "Archive" }).click();
+  await expect(page.getByText("Nothing here.")).toBeVisible();
+
+  // The admin changes a headline; the front page shows it at once.
+  await menu.getByRole("link", { name: "Website" }).click();
+  const hero = page.locator("details.editor-section", {
+    has: page.getByRole("heading", { name: "Hero" }),
+  });
+  await hero.getByLabel("Title", { exact: true }).fill("A headline the admin wrote");
+  await page.getByRole("button", { name: "Save and publish" }).click();
+  await expect(page.getByText("Saved. The page is live.")).toBeVisible();
+  await visitor.goto("/");
+  await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("A headline the admin wrote");
+
+  // Wording the product never uses is refused, and the page stays as it was.
+  await hero.locator("#f-hero-text").fill("Your tool will be certified and compliant.");
+  await page.getByRole("button", { name: "Save and publish" }).click();
+  await expect(page.getByRole("status")).toContainText("hero › text");
+  await visitor.reload();
+  await expect(visitor.getByText("certified and compliant")).toHaveCount(0);
+
+  // A section can be hidden, and a picture put in place of the logo.
+  await page.reload();
+  await page.getByRole("heading", { name: "Brand" }).click();
+  const brand = page.locator("details.editor-section", {
+    has: page.getByRole("heading", { name: "Brand" }),
+  });
+  const upload = brand.locator("input[type=file]");
+  await upload.setInputFiles({
+    name: "logo.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from("<svg onload=alert(1)/>"),
+  });
+  await expect(brand.getByRole("alert")).toContainText("PNG, JPEG, GIF or WebP");
+  await upload.setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG });
+  await expect(brand.locator("img.picture-preview")).toBeVisible();
+  await page.getByRole("button", { name: "Save and publish" }).click();
+  await expect(page.getByText("Saved. The page is live.")).toBeVisible();
+  await visitor.goto("/");
+  const logo = visitor.locator("img.site-logo").first();
+  await expect(logo).toBeVisible();
+  const src = (await logo.getAttribute("src"))!;
+  const served = await visitor.request.get(src);
+  expect(served.headers()["content-type"]).toBe("image/png");
+  expect(served.headers()["x-content-type-options"]).toBe("nosniff");
+  expect(Buffer.from(await served.body()).equals(PNG)).toBe(true);
+
+  // Reset puts the shipped words back.
+  page.once("dialog", (d) => void d.accept());
+  await page.getByRole("button", { name: "Reset to shipped words" }).click();
+  await visitor.goto("/");
+  await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
+    "Find out which EU AI Act rules apply to your AI tool.",
+  );
+  await expect(visitor.locator("img.site-logo")).toHaveCount(0);
+
+  // The admin adds a lawyer, who signs up with the one-time code and sees fewer pages.
+  await menu.getByRole("link", { name: "Team and system" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Team and system" })).toBeVisible();
+  await page.locator(".invite").getByLabel("Email").fill(LAWYER);
+  await page.getByRole("button", { name: "Add and make a code" }).click();
+  const code = (await page.locator(".code").innerText()).trim();
+  expect(code.length).toBeGreaterThan(15);
+
+  const lawyer = await (await browser.newContext()).newPage();
+  await lawyer.goto("/expert/sign-in");
+  await lawyer.getByRole("button", { name: /First time here/ }).click();
+  await lawyer.getByLabel("Email").fill(LAWYER);
+  await lawyer.getByLabel(/^Password/).fill(PASSWORD);
+  await lawyer.getByLabel("Invite code").fill("not-the-code-not-the-code");
+  await lawyer.getByRole("button", { name: "Create account" }).click();
+  await expect(lawyer.getByRole("alert")).toBeVisible();
+  await lawyer.getByLabel("Invite code").fill(code);
+  await lawyer.getByRole("button", { name: "Create account" }).click();
+  await expect(lawyer).toHaveURL(/\/expert$/);
+  const lawyerMenu = lawyer.getByRole("navigation", { name: "Expert console" });
+  await expect(lawyerMenu.getByRole("link", { name: /^Cases/ })).toBeVisible();
+  await expect(lawyerMenu.getByRole("link", { name: "Website" })).toHaveCount(0);
+  await expect(lawyerMenu.getByRole("link", { name: /^Messages/ })).toHaveCount(0);
+  await lawyer.goto("/expert/website");
+  await expect(lawyer).toHaveURL(/\/expert$/);
+  await lawyer.goto("/expert/team");
+  await expect(lawyer.getByRole("button", { name: "Add and make a code" })).toHaveCount(0);
+
+  // Removing the lawyer ends their access at once.
+  await page.reload();
+  await page
+    .getByRole("row", { name: new RegExp(LAWYER) })
+    .getByRole("button", { name: "Remove" })
+    .click();
+  await lawyer.goto("/expert");
+  await expect(lawyer).toHaveURL(/\/expert\/sign-in$/);
 });

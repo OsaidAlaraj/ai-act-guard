@@ -5,7 +5,7 @@ import { currentExpert, database } from "../../../../server/expert";
 import { LEVEL_LABELS } from "../../labels";
 import { byDay, filterLog, LEVEL_FILTERS, PERIODS } from "../../log-data";
 
-export const metadata = { title: "Assessment log · AI Act Guard" };
+export const metadata = { title: "Assessment log" };
 
 const time = new Intl.DateTimeFormat("en-GB", {
   dateStyle: "medium",

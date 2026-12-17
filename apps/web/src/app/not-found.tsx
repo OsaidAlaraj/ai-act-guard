@@ -6,13 +6,13 @@ export default function NotFound() {
     <main className="page">
       <p className="brand">
         <Logo />
-        AI Act Guard
+        Keel
       </p>
       <div className="lost">
         <h1>This page does not exist</h1>
         <p className="muted">The address may be wrong, or the case is no longer there.</p>
         <p>
-          <Link href="/">Check an AI tool</Link>
+          <Link href="/check">Check an AI tool</Link> · <Link href="/">Back to the front page</Link>
         </p>
       </div>
     </main>

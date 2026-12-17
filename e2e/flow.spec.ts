@@ -37,7 +37,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 async function start(page: Page) {
-  await page.goto("/");
+  await page.goto("/check");
   await begin(page);
 }
 
@@ -77,7 +77,7 @@ for (const scenario of [CHATBOT, pick("H1"), pick("H2")]) {
 
 test("every screen passes axe and has no banned wording", async ({ page }) => {
   test.setTimeout(90_000); // about fifteen axe passes, each after its entrance
-  await page.goto("/");
+  await page.goto("/check");
   await accessible(page);
   await page.getByRole("button", { name: "Continue" }).click();
   await accessible(page);
@@ -93,14 +93,15 @@ test("every screen passes axe and has no banned wording", async ({ page }) => {
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await accessible(page);
   await answerOne(page, CHATBOT.facts);
+  // The answers popup is on the question screens; the check screen lists them itself.
+  await answersButton(page).click();
+  await accessible(page);
+  await page.keyboard.press("Escape");
   await answerOne(page, CHATBOT.facts);
   await expect(title(page)).toHaveText(BANNED_SCREEN);
   await accessible(page);
   await answerAll(page, CHATBOT.facts);
   await accessible(page);
-  await answersButton(page).click();
-  await accessible(page);
-  await page.keyboard.press("Escape");
   await confirm(page);
   await accessible(page);
   for (const tab of await page.getByRole("tab").all()) {
@@ -126,7 +127,7 @@ async function tabTo(page: Page, selector: string, text = "") {
 }
 
 test("the whole flow works with the keyboard alone", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/check");
   await page.getByLabel("Tool name").focus();
   await page.keyboard.type("A".repeat(80));
   await page.keyboard.press("Enter");
@@ -154,14 +155,14 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
 test("going back keeps every answer, and so does the start page", async ({ page }) => {
   await start(page);
   await answerOne(page, CHATBOT.facts);
-  await page.getByRole("button", { name: "← Back" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
   await expect(title(page)).toHaveText(FACTS[0]!.question);
   await expect(sheet(page).locator(`input[value="${CHATBOT.facts.usesAi}"]`)).toBeChecked();
-  await page.getByRole("button", { name: "← Back" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByText("Step 3 of 3")).toBeVisible();
-  await page.getByRole("button", { name: "← Back" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Company name")).toHaveValue("Northstar Support Ltd");
-  await page.getByRole("button", { name: "← Back" }).click();
+  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Tool name")).toHaveValue("Support Assistant");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
@@ -210,7 +211,7 @@ for (const [width, height] of [
         document.documentElement.scrollWidth,
         document.documentElement.scrollHeight,
       ]);
-    await page.goto("/");
+    await page.goto("/check");
     expect(await size()).toEqual([width, height]);
     await start(page);
     const heights = new Set<number>();
@@ -262,7 +263,7 @@ test("focus follows every screen change", async ({ page }) => {
 });
 
 test("an empty name stops the step, and typing clears the error", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/check");
   await page.getByRole("button", { name: "Continue" }).click();
   const tool = page.getByLabel("Tool name");
   await expect(page.locator("form [role=alert]")).toHaveText(/Enter a tool name\./);
@@ -288,7 +289,7 @@ test("a narrow screen keeps every section for screen readers", async ({ page }) 
 test("start cannot send the form before the page is ready", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("/");
+  await page.goto("/check");
   await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
   await context.close();
 });
@@ -323,8 +324,12 @@ test("the full report opens section by section and downloads as a PDF", async ({
   await confirm(page);
   await page.getByRole("tab", { name: "Full report" }).click();
   const report = page.getByRole("region", { name: "Full report" });
-  await expect(report.locator("details")).toHaveCount(REPORT_SECTIONS.length);
-  for (const { title } of REPORT_SECTIONS) await report.getByText(title).first().click();
+  const rail = report.getByRole("navigation", { name: "Report sections" });
+  await expect(rail.getByRole("listitem")).toHaveCount(REPORT_SECTIONS.length);
+  for (const { title } of REPORT_SECTIONS) {
+    await rail.getByRole("button", { name: title, exact: true }).click();
+    await expect(report.getByRole("heading", { level: 3, name: title, exact: true })).toBeVisible();
+  }
   await accessible(page);
   const file = page.waitForEvent("download");
   await report.getByRole("button", { name: "Download PDF" }).click();

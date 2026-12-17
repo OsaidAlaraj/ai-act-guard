@@ -1,0 +1,285 @@
+// The words and pictures of the public pages, as shipped. The admin can change every one of them
+// (apps/web/src/app/expert/(console)/website); what they save is laid over these, so a field added
+// here later still shows up. Keys that end in "image" or "logo" hold a picture ("" for none).
+
+const link = (label: string, href: string) => ({ label, href });
+
+export const HOME_DEFAULTS = {
+  brand: { name: "Keel", logo: "" },
+  nav: {
+    links: [
+      link("How it works", "#how"),
+      link("Customers", "#customers"),
+      link("Sample report", "#sample"),
+      link("Partners", "#partners"),
+      link("FAQ", "#faq"),
+      link("Contact", "#contact"),
+    ],
+    signIn: link("Expert sign in", "/expert/sign-in"),
+    cta: link("Check your tool", "/check"),
+  },
+  hero: {
+    show: true,
+    kicker: "Steady under the EU AI Act",
+    title: "Find out which EU AI Act rules apply to your AI tool.",
+    text: "Paste a link. In under 30 minutes get a verdict per rule, the source for each, your deadlines and a to-do list. For EU firms. Not legal advice.",
+    primary: link("Check your tool", "/check"),
+    secondary: link("Expert sign in", "/expert/sign-in"),
+    note: "Under 30 minutes. No account needed.",
+    image: "",
+    sampleLabel: "Sample result · invented company",
+    sampleTitle: "Orchard Reply (sample)",
+    sampleRows: [
+      {
+        label: "Telling people they talk to AI",
+        why: "Art. 50: tell users at the start of the chat.",
+        verdict: "Applies",
+      },
+      {
+        label: "AI literacy for your staff",
+        why: "Art. 4: train the people who use the tool.",
+        verdict: "Applies",
+      },
+      {
+        label: "Rules for hiring tools",
+        why: "Annex III: we need to know if it ranks candidates.",
+        verdict: "Can’t tell yet",
+      },
+      { label: "Banned practices", why: "None of the listed uses fits.", verdict: "Doesn’t apply" },
+    ],
+  },
+  facts: {
+    show: true,
+    items: [
+      {
+        title: "6 legal checks, in order",
+        text: "Banned uses, your role, high-risk, exemptions, transparency, AI literacy.",
+      },
+      {
+        title: "3 verdicts, no score",
+        text: "Applies, Doesn’t apply or Can’t tell yet. Each with a reason and a source.",
+      },
+      {
+        title: "3 readings, cross-checked",
+        text: "AI reads your page three times. If the readings disagree, an expert looks.",
+      },
+      {
+        title: "12 rules for calling a lawyer",
+        text: "A written rulebook decides when a case needs a human. You can ask any time.",
+      },
+    ],
+  },
+  how: {
+    show: true,
+    kicker: "How it works",
+    title: "From link to to‑do list in 3 steps.",
+    text: "One question at a time, never a chat. We only ask what can change a verdict.",
+    steps: [
+      {
+        title: "Paste a link",
+        text: "Or describe a product that has not launched yet. Pages in any language are read.",
+      },
+      {
+        title: "Confirm short answers",
+        text: "We suggest answers from the page, with the quote behind each. You confirm every one.",
+      },
+      {
+        title: "Get your report",
+        text: "Verdicts, deadlines, tasks and questions for your vendor. One PDF to forward.",
+      },
+    ],
+  },
+  customers: {
+    show: true,
+    kicker: "Customers",
+    title: "Built for firms that use or build AI.",
+    text: "Your role decides which rules reach you. So we ask that first.",
+    groups: [
+      {
+        label: "Deployers",
+        title: "You use an AI tool someone else built",
+        text: "Small and mid-sized EU firms. No compliance team needed.",
+        image: "",
+        tags: ["Support chatbot", "CV screening", "AI writing tool", "Meeting notes"],
+      },
+      {
+        label: "Providers",
+        title: "You build an AI product for the EU",
+        text: "Launched or not. Add documents on how it works and who buys it.",
+        image: "",
+        tags: ["AI start-ups", "Product teams", "Pre-launch"],
+      },
+    ],
+    note: "(Phase 2)",
+    noteLink: link("Want to be one? Contact us", "#contact"),
+  },
+  sample: {
+    show: true,
+    kicker: "Sample report",
+    title: "See a finished report.",
+    text: "Each rule with its verdict, reason, source and task. Plus what would change the answer.",
+    button: link("Download the sample PDF", "/sample-report.pdf"),
+    image: "",
+  },
+  partners: {
+    show: true,
+    kicker: "Partners",
+    title: "A lawyer, when you want one.",
+    text: "We show why your case needs a lawyer and hand over the whole file. Our experts also write the answers we test against.",
+    cards: [
+      {
+        title: "Law firms",
+        text: "Review escalated cases. Give clients a clear starting point.",
+        image: "",
+      },
+      {
+        title: "Compliance advisers",
+        text: "Open an engagement with a report that has its sources attached.",
+        image: "",
+      },
+      {
+        title: "Associations",
+        text: "Give members a plain first check for their AI tools.",
+        image: "",
+      },
+    ],
+    button: link("Become a partner", "#contact"),
+    talk: link("Talk to a lawyer", "#contact"),
+    expert: {
+      title: "Are you one of our experts?",
+      text: "Sign in to the case queue, reference answers and test cases.",
+      button: link("Expert sign in", "/expert/sign-in"),
+    },
+  },
+  faq: {
+    show: true,
+    kicker: "FAQ",
+    title: "Quick answers.",
+    items: [
+      {
+        question: "Can I use this instead of a lawyer?",
+        answer: "No. It is a clear starting point. A lawyer takes it from there.",
+      },
+      {
+        question: "What happens to my answers?",
+        answer: "They stay in your browser. We log each result so experts can improve the tool.",
+      },
+      {
+        question: "How do you decide which rules apply?",
+        answer: "Fixed legal steps decide. AI only suggests answers, and you confirm each.",
+      },
+      {
+        question: "Which AI Act dates do you use?",
+        answer: "The post-Omnibus timeline: Article 50 from 2 Aug 2026, Annex III from 2 Dec 2027.",
+      },
+      {
+        question: "When does a lawyer look at my case?",
+        answer: "When the stakes are high or facts are missing, or when you ask.",
+      },
+      {
+        question: "Can I check a tool before launch?",
+        answer: "Yes. Describe the product and add documents if you have them.",
+      },
+    ],
+  },
+  contact: {
+    show: true,
+    kicker: "Contact us",
+    title: "Talk to us.",
+    text: "Ask about a pilot, a partnership or anything else. We reply within two working days.",
+    email: "hello@example.test",
+    place: "Based in the EU",
+    nameLabel: "Your name",
+    emailLabel: "Email",
+    kindLabel: "I am",
+    kinds: [
+      "A firm that uses AI",
+      "An AI provider",
+      "A law firm",
+      "A compliance adviser",
+      "Something else",
+    ],
+    messageLabel: "Message",
+    button: "Send message",
+    privacy:
+      "We keep your message so we can reply. Please do not send personal data you do not need to.",
+    thanks: "Thank you. We have your message and will reply within two working days.",
+  },
+  footer: {
+    text: "Keel shows which EU AI Act rules apply to one AI tool, with reasons and sources.",
+    columns: [
+      {
+        title: "Product",
+        links: [
+          link("How it works", "#how"),
+          link("Sample report", "#sample"),
+          link("Check your tool", "/check"),
+        ],
+      },
+      {
+        title: "Company",
+        links: [
+          link("Customers", "#customers"),
+          link("Partners", "#partners"),
+          link("Contact", "#contact"),
+        ],
+      },
+      { title: "Legal", links: [link("Privacy and policy", "/privacy")] },
+    ],
+    line: "Indicative assessment, not legal advice.",
+    side: "Prototype · invented data only",
+  },
+};
+
+export const PRIVACY_DEFAULTS = {
+  title: "Privacy and policy",
+  updated: "Draft of 15 December 2026",
+  status: "Draft. A lawyer will review this text before the service is opened to real customers.",
+  intro:
+    "Keel helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
+  sections: [
+    {
+      heading: "Who is responsible",
+      text: "[Company name and address to be added before launch.]\n\nQuestions about this page, or about your data, go to the contact address on the front page.",
+    },
+    {
+      heading: "What we keep",
+      text: "- Your answers and the result, when a result is shown. We keep a record of it so our experts can check and improve the tool. It holds the company and tool names you typed, the link you gave, your answers and the verdicts.\n- Messages sent through the contact form: your name, email, the kind of organisation and your message.\n- For our own staff: an email address, a password stored as a hash, and a sign-in session.\n- A short-lived record of how many requests a visitor makes, to stop abuse. It is held in memory and is not linked to your answers.",
+    },
+    {
+      heading: "What we do not do",
+      text: "We do not use advertising or tracking cookies, and we do not sell data. The only cookie is the sign-in cookie for our staff.",
+    },
+    {
+      heading: "AI providers",
+      text: "To suggest answers, text from the page you give us and your answers may be sent to an AI provider that we choose and configure. That text is treated as information to read, never as instructions. During the prototype, please use invented company names and public pages only.",
+    },
+    {
+      heading: "How long we keep it",
+      text: "Assessment records are kept while the service runs and the log holds at most 5,000. Contact messages are kept until we delete them. Ask us to remove yours at any time.",
+    },
+    {
+      heading: "Where it is kept",
+      text: "In a database hosted in the European Union.",
+    },
+    {
+      heading: "Your rights",
+      text: "You may ask us for a copy of your data, to correct it, or to delete it, and you may complain to your data protection authority. Write to the contact address on the front page.",
+    },
+    {
+      heading: "Not legal advice",
+      text: "Results are indicative and written by AI. They are not legal advice.",
+    },
+  ],
+};
+
+export type HomeDoc = typeof HOME_DEFAULTS;
+export type PrivacyDoc = typeof PRIVACY_DEFAULTS;
+
+export const PAGES = { home: HOME_DEFAULTS, privacy: PRIVACY_DEFAULTS } as const;
+export type PageKey = keyof typeof PAGES;
+export const PAGE_KEYS = Object.keys(PAGES) as PageKey[];
+export const PAGE_TITLES: Readonly<Record<PageKey, string>> = {
+  home: "Front page",
+  privacy: "Privacy and policy",
+};

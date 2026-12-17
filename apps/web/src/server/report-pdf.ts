@@ -43,36 +43,95 @@ const INK = "#161513";
 const MUTED = "#57554f";
 const LINE = "#e4e3de";
 const ACCENT = "#ff4d24";
+const ACCENT_TEXT = "#b8310f";
+const SOFT = "#f3f3f1";
 
 const styles = StyleSheet.create({
-  page: { padding: "52 56 68 56", fontSize: 10, color: INK, fontFamily: "IBM Plex Sans" },
-  brand: { flexDirection: "row", alignItems: "center", marginBottom: 26 },
-  brandName: { fontSize: 10, fontWeight: 600, marginLeft: 6 },
-  kicker: { fontSize: 10, color: MUTED, marginBottom: 4 },
-  title: { fontSize: 26, fontWeight: 600, marginBottom: 6 },
-  intro: { fontSize: 10, color: MUTED, lineHeight: 1.45, marginBottom: 6, maxWidth: 380 },
-  section: {
-    fontSize: 14,
+  page: { padding: "50 56 70 56", fontSize: 9.5, color: INK, fontFamily: "IBM Plex Sans" },
+  kicker: {
+    textTransform: "uppercase",
+    fontSize: 8,
+    letterSpacing: 1.1,
+    color: ACCENT_TEXT,
     fontWeight: 600,
-    marginTop: 26,
-    marginBottom: 10,
-    paddingTop: 12,
-    borderTop: `1 solid ${LINE}`,
+    marginBottom: 4,
   },
-  // Not on the page: a page-wide line height breaks the layout of the fixed footer.
-  item: { marginBottom: 10 },
-  line: { fontSize: 10, lineHeight: 1.45 },
-  heading: { fontSize: 10.5, fontWeight: 600, marginBottom: 2 },
-  source: { color: MUTED, fontSize: 8, marginTop: 3 },
-  sourceLink: { color: MUTED, textDecoration: "none" },
+  h1: { fontSize: 20, fontWeight: 600, marginBottom: 10 },
+  h2: { fontSize: 14, fontWeight: 600, marginBottom: 8 },
+  muted: { color: MUTED },
+  line: { fontSize: 9.5, lineHeight: 1.45 },
+  section: { marginTop: 22 },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    paddingVertical: 7,
+    borderBottom: `1 solid ${LINE}`,
+  },
+  rowMain: { flex: 1, paddingRight: 12 },
+  rowTitle: { fontSize: 10, fontWeight: 600 },
+  rowText: { fontSize: 8.5, color: MUTED, lineHeight: 1.4, marginTop: 2 },
+  tag: {
+    fontSize: 8,
+    fontWeight: 600,
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+  },
+  tagApplies: { backgroundColor: INK, color: "#ffffff" },
+  tagOpen: { border: `1 dashed ${ACCENT}`, color: INK },
+  tagNo: { border: "1 solid #85827a", color: INK },
+  chip: {
+    fontSize: 8,
+    color: ACCENT_TEXT,
+    backgroundColor: "#ffe7df",
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 8,
+  },
+  letter: { fontSize: 9.5, lineHeight: 1.4 },
+  summaryLine: { fontSize: 15, marginBottom: 4 },
   copy: {
     border: `1 solid ${LINE}`,
-    backgroundColor: "#f3f3f1",
+    backgroundColor: SOFT,
     borderRadius: 6,
     padding: 12,
     lineHeight: 1.45,
-    marginBottom: 10,
   },
+  grid: { flexDirection: "row", flexWrap: "wrap" },
+  gridCell: {
+    width: "48%",
+    marginRight: "2%",
+    paddingVertical: 5,
+    borderBottom: `1 solid ${LINE}`,
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  note: {
+    borderLeft: `4 solid ${ACCENT}`,
+    backgroundColor: "#fff4f0",
+    padding: "12 14",
+    marginTop: 26,
+  },
+  source: { color: MUTED, fontSize: 7.5, marginTop: 3 },
+  sourceLink: { color: MUTED, textDecoration: "none" },
+  coverTop: {
+    height: 520,
+    backgroundColor: INK,
+    borderBottom: `14 solid ${ACCENT}`,
+    padding: "56 56 52 56",
+    justifyContent: "space-between",
+  },
+  coverBrandName: { fontSize: 11, fontWeight: 600, marginLeft: 7, color: "#ffffff" },
+  coverKicker: { fontSize: 10, letterSpacing: 1.4, color: ACCENT, marginBottom: 8 },
+  coverTitle: { fontSize: 40, fontWeight: 600, color: "#ffffff", lineHeight: 1.08 },
+  coverSub: { fontSize: 11, color: "#b9b6ad", marginTop: 10 },
+  coverStripe: { height: 0 },
+  coverBody: { padding: "30 56 0 56" },
+  coverLead: { fontSize: 15, fontWeight: 600, lineHeight: 1.3, maxWidth: 420, marginBottom: 10 },
+  coverCounts: { flexDirection: "row", marginTop: 14 },
+  coverCount: { marginRight: 34 },
+  coverNumber: { fontSize: 26, fontWeight: 600 },
   footer: {
     position: "absolute",
     bottom: 28,
@@ -104,56 +163,317 @@ function sources(ids: readonly string[]): ReactNode {
   );
 }
 
-function block(b: Block, key: number): ReactNode {
-  if (b.type === "text") return h(Text, { key, style: [styles.item, styles.line] }, b.text);
-  if (b.type === "copy")
-    return h(View, { key, style: styles.copy, wrap: false }, h(Text, null, b.text));
-  return h(
-    View,
-    { key, style: styles.item, wrap: false },
-    h(Text, { style: styles.heading }, b.heading),
-    ...b.lines.map((line, i) => h(Text, { key: i, style: styles.line }, line)),
-    b.sources ? sources(b.sources) : null,
-  );
+type Item = Extract<Block, { type: "item" }>;
+const items = (blocks: readonly Block[] | undefined): Item[] =>
+  (blocks ?? []).filter((b): b is Item => b.type === "item");
+const texts = (blocks: readonly Block[] | undefined): string[] =>
+  (blocks ?? []).flatMap((b) => (b.type === "text" ? [b.text] : []));
+
+/** "Applies: Telling people…" becomes its verdict and its title. */
+function verdictOf(heading: string): { label: string; title: string } {
+  const cut = heading.indexOf(": ");
+  return { label: heading.slice(0, cut), title: heading.slice(cut + 2) };
 }
+const tagStyle = (label: string) =>
+  label === "Applies" ? styles.tagApplies : label.startsWith("Can") ? styles.tagOpen : styles.tagNo;
+const tag = (label: string) => h(Text, { style: [styles.tag, tagStyle(label)] }, label);
+const lineValue = (lines: readonly string[], prefix: string) =>
+  lines
+    .find((l) => l.startsWith(prefix))
+    ?.slice(prefix.length)
+    .trim() ?? "";
+
+const footer = (numbered: boolean) =>
+  h(
+    View,
+    { style: styles.footer, fixed: true },
+    h(Text, null, PDF_FOOTER),
+    numbered
+      ? h(Text, { render: ({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}` })
+      : null,
+  );
+
+const title = (text: string, kicker?: string, newPage = true) =>
+  h(
+    View,
+    { style: newPage ? {} : styles.section, break: newPage },
+    kicker ? h(Text, { style: styles.kicker }, kicker) : null,
+    h(Text, { style: styles.h2 }, text),
+  );
 
 export function reportPdf(tool: string, sections: readonly ReportSection[]): Promise<Buffer> {
-  const page = h(
+  const by = (id: string) => sections.find((s) => s.id === id);
+  const titleOf = (id: string) => by(id)?.title ?? id;
+  const verdicts = items(by("verdicts")?.blocks).map((b) => ({ ...b, ...verdictOf(b.heading) }));
+  const count = (label: string) => verdicts.filter((v) => v.label === label).length;
+  const nApply = count("Applies");
+  const nOpen = verdicts.filter((v) => v.label.startsWith("Can")).length;
+  const nNo = verdicts.length - nApply - nOpen;
+  const next = items(by("next")?.blocks);
+  const review = next.find((b) => b.heading.startsWith("First:"));
+  const tasks = next.filter((b) => /^\d+\./.test(b.heading));
+  const persona = items(by("persona")?.blocks)[0];
+  const made = texts(by("smallprint")?.blocks).find((t) => t.startsWith("Made on"));
+  const date = made?.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? "";
+  const scope = verdicts.find((v) => v.title.startsWith("The AI Act reaches"));
+  const lead =
+    scope?.label === "Applies"
+      ? "The AI Act reaches this tool."
+      : "The AI Act may not reach this tool.";
+
+  const cover = h(
     Page,
-    { size: "A4", style: styles.page },
+    { size: "A4", style: { fontFamily: "IBM Plex Sans", color: INK } },
     h(
       View,
-      { style: styles.brand },
-      h(
-        Svg,
-        { width: 16, height: 16, viewBox: "0 0 24 24" },
-        h(Circle, { cx: 12, cy: 12, r: 8.5, stroke: ACCENT, strokeWidth: 5, fill: "none" }),
-      ),
-      h(Text, { style: styles.brandName }, "AI Act Guard"),
-    ),
-    h(Text, { style: styles.kicker }, "AI Act report"),
-    h(Text, { style: styles.title }, tool),
-    h(
-      Text,
-      { style: styles.intro },
-      "Which EU AI Act rules apply to this tool, why, and what to do next. Every verdict names its reason and its source.",
-    ),
-    ...sections.map((section) =>
+      { style: styles.coverTop },
       h(
         View,
-        { key: section.id },
-        h(Text, { style: styles.section, minPresenceAhead: 60 }, section.title),
-        ...section.blocks.map(block),
+        { style: { flexDirection: "row", alignItems: "center" } },
+        h(
+          Svg,
+          { width: 18, height: 18, viewBox: "0 0 24 24" },
+          h(Circle, { cx: 12, cy: 12, r: 8.5, stroke: "#ffffff", strokeWidth: 5, fill: "none" }),
+        ),
+        h(Text, { style: styles.coverBrandName }, "Keel"),
+      ),
+      h(
+        View,
+        null,
+        h(Text, { style: styles.coverKicker }, "EU AI ACT REPORT"),
+        h(Text, { style: styles.coverTitle }, tool),
+        h(Text, { style: styles.coverSub }, [persona?.heading, date].filter(Boolean).join(" · ")),
       ),
     ),
+    h(View, { style: styles.coverStripe }),
     h(
       View,
-      { style: styles.footer, fixed: true },
-      h(Text, null, PDF_FOOTER),
-      h(Text, {
-        render: ({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`,
-      }),
+      { style: styles.coverBody },
+      h(Text, { style: styles.coverLead }, lead),
+      h(
+        View,
+        { style: styles.coverCounts },
+        ...[
+          [nApply, "apply"],
+          [nOpen, "still open"],
+          [nNo, "do not apply"],
+        ].map(([n, label]) =>
+          h(
+            View,
+            { key: String(label), style: styles.coverCount },
+            h(Text, { style: styles.coverNumber }, String(n)),
+            h(Text, { style: styles.muted }, String(label)),
+          ),
+        ),
+      ),
     ),
+    h(View, { style: styles.footer }, h(Text, null, PDF_FOOTER)),
   );
-  return renderToBuffer(h(Document, { title: `AI Act report: ${tool}` }, page));
+
+  const role = texts(by("role")?.blocks)[0] ?? "";
+  const summary = [
+    h(
+      Text,
+      {
+        key: "k",
+        style: [styles.kicker, { textTransform: "none", letterSpacing: 0, fontSize: 9 }],
+      },
+      titleOf("persona"),
+    ),
+    h(Text, { key: "t", style: styles.h1 }, persona?.heading ?? tool),
+    ...(persona?.lines ?? []).map((l, i) => h(Text, { key: `p${i}`, style: styles.line }, l)),
+    h(
+      Text,
+      {
+        key: "rk",
+        style: [
+          styles.kicker,
+          { marginTop: 14, textTransform: "none", letterSpacing: 0, fontSize: 9 },
+        ],
+      },
+      titleOf("role"),
+    ),
+    h(Text, { key: "r", style: styles.line }, role),
+    h(
+      View,
+      { key: "c", style: { marginTop: 18 } },
+      h(
+        Text,
+        { style: styles.summaryLine },
+        `${nApply} rules apply · ${nOpen} are open · ${nNo} do not apply`,
+      ),
+    ),
+    title(titleOf("next"), "DO THIS NEXT", false),
+    ...(tasks.length
+      ? tasks.map((t) =>
+          h(
+            View,
+            { key: t.heading, style: styles.row, wrap: false },
+            h(
+              View,
+              { style: styles.rowMain },
+              h(Text, { style: styles.rowTitle }, t.heading.replace(/^\d+\.\s*/, "")),
+              h(
+                Text,
+                { style: styles.rowText },
+                `${lineValue(t.lines, "Who:")} · ${lineValue(t.lines, "Because of:")}`,
+              ),
+            ),
+            h(
+              View,
+              { style: { alignItems: "flex-end" } },
+              h(Text, { style: styles.chip }, lineValue(t.lines, "By when:").split(" (")[0]),
+              h(Text, { style: styles.rowText }, lineValue(t.lines, "Rough effort:")),
+            ),
+          ),
+        )
+      : [h(Text, { key: "n", style: styles.line }, "Nothing to do on these answers yet.")]),
+    ...(items(by("timeline")?.blocks).length
+      ? [
+          title(titleOf("timeline"), "DATES", false),
+          ...items(by("timeline")?.blocks).map((t) =>
+            h(
+              View,
+              { key: t.heading + t.lines[0], style: styles.row, wrap: false },
+              h(Text, { style: styles.rowTitle }, t.lines[0] ?? ""),
+              h(Text, { style: styles.rowText }, t.heading),
+            ),
+          ),
+        ]
+      : [
+          title(titleOf("timeline"), "DATES", false),
+          h(Text, { key: "tl-none", style: styles.rowText }, "Nothing to list here."),
+        ]),
+  ];
+
+  const open = verdicts.filter((v) => v.label.startsWith("Can"));
+  const applies = verdicts.filter((v) => v.label === "Applies");
+  const none = verdicts.filter((v) => !v.label.startsWith("Can") && v.label !== "Applies");
+  const verdictPage = [
+    title(titleOf("verdicts"), "THE ANSWER, RULE BY RULE"),
+    ...[...applies, ...open].map((v) =>
+      h(
+        View,
+        { key: v.heading, style: styles.row, wrap: false },
+        h(
+          View,
+          { style: styles.rowMain },
+          h(Text, { style: styles.rowTitle }, v.title),
+          h(Text, { style: styles.rowText }, v.lines[0] ?? ""),
+          v.sources?.length ? sources(v.sources) : null,
+        ),
+        tag(v.label),
+      ),
+    ),
+    ...(none.length
+      ? [
+          h(Text, { key: "nk", style: [styles.kicker, { marginTop: 16 }] }, "DO NOT APPLY"),
+          h(
+            View,
+            { key: "ng", style: styles.grid },
+            ...none.map((v) =>
+              h(
+                View,
+                { key: v.heading, style: styles.gridCell, wrap: false },
+                h(Text, { style: { fontSize: 8.5, flex: 1, paddingRight: 6 } }, v.title),
+              ),
+            ),
+          ),
+        ]
+      : []),
+  ];
+
+  const detail = (id: string, kicker: string) => {
+    const list = items(by(id)?.blocks);
+    if (!list.length)
+      return [
+        title(titleOf(id), kicker, false),
+        h(Text, { key: `${id}-none`, style: styles.rowText }, "Nothing to list here."),
+      ];
+    return [
+      title(titleOf(id), kicker),
+      ...list.map((b, i) =>
+        h(
+          View,
+          { key: `${id}${i}`, style: styles.row, wrap: false },
+          h(
+            View,
+            { style: styles.rowMain },
+            h(Text, { style: styles.rowTitle }, b.heading),
+            ...b.lines.map((l, j) => h(Text, { key: j, style: styles.rowText }, l)),
+            b.sources?.length ? sources(b.sources) : null,
+          ),
+        ),
+      ),
+    ];
+  };
+
+  const vendor = by("vendor")?.blocks.find((b) => b.type === "copy");
+  const steps = items(by("reasoning")?.blocks);
+  const smallprint = texts(by("smallprint")?.blocks);
+  const rest = [
+    ...detail("rules", "WHAT APPLIES, IN FULL"),
+    ...detail("missing", "WHAT WE COULD NOT SETTLE"),
+    ...(vendor && vendor.type === "copy"
+      ? [
+          title(titleOf("vendor"), "SEND THIS TO YOUR VENDOR"),
+          h(
+            View,
+            { key: "v", style: styles.copy, wrap: false },
+            ...vendor.text
+              .split("\n\n")
+              .map((para, i) =>
+                h(Text, { key: i, style: [styles.letter, i === 0 ? {} : { marginTop: 8 }] }, para),
+              ),
+          ),
+        ]
+      : [
+          title(titleOf("vendor"), "SEND THIS TO YOUR VENDOR", false),
+          h(Text, { key: "v-none", style: styles.rowText }, "Nothing to list here."),
+        ]),
+    ...(steps.length
+      ? [
+          title(titleOf("reasoning"), "THE STEPS WE TOOK"),
+          ...steps.map((b, i) =>
+            h(
+              View,
+              { key: `s${i}`, style: styles.row, wrap: false },
+              h(Text, { style: styles.rowTitle }, b.heading),
+              h(Text, { style: [styles.rowText, { maxWidth: 260 }] }, b.lines.join(" ")),
+            ),
+          ),
+        ]
+      : [
+          title(titleOf("reasoning"), "THE STEPS WE TOOK", false),
+          h(Text, { key: "r-none", style: styles.rowText }, "Nothing to list here."),
+        ]),
+    title(titleOf("smallprint")),
+    ...smallprint
+      .filter((t) => !t.startsWith("Talk to"))
+      .map((t, i) => h(Text, { key: `sp${i}`, style: [styles.line, { marginBottom: 4 }] }, t)),
+    review
+      ? h(
+          View,
+          { key: "lawyer", style: styles.note, wrap: false },
+          h(
+            Text,
+            { style: { fontSize: 11, fontWeight: 600 } },
+            review.heading.replace(/^First:\s*/i, "").replace(/^h/, "H"),
+          ),
+          ...review.lines.map((l, i) =>
+            h(Text, { key: i, style: [styles.rowText, { fontSize: 9 }] }, l),
+          ),
+        )
+      : null,
+  ];
+
+  const pages = h(
+    Page,
+    { size: "A4", style: styles.page },
+    ...summary,
+    ...verdictPage,
+    ...rest,
+    footer(true),
+  );
+  return renderToBuffer(h(Document, { title: `AI Act report: ${tool}` }, cover, pages));
 }

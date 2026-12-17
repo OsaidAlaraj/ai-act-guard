@@ -191,7 +191,7 @@ export function Assessment() {
       <div className="shell home">
         <header className="top">
           <p className="brand">
-            <Logo /> AI Act Guard
+            <Logo /> Keel
           </p>
         </header>
         <main>
@@ -216,10 +216,11 @@ export function Assessment() {
     <div className="shell">
       <header className="top">
         <p className="brand">
-          <Logo /> <span>AI Act Guard</span>
+          <Logo /> <span>Keel</span>
         </p>
         <div className="tools">
-          <Answers flow={flow} onChange={change} />
+          {/* The checkpoint already lists every answer with a Change button: one place to edit. */}
+          {current.kind !== "check" && <Answers flow={flow} onChange={change} />}
           <button
             type="button"
             className="quiet"
@@ -304,7 +305,6 @@ export function Assessment() {
         {current.kind !== "result" && (
           <Profile
             flow={flow}
-            onEdit={current.kind === "check" ? change : undefined}
             onRename={
               current.kind === "check" ? (names) => setFlow({ ...flow, ...names }) : undefined
             }
