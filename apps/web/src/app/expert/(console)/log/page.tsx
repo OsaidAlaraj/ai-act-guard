@@ -166,7 +166,7 @@ export default async function LogPage({
         <p className="empty">No assessments match. Try another filter.</p>
       ) : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Assessments table">
-          <table className="data">
+          <table className="data stack">
             <caption className="sr-only">Assessments, {rows.length} shown</caption>
             <thead>
               <tr>
@@ -183,23 +183,29 @@ export default async function LogPage({
             <tbody>
               {rows.map((r) => (
                 <tr key={r.id}>
-                  <td className="nowrap">{time.format(r.createdAt)}</td>
+                  <td data-label="Finished" className="nowrap">
+                    {time.format(r.createdAt)}
+                  </td>
                   <th scope="row">
                     <Link href={`/expert/log/${r.id}`}>
                       {r.tool} · {r.company}
                     </Link>
                     {r.link && <span className="muted">{r.link}</span>}
                   </th>
-                  <td className="cap">{r.role}</td>
-                  <td>
+                  <td data-label="Role" className="cap">
+                    {r.role}
+                  </td>
+                  <td data-label="Result">
                     {r.level === "automatic"
                       ? "No expert needed"
                       : `Sent: ${LEVEL_LABELS[r.level] ?? r.level}`}
                   </td>
-                  <td className="nowrap">
+                  <td data-label="Applies / open / not" className="nowrap">
                     {r.applies} / {r.cannotTell} / {r.doesNotApply}
                   </td>
-                  <td className="num">{r.seen}</td>
+                  <td data-label="Seen" className="num">
+                    {r.seen}
+                  </td>
                 </tr>
               ))}
             </tbody>
