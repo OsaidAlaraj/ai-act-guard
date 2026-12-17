@@ -67,15 +67,15 @@ export default async function CasesPage({
         </nav>
       </div>
       {rows.length === 0 ? (
-        <p className="muted">No cases match. Try another filter.</p>
+        <p className="empty">No cases match. Try another filter.</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Cases table">
           <table className="data">
             <caption className="sr-only">Cases, {rows.length} shown</caption>
             <thead>
               <tr>
                 <th scope="col">Tool and company</th>
-                <th scope="col">Review level</th>
+                <th scope="col">Review</th>
                 <th scope="col">Role</th>
                 <th scope="col">Stakes</th>
                 <th scope="col">Sent</th>
@@ -92,14 +92,18 @@ export default async function CasesPage({
                     <span className="muted">{c.reasons[0]}</span>
                   </th>
                   <td>{LEVEL_LABELS[c.level] ?? c.level}</td>
-                  <td>{c.role}</td>
+                  <td className="cap">{c.role}</td>
                   <td>{c.highStakes ? "High" : "Normal"}</td>
-                  <td>{day.format(c.createdAt)}</td>
+                  <td className="nowrap">{day.format(c.createdAt)}</td>
                   <td>
                     {c.answers === 0 ? (
-                      <span className="status wait">Waiting</span>
+                      <span className="status wait">
+                        <span className="dot" aria-hidden="true" />
+                        Waiting
+                      </span>
                     ) : (
                       <span className="status done">
+                        <span className="dot" aria-hidden="true" />
                         Answered
                         <span className="muted">
                           {c.answers} {c.answers === 1 ? "part" : "parts"} · {c.lastAnswerBy}

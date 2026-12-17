@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { currentExpert, database } from "../../../server/expert";
 import { ConsoleNav } from "../ConsoleNav";
+import "../console.css";
 
 export const metadata = { title: "Expert console", robots: { index: false, follow: false } };
 

@@ -19,7 +19,16 @@ const LONG_KEYS = new Set([
   "side",
 ]);
 
+/** Words an editor reads better than the key they are stored under. */
+const NAMES: Readonly<Record<string, string>> = {
+  href: "Link address",
+  faq: "FAQ",
+  nav: "Navigation",
+  cta: "Button",
+};
+
 const humanize = (key: string) =>
+  NAMES[key] ??
   key
     .replace(/([a-z])([A-Z])/g, "$1 $2")
     .replace(/^./, (c) => c.toUpperCase())

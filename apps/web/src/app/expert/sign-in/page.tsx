@@ -2,6 +2,7 @@
 
 import { Logo } from "../../../components/Logo";
 import { useState } from "react";
+import "../console.css";
 
 /** Invited experts only: a first visit also needs the invite code. */
 export default function SignIn() {
@@ -53,6 +54,9 @@ export default function SignIn() {
         }}
       >
         <h1>{joining ? "Create your account" : "Sign in"}</h1>
+        <p className="lede">
+          {joining ? "Use the one-time code you were given." : "For invited experts and admins."}
+        </p>
         <label className="field">
           Email
           <input name="email" type="email" required autoComplete="username" />
