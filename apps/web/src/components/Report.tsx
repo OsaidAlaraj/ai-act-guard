@@ -1,7 +1,7 @@
 "use client";
 
 import { type Block, type FullAssessmentResult } from "@aag/engine";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { Flow } from "../lib/flow";
 import { reportSections } from "../lib/report-input";
 import { readable } from "../lib/report-view";
@@ -38,11 +38,31 @@ export function Report({ flow, result }: { flow: Flow; result: FullAssessmentRes
   const section = sections[at]!;
   const previous = sections[at - 1];
   const next = sections[at + 1];
+  const article = useRef<HTMLElement>(null);
+
+  /** On a phone the section list sits above the words, so a new section is brought to its top. */
+  function open(i: number) {
+    setAt(i);
+    if (!window.matchMedia("(max-width: 800px)").matches) return;
+    requestAnimationFrame(() => article.current?.scrollIntoView({ block: "start" }));
+  }
 
   return (
     <section className="report" aria-label="Full report">
       <nav className="rail" aria-label="Report sections">
         <p className="kicker">You are reading</p>
+        <select
+          className="section-pick"
+          aria-label="Report section"
+          value={at}
+          onChange={(event) => open(Number(event.target.value))}
+        >
+          {sections.map((entry, i) => (
+            <option key={entry.id} value={i}>
+              {i + 1}. {entry.title}
+            </option>
+          ))}
+        </select>
         <ol>
           {sections.map((entry, i) => (
             <li key={entry.id}>
@@ -86,7 +106,7 @@ export function Report({ flow, result }: { flow: Flow; result: FullAssessmentRes
           </p>
         )}
       </nav>
-      <article aria-labelledby="report-title" data-section={section.id}>
+      <article ref={article} aria-labelledby="report-title" data-section={section.id}>
         <p className="kicker">
           {at + 1} of {sections.length}
         </p>
@@ -118,15 +138,17 @@ export function Report({ flow, result }: { flow: Flow; result: FullAssessmentRes
         )}
         <div className="report-nav">
           {previous ? (
-            <button type="button" className="secondary" onClick={() => setAt(at - 1)}>
-              ← {previous.title}
+            <button type="button" className="secondary" onClick={() => open(at - 1)}>
+              ← <span className="nav-long">{previous.title}</span>
+              <span className="nav-short">Back</span>
             </button>
           ) : (
             <span />
           )}
           {next && (
-            <button type="button" className="primary" onClick={() => setAt(at + 1)}>
-              {next.title} →
+            <button type="button" className="primary" onClick={() => open(at + 1)}>
+              <span className="nav-long">{next.title}</span>
+              <span className="nav-short">Next</span> →
             </button>
           )}
         </div>
