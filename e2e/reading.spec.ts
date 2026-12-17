@@ -119,11 +119,10 @@ async function startWithFile(page: Page, buffer: Buffer) {
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Company name").fill("Northstar");
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: /Add a file or describe it/ }).click();
+  await page.getByRole("button", { name: "File", exact: true }).click();
   const file = { name: "notes.pdf", mimeType: "application/pdf", buffer };
-  await page.getByLabel("Drop a file here, or browse").setInputFiles(file);
+  await page.getByLabel("Choose a PDF or Word file").setInputFiles(file);
   if (buffer.length > 2_000_000) return;
-  await page.getByRole("button", { name: "Use this" }).click();
   await page.getByRole("button", { name: "Start", exact: true }).click();
 }
 

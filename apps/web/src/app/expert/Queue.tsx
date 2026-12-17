@@ -1,7 +1,7 @@
 import { caseStore } from "@aag/db";
 import Link from "next/link";
 import { database } from "../../server/expert";
-import { expertReason, LEVEL_LABELS } from "./labels";
+import { CaseRow } from "./CaseRow";
 
 export const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -16,15 +16,14 @@ export async function Queue({ open }: { open?: string }) {
         {held.map((c) => (
           <li key={c.id}>
             <Link href={`/expert/${c.id}`} aria-current={c.id === open ? "page" : undefined}>
-              <strong>
-                {c.tool} · {c.company}
-              </strong>
-              <span>
-                {LEVEL_LABELS[c.level] ?? c.level} ·{" "}
-                {c.highStakes ? "High stakes" : "Not high stakes"} · {c.role} ·{" "}
-                {day.format(c.createdAt)}
-              </span>
-              <span className="muted">{expertReason(c.reasons[0] ?? "")}</span>
+              <CaseRow
+                tool={c.tool}
+                company={`${c.company} · ${c.role}`}
+                level={c.level}
+                highStakes={c.highStakes}
+                date={day.format(c.createdAt)}
+                reason={c.reasons[0] ?? ""}
+              />
             </Link>
           </li>
         ))}

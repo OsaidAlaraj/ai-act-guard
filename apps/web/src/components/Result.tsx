@@ -8,12 +8,14 @@ import {
   type StepVerdict,
 } from "@aag/engine";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { dutySide, factById, provision, ruleTitle, screens, type Flow } from "../lib/flow";
+import { dutySide, factById, ruleTitle, screens, type Flow } from "../lib/flow";
 import { reportSections } from "../lib/report-input";
 import { markSent, wasSent } from "../lib/check-id";
 import { own, shared } from "../lib/shared";
 import { Donuts } from "./Donuts";
-import { ResultProgress } from "./ResultProgress";
+import { Logo } from "./Logo";
+import { Sources } from "./ReportBlock";
+import { ExpertAsk, ResultProgress } from "./ResultProgress";
 import { Report } from "./Report";
 import { Tabs, type Tab } from "./Tabs";
 
@@ -179,7 +181,7 @@ function Rules({
   const common = open ? shared(group) : { tail: [], missing: [] };
   const ask = (id: string) => (
     <p key={id} className="missing">
-      {factById(id)?.question ?? id}{" "}
+      <span>{factById(id)?.question ?? id}</span>
       {answered.includes(id) && (
         <button type="button" className="secondary" onClick={() => onChange(id)}>
           Change answer
@@ -216,21 +218,7 @@ function Rules({
               {o.appliesFrom && <p className="muted">From {day.format(new Date(o.appliesFrom))}</p>}
               {o.missingFacts.filter((id) => !common.missing.includes(id)).map(ask)}
               {o.vendorQuestion && <p>Ask your vendor: “{o.vendorQuestion}”</p>}
-              <p className="sources">
-                Sources:{" "}
-                {o.citations.map((id, i) => {
-                  const source = provision(id);
-                  return (
-                    <span key={id}>
-                      {i > 0 && "; "}
-                      <a href={source?.sourceUrl} target="_blank" rel="noreferrer">
-                        {source?.title ?? id}
-                      </a>{" "}
-                      ({source?.binding ? "binding" : "guidance"})
-                    </span>
-                  );
-                })}
-              </p>
+              <Sources ids={o.citations} />
             </details>
           </li>
         ))}
@@ -258,21 +246,26 @@ function Blocked({ flow, onChange }: { flow: Flow; onChange: (id: string) => voi
     (o) => o.ruleId !== "2-scope" && o.verdict === "applies",
   );
   return (
-    <aside className="box blocked" aria-label="One open question">
-      <h2>One answer is holding everything back</h2>
-      <p>{factById(first)?.question}</p>
-      <button type="button" className="primary" onClick={() => onChange(first)}>
-        Answer it
-      </button>
+    <aside className="box callout" aria-label="One open question">
+      <header>
+        <Logo />
+        <div>
+          <p className="muted">One answer is holding everything back</p>
+          <h2>{factById(first)?.question}</h2>
+        </div>
+        <button type="button" className="primary" onClick={() => onChange(first)}>
+          Answer it
+        </button>
+      </header>
       {would.length > 0 && (
-        <>
-          <p className="muted">If the answer is yes, these would apply:</p>
-          <ul>
+        <div className="callout-more">
+          <span className="muted">If the answer is yes, these would apply:</span>
+          <ul className="chips">
             {would.map((o) => (
               <li key={o.ruleId}>{ruleTitle(o.ruleId)}</li>
             ))}
           </ul>
-        </>
+        </div>
       )}
     </aside>
   );
@@ -315,25 +308,20 @@ export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
         <p className="muted">No rules here.</p>
       ),
     })),
-    { id: "report", label: "Full report", content: <Report flow={flow} result={result} /> },
   ];
   const [active, setActive] = useState<string>(GROUPS[0]![0]);
 
   const disclaimer = (
-    <p className="muted">
-      Indicative assessment, not legal advice. AI-generated. Legal content version{" "}
-      {result.legalContentVersion}.
-    </p>
+    <p className="muted">Indicative assessment, not legal advice. AI-generated.</p>
   );
   const progress = (
     <ResultProgress
       result={result}
       answers={screens(answered).length}
       fromPage={flow.link !== ""}
-      sent={sent}
-      onAskExpert={askExpert}
     />
   );
+  const ask = <ExpertAsk result={result} sent={sent} onAskExpert={askExpert} />;
 
   if (notAi) {
     return (
@@ -350,7 +338,7 @@ export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
             its own replies, change that answer.
           </p>
           <button type="button" className="secondary" onClick={() => onChange("usesAi")}>
-            Change that answer
+            Change answer
           </button>
         </div>
         {progress}
@@ -358,6 +346,7 @@ export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
           <summary>Full report and PDF</summary>
           <Report flow={flow} result={result} />
         </details>
+        {ask}
       </section>
     );
   }
@@ -374,6 +363,10 @@ export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
       <Blocked flow={flow} onChange={onChange} />
       {progress}
       <div className="box">
+        <h2>Where your tool meets the law</h2>
+        <Donuts obligations={rules} />
+      </div>
+      <div className="box">
         <h2>What to do, by when</h2>
         <Board flow={flow} result={result} />
       </div>
@@ -381,9 +374,10 @@ export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
         <Tabs label="Your result" tabs={tabs} active={active} onSelect={setActive} />
       </div>
       <div className="box">
-        <h2>Where your tool meets the law</h2>
-        <Donuts obligations={rules} />
+        <h2>Full report</h2>
+        <Report flow={flow} result={result} />
       </div>
+      {ask}
     </section>
   );
 }

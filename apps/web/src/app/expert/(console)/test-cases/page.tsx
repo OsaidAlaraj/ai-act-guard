@@ -20,7 +20,7 @@ export default async function TestCasesPage() {
           Write a test case
         </Link>
         <a href="/expert/export" download className="secondary">
-          Download for the test runner
+          Export
         </a>
       </p>
       <nav className="queue" aria-label="Test cases">

@@ -1,7 +1,14 @@
 import { messageStore } from "@aag/db";
 import { redirect } from "next/navigation";
 import { currentAdmin, currentExpert, database } from "../../../../server/expert";
-import { deleteMessage, setMessageStatus } from "../../admin-actions";
+import {
+  archiveMessages,
+  deleteMessage,
+  deleteMessages,
+  readMessages,
+  setMessageStatus,
+} from "../../admin-actions";
+import { SelectAll } from "../../SelectAll";
 import { ConfirmButton } from "../../ConfirmButton";
 
 export const metadata = { title: "Messages" };
@@ -11,6 +18,27 @@ const time = new Intl.DateTimeFormat("en-GB", {
   timeStyle: "short",
   timeZone: "UTC",
 });
+
+const mail = (email: string) => `mailto:${encodeURIComponent(email).replace("%40", "@")}`;
+
+const ICONS = {
+  read: "M4 12.5l5 5L20 6.5",
+  archive: "M4 7h16M6 7v12h12V7M10 11h4",
+  back: "M9 7l-5 5 5 5M4 12h16",
+  delete: "M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13",
+};
+
+/** A button's picture, with its words for a screen reader and for the pointer resting on it. */
+function Icon({ name, label }: { name: keyof typeof ICONS; label: string }) {
+  return (
+    <span className="icon-face" title={label}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={ICONS[name]} />
+      </svg>
+      <span className="sr-only">{label}</span>
+    </span>
+  );
+}
 
 export default async function MessagesPage({
   searchParams,
@@ -53,31 +81,50 @@ export default async function MessagesPage({
         </nav>
       </div>
       {rows.length === 0 && <p className="empty">Nothing here.</p>}
+      {rows.length > 0 && (
+        // Keyed by the view, so ticks do not carry over to another list.
+        <form id="bulk" key={filter} className="bulk">
+          <SelectAll form="bulk" />
+          <button type="submit" className="quiet" formAction={readMessages}>
+            <Icon name="read" label="Mark selected as read" />
+          </button>
+          <button type="submit" className="quiet" formAction={archiveMessages}>
+            <Icon name="archive" label="Archive selected" />
+          </button>
+          <ConfirmButton
+            className="quiet"
+            ask="Delete the selected messages? This cannot be undone."
+            action={deleteMessages}
+          >
+            <Icon name="delete" label="Delete selected" />
+          </ConfirmButton>
+        </form>
+      )}
       {rows.map((m) => (
         <article key={m.id} className="card message" data-status={m.status}>
-          <header>
-            <h2>
-              {m.name} <span className="muted">· {m.kind}</span>
-            </h2>
-            <p className="muted small">
-              {m.status === "new" && (
-                <>
-                  <strong className="status wait">New</strong>
-                  {" · "}
-                </>
-              )}
-              {time.format(m.createdAt)} UTC ·{" "}
-              <a href={`mailto:${encodeURIComponent(m.email).replace("%40", "@")}`}>{m.email}</a>
-            </p>
+          <header className="message-head">
+            <input
+              type="checkbox"
+              name="id"
+              value={m.id}
+              form="bulk"
+              aria-label={`Select the message from ${m.name}`}
+            />
+            <h2>{m.name}</h2>
+            {m.status === "new" && <strong className="status wait">New</strong>}
+            <span className="muted small">{time.format(m.createdAt)} UTC</span>
           </header>
+          <p className="muted small">
+            <a href={mail(m.email)}>{m.email}</a> · {m.kind}
+          </p>
           <p className="message-body">{m.body}</p>
           <div className="people-actions">
             {m.status === "new" && (
               <form action={setMessageStatus}>
                 <input type="hidden" name="id" value={m.id} />
                 <input type="hidden" name="status" value="read" />
-                <button type="submit" className="secondary">
-                  Mark as read
+                <button type="submit" className="quiet">
+                  <Icon name="read" label="Mark as read" />
                 </button>
               </form>
             )}
@@ -85,16 +132,16 @@ export default async function MessagesPage({
               <form action={setMessageStatus}>
                 <input type="hidden" name="id" value={m.id} />
                 <input type="hidden" name="status" value="archived" />
-                <button type="submit" className="secondary">
-                  Archive
+                <button type="submit" className="quiet">
+                  <Icon name="archive" label="Archive" />
                 </button>
               </form>
             ) : (
               <form action={setMessageStatus}>
                 <input type="hidden" name="id" value={m.id} />
                 <input type="hidden" name="status" value="new" />
-                <button type="submit" className="secondary">
-                  Move back to inbox
+                <button type="submit" className="quiet">
+                  <Icon name="back" label="Move back to inbox" />
                 </button>
               </form>
             )}
@@ -104,7 +151,7 @@ export default async function MessagesPage({
                 className="quiet"
                 ask={`Delete the message from ${m.name}? This cannot be undone.`}
               >
-                Delete for good
+                <Icon name="delete" label="Delete for good" />
               </ConfirmButton>
             </form>
           </div>

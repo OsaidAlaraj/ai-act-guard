@@ -1,5 +1,4 @@
 import { caseStore } from "@aag/db";
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { restore, view } from "../../../../lib/flow";
 import { currentExpert, database } from "../../../../server/expert";
@@ -51,9 +50,6 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
       <div className="expert-grid">
         <Queue open={id} />
         <article>
-          <p>
-            <Link href="/expert/cases">← All cases</Link>
-          </p>
           <h1>
             {found.tool} · {found.company}
           </h1>

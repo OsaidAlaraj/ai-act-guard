@@ -37,8 +37,11 @@ export async function saveAnswers(form: FormData) {
 
 export async function markAnswered(form: FormData) {
   const { expert, store, found } = await open(form.get("case"));
-  await store.answer(found.id, ANSWERED, form.get("done") ? "yes" : "", expert.email);
+  const done = !!form.get("done");
+  await store.answer(found.id, ANSWERED, done ? "yes" : "", expert.email);
   revalidatePath("/expert", "layout");
+  // Finished with this one: back to the cases. Reopening a case keeps you on it.
+  if (done) redirect("/expert");
 }
 
 const NOTHING = "The description could not be written. Try again.";

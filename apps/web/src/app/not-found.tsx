@@ -5,8 +5,10 @@ export default function NotFound() {
   return (
     <main className="page">
       <p className="brand">
-        <Logo />
-        Keel
+        <Link href="/" className="brand-home" aria-label="Keel, front page">
+          <Logo />
+          Keel
+        </Link>
       </p>
       <div className="lost">
         <h1>This page does not exist</h1>

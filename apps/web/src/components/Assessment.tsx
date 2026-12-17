@@ -19,7 +19,10 @@ import {
 import { SCREENING, screenOf } from "../lib/screening";
 import { checkId, newCheck } from "../lib/check-id";
 import { Entry, type EntryValues } from "./Entry";
+import Link from "next/link";
 import { Logo } from "./Logo";
+import { StartOver } from "./StartOver";
+import { Changing } from "./Changing";
 
 // Nothing past the start page is needed for the first paint.
 const loadAnswers = () => import("./Answers").then((module) => module.Answers);
@@ -148,6 +151,8 @@ export function Assessment() {
 
   const current = view(flow);
 
+  // Which way the last move went: fewer answers than the screen before means going back.
+  const [move, setMove] = useState({ screen: "", answered: 0, back: false });
   // Every new screen starts at its top.
   const screen = current.kind === "question" ? screenOf(current.fact.id) : current.kind;
   const shown = useRef<string | null>(null);
@@ -205,7 +210,9 @@ export function Assessment() {
       <div className="shell home">
         <header className="top">
           <p className="brand">
-            <Logo /> Keel
+            <Link href="/" className="brand-home" aria-label="Keel, front page">
+              <Logo /> Keel
+            </Link>
           </p>
         </header>
         <main>
@@ -224,34 +231,38 @@ export function Assessment() {
   const list = screens(flow.order);
   const at = current.kind === "question" ? list.indexOf(screen) : -1;
   const answered = at >= 0 ? at : list.length;
+  if (screen !== move.screen)
+    setMove({ screen, answered, back: move.screen !== "" && answered < move.answered });
   // Screens still to come, plus those already behind.
   const total = list.length + estimateRemaining(flow.answers);
   return (
     <div className="shell">
       <header className="top">
         <p className="brand">
-          <Logo /> <span>Keel</span>
+          <Link href="/" className="brand-home" aria-label="Keel, front page">
+            <Logo /> <span>Keel</span>
+          </Link>
         </p>
         <div className="tools">
           {/* The checkpoint already lists every answer with a Change button: one place to edit. */}
           {current.kind !== "check" && <Answers flow={flow} onChange={change} />}
-          <button
-            type="button"
-            className="quiet"
-            onClick={() => {
-              if (flow.order.length > 0 && !window.confirm("Delete all your answers?")) return;
+          <StartOver
+            flow={flow}
+            finished={current.kind === "result"}
+            onStartOver={() => {
               fromResult.current = false;
               newCheck();
               setReturned(true);
               attached.current = undefined;
               setFlow(EMPTY_FLOW);
             }}
-          >
-            Start over
-          </button>
+          />
         </div>
       </header>
-      <main className={current.kind === "result" ? "wide" : "flow"}>
+      <main
+        className={current.kind === "result" ? "wide" : "flow"}
+        data-back={move.back || undefined}
+      >
         {current.kind !== "result" && (
           <Progress
             current={
@@ -265,26 +276,28 @@ export function Assessment() {
             total={current.kind === "check" ? list.length : Math.max(total, answered + 1)}
           />
         )}
-        {current.kind === "question" &&
-          (screen === SCREENING ? (
-            <Screening
-              key={SCREENING}
-              previous={flow.memory}
-              hints={flow.hints}
-              ticked={flow.ticked}
-              onAnswer={(values, ticked) => setFlow(answerScreen(flow, values, ticked))}
-              onBack={back}
-            />
-          ) : (
-            <Question
-              key={current.fact.id}
-              fact={current.fact}
-              previous={flow.memory[current.fact.id]}
-              hint={hintFor(flow, current.fact.id)}
-              onAnswer={(value) => setFlow(answer(flow, current.fact.id, value))}
-              onBack={back}
-            />
-          ))}
+        <Changing.Provider value={flow.editing?.from === "review"}>
+          {current.kind === "question" &&
+            (screen === SCREENING ? (
+              <Screening
+                key={SCREENING}
+                previous={flow.memory}
+                hints={flow.hints}
+                ticked={flow.ticked}
+                onAnswer={(values, ticked) => setFlow(answerScreen(flow, values, ticked))}
+                onBack={back}
+              />
+            ) : (
+              <Question
+                key={current.fact.id}
+                fact={current.fact}
+                previous={flow.memory[current.fact.id]}
+                hint={hintFor(flow, current.fact.id)}
+                onAnswer={(value) => setFlow(answer(flow, current.fact.id, value))}
+                onBack={back}
+              />
+            ))}
+        </Changing.Provider>
         {current.kind === "reading" && (
           <Reading
             host={URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined}
@@ -329,7 +342,6 @@ export function Assessment() {
           />
         )}
       </main>
-      {current.kind !== "result" && <footer className="foot small">Not legal advice.</footer>}
       {current.kind === "result" && (
         <footer className="foot">AI-generated indicative assessment. Not legal advice.</footer>
       )}

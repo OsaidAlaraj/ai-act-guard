@@ -95,7 +95,7 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   await expect(page.getByLabel("Expected role")).toHaveValue("provider");
   // Saved text alone does not take a case out of Waiting.
   await page.getByRole("button", { name: "Mark as answered" }).click();
-  await expect(page.getByText("Marked as answered.")).toBeVisible();
+  await expect(page).toHaveURL(/\/expert$/);
 
   // The model here is a stand-in that cannot describe; the case still works without it.
   await page.context().clearCookies();
@@ -118,6 +118,7 @@ test("an expert writes a test case and the runner can download it", async ({ pag
   await expect(page.getByLabel("Title")).toHaveValue("Invented chatbot");
 
   await page.getByLabel("Invented description").fill("An invented shop chatbot.");
+  await page.getByRole("button", { name: "Reference answer" }).first().click();
   await page.getByLabel("Expected role").selectOption("deployer");
   await accessible(page);
   await page.getByRole("button", { name: "Save test case" }).click();
@@ -174,7 +175,10 @@ test("the menu reaches every expert page, and each page tells the expert where t
   await page.getByRole("navigation", { name: "Show" }).getByRole("link", { name: "All" }).click();
   await page.getByRole("link", { name: /TalentRank · TalentCo/ }).click();
   await expect(menu.getByRole("link", { name: /^Cases/ })).toHaveAttribute("aria-current", "page");
-  await page.getByRole("link", { name: "← All cases" }).click();
+  await page
+    .getByRole("navigation", { name: "Expert area" })
+    .getByRole("link", { name: /^Cases/ })
+    .click();
   await expect(page.getByRole("heading", { level: 1, name: "Cases" })).toBeVisible();
 
   await menu.getByRole("link", { name: "Team and system" }).click();
@@ -258,7 +262,10 @@ test("an expert can have a note tidied by the AI, and chooses whether to use it"
     await note.fill("the tol screns CVs so its hi-risk");
     // Leaving with typed text asks first; staying keeps it.
     page.once("dialog", (d) => void d.dismiss());
-    await page.getByRole("link", { name: "← All cases" }).click();
+    await page
+      .getByRole("navigation", { name: "Expert area" })
+      .getByRole("link", { name: /^Cases/ })
+      .click();
     await expect(note).toHaveValue("the tol screns CVs so its hi-risk");
     await page
       .locator("label.field", { hasText: "Step: Risk level" })

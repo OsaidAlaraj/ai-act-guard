@@ -60,7 +60,7 @@ export default async function TeamPage() {
             : "Only an admin can add or remove people."}
         </p>
         <div className="table-wrap">
-          <table className="data">
+          <table className="data team">
             <caption className="sr-only">People who can sign in</caption>
             <thead>
               <tr>
@@ -88,17 +88,18 @@ export default async function TeamPage() {
                   return (
                     <tr key={p.email}>
                       <th scope="row">{p.email}</th>
-                      <td>{p.role === "admin" ? "Admin" : "Expert"}</td>
                       <td>
-                        {account ? `Created ${day.format(account.createdAt)}` : waiting}
-                        {"fixed" in p && (
-                          <span className="muted small"> · set where the site is hosted</span>
-                        )}
+                        <span className={`role ${p.role}`}>
+                          {p.role === "admin" ? "Admin" : "Expert"}
+                        </span>
                       </td>
+                      <td>{account ? `Created ${day.format(account.createdAt)}` : waiting}</td>
                       {isAdmin && (
                         <td>
                           {fixed ? (
-                            <span className="muted">—</span>
+                            <span className="muted small">
+                              {"fixed" in p ? "Owner · can’t be removed" : "—"}
+                            </span>
                           ) : (
                             <span className="people-actions">
                               <form action={changeRole}>
@@ -109,7 +110,7 @@ export default async function TeamPage() {
                                   value={p.role === "admin" ? "expert" : "admin"}
                                 />
                                 <ConfirmButton
-                                  className="secondary"
+                                  className="quiet swap-role"
                                   ask={`Make ${p.email} ${p.role === "admin" ? "an expert" : "an admin"}?`}
                                 >
                                   Make {p.role === "admin" ? "expert" : "admin"}
@@ -118,7 +119,7 @@ export default async function TeamPage() {
                               <form action={removePerson}>
                                 <input type="hidden" name="email" value={p.email} />
                                 <ConfirmButton
-                                  className="quiet"
+                                  className="quiet remove"
                                   ask={`Remove ${p.email}? They can no longer sign in.`}
                                 >
                                   Remove
@@ -175,12 +176,19 @@ export default async function TeamPage() {
             <dd>{tests.length}</dd>
           </div>
         </dl>
-        <p>
-          <a href="/expert/export" download>
-            Download test cases and corrections for the test runner
+        <p className="data-actions">
+          <Link href="/expert/test-cases" className="primary">
+            Open test cases
+          </Link>
+          <a href="/expert/export" download className="secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 4v11m0 0-5-5m5 5 5-5M5 20h14" />
+            </svg>
+            Download for the test runner
           </a>
-          {" · "}
-          <Link href="/expert/test-cases">Open test cases</Link>
+        </p>
+        <p className="muted small">
+          The download holds the test cases and the experts’ corrections.
         </p>
       </section>
     </div>

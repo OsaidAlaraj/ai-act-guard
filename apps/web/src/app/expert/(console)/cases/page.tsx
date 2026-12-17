@@ -108,8 +108,9 @@ export default async function CasesPage({
                       <span className={c.done ? "status done" : "status wait"}>
                         <span className="dot" aria-hidden="true" />
                         {c.done ? "Answered" : "In progress"}
-                        <span className="muted">
-                          {c.parts} {c.parts === 1 ? "part" : "parts"} · {c.lastAnswerBy}
+                        <span className="muted" title={c.lastAnswerBy ?? undefined}>
+                          {c.parts > 0 && `${c.parts} ${c.parts === 1 ? "part" : "parts"} · `}
+                          by {c.lastAnswerBy?.split("@")[0]}
                         </span>
                       </span>
                     )}

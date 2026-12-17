@@ -14,8 +14,10 @@ export default async function PrivacyPage() {
       <header className="site-nav">
         <div className="site-in">
           <p className="brand">
-            <Logo />
-            {home.brand.name}
+            <Link href="/" className="brand-home" aria-label={`${home.brand.name}, front page`}>
+              <Logo />
+              {home.brand.name}
+            </Link>
           </p>
           <Link href="/" className="site-ghost">
             Back to the front page

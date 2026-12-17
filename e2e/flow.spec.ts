@@ -90,9 +90,8 @@ test("every screen passes axe and has no banned wording", async ({ page }) => {
   await page.getByLabel("Company name").fill("Northstar Support Ltd");
   await page.getByRole("button", { name: "Continue" }).click();
   await accessible(page);
-  await page.getByRole("button", { name: /Add a file or describe it/ }).click();
+  await page.getByRole("button", { name: "Describe", exact: true }).click();
   await accessible(page);
-  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await accessible(page);
   await answerOne(page, CHATBOT.facts);
@@ -235,7 +234,7 @@ test("reduced motion removes travel", async ({ page }) => {
     page.locator(".sheet-body").evaluate((el) => getComputedStyle(el).animationName);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await start(page);
-  expect(await animation()).toBe("rise");
+  expect(await animation()).toBe("slide-in");
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await animation()).toBe("none");
 });
@@ -261,8 +260,8 @@ test("focus follows every screen change", async ({ page }) => {
   await start(page);
   await answerAll(page, CHATBOT.facts);
   await expect(check(page)).toBeFocused();
-  page.once("dialog", (dialog) => void dialog.accept());
   await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Delete and start over" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
 });
 
@@ -326,7 +325,6 @@ test("the full report opens section by section and downloads as a PDF", async ({
   await start(page);
   await answerAll(page, pick("H1").facts);
   await confirm(page);
-  await page.getByRole("tab", { name: "Full report" }).click();
   const report = page.getByRole("region", { name: "Full report" });
   const rail = report.getByRole("navigation", { name: "Report sections" });
   await expect(rail.getByRole("listitem")).toHaveCount(REPORT_SECTIONS.length);

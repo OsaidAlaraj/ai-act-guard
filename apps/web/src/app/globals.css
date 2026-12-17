@@ -205,6 +205,14 @@ button:active:enabled {
   font-weight: 600;
   font-size: 1.05rem;
 }
+.brand-home {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 24px;
+  color: inherit;
+  text-decoration: none;
+}
 .tools {
   display: flex;
   gap: 4px;
@@ -222,6 +230,8 @@ button:active:enabled {
 }
 
 .mark {
+  /* The stroke reaches the edge of the drawing, which would cut it flat there. */
+  overflow: visible;
   flex: none;
   width: 22px;
   height: 22px;
@@ -232,6 +242,82 @@ button:active:enabled {
 .mark.large {
   width: 64px;
   height: 64px;
+}
+
+/* Pointing at the logo draws the ring again. */
+.mark circle {
+  transform-origin: center;
+}
+.brand-home:hover .mark circle,
+.brand-home:focus-visible .mark circle {
+  animation: ring-draw 0.8s ease;
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0 54;
+    transform: rotate(-90deg);
+  }
+  to {
+    stroke-dasharray: 54 0;
+    transform: rotate(-90deg);
+  }
+}
+
+/* Above the search box: the ring grows and takes the name behind it. The styles here are the end
+   state, so with less motion only the large ring shows. */
+.entry-brand {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  margin: 0;
+  font-size: 2.4rem;
+  font-weight: 600;
+  line-height: 1;
+}
+.entry-brand > * {
+  grid-area: 1 / 1;
+}
+.entry-brand .mark {
+  position: relative;
+  z-index: 1;
+  animation: ring-swallow 2.2s cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+.entry-brand .mark circle {
+  fill: var(--bg);
+}
+.entry-brand span {
+  opacity: 0;
+  animation: name-behind 2.2s ease both;
+}
+@keyframes ring-swallow {
+  0%,
+  35% {
+    transform: translateX(-50px) scale(0.45);
+  }
+  80% {
+    transform: none;
+  }
+}
+@keyframes name-behind {
+  0%,
+  35% {
+    opacity: 1;
+    transform: translateX(20px);
+  }
+  75% {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark,
+  .mark circle,
+  .entry-brand span {
+    animation: none !important;
+  }
 }
 
 /* Start page: one screen. */
@@ -1087,10 +1173,22 @@ legend {
   border-radius: 16px;
   background: var(--bg);
 }
+/* One open question per row: the words on the left, the button always in the same column. */
 .missing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 16px;
+  margin: 8px 0;
   background: rgb(255 77 36 / 7%);
   border-radius: 12px;
   padding: 10px 14px;
+}
+@media (max-width: 560px) {
+  .missing {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
 }
 .sources {
   font-size: 0.85rem;
@@ -1127,6 +1225,22 @@ legend {
 /* Motion */
 .swap {
   animation: rise 0.45s var(--ease);
+}
+/* Moving from step to step, the next one slides in from the side. */
+.flow .swap,
+.entry .swap {
+  animation: slide-in 0.4s var(--ease);
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    translate: 48px 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap {
+    animation: none !important;
+  }
 }
 @keyframes rise {
   from {
@@ -2592,6 +2706,7 @@ a.primary {
   .site .card,
   .site-facts li,
   .site-btn,
+  .site-ghost,
   .site-faq summary {
     transition:
       transform 0.35s var(--ease),
@@ -2603,10 +2718,12 @@ a.primary {
     transform: translateY(-5px);
     box-shadow: 0 18px 40px rgb(22 21 19 / 12%);
   }
-  .site-btn:hover {
+  .site-btn:hover,
+  .site-ghost:hover {
     transform: translateY(-2px);
   }
-  .site-btn:active {
+  .site-btn:active,
+  .site-ghost:active {
     transform: translateY(0);
   }
   .site-faq details[open] summary {
@@ -2764,31 +2881,6 @@ a.primary {
   color: var(--muted);
   font-size: 0.85rem;
 }
-.outcome .next {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-.outcome .next h2 {
-  margin: 0 0 4px;
-  font-size: 1.2rem;
-}
-.outcome .next p {
-  margin: 4px 0 0;
-  font-size: 0.9rem;
-}
-.outcome .why summary {
-  color: var(--muted);
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-.outcome .why ul {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  font-size: 0.9rem;
-}
 
 .donuts {
   margin-top: 18px;
@@ -2838,7 +2930,9 @@ a.primary {
   position: absolute;
   inset: 0;
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  line-height: 1.05;
   font-size: 1.9rem;
   font-weight: 600;
 }
@@ -2974,6 +3068,7 @@ a.primary {
   grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
   gap: 32px;
   align-items: start;
+  margin-top: 28px;
 }
 .report .rail {
   display: grid;
@@ -3022,15 +3117,18 @@ a.primary {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  border: 2px solid var(--line-strong);
   display: grid;
   place-items: center;
-  font-size: 0.7rem;
-  color: #fff;
 }
-.report [data-seen] .node {
-  background: var(--accent-text);
-  border-color: var(--accent-text);
+.report .node::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+.report li button[aria-current] .node::after {
+  content: none;
 }
 .report li button[aria-current] .node {
   background: #fff;
@@ -3096,10 +3194,6 @@ a.primary {
   margin: 4px 0;
   font-weight: 500;
 }
-.blocked h2 {
-  margin: 0;
-  font-size: 1.2rem;
-}
 /* Headings take focus for screen readers only; a ring around them reads as a text box. */
 h1[tabindex="-1"]:focus,
 h1[tabindex="-1"]:focus-visible {
@@ -3126,9 +3220,12 @@ h1[tabindex="-1"]:focus-visible {
 
 .ask {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   justify-items: start;
   max-width: 34ch;
+}
+.ask button {
+  margin-top: 10px;
 }
 .ask input {
   font: inherit;
@@ -3143,4 +3240,857 @@ h1[tabindex="-1"]:focus-visible {
 }
 .ask p:empty {
   display: none;
+}
+
+/* Phones: the steps sit in the middle, the two customer cards match, the search field stays put. */
+@media (max-width: 760px) {
+  .site-path li {
+    text-align: center;
+  }
+  .site-path li::before {
+    margin-inline: auto;
+  }
+  .site-two {
+    grid-auto-rows: 1fr;
+  }
+}
+
+.donuts .ring strong small {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 400;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* A card that asks for one thing: the ring and the question, the action, then the detail. */
+.callout {
+  display: grid;
+  gap: 16px;
+}
+.callout header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+.callout header .mark {
+  width: 34px;
+  height: 34px;
+}
+.callout header p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.callout h2 {
+  margin: 2px 0 0;
+  font-size: 1.3rem;
+}
+.callout-more {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.callout .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.callout .chips li {
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+.callout-status {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: 0.9rem;
+}
+.callout .why summary {
+  color: var(--muted);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.callout .why ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 0.9rem;
+}
+.callout .ask {
+  max-width: 560px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 10px;
+}
+.callout .ask label,
+.callout .ask p {
+  grid-column: 1 / -1;
+}
+.callout .ask input {
+  grid-row: 2;
+  grid-column: 1;
+}
+.callout .ask button {
+  grid-row: 2;
+  grid-column: 2;
+  margin: 0;
+}
+@media (max-width: 560px) {
+  .callout header {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .callout header button {
+    grid-column: 1 / -1;
+  }
+  .callout .ask {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .callout .ask button {
+    grid-row: auto;
+    grid-column: 1;
+    justify-self: start;
+  }
+}
+
+.rule {
+  justify-self: start;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.rule[data-met] {
+  color: var(--ink);
+}
+.rule:empty {
+  padding: 0;
+}
+
+/* On a desktop screen the first part fills the view under the bar, so it shows no start of the
+   next one. The other parts keep an ordinary gap between them. */
+@media (min-width: 761px) and (min-height: 600px) {
+  .site-hero {
+    box-sizing: border-box;
+    min-height: calc(100svh - 69px);
+  }
+}
+.site .site-sec {
+  padding-top: clamp(56px, 6vw, 80px);
+  scroll-margin-top: 69px;
+}
+
+/* The buttons stand apart from the list of sections. */
+.site-nav .site-links {
+  margin-right: clamp(0px, 4vw - 8px, 48px);
+}
+
+/* Going back, the step comes from the other side. */
+.flow[data-back] .swap,
+.entry .swap.back {
+  animation-name: slide-back;
+}
+@keyframes slide-back {
+  from {
+    opacity: 0;
+    translate: -48px 0;
+  }
+}
+
+/* The row above the field is one height on every step, so the field never moves. */
+.entry-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+}
+.entry-row .entry-label {
+  margin: 0;
+}
+.modes {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--paper);
+}
+.modes button {
+  min-height: 32px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--ink);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.modes button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.modes button[data-filled]::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}
+.one .pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  min-height: 54px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.one .pick span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.one .pick:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* The start form hangs from a fixed top, so nothing added below it moves the field. */
+.home main {
+  place-items: start center;
+  padding-top: max(2vh, calc(50dvh - 380px));
+}
+.entry h1 {
+  display: grid;
+  align-content: end;
+  min-height: 2.24em;
+}
+
+/* The last step's button is the ring. */
+.one .go.ring-go {
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: none;
+}
+.one .go.ring-go .mark {
+  width: 50px;
+  height: 50px;
+}
+.one .go.ring-go:hover .mark circle {
+  animation: ring-draw 0.8s ease;
+}
+
+/* The notice sits at the foot of the screen. */
+.home main {
+  grid-template-rows: 1fr auto;
+}
+.entry-legal {
+  align-self: end;
+  margin: 24px 0 0;
+  text-align: center;
+}
+
+/* The pencil sits beside the two names. */
+.profile .who {
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 8px;
+}
+.profile .who > span {
+  grid-column: 1;
+}
+.profile .who .edit {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  padding: 0;
+}
+.profile .edit svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+
+/* While the PDF is made, the logo's colour fills the whole button. It slows as
+   it goes, since the server does not say how far it is. */
+.report .pdf {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.report .pdf[data-making] {
+  opacity: 1;
+  color: var(--ink);
+  border-color: var(--accent);
+}
+.report .pdf[data-making]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent);
+  transform-origin: left;
+  animation: pdf-fill 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+@keyframes pdf-fill {
+  from {
+    transform: scaleX(0.04);
+  }
+  to {
+    transform: scaleX(0.95);
+  }
+}
+
+/* Report rows: the words on the left, their tag in one column on the right. */
+.report .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.report p.row {
+  margin: 0;
+  padding: 8px 0;
+}
+.report p.row + p.row {
+  border-top: 1px solid var(--line);
+}
+.report .asked > span:first-child {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.vtag {
+  justify-self: end;
+  padding: 3px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.vtag[data-v="Applies"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.vtag[data-v="Can’t"] {
+  border: 1px dashed var(--accent-strong);
+  color: var(--accent-text);
+}
+.report .meta {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 12px;
+  margin: 4px 0;
+  font-size: 0.92rem;
+}
+.report .meta > span:first-child {
+  color: var(--muted);
+}
+.moved {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  margin-top: 8px;
+}
+.moved .vtag {
+  justify-self: start;
+}
+.moved ul,
+.note ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+}
+.note {
+  margin: 10px 0;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--bg);
+  font-size: 0.92rem;
+}
+.note h4 {
+  margin: 0 0 6px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+.note p {
+  margin: 0;
+}
+.source-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 8px 0 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.source-chips a {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+}
+.source-chips a:hover {
+  text-decoration: underline;
+}
+.source-chips small {
+  margin-left: 6px;
+  color: var(--muted);
+}
+.report .copy {
+  background: var(--bg);
+  border: 0;
+}
+.letter-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.letter-actions .primary {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* A plus says the reasons open. */
+.callout .why summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  list-style: none;
+}
+.callout .why summary::-webkit-details-marker {
+  display: none;
+}
+.callout .why summary::before {
+  content: "+";
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 1rem;
+  line-height: 1;
+}
+.callout .why[open] summary::before {
+  content: "−";
+}
+
+.sent-done {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--bg);
+  text-align: center;
+}
+.sent-done .mark circle {
+  animation: ring-draw 0.9s ease both;
+}
+.sent-done h3 {
+  margin: 4px 0 0;
+  font-size: 1.25rem;
+}
+.sent-done p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* Room between the password rule and the next field. */
+.rule {
+  margin-bottom: 16px;
+}
+
+.report .entry-block h3 {
+  font-size: 1.02rem;
+  line-height: 1.35;
+}
+
+/* A long source title wraps inside its own soft box, one under another. */
+.source-chips {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.source-chips a {
+  border-radius: 12px;
+  line-height: 1.4;
+}
+
+/* "What would change this": one box for each answer, the rules it moves as small tiles. */
+.what-if {
+  margin-top: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.report .what-if h3 {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+.what-if h3 small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+.what-if h3 em {
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  font-style: normal;
+}
+.becomes {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.moved {
+  margin-top: 14px;
+  justify-items: stretch;
+}
+.moved ul {
+  padding: 0;
+  list-style: none;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+}
+.moved li {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  font-size: 0.88rem;
+}
+
+/* Next steps: the warning first in its own box, then each task with its number. */
+.first-step {
+  margin-top: 14px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--accent-soft);
+}
+.report .first-step h3,
+.report .task h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.first-step h3 small {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent-text);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.first-step ul {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.first-step li {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 0.9rem;
+}
+.task {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.task-number {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.task .meta {
+  margin-top: 6px;
+}
+
+.task-actions {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+.task-one {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+}
+.task-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.task-facts div {
+  display: flex;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--bg);
+  font-size: 0.82rem;
+}
+.task-facts dt {
+  color: var(--muted);
+}
+.task-facts dd {
+  margin: 0;
+  font-weight: 500;
+}
+
+/* A customer's answer can be a long sentence: it sits under its question and wraps. */
+.report p.row.asked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  padding: 12px 0;
+}
+.report .asked .vtag {
+  justify-self: start;
+  max-width: 100%;
+  white-space: normal;
+  line-height: 1.45;
+  border: 0;
+  border-radius: 14px;
+  padding: 6px 14px;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* "How we reached this": each step of the test in its own numbered box. */
+.report article[data-section="reasoning"] {
+  counter-reset: step;
+}
+.report article[data-section="reasoning"] .entry-block {
+  counter-increment: step;
+  margin-top: 14px;
+  padding: 18px 20px 8px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.report article[data-section="reasoning"] .entry-block h3 {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+.report article[data-section="reasoning"] .entry-block h3::before {
+  content: counter(step);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8rem;
+}
+.report article[data-section="reasoning"] .asked .vtag {
+  font-weight: 600;
+}
+/* The verdicts of a step read as its outcome, set apart from what was asked. */
+.report article[data-section="reasoning"] p.row:not(.asked) {
+  margin-top: 6px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  font-weight: 500;
+}
+
+.leave {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  text-align: center;
+}
+.leave p {
+  margin: 0;
+}
+.leave-keep,
+.leave-go {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.leave-go {
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.changing {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  font-size: 0.88rem;
+}
+.changing span {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* The question card's two buttons sit the same distance from the sides as from the foot, so each
+   rests squarely in its corner. */
+.sheet > .actions {
+  padding: 14px;
+}
+
+/* Whatever is behind a popup or a side panel is out of focus. */
+dialog::backdrop {
+  backdrop-filter: blur(8px);
+}
+
+/* The footer's link style must not undo the brand's row: ring and name on one centre line. */
+.site-foot a.brand-home {
+  display: inline-flex;
+  margin: 0;
+  color: #fff;
+}
+
+/* Once sent, the invitation to write has done its job: only the confirmation stays. */
+.site-contact:has(.sent-done) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.site-contact:has(.sent-done) > div:not(.sent-done) {
+  display: none;
+}
+
+/* Sources as a plain list: one line each, a thin rule between, the kind at the end. */
+.source-chips {
+  align-items: stretch;
+  gap: 0;
+  margin-top: 14px;
+}
+.source-chips > span {
+  margin-bottom: 4px;
+}
+.source-chips a {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 8px 0;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+}
+.source-chips a:hover {
+  text-decoration: none;
+  color: var(--accent-ink, #b3361a);
+}
+.source-chips small {
+  flex: none;
+  margin: 0;
+}
+
+/* The kind of source leads its line: binding law is solid, guidance only outlined. */
+.source-chips a {
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 12px;
+}
+.source-chips small {
+  order: -1;
+  width: 72px;
+  padding: 2px 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  text-align: center;
+  text-transform: capitalize;
+  font-size: 0.72rem;
+}
+.source-chips small[data-binding] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* An open row closes with a minus, not a cross: nothing here is being deleted. */
+.rows details[open] summary::after {
+  content: "−";
+  rotate: none;
+}
+
+/* Each deadline is a row across the page, its tasks side by side. */
+.board {
+  grid-template-columns: minmax(0, 1fr);
+}
+.board ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  align-items: stretch;
+  gap: 10px;
+}
+.board li {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.board li .because {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.leave-go {
+  border-top: 0;
+  padding-top: 4px;
 }

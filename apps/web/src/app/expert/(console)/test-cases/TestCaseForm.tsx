@@ -1,11 +1,13 @@
 "use client";
 
 import { FULL_FACTS, FULL_RULES, LEGAL_TEST_STEPS } from "@aag/engine";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { ruleTitle, STEP_NAMES } from "../../../../lib/flow";
 import { saveTestCase } from "../../actions";
 import type { Fields } from "../../test-case-form";
 import { REVIEW_LABELS, ROLE_LABELS, VERDICT_LABELS } from "../../labels";
+
+const TABS = ["The tool", "Customer answers", "Reference answer"] as const;
 
 /** A select whose empty choice means "not given". */
 function Choice({
@@ -41,6 +43,8 @@ export function TestCaseForm({ id, fields }: { id: string; fields: Fields }) {
     attempt: 0,
   });
   const held = state.fields;
+  // Every part stays in the form and is sent together; the tabs only choose which one shows.
+  const [tab, setTab] = useState(0);
   const filled = (prefix: string, ids: readonly string[]) =>
     ids.some((each) => held[`${prefix}${each}`]);
   const text = (name: string, label: string, limit: number, rows = 3) => (
@@ -52,9 +56,22 @@ export function TestCaseForm({ id, fields }: { id: string; fields: Fields }) {
 
   return (
     // A new key re-fills the form with what was typed: React empties it after each submit.
-    <form action={action} key={state.attempt}>
+    <form
+      action={action}
+      key={state.attempt}
+      // The only required field is on the first tab, so that is where a missing one is shown.
+      onInvalidCapture={() => setTab(0)}
+    >
       <input type="hidden" name="case" value={id} />
-      <section className="card">
+      <div className="tc-tabs" role="group" aria-label="Parts of the test case">
+        {TABS.map((name, i) => (
+          <button key={name} type="button" aria-pressed={tab === i} onClick={() => setTab(i)}>
+            <span aria-hidden="true">{i + 1}</span>
+            {name}
+          </button>
+        ))}
+      </div>
+      <section className="card tc-panel" hidden={tab !== 0}>
         <h2>The tool</h2>
         <label className="field">
           Title
@@ -69,7 +86,7 @@ export function TestCaseForm({ id, fields }: { id: string; fields: Fields }) {
         {text("document", "Text of an invented document", 8000)}
       </section>
 
-      <section className="card">
+      <section className="card tc-panel" hidden={tab !== 1}>
         <h2>Scripted customer</h2>
         <p className="muted small">
           What the invented company would answer. Leave blank what it would never be asked.
@@ -95,7 +112,7 @@ export function TestCaseForm({ id, fields }: { id: string; fields: Fields }) {
         })}
       </section>
 
-      <section className="card">
+      <section className="card tc-panel" hidden={tab !== 2}>
         <h2>Reference answer</h2>
         <p className="muted small">What you expect. Only what you fill in is compared.</p>
         <Choice name="role" label="Expected role" fields={held} options={ROLE_LABELS} />
@@ -132,9 +149,21 @@ export function TestCaseForm({ id, fields }: { id: string; fields: Fields }) {
           {state.problem}
         </p>
       )}
-      <button type="submit" className="primary" disabled={pending}>
-        Save test case
-      </button>
+      <div className="tc-foot">
+        {tab > 0 && (
+          <button type="button" className="secondary" onClick={() => setTab(tab - 1)}>
+            ← {TABS[tab - 1]}
+          </button>
+        )}
+        {tab < TABS.length - 1 && (
+          <button type="button" className="secondary" onClick={() => setTab(tab + 1)}>
+            {TABS[tab + 1]} →
+          </button>
+        )}
+        <button type="submit" className="primary" disabled={pending}>
+          Save test case
+        </button>
+      </div>
     </form>
   );
 }

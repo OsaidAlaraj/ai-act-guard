@@ -19,6 +19,12 @@ interface Props {
   onSave: (value: Material) => void;
 }
 
+/** What is wrong with a chosen file, or nothing. */
+export function fileProblem(file: File): string {
+  if (!/\.(pdf|docx)$/i.test(file.name)) return "Choose a .pdf or .docx file.";
+  return file.size > MAX_FILE_BYTES ? "That file is larger than 2 MB." : "";
+}
+
 const size = (bytes: number) => `${Math.max(1, Math.round(bytes / 1_000))} KB`;
 
 function Form({ value, onSave }: Pick<Props, "value" | "onSave">) {
@@ -29,10 +35,9 @@ function Form({ value, onSave }: Pick<Props, "value" | "onSave">) {
 
   function take(chosen: File | undefined) {
     if (!chosen) return;
-    if (!/\.(pdf|docx)$/i.test(chosen.name)) return setProblem("Choose a .pdf or .docx file.");
-    if (chosen.size > MAX_FILE_BYTES) return setProblem("That file is larger than 2 MB.");
-    setProblem("");
-    setFile(chosen);
+    const wrong = fileProblem(chosen);
+    setProblem(wrong);
+    if (!wrong) setFile(chosen);
   }
 
   return (

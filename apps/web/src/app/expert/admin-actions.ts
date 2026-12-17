@@ -33,7 +33,7 @@ export async function invitePerson(_previous: InviteState, form: FormData): Prom
     .toLowerCase();
   if (!EMAIL.test(email) || email.length > 200) return { problem: "That is not an email address." };
   if (hostedAdmins().includes(email)) {
-    return { problem: "That person is already an admin, set where the site is hosted." };
+    return { problem: "That person is the owner, and already an admin." };
   }
   const chosen = role(form.get("role"));
   const code = await staffStore(await database()).add(email, chosen, me.email);
@@ -72,6 +72,31 @@ export async function setMessageStatus(form: FormData) {
 export async function deleteMessage(form: FormData) {
   await admin();
   await messageStore(await database()).remove(String(form.get("id")));
+  revalidatePath("/expert", "layout");
+}
+
+/** The ticked messages; nothing ticked changes nothing. */
+const ticked = (form: FormData) => form.getAll("id").map(String);
+
+async function setMany(form: FormData, status: "read" | "archived") {
+  await admin();
+  const store = messageStore(await database());
+  for (const id of ticked(form)) await store.setStatus(id, status);
+  revalidatePath("/expert", "layout");
+}
+
+export async function readMessages(form: FormData) {
+  await setMany(form, "read");
+}
+
+export async function archiveMessages(form: FormData) {
+  await setMany(form, "archived");
+}
+
+export async function deleteMessages(form: FormData) {
+  await admin();
+  const store = messageStore(await database());
+  for (const id of ticked(form)) await store.remove(id);
   revalidatePath("/expert", "layout");
 }
 

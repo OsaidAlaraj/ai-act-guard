@@ -432,7 +432,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
     }),
     smallprint: [
       text("AI-generated indicative assessment, not legal advice."),
-      text(`Made on ${date}. Legal content version ${result.legalContentVersion}.`),
+      text(`Legal content version ${result.legalContentVersion}.`),
       text("The next steps are a draft that no lawyer has reviewed."),
       text(
         input.model

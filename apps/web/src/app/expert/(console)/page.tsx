@@ -1,9 +1,8 @@
 import { caseStore, testCaseStore } from "@aag/db";
-import { LEGAL_CONTENT_VERSION } from "@aag/engine";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentExpert, database } from "../../../server/expert";
-import { expertReason, LEVEL_LABELS } from "../labels";
+import { CaseRow } from "../CaseRow";
 import { inState, NOT_REFERENCE } from "../case-state";
 import { REFERENCE_LABELS } from "../parts";
 import { day } from "../Queue";
@@ -67,14 +66,14 @@ export default async function OverviewPage() {
             {waiting.slice(0, 5).map((c) => (
               <li key={c.id}>
                 <Link href={`/expert/${c.id}`}>
-                  <strong>
-                    {c.tool} · {c.company}
-                  </strong>
-                  <span>
-                    {LEVEL_LABELS[c.level] ?? c.level} ·{" "}
-                    {c.highStakes ? "High stakes" : "Not high stakes"} · {day.format(c.createdAt)}
-                  </span>
-                  <span className="muted">{expertReason(c.reasons[0] ?? "")}</span>
+                  <CaseRow
+                    tool={c.tool}
+                    company={c.company}
+                    level={c.level}
+                    highStakes={c.highStakes}
+                    date={day.format(c.createdAt)}
+                    reason={c.reasons[0] ?? ""}
+                  />
                 </Link>
               </li>
             ))}
@@ -110,11 +109,6 @@ export default async function OverviewPage() {
           </ul>
         )}
       </section>
-
-      <p className="muted">
-        Legal content version {LEGAL_CONTENT_VERSION}.{" "}
-        <Link href="/expert/team">Team and system</Link>
-      </p>
     </div>
   );
 }

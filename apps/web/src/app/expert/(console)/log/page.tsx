@@ -30,6 +30,32 @@ const href = (f: Record<"period" | "level" | "role", string>) => {
   return `/expert/log${query.size ? `?${query}` : ""}`;
 };
 
+/** One filter as a small menu: it shows what is chosen, and closes once something else is. */
+function Filter({
+  label,
+  options,
+  chosen,
+  to,
+}: {
+  label: string;
+  options: Record<string, string>;
+  chosen: string;
+  to: (key: string) => string;
+}) {
+  return (
+    <details className="menu-drop" name="log-menu" key={chosen}>
+      <summary aria-label={`${label}: ${options[chosen]}`}>{options[chosen]}</summary>
+      <nav aria-label={label}>
+        {Object.entries(options).map(([key, text]) => (
+          <Link key={key} href={to(key)} aria-current={key === chosen ? "page" : undefined}>
+            {text}
+          </Link>
+        ))}
+      </nav>
+    </details>
+  );
+}
+
 export default async function LogPage({
   searchParams,
 }: {
@@ -109,52 +135,32 @@ export default async function LogPage({
         </table>
       </section>
 
-      <div className="filters">
-        <nav aria-label="Period">
-          {Object.entries(PERIODS).map(([key, label]) => (
-            <Link
-              key={key}
-              href={link({ period: key })}
-              aria-current={key === filter.period ? "page" : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <nav aria-label="Result">
-          {Object.entries(LEVEL_FILTERS).map(([key, label]) => (
-            <Link
-              key={key}
-              href={link({ level: key })}
-              aria-current={key === filter.level ? "page" : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
-        <nav aria-label="Role">
-          {Object.entries(ROLES).map(([key, label]) => (
-            <Link
-              key={key}
-              href={link({ role: key })}
-              aria-current={key === filter.role ? "page" : undefined}
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
+      <div className="menu-drops">
+        <Filter
+          label="Period"
+          options={PERIODS}
+          chosen={filter.period}
+          to={(period) => link({ period })}
+        />
+        <Filter
+          label="Result"
+          options={LEVEL_FILTERS}
+          chosen={filter.level}
+          to={(level) => link({ level })}
+        />
+        <Filter label="Role" options={ROLES} chosen={filter.role} to={(role) => link({ role })} />
+        <details className="menu-drop end" name="log-menu">
+          <summary>Download {rows.length}</summary>
+          <div>
+            <a href={exportHref("csv")} download>
+              Spreadsheet (CSV)
+            </a>
+            <a href={exportHref("json")} download>
+              Full data (JSON)
+            </a>
+          </div>
+        </details>
       </div>
-
-      <p className="download">
-        Download these {rows.length}:{" "}
-        <a href={exportHref("csv")} download>
-          Spreadsheet (CSV)
-        </a>
-        {" · "}
-        <a href={exportHref("json")} download>
-          Full data (JSON, with the answers)
-        </a>
-      </p>
 
       {rows.length === 0 ? (
         <p className="empty">No assessments match. Try another filter.</p>

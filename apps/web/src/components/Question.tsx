@@ -1,7 +1,8 @@
 "use client";
 
 import type { Fact, Hint } from "@aag/engine";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, useContext } from "react";
+import { Changing } from "./Changing";
 import { adds, answerText } from "../lib/copy";
 import { STEP_NAMES } from "../lib/flow";
 
@@ -17,6 +18,7 @@ interface SheetProps {
 
 /** The one question card: same size every time, its buttons always in the same place. */
 export function Sheet({ fact, title, help, ready, onSubmit, onBack, children }: SheetProps) {
+  const changing = useContext(Changing);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   return (
@@ -28,6 +30,12 @@ export function Sheet({ fact, title, help, ready, onSubmit, onBack, children }: 
       }}
     >
       <div className="sheet-body swap">
+        {changing && (
+          <p className="changing" role="note">
+            <span aria-hidden="true">!</span>
+            Changing this answer may bring up a few more questions, if it affects your report.
+          </p>
+        )}
         <p className="section">{STEP_NAMES[fact.step]}</p>
         <fieldset>
           <legend>
