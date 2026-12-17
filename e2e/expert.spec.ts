@@ -291,6 +291,10 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await expect(menu.getByRole("link", { name: /^Messages/ })).not.toContainText("1");
   await page.getByRole("button", { name: "Archive" }).click();
   await expect(page.getByText("Nothing here.")).toBeVisible();
+  // An archived message offers no "Mark as read", which would move it back to the inbox.
+  await page.getByRole("link", { name: "Archived" }).click();
+  await expect(page.getByText("We would like to be a pilot firm.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Mark as read" })).toHaveCount(0);
 
   // The admin changes a headline; the front page shows it at once.
   await menu.getByRole("link", { name: "Website" }).click();

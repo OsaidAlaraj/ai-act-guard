@@ -71,7 +71,7 @@ export default async function MessagesPage({
           </header>
           <p className="message-body">{m.body}</p>
           <div className="people-actions">
-            {m.status !== "read" && (
+            {m.status === "new" && (
               <form action={setMessageStatus}>
                 <input type="hidden" name="id" value={m.id} />
                 <input type="hidden" name="status" value="read" />

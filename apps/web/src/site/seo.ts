@@ -10,7 +10,8 @@ export function siteUrl(env: Record<string, string | undefined> = process.env): 
   return url.replace(/\/+$/, "");
 }
 
-const at = (base: string | undefined, path: string) => (base ? `${base}${path}` : path);
+const at = (base: string | undefined, path: string) =>
+  base && !/^[a-z][a-z0-9+.-]*:/i.test(path) ? `${base}${path}` : path;
 
 /** Schema.org data for the front page: the app, its features and its FAQ. */
 export function structuredData(doc: HomeDoc, base?: string) {
