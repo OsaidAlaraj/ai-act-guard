@@ -64,15 +64,15 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   // They ask for a person: one address, one click, and the button says it is done.
   await customer.getByLabel("Your email").fill("talent@example.test");
   await customer.getByRole("button", { name: /^Talk to / }).click();
-  await expect(customer.getByRole("button", { name: "Sent" })).toBeDisabled();
+  await expect(customer.getByText("Your case is on an expert’s desk.")).toBeVisible();
 
   await signIn(page, INVITE);
   await expect(page).toHaveURL(/\/expert$/);
   await accessible(page);
   // One check is one case, however often it was sent.
-  await expect(page.getByRole("link", { name: /TalentRank · TalentCo/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /TalentRank\s*TalentCo/ })).toHaveCount(1);
   await page
-    .getByRole("link", { name: /TalentRank · TalentCo/ })
+    .getByRole("link", { name: /TalentRank\s*TalentCo/ })
     .first()
     .click();
   await expect(page.getByRole("heading", { name: "The position" })).toBeVisible();

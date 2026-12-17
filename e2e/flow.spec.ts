@@ -47,7 +47,15 @@ const check = (page: Page) => page.getByRole("heading", { name: "Check your answ
 const answersButton = (page: Page) => page.getByRole("button", { name: /^Your answers/ });
 
 async function accessible(page: Page) {
-  await page.waitForTimeout(900); // let entrances finish: mid-fade text fails contrast
+  // Let entrances finish: mid-fade text fails contrast. Looping animations never do.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
