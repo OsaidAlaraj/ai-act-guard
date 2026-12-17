@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentExpert, database } from "../../../server/expert";
 import { expertReason, LEVEL_LABELS } from "../labels";
-import { ANSWERED, inState } from "../case-state";
+import { inState, NOT_REFERENCE } from "../case-state";
 import { REFERENCE_LABELS } from "../parts";
 import { day } from "../Queue";
 
@@ -16,7 +16,7 @@ export default async function OverviewPage() {
   const db = await database();
   const cases = await inState(caseStore(db));
   const recent = (await caseStore(db).recentAnswers(50))
-    .filter((a) => a.part !== ANSWERED)
+    .filter((a) => !NOT_REFERENCE.has(a.part))
     .slice(0, 5);
   const tests = await testCaseStore(db).list();
   const waiting = cases.filter((c) => !c.done);

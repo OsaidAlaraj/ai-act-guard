@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  buildReport,
   evaluateFullRules,
   type Block,
   type FullAssessmentResult,
@@ -10,7 +9,8 @@ import {
 } from "@aag/engine";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { dutySide, factById, provision, ruleTitle, screens, type Flow } from "../lib/flow";
-import { reportInput } from "../lib/report-input";
+import { reportSections } from "../lib/report-input";
+import { markSent, wasSent } from "../lib/check-id";
 import { own, shared } from "../lib/shared";
 import { Donuts } from "./Donuts";
 import { ResultProgress } from "./ResultProgress";
@@ -37,41 +37,46 @@ interface Props {
   flow: Flow;
   result: FullAssessmentResult;
   onChange: (id: string) => void;
+  /** The random id of this check, kept in the browser. */
+  check: string;
   onAskExpert: () => void;
 }
 
+/** Posts the flow with the check's id, so the server updates one case and one log row. */
+const post = (url: string, body: object, signal?: AbortSignal) =>
+  fetch(url, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal: signal ?? null,
+  });
+
 /** Sends a result that needs an expert to their queue, and says whether it arrived. */
-function useExpertQueue(flow: Flow, needed: boolean) {
+function useExpertQueue(flow: Flow, check: string, needed: boolean) {
   const [sent, setSent] = useState<"sending" | "sent" | "failed">("sending");
   useEffect(() => {
-    if (!needed) return;
+    // A case sent earlier is brought up to date even when it no longer needs an expert.
+    if (!needed && !wasSent(check)) return;
     const abort = new AbortController();
-    void fetch("/api/cases", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(flow),
-      signal: abort.signal,
-    }).then(
-      (response) => setSent(response.ok ? "sent" : "failed"),
+    void post("/api/cases", { ...flow, check }, abort.signal).then(
+      (response) => {
+        if (response.ok) markSent(check);
+        setSent(response.ok ? "sent" : "failed");
+      },
       () => !abort.signal.aborted && setSent("failed"),
     );
     return () => abort.abort();
-  }, [flow, needed]);
+  }, [flow, check, needed]);
   return sent;
 }
 
 /** Adds every finished result to the log the experts read; it never blocks the screen. */
-function useAssessmentLog(flow: Flow) {
+function useAssessmentLog(flow: Flow, check: string) {
   useEffect(() => {
     const abort = new AbortController();
-    void fetch("/api/log", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(flow),
-      signal: abort.signal,
-    }).catch(() => undefined);
+    void post("/api/log", { ...flow, check }, abort.signal).catch(() => undefined);
     return () => abort.abort();
-  }, [flow]);
+  }, [flow, check]);
 }
 
 type Entry = Extract<Block, { type: "item" }>;
@@ -95,7 +100,7 @@ function laneOf(when: string, today: Date): { lane: (typeof LANES)[number]; labe
 function Board({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
   const steps = useMemo(() => {
     const date = new Date().toISOString().slice(0, 10);
-    const sections = buildReport(reportInput(flow, result, date));
+    const sections = reportSections(flow, result, date);
     const next = sections.find((s) => s.id === "next")!;
     // "First: have a lawyer check" is said in its own card.
     return next.blocks.filter((b): b is Entry => b.type === "item" && /^\d+\./.test(b.heading));
@@ -273,11 +278,19 @@ function Blocked({ flow, onChange }: { flow: Flow; onChange: (id: string) => voi
   );
 }
 
-export function Result({ flow, result, onChange, onAskExpert }: Props) {
+export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
   const { tool, order: answered } = flow;
   const level = result.review.level;
-  const sent = useExpertQueue(flow, level !== "automatic");
-  useAssessmentLog(flow);
+  const sent = useExpertQueue(flow, check, level !== "automatic");
+  useAssessmentLog(flow, check);
+  const askExpert = async (email: string) => {
+    const body = { ...flow, expertRequested: true, check, email };
+    const response = await post("/api/cases", body).catch(() => undefined);
+    if (!response?.ok) return false;
+    markSent(check);
+    onAskExpert();
+    return true;
+  };
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   // Whether the Act covers the tool is said in words; it is not one more rule to count.
@@ -318,7 +331,7 @@ export function Result({ flow, result, onChange, onAskExpert }: Props) {
       answers={screens(answered).length}
       fromPage={flow.link !== ""}
       sent={sent}
-      onAskExpert={onAskExpert}
+      onAskExpert={askExpert}
     />
   );
 

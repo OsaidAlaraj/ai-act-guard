@@ -1,6 +1,5 @@
-import { buildReport } from "@aag/engine";
 import { restore, view } from "../../../lib/flow";
-import { reportInput } from "../../../lib/report-input";
+import { reportSections } from "../../../lib/report-input";
 import { callerKey, createLimiter, REPORTS_PER_VISITOR } from "../../../server/limit";
 import { readLimited } from "../../../server/read-page";
 import { reportPdf } from "../../../server/report-pdf";
@@ -20,7 +19,7 @@ export async function POST(request: Request) {
   const current = view({ ...flow, confirmed: true, reading: false });
   if (current.kind !== "result") return new Response(null, { status: 400 });
   const date = new Date().toISOString().slice(0, 10);
-  const sections = buildReport(reportInput(flow, current.result, date));
+  const sections = reportSections(flow, current.result, date);
   const pdf = await reportPdf(flow.tool, sections);
   return new Response(new Uint8Array(pdf), {
     headers: {

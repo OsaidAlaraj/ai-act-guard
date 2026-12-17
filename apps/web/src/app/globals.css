@@ -2553,7 +2553,7 @@ a.primary {
     animation-delay: 0.24s;
   }
   .site-hero-text > :nth-child(5) {
-    animation-delay: 0.32s;
+    animation-delay: 0.3s;
   }
   .site-sample {
     animation: site-slide 1s var(--ease) 0.2s both;
@@ -2562,31 +2562,31 @@ a.primary {
     animation: site-rise 0.7s var(--ease) both;
   }
   .site-sample .site-rows li:nth-child(1) {
-    animation-delay: 0.7s;
+    animation-delay: 0.3s;
   }
   .site-sample .site-rows li:nth-child(2) {
-    animation-delay: 0.95s;
+    animation-delay: 0.3s;
   }
   .site-sample .site-rows li:nth-child(3) {
-    animation-delay: 1.2s;
+    animation-delay: 0.3s;
   }
   .site-sample .site-rows li:nth-child(4) {
-    animation-delay: 1.45s;
+    animation-delay: 0.3s;
   }
   .site-sample .site-tag {
     animation: site-pop 0.5s var(--ease) both;
   }
   .site-sample .site-rows li:nth-child(1) .site-tag {
-    animation-delay: 1s;
+    animation-delay: 0.3s;
   }
   .site-sample .site-rows li:nth-child(2) .site-tag {
-    animation-delay: 1.25s;
+    animation-delay: 0.3s;
   }
   .site-sample .site-rows li:nth-child(3) .site-tag {
-    animation-delay: 1.5s;
+    animation-delay: 0.3s;
   }
   .site-sample .site-rows li:nth-child(4) .site-tag {
-    animation-delay: 1.75s;
+    animation-delay: 0.3s;
   }
 
   .site .card,
@@ -2645,11 +2645,11 @@ a.primary {
   }
   .site-path.rv-in li:nth-child(2),
   .site-path.rv-in li:nth-child(2)::before {
-    animation-delay: 0.9s;
+    animation-delay: 0.3s;
   }
   .site-path.rv-in li:nth-child(3),
   .site-path.rv-in li:nth-child(3)::before {
-    animation-delay: 1.5s;
+    animation-delay: 0.3s;
   }
 }
 
@@ -3122,4 +3122,25 @@ h1[tabindex="-1"]:focus-visible {
   .still {
     display: block;
   }
+}
+
+.ask {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  max-width: 34ch;
+}
+.ask input {
+  font: inherit;
+  width: 100%;
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+}
+.ask p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.ask p:empty {
+  display: none;
 }

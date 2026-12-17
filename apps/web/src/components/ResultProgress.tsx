@@ -1,5 +1,5 @@
 import type { FullAssessmentResult, ReviewLevel } from "@aag/engine";
-import type { ReactNode } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
 type Sent = "sending" | "sent" | "failed";
 
@@ -15,7 +15,44 @@ interface Props {
   /** Whether the tool was read from a page. */
   fromPage: boolean;
   sent: Sent;
-  onAskExpert: () => void;
+  onAskExpert: (email: string) => Promise<boolean>;
+}
+
+/** Sends the case with an email address, once. No reply time is promised. */
+function AskForm({ label, onAsk }: { label: string; onAsk: Props["onAskExpert"] }) {
+  const [state, setState] = useState<"idle" | Sent>("idle");
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setState("sending");
+    const email = String(new FormData(event.currentTarget).get("email"));
+    void onAsk(email).then((ok) => setState(ok ? "sent" : "failed"));
+  }
+  return (
+    <form className="ask" onSubmit={submit}>
+      <label htmlFor="ask-email">Your email</label>
+      <input
+        id="ask-email"
+        name="email"
+        type="email"
+        required
+        maxLength={200}
+        autoComplete="email"
+        readOnly={state === "sent"}
+      />
+      <p className="muted">
+        This sends your email, answers, company and tool name, page address and quoted words to an
+        expert, and they are stored.
+      </p>
+      <button type="submit" className="primary" disabled={state === "sending" || state === "sent"}>
+        {state === "sent" ? "Sent" : label}
+      </button>
+      <p className="muted" role="status">
+        {state === "sent" && "Sent. An expert can now see your case and your email."}
+        {state === "failed" &&
+          "This could not be sent. Check the address and try again, or download the report."}
+      </p>
+    </form>
+  );
 }
 
 const STATUS: Record<Sent, string> = {
@@ -80,15 +117,16 @@ export function ResultProgress({ result, answers, fromPage, sent, onAskExpert }:
               : "Want a person to look at it too?"}
           </h2>
           {reasons}
-          <p className="muted" role="status">
-            {needed
-              ? STATUS[sent]
-              : "This sends your answers, company and tool name, page address and quoted words to an expert."}
-          </p>
+          {needed && (
+            <p className="muted" role="status">
+              {STATUS[sent]}
+            </p>
+          )}
         </div>
-        <button type="button" className="primary" onClick={onAskExpert}>
-          {needed ? `Talk to ${WHO[level]}` : "Talk to an expert"}
-        </button>
+        <AskForm
+          label={needed ? `Talk to ${WHO[level]}` : "Talk to an expert"}
+          onAsk={onAskExpert}
+        />
       </div>
     </aside>
   );

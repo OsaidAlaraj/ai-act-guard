@@ -61,7 +61,7 @@ const styles = StyleSheet.create({
   h2: { fontSize: 14, fontWeight: 600, marginBottom: 8 },
   muted: { color: MUTED },
   line: { fontSize: 9.5, lineHeight: 1.45 },
-  section: { marginTop: 22 },
+  section: { marginTop: 14 },
   row: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -132,7 +132,9 @@ const styles = StyleSheet.create({
   coverLead: { fontSize: 15, fontWeight: 600, lineHeight: 1.3, maxWidth: 420, marginBottom: 10 },
   coverCounts: { flexDirection: "row", marginTop: 14 },
   coverCount: { marginRight: 34 },
-  answer: { paddingVertical: 4, borderBottom: `1 solid ${LINE}` },
+  answer: { flexDirection: "row", paddingVertical: 2.5, borderBottom: `1 solid ${LINE}` },
+  question: { flex: 3, paddingRight: 12, fontSize: 8.5, color: MUTED, lineHeight: 1.35 },
+  reply: { flex: 2, fontSize: 8.5, fontWeight: 600, lineHeight: 1.35 },
   coverNumber: { fontSize: 26, fontWeight: 600 },
   footer: {
     position: "absolute",
@@ -148,6 +150,9 @@ const styles = StyleSheet.create({
   },
 });
 
+/** "Article 50(1): AI systems that…" is cited as "Article 50(1)"; the link still opens the text. */
+const short = (title: string) => title.replace(/^((?:Article|Annex) [^:]+):.*$/, "$1");
+
 function sources(ids: readonly string[]): ReactNode {
   return h(
     Text,
@@ -158,7 +163,7 @@ function sources(ids: readonly string[]): ReactNode {
       const link = h(
         Link,
         { key: id, src: found?.sourceUrl ?? "", style: styles.sourceLink },
-        `${found?.title ?? id} [${kind}]`,
+        `${short(found?.title ?? id)} [${kind}]`,
       );
       return i ? ["; ", link] : ["Sources: ", link];
     }),
@@ -213,8 +218,8 @@ function step(line: string, key: number): ReactNode {
   return h(
     View,
     { key, style: styles.answer, wrap: false },
-    h(Text, { style: styles.rowText }, line.slice("Your answer: ".length, cut + 1)),
-    h(Text, { style: styles.rowTitle }, line.slice(cut + 2)),
+    h(Text, { style: styles.question }, line.slice("Your answer: ".length, cut + 1)),
+    h(Text, { style: styles.reply }, line.slice(cut + 2)),
   );
 }
 
@@ -393,6 +398,13 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
   const open = verdicts.filter((v) => v.label.startsWith("Can"));
   const applies = verdicts.filter((v) => v.label === "Applies");
   const none = verdicts.filter((v) => !v.label.startsWith("Can") && v.label !== "Applies");
+  /** "Applies from …", taken from the rules section so it is said once. */
+  const since = (rule: string) => {
+    const from = items(by("rules")?.blocks)
+      .find((b) => b.heading === rule)
+      ?.lines.find((l) => l.startsWith("Applies from"));
+    return from ? h(Text, { style: styles.rowText }, from) : null;
+  };
   const verdictPage = [
     title(titleOf("verdicts"), "THE ANSWER, RULE BY RULE"),
     ...[...applies, ...open].map((v) =>
@@ -404,6 +416,7 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
           { style: styles.rowMain },
           h(Text, { style: styles.rowTitle }, v.title),
           h(Text, { style: styles.rowText }, v.lines[0] ?? ""),
+          since(v.title),
           v.sources?.length ? sources(v.sources) : null,
         ),
         tag(v.label),
@@ -465,7 +478,6 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
   const steps = items(by("reasoning")?.blocks);
   const smallprint = texts(by("smallprint")?.blocks);
   const rest = [
-    ...detail("rules", "WHAT APPLIES, IN FULL"),
     ...detail("missing", "WHAT WE COULD NOT SETTLE"),
     ...(vendor && vendor.type === "copy"
       ? [
@@ -514,5 +526,7 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
     ...rest,
     footer(true),
   );
-  return renderToBuffer(h(Document, { title: `AI Act report: ${tool}` }, cover, pages));
+  return renderToBuffer(
+    h(Document, { title: `AI Act report: ${tool}`, language: "en" }, cover, pages),
+  );
 }

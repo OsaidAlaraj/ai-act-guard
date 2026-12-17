@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import {
   findBannedWording,
+  FULL_FACTS as FACTS,
   FULL_SCENARIOS,
   LEGAL_TEST_STEPS,
   parseTestCase,
@@ -60,12 +61,32 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   await answerAll(customer, H2.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
   await expect(customer.getByText("Sent to an expert", { exact: false })).toBeVisible();
+  // They ask for a person: one address, one click, and the button says it is done.
+  await customer.getByLabel("Your email").fill("talent@example.test");
+  await customer.getByRole("button", { name: /^Talk to / }).click();
+  await expect(customer.getByRole("button", { name: "Sent" })).toBeDisabled();
 
   await signIn(page, INVITE);
   await expect(page).toHaveURL(/\/expert$/);
   await accessible(page);
-  await page.getByRole("link", { name: /TalentRank · TalentCo/ }).click();
+  // One check is one case, however often it was sent.
+  await expect(page.getByRole("link", { name: /TalentRank · TalentCo/ })).toHaveCount(1);
+  await page
+    .getByRole("link", { name: /TalentRank · TalentCo/ })
+    .first()
+    .click();
   await expect(page.getByRole("heading", { name: "The position" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "talent@example.test" })).toBeVisible();
+
+  // A changed answer updates that case and says which question moved.
+  await customer.getByRole("button", { name: /^Your answers/ }).click();
+  const question = FACTS.find((f) => f.id === "sectorOrCountries")!.question;
+  await customer.getByRole("button", { name: `Change: ${question}` }).click();
+  await customer.locator('form.sheet input[value="yes"]').check();
+  await customer.locator("form.sheet").getByRole("button", { name: "Continue" }).click();
+  await expect(customer.getByText("Sent to an expert", { exact: false })).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(`changed: ${question}`, { exact: false })).toBeVisible();
   await accessible(page);
   await page.getByLabel("Expected role").selectOption("provider");
   await page.getByRole("button", { name: "Save" }).click();

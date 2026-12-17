@@ -53,6 +53,8 @@ export function Notice({
 }) {
   const heading = useHeadingFocus();
   const [adding, setAdding] = useState(false);
+  // When reading itself is off, adding more for it to read would end the same way.
+  const off = note.startsWith("We can’t read pages right now");
   return (
     <section className="sheet swap">
       <div className="sheet-body centred">
@@ -61,14 +63,17 @@ export function Notice({
         </h1>
         <p className="notice">{note}</p>
         <p className="muted">
-          You can add a file or a few words for it to read instead, or go straight to the questions.
-          Your result does not depend on this.
+          {off
+            ? "Answer the questions. You choose every answer yourself anyway."
+            : "You can add a file or a few words for it to read instead, or go straight to the questions. Your result does not depend on this."}
         </p>
       </div>
       <div className="actions">
-        <button type="button" className="secondary" onClick={() => setAdding(true)}>
-          Add a file or description
-        </button>
+        {!off && (
+          <button type="button" className="secondary" onClick={() => setAdding(true)}>
+            Add a file or description
+          </button>
+        )}
         <button type="button" className="primary" onClick={onContinue}>
           Ask me the questions
         </button>

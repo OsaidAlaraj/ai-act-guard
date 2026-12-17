@@ -21,7 +21,8 @@ export function logStore(db: Db) {
       if (held) {
         await db
           .update(assessments)
-          .set({ seen: sql`${assessments.seen} + 1`, lastSeenAt: new Date() })
+          // The same check with a changed answer keeps one row, showing how it stands now.
+          .set({ ...entry, seen: sql`${assessments.seen} + 1`, lastSeenAt: new Date() })
           .where(eq(assessments.id, entry.id));
         return true;
       }

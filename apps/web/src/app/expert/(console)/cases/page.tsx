@@ -91,6 +91,8 @@ export default async function CasesPage({
                       {c.tool} · {c.company}
                     </Link>
                     <span className="muted">{expertReason(c.reasons[0] ?? "")}</span>
+                    {c.contact && <span className="muted">Asks for a reply: {c.contact}</span>}
+                    {c.changed && <span className="muted">Changed: {c.changed}</span>}
                   </th>
                   <td>{LEVEL_LABELS[c.level] ?? c.level}</td>
                   <td className="cap">{c.role}</td>

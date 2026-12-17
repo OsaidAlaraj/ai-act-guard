@@ -1,7 +1,7 @@
 // The sample PDF on the front page: the tool's own report for an invented company.
-import { buildReport, FULL_SCENARIOS } from "@aag/engine";
+import { FULL_SCENARIOS } from "@aag/engine";
 import { restore, view } from "../lib/flow";
-import { reportInput } from "../lib/report-input";
+import { reportSections } from "../lib/report-input";
 import { reportPdf } from "./report-pdf";
 
 const COMPANY = "Orchard Support Ltd";
@@ -39,7 +39,7 @@ export function sampleSections() {
   const flow = sampleFlow();
   const current = view({ ...flow, confirmed: true, reading: false });
   if (current.kind !== "result") throw new Error("The sample scenario did not reach a result");
-  return buildReport(reportInput(flow, current.result, DATE));
+  return reportSections(flow, current.result, DATE);
 }
 
 let held: Promise<Buffer> | undefined;

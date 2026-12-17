@@ -4,7 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { restore, view } from "../../../../lib/flow";
 import { currentExpert, database } from "../../../../server/expert";
 import { markAnswered, saveAnswers } from "../../actions";
-import { ANSWERED } from "../../case-state";
+import { ANSWERED, CHANGED, CONTACT } from "../../case-state";
 import { DescribeForm } from "../../DescribeForm";
 import { SavedNote, UnsavedGuard } from "../../Unsaved";
 import { configuredModel } from "../../../../server/model";
@@ -15,6 +15,14 @@ import { Reasoning } from "../../Reasoning";
 import { expertReason, REVIEW_LABELS, ROLE_LABELS } from "../../labels";
 
 export const metadata = { title: "Case" };
+
+const time = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
+
+const mailto = (email: string) => `mailto:${encodeURIComponent(email).replace("%40", "@")}`;
 
 /** Parts with a fixed set of answers, so they can be compared with a test run. */
 const PICKS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -53,6 +61,18 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
             Sent {day.format(found.createdAt)}. Legal content version {result.legalContentVersion}.
             {flow.link && ` Page given: ${flow.link}`}
           </p>
+          {saved.has(CONTACT) && (
+            <p>
+              The customer asks to hear from an expert:{" "}
+              <a href={mailto(saved.get(CONTACT)!.answer)}>{saved.get(CONTACT)!.answer}</a>
+            </p>
+          )}
+          {saved.has(CHANGED) && (
+            <p>
+              Updated {time.format(saved.get(CHANGED)!.updatedAt)} UTC · changed:{" "}
+              {saved.get(CHANGED)!.answer}
+            </p>
+          )}
           <section className="card">
             <h2>Why it was sent</h2>
             <ul>

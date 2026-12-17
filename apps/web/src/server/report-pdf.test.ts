@@ -42,8 +42,9 @@ describe("the report PDF", () => {
     expect(totalPages).toBeGreaterThan(1);
     for (const page of text) expect(page).toContain(PDF_FOOTER);
     const all = text.join("\n");
-    // "What would change this" is a long what-if list; it stays on screen and out of the paper copy.
-    const LEFT_ON_SCREEN = new Set(["changes"]);
+    // "What would change this" is a long what-if list, and the rules that apply are already in
+    // full under Verdicts; both stay on screen only.
+    const LEFT_ON_SCREEN = new Set(["changes", "rules"]);
     for (const { id, title } of REPORT_SECTIONS)
       if (!LEFT_ON_SCREEN.has(id)) expect(all).toContain(title);
     expect(all).not.toContain("What would change this");

@@ -18,6 +18,7 @@ export const VERDICT_LABELS = { applies: "Applies", "cannot-tell": "Can’t tell
 export const LEVEL_LABELS: Readonly<Record<string, string>> = {
   lawyer: "Lawyer",
   "compliance-expert": "Compliance expert",
+  automatic: "No expert needed",
 };
 
 /** The engine writes its reasons to the customer; an expert reads them about the customer. */

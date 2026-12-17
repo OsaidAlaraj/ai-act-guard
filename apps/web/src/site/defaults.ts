@@ -22,9 +22,9 @@ export const HOME_DEFAULTS = {
     show: true,
     kicker: "EU AI Act, answered per tool",
     title: "Know which EU AI Act rules reach your AI tool.",
-    text: "Paste a link. Six legal checks and three cross-checked readings give you a verdict per rule with its source, your deadlines, a to-do list and one PDF to forward. A lawyer is one step away. Not legal advice.",
+    text: "Paste a link. Six legal checks and three cross-checked readings give you a verdict per rule with its source, your deadlines, a to-do list and one PDF to forward. You can send your case to an expert, or take the report to a lawyer. Not legal advice.",
     primary: link("Check your tool", "/check"),
-    secondary: link("Expert sign in", "/expert/sign-in"),
+    secondary: link("See a sample report", "#sample"),
     note: "Under 30 minutes. No account needed.",
     image: "",
     sampleLabel: "Sample result · invented company",
@@ -57,7 +57,7 @@ export const HOME_DEFAULTS = {
       },
       {
         title: "3 readings, cross-checked",
-        text: "AI reads your page three times. Where the readings disagree, an expert looks.",
+        text: "AI reads your page three times. Where the readings disagree, we suggest nothing.",
       },
       {
         title: "12 rules for when a person should check",
@@ -124,7 +124,7 @@ export const HOME_DEFAULTS = {
   partners: {
     show: true,
     kicker: "Partners",
-    title: "A lawyer one step away.",
+    title: "From report to lawyer.",
     text: "Twelve written rules flag the cases that need an expert. A partner gets the whole file with its sources, and our experts write the answers we test against.",
     cards: [
       {
@@ -163,7 +163,8 @@ export const HOME_DEFAULTS = {
       },
       {
         question: "What happens to my answers?",
-        answer: "They stay in your browser. We log each result so experts can improve the tool.",
+        answer:
+          "Your browser holds them while you answer. When a result is shown, we keep a copy that our experts can read.",
       },
       {
         question: "How do you decide which rules apply?",
@@ -246,7 +247,7 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "What we keep",
-      text: "- Your answers and the result, when a result is shown. We keep a record of it so our experts can check and improve the tool. It holds the company and tool names you typed, the link you gave, your answers and the verdicts.\n- Messages sent through the contact form: your name, email, the kind of organisation and your message.\n- For our own staff: an email address, a password stored as a hash, and a sign-in session.\n- A short-lived record of how many requests a visitor makes, to stop abuse. It is held in memory and is not linked to your answers.",
+      text: "- Your answers and the result, when a result is shown. We keep a record of it so our experts can check and improve the tool. It holds the company and tool names you typed, the link you gave, your answers and the verdicts.\n- Messages sent through the contact form: your name, email, the kind of organisation and your message.\n- If you ask for an expert from your result: your email address, kept with your case.\n- For our own staff: an email address, a password stored as a hash, and a sign-in session.\n- A short-lived record of how many requests a visitor makes, to stop abuse. It is held in memory and is not linked to your answers.",
     },
     {
       heading: "What we do not do",
@@ -254,7 +255,7 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "AI providers",
-      text: "To suggest answers, text from the page you give us and your answers may be sent to an AI provider that we choose and configure. That text is treated as information to read, never as instructions. During the prototype, please use invented company names and public pages only.",
+      text: "To suggest answers, text from the page, file or description you give us, and your answers, may be sent to Google (Gemini). That text is treated as information to read, never as instructions. During the prototype, please use invented company names and public pages only.",
     },
     {
       heading: "How long we keep it",
@@ -270,7 +271,7 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "Not legal advice",
-      text: "Results are indicative and written by AI. They are not legal advice.",
+      text: "Results are indicative and AI-generated: AI suggests answers, fixed rules decide. They are not legal advice.",
     },
   ],
 };

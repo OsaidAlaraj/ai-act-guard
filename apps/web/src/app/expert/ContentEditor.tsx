@@ -256,7 +256,7 @@ export function ContentEditor({
         <a href={viewHref} target="_blank" rel="noreferrer" className="secondary">
           View the page
         </a>
-        <button type="button" className="quiet" onClick={undo} disabled={busy}>
+        <button type="button" className="quiet" onClick={undo} disabled={busy || dirty}>
           Undo last publish
         </button>
         <button type="button" className="quiet" onClick={reset} disabled={busy}>
