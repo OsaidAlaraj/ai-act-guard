@@ -71,7 +71,7 @@ export default async function CasesPage({
         <p className="empty">No cases match. Try another filter.</p>
       ) : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Cases table">
-          <table className="data">
+          <table className="data stack">
             <caption className="sr-only">Cases, {rows.length} shown</caption>
             <thead>
               <tr>
@@ -92,13 +92,24 @@ export default async function CasesPage({
                     </Link>
                     <span className="muted">{expertReason(c.reasons[0] ?? "")}</span>
                     {c.contact && <span className="muted">Asks for a reply: {c.contact}</span>}
-                    {c.changed && <span className="muted">Changed: {c.changed}</span>}
+                    {c.changed && (
+                      // Many changed answers would fill the screen; the case itself lists them.
+                      <span className="muted" title={c.changed}>
+                        {c.changed.includes(" · ")
+                          ? `${c.changed.split(" · ").length} answers changed`
+                          : `Changed: ${c.changed}`}
+                      </span>
+                    )}
                   </th>
-                  <td>{LEVEL_LABELS[c.level] ?? c.level}</td>
-                  <td className="cap">{c.role}</td>
-                  <td>{c.highStakes ? "High" : "Normal"}</td>
-                  <td className="nowrap">{day.format(c.createdAt)}</td>
-                  <td>
+                  <td data-label="Review">{LEVEL_LABELS[c.level] ?? c.level}</td>
+                  <td data-label="Role" className="cap">
+                    {c.role}
+                  </td>
+                  <td data-label="Stakes">{c.highStakes ? "High" : "Normal"}</td>
+                  <td data-label="Sent" className="nowrap">
+                    {day.format(c.createdAt)}
+                  </td>
+                  <td data-label="Status">
                     {!c.done && c.parts === 0 ? (
                       <span className="status wait">
                         <span className="dot" aria-hidden="true" />

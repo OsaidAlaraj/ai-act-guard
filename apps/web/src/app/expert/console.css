@@ -1433,3 +1433,266 @@ nav.filters {
     min-width: 0;
   }
 }
+
+.console-side .side-menu {
+  display: none;
+}
+/* On a phone the header is the name and one button; the rest opens under it. */
+@media (max-width: 800px) {
+  .console-side {
+    display: flex;
+    flex-flow: row wrap;
+    align-items: center;
+  }
+  .console-side .side-kind {
+    margin: 0;
+  }
+  .console-side .side-menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    margin-left: auto;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 600;
+  }
+  .console-side nav,
+  .console-side .side-foot {
+    display: none;
+    width: 100%;
+    margin: 0;
+  }
+  .console-side[data-open] nav {
+    display: block;
+    margin-top: 12px;
+  }
+  .console-side[data-open] nav ul {
+    display: grid;
+    gap: 2px;
+    padding: 0;
+    overflow: visible;
+  }
+  .console-side[data-open] nav a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 44px;
+  }
+  .console-side[data-open] .side-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .console-side[data-open] .side-foot small {
+    width: 100%;
+  }
+}
+
+/* Where a row is narrow, the marks always take their own line under the name, the date at its end. */
+.queue .case-top {
+  flex-direction: column;
+  align-items: stretch;
+}
+.queue .case-marks {
+  justify-content: flex-start;
+  margin: 4px 0;
+}
+.queue .case-marks > :last-child {
+  margin-left: auto;
+}
+@media (max-width: 800px) {
+  .case-top {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .case-marks {
+    justify-content: flex-start;
+    margin: 4px 0;
+  }
+  .case-marks > :last-child {
+    margin-left: auto;
+  }
+}
+
+/* On a phone a wide table becomes one card per row, each value beside its column's name. */
+@media (max-width: 600px) {
+  .data.stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .data.stack,
+  .data.stack tbody,
+  .data.stack tr {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .data.stack tr {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .data.stack th {
+    order: -1;
+    display: block;
+    padding: 0 16px 6px;
+    border: 0;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .data.stack td {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 3px 16px;
+    border: 0;
+    text-align: right;
+    white-space: normal;
+  }
+  .data.stack td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-weight: 400;
+    text-align: left;
+  }
+  /* The four filters sit two by two. */
+  .menu-drops {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .menu-drop.end {
+    margin-left: 0;
+  }
+  .menu-drop summary {
+    justify-content: space-between;
+  }
+}
+
+/* A short page must not stretch the header's row: the spare height belongs to the page below. */
+@media (max-width: 800px) {
+  .console {
+    grid-template-rows: auto 1fr;
+    align-content: start;
+  }
+}
+
+.editor-bar .bar-toggle {
+  display: none;
+}
+@media (max-width: 800px) {
+  .editor-bar {
+    position: sticky;
+    bottom: 12px;
+    justify-content: flex-end;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .editor-bar .bar-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--paper);
+    font: inherit;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+  }
+  .editor-bar:not([data-open]) > :not(.bar-toggle):not([role="status"]) {
+    display: none;
+  }
+  .editor-bar[data-open] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--paper);
+    box-shadow: var(--shadow);
+  }
+  .editor-bar[data-open] > * {
+    justify-content: center;
+    text-align: center;
+  }
+  .editor-bar [role="status"]:empty {
+    display: none;
+  }
+}
+
+/* A person on a phone: address and role on one line, the date under them, then real buttons. */
+@media (max-width: 600px) {
+  .data.team tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 14px 0;
+  }
+  .data.team th,
+  .data.team td {
+    padding: 0;
+  }
+  .data.team th {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .data.team th + td {
+    flex: none;
+  }
+  .data.team th + td + td,
+  .data.team th + td + td + td {
+    flex-basis: 100%;
+    color: var(--muted);
+  }
+  .data.team tr:last-child {
+    border-bottom: 0;
+  }
+  .data.team td button {
+    min-height: 40px;
+    margin-right: 8px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+  }
+}
+@media (max-width: 600px) {
+  .data.team tr {
+    padding-inline: 16px;
+  }
+}
+/* Close is the quiet way out: outlined, and under the actions. */
+@media (max-width: 800px) {
+  .editor-bar[data-open] .bar-toggle {
+    order: 1;
+    border: 1px solid var(--line-strong);
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: none;
+  }
+}
+@media (max-width: 800px) {
+  .expert .editor-bar[data-open] .bar-toggle:hover,
+  .editor-bar[data-open] .bar-toggle:hover {
+    background: var(--bg);
+    color: var(--ink);
+  }
+}

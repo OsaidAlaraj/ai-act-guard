@@ -72,6 +72,7 @@ export function ContentEditor({
   const [doc, setDoc] = useState<Node>(initial);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState("");
+  const [barOpen, setBarOpen] = useState(false);
   const [busy, start] = useTransition();
   const edits = useRef(0);
 
@@ -257,7 +258,16 @@ export function ContentEditor({
             : field([k], v, k, humanize(k))}
         </details>
       ))}
-      <div className="editor-bar">
+      <div className="editor-bar" data-open={barOpen || undefined}>
+        {/* Phones only: the actions float as one button until asked for. */}
+        <button
+          type="button"
+          className="bar-toggle"
+          aria-expanded={barOpen}
+          onClick={() => setBarOpen(!barOpen)}
+        >
+          {barOpen ? "Close" : dirty ? "Publish · not saved" : "Publish"}
+        </button>
         <button type="button" className="primary" onClick={save} disabled={busy}>
           {busy ? "Working…" : "Save and publish"}
         </button>

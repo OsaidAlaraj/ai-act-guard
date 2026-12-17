@@ -3,6 +3,7 @@
 import { LEGAL_CONTENT_VERSION } from "@aag/engine";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { Logo } from "../../components/Logo";
 
 type Place = "overview" | "cases" | "log" | "test-cases" | "messages" | "website" | "team";
@@ -35,7 +36,11 @@ export function ConsoleNav({
   waiting: number;
   unread: number;
 }) {
-  const here = where(usePathname());
+  const pathname = usePathname();
+  const here = where(pathname);
+  // Remembered by page, so going anywhere closes the menu by itself.
+  const [openOn, setOpenOn] = useState<string>();
+  const open = openOn === pathname;
   const items = [
     { id: "overview", href: "/expert", label: "Overview" },
     { id: "cases", href: "/expert/cases", label: "Cases", badge: waiting },
@@ -63,7 +68,7 @@ export function ConsoleNav({
   }
 
   return (
-    <aside className="console-side">
+    <aside className="console-side" data-open={open || undefined}>
       <p className="brand">
         <Link href="/" className="brand-home" aria-label="Keel, front page">
           <Logo />
@@ -71,11 +76,29 @@ export function ConsoleNav({
         </Link>
       </p>
       <p className="side-kind">Expert area</p>
+      {/* Phones only: the places and the account stay folded until asked for. */}
+      <button
+        type="button"
+        className="side-menu"
+        aria-expanded={open}
+        onClick={() => setOpenOn(open ? undefined : pathname)}
+      >
+        Menu
+        {waiting + unread > 0 && (
+          <span className="count" aria-label={`${waiting + unread} need attention`}>
+            {waiting + unread}
+          </span>
+        )}
+      </button>
       <nav aria-label="Expert area">
         <ul>
           {items.map((item) => (
             <li key={item.id}>
-              <Link href={item.href} aria-current={here === item.id ? "page" : undefined}>
+              <Link
+                onClick={() => setOpenOn(undefined)}
+                href={item.href}
+                aria-current={here === item.id ? "page" : undefined}
+              >
                 {item.label}
                 {"badge" in item && item.badge > 0 && (
                   <span
