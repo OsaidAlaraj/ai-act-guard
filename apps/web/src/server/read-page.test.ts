@@ -1,4 +1,4 @@
-import { BANNED_WORDING, QUOTE_WITHHELD, findBannedWording, type ModelPort } from "@aag/engine";
+import { BANNED_WORDING, findBannedWording, type ModelPort } from "@aag/engine";
 import { describe, expect, it, vi } from "vitest";
 import type { FetchFailure, FetchedPage } from "./fetch-page";
 import { callCap, createCallBudget, problemMessage, readLimited, readPage } from "./read-page";
@@ -37,16 +37,17 @@ describe("readPage", () => {
     expect(result).toEqual({ status: "failed" });
   });
 
-  it("keeps a suggestion whose sentence has banned wording, without showing the sentence", async () => {
+  it("shows the sentence of a suggestion with its banned wording masked", async () => {
     for (const term of BANNED_WORDING) {
       const quote = `our assistant is ${term} and ready`;
       const result = await readPage({ description: quote }, { model: saying(quote), fetch });
       expect(result, term).toMatchObject({
         status: "ok",
-        hints: [{ factId: "usesAi", value: "yes", quote: QUOTE_WITHHELD }],
+        hints: [{ factId: "usesAi", value: "yes", quote: "our assistant is […] and ready" }],
       });
+      if (result.status !== "ok") continue;
+      expect(findBannedWording(result.hints[0]!.quote), term).toEqual([]);
     }
-    expect(findBannedWording(QUOTE_WITHHELD)).toEqual([]);
   });
 
   it("logs a failed and a capped reading by status and error name only", async () => {

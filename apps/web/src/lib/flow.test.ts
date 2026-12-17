@@ -155,7 +155,8 @@ describe("review context", () => {
     const contradicted = [{ factId: "usesAi", value: "no", quote: "fixed rules only" }];
     expect(fired({})).toEqual([]);
     expect(fired({ hints: contradicted }).length).toBeGreaterThan(0);
-    expect(fired({ disagreed: ["usesAi"] })).toContain("disagreement");
+    // A settled answer outweighs readings that differed (J1).
+    expect(fired({ disagreed: ["usesAi"] })).not.toContain("disagreement");
   });
 });
 

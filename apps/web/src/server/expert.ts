@@ -5,7 +5,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { headers } from "next/headers";
-import { callerKey, createLimiter } from "./limit";
+import { callerKey, createLimiter, signInKey } from "./limit";
 
 const globals = globalThis as { aagDb?: ReturnType<typeof openDb> };
 
@@ -27,7 +27,7 @@ export function expertSettings(env: Record<string, string | undefined> = process
   return { secret, invite, emails };
 }
 
-/** Attempts per address and quarter hour, whatever address they come from. */
+/** Sign-in attempts per email and caller, and sign-ups per caller, each quarter hour. */
 const attempts = createLimiter(10, 900_000);
 /** All sign-ups together, so more source addresses do not buy more guesses at the invite code. */
 const signUps = createLimiter(30, 900_000);
@@ -49,7 +49,7 @@ async function build(settings: NonNullable<ReturnType<typeof expertSettings>>) {
         if (!signUp && ctx.path !== "/sign-in/email") return;
         const email = String(ctx.body?.email ?? "").toLowerCase();
         // Sign-ups are counted by caller, so the invite code cannot be guessed by changing address.
-        const key = signUp ? `sign-up:${callerKey(ctx.request!)}` : `sign-in:${email}`;
+        const key = signUp ? `sign-up:${callerKey(ctx.request!)}` : signInKey(email, ctx.request!);
         if (!attempts(key) || (signUp && !signUps("all"))) {
           throw new APIError("TOO_MANY_REQUESTS", { message: "Too many attempts. Try later." });
         }

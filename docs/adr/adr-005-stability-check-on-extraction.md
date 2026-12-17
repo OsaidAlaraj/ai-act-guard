@@ -16,9 +16,12 @@ model reading a website or document into fact hints.
 ## Decision
 
 - The **model's fact extraction** runs 3 times (same input, temperature 0, through `ModelPort`).
-- The engine compares the runs with `compareExtractions`: a fact agrees only if every run gives the
-  same value, including "not found". A disagreeing fact is dropped from the hints (the customer is
-  asked instead) and the case escalates to a lawyer under the rulebook's `disagreement` rule.
+- The engine compares the runs with `compareExtractions`: a fact is suggested only if every run
+  gives the same value. A run that leaves the fact out drops the suggestion and nothing more; only
+  **different values** are a disagreement (amended 2026-12-17, review note J1: omissions sent nearly
+  every link to a lawyer for questions that did not matter).
+- The `disagreement` rule sends a case to a lawyer only when the disagreed fact was asked and the
+  person answered "I don't know"; its reason names the question (escalation rulebook version 2).
 - The caller passes the disagreeing fact ids into the assessment as `disagreements`; the engine never
   calls the model itself.
 - Running the 3 extractions belongs to the intake ticket (Phase 2), under its spend and call caps.

@@ -191,9 +191,10 @@ describe("C5: provider questions, confidence, memo, wording", () => {
       { usesAi: "yes", hiringUse: "recruitment" },
       { usesAi: "yes", hiringUse: "both" },
     ];
+    // A run that leaves a fact out drops the suggestion; only different values disagree.
     expect(compareExtractions(runs)).toEqual({
       agreed: { usesAi: "yes" },
-      disagreed: ["hiringUse", "profiling"],
+      disagreed: ["hiringUse"],
     });
   });
 

@@ -40,8 +40,6 @@ const SECOND_LOOK_FROM = 600;
 const SHORTEST_QUOTE = 12;
 /** A quote is shown and printed, so it stays a sentence or two. */
 const LONGEST_QUOTE = 300;
-/** Stands in for a quoted sentence that must not be printed. */
-export const QUOTE_WITHHELD = "Found in your text (sentence not shown)";
 /** The model's word for a question the material says nothing about. */
 const NOT_STATED = "not-stated";
 

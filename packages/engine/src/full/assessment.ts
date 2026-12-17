@@ -47,13 +47,15 @@ export type NextFullStep =
   | { readonly kind: "question"; readonly fact: Fact }
   | { readonly kind: "result"; readonly result: FullAssessmentResult };
 
-function outcomeKey(answers: Answers): string {
+function outcomeKey(answers: Answers, without: readonly string[] = []): string {
   const obligations = evaluateFullRules(answers);
   const input = { answers, findings: obligations, context: {} };
   return JSON.stringify([
     resultKey(obligations),
     obligations.map((o) => o.variant ?? null),
-    ESCALATION_RULES.filter((r) => r.askable && r.fires(input)).map((r) => r.id),
+    ESCALATION_RULES.filter((r) => r.askable && !without.includes(r.id) && r.fires(input)).map(
+      (r) => r.id,
+    ),
   ]);
 }
 
@@ -62,6 +64,29 @@ function isRelevant(answers: Answers, fact: Fact): boolean {
     fact.options.map((option) => outcomeKey({ ...answers, [fact.id]: option.value })),
   );
   return keys.size >= 2;
+}
+
+/**
+ * "I don't know" answers no rule depends on. Being a public body does not count on its own: it
+ * matters where a duty depends on it, which the obligations already show (J13).
+ */
+function mootUnknowns(answers: Answers): string[] {
+  return FULL_FACTS.filter((fact) => {
+    if (answers[fact.id] !== "unknown") return false;
+    const keys = fact.options.map((option) =>
+      outcomeKey({ ...answers, [fact.id]: option.value }, ["public-deployer"]),
+    );
+    return new Set(keys).size < 2;
+  }).map((fact) => fact.id);
+}
+
+const PUBLIC_BODY_LOW_RISK = "Public bodies should have an expert look at their AI tools.";
+
+/** The question as it is put here: the high-risk duties are beside the point for other tools. */
+function asked(answers: Answers, fact: Fact): Fact {
+  if (fact.id !== "publicSector") return fact;
+  const high = evaluateFullRules(answers).find((o) => o.ruleId === "6-2");
+  return high?.verdict === "does-not-apply" ? { ...fact, help: PUBLIC_BODY_LOW_RISK } : fact;
 }
 
 function memo(answers: Answers, obligations: readonly FullObligation[], review: Review): Memo {
@@ -83,9 +108,12 @@ function memo(answers: Answers, obligations: readonly FullObligation[], review: 
 export function nextFullStep(answers: Answers, context: ReviewContext = {}): NextFullStep {
   assertValidAnswers(answers, FULL_FACTS);
   const fact = FULL_FACTS.find((f) => answers[f.id] === undefined && isRelevant(answers, f));
-  if (fact) return { kind: "question", fact };
+  if (fact) return { kind: "question", fact: asked(answers, fact) };
   const obligations = evaluateFullRules(answers);
-  const review = reviewAssessment(answers, obligations, context);
+  const review = reviewAssessment(answers, obligations, {
+    ...context,
+    moot: mootUnknowns(answers),
+  });
   return {
     kind: "result",
     result: {

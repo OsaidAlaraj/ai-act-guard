@@ -1,8 +1,7 @@
 // One reading of a product page or description: fetch, ask the model, filter. No state beyond
 // the call budget; nothing typed or fetched is stored.
 import {
-  QUOTE_WITHHELD,
-  findBannedWording,
+  maskBannedWording,
   readFacts,
   type Hint,
   type ModelPort,
@@ -224,12 +223,11 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
       productName: input.tool,
       userWords: text,
     });
-    // The suggestion is kept, but a sentence with wording we never print is not shown.
-    const hints = read.hints.map((hint) =>
-      findBannedWording(hint.quote.replace(/\s+/g, " ")).length === 0
-        ? hint
-        : { ...hint, quote: QUOTE_WITHHELD },
-    );
+    // The sentence stays as evidence; wording we never print is masked in it.
+    const hints = read.hints.map((hint) => ({
+      ...hint,
+      quote: maskBannedWording(hint.quote.replace(/\s+/g, " ")),
+    }));
     return {
       status: "ok",
       hints,
