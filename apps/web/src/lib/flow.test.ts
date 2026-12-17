@@ -155,7 +155,8 @@ describe("review context", () => {
     const contradicted = [{ factId: "usesAi", value: "no", quote: "fixed rules only" }];
     expect(fired({})).toEqual([]);
     expect(fired({ hints: contradicted }).length).toBeGreaterThan(0);
-    expect(fired({ disagreed: ["usesAi"] })).toContain("disagreement");
+    // A settled answer outweighs readings that differed (J1).
+    expect(fired({ disagreed: ["usesAi"] })).not.toContain("disagreement");
   });
 });
 
@@ -196,6 +197,23 @@ describe("suggestions from a page", () => {
       const flow = finishReading(reading, { status: "unreadable", reason: "refused", message });
       expect(flow.note).toBe("We could not reach that page.");
     }
+  });
+
+  it("give advice that works when nothing can be read (T-028)", () => {
+    const note = (status: string) => finishReading(reading, { status }).note;
+    expect(note("capped")).toBe(
+      "We can\u2019t read pages right now. Answer the questions instead; you still get a full report.",
+    );
+    expect(note("failed")).toBe(
+      "We couldn\u2019t read it just now. Try again, or answer the questions instead.",
+    );
+    expect(finishReading(reading, { status: "ok", hints: [], steered: true }).note).toBe(
+      "We took no suggestions from this page. Answer the questions instead.",
+    );
+    expect(finishReading(reading, { status: "ok", hints: [], truncated: true }).note).toMatch(
+      /^We read the first part of a very large page\./,
+    );
+    expect(finishReading(reading, { status: "ok", hints: [hint], truncated: true }).note).toBe("");
   });
 
   it("say plainly when the website forbids automated reading", () => {

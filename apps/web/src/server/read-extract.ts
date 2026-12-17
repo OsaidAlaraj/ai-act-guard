@@ -26,6 +26,8 @@ export interface Extracted {
   readonly passwordField: boolean;
   /** Characters of real page text, without the outline lines. */
   readonly bodyLength: number;
+  /** Characters of what the page says about itself: descriptions and structured data. */
+  readonly describedLength: number;
 }
 
 const squash = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
@@ -47,7 +49,14 @@ const BOILERPLATE =
   "script, style, noscript, template, svg, iframe, canvas, nav, footer, aside, select, option, " +
   "[hidden], [aria-hidden='true'], [role='navigation'], [role='contentinfo'], [role='dialog'], " +
   "[style*='display:none'], [style*='display: none']";
-const CONSENT = /cookie|consent|gdpr|onetrust|didomi|usercentrics|cmp-|privacy-?banner/i;
+/**
+ * Class names and ids of consent banners, matched as whole names: "cmp-text" is Adobe's ordinary
+ * text block and "has-consent" a page wrapper.
+ */
+const CONSENT =
+  /^(?:(?:onetrust|ot-sdk|didomi|usercentrics|cky|cookiebot|cybotcookiebot|cc-window|cmp-(?:ui|banner|container|wrapper|modal))(?:[-_].*)?|(?:[a-z0-9]+[-_])*(?:cookie|consent|gdpr|privacy)s?[-_]?(?:banner|bar|notice|popup|modal|consent|law|overlay|dialog|wall|message|box|container)(?:[-_].*)?|cookies?|consent|gdpr)$/i;
+/** The page itself: a consent state written on it never removes it. */
+const KEPT = /^(html|body|main)$/i;
 
 /** Structured data worth reading: what the business says it is and does. */
 function structuredData(value: unknown, into: string[], depth = 0): void {
@@ -163,9 +172,12 @@ export function extractPage(source: string): Extracted {
   }
 
   for (const node of [...document.querySelectorAll(BOILERPLATE)]) node.remove();
+  const half = squash(document.body?.textContent ?? document.documentElement?.textContent);
   for (const node of [...document.querySelectorAll("[id], [class]")]) {
     const marks = `${node.getAttribute("id") ?? ""} ${node.getAttribute("class") ?? ""}`;
-    if (CONSENT.test(marks)) node.remove();
+    if (KEPT.test(node.tagName) || !marks.split(/\s+/).some((mark) => CONSENT.test(mark))) continue;
+    // A block holding most of the page is the page, whatever it is called.
+    if (squash(node.textContent).length <= half.length / 2) node.remove();
   }
   const root = document.body ?? document.documentElement;
   const cleaned = root ? bodyText(root) : "";
@@ -193,16 +205,25 @@ export function extractPage(source: string): Extracted {
     links: found,
     passwordField,
     bodyLength: squash(body).length,
+    describedLength: [...new Set([...description, ...structured])].join(" ").length,
     text: [...outline, body].filter(Boolean).join("\n"),
   };
 }
 
-/** Words in a link's text or path that point at a page that says what the product is. */
-const WANTED =
-  /product|platform|solution|feature|how[- ]it[- ]works|use[- ]?case|capabilit|technology|about|company|pricing|plans|security|trust|safety|responsible|ethic|docs|documentation|ai\b|produkt|l[oö]sung|funktion|preise|[uü]ber[- ]uns|sicherheit|fonctionnalit|solution|tarif|[àa][- ]propos|s[ée]curit|producto|soluci|funcion|precio|nosotros|seguridad|prodotto|prezzi|chi[- ]siamo/i;
-/** Pages that are about the visitor, not the product. */
+/** Words in a link's text or path that point at a page about the product itself. */
+const PRODUCT_WORDS =
+  /product|platform|solution|feature|how[- ]it[- ]works|use[- ]?case|capabilit|technology|agent|assistant|screening|matching|\bai\b|produkt|l[oö]sung|funktion|fonctionnalit|producto|soluci|funcion|prodotto/i;
+/** All the words worth following; the rest of these say less about the product. */
+const WANTED = new RegExp(
+  `${PRODUCT_WORDS.source}|about|company|pricing|plans|security|trust|safety|responsible|ethic|docs|documentation|preise|[uü]ber[- ]uns|sicherheit|tarif|[àa][- ]propos|s[ée]curit|precio|nosotros|seguridad|prezzi|chi[- ]siamo`,
+  "i",
+);
+/** Sections about the visitor or the company's news: the first part of the path, whole. */
+const SKIPPED_SECTION =
+  /^(?:\/[a-z]{2}(?:[-_][a-z]{2})?)?\/(?:careers?|jobs?|press|blog|news|legal|impressum|datenschutz|support|help|status|downloads?|(?:contact|privacy|terms|cookies?)(?:-[a-z-]+)?)(?:\/|$)/i;
+/** Signing in and paying, wherever in the path, and files. */
 const SKIPPED =
-  /log-?in|sign-?(in|up)|register|cart|checkout|account|password|careers?|jobs?|press|blog|news|legal|privacy|terms|cookie|impressum|datenschutz|contact|support|help|status|download|\.(pdf|png|jpe?g|gif|svg|zip|webp|mp4|xml|json|docx?|xlsx?)(\?|$)/i;
+  /\/(?:log-?in|sign-?(?:in|up)|register|cart|checkout|account|password)(?:\/|$)|\.(pdf|png|jpe?g|gif|svg|zip|webp|mp4|xml|json|docx?|xlsx?)$/i;
 
 /**
  * Up to `max` pages of the same website that most likely describe the product, best first.
@@ -226,7 +247,7 @@ export function chooseLinks(base: URL, candidates: readonly PageLink[], max: num
     url.hash = "";
     const path = url.pathname.replace(/\/+$/, "") || "/";
     if (path === (base.pathname.replace(/\/+$/, "") || "/") && url.search === base.search) continue;
-    if (SKIPPED.test(path) || SKIPPED.test(text)) continue;
+    if (SKIPPED.test(path) || SKIPPED_SECTION.test(path)) continue;
     // Another language of the same site would repeat the page; a path with no locale is fine.
     const other = locale(url);
     if (other && other !== own) continue;
@@ -234,7 +255,8 @@ export function chooseLinks(base: URL, candidates: readonly PageLink[], max: num
     if (!WANTED.test(words)) continue;
     // A short path ("/product") is a section of the site; a deep one is usually an article.
     const depth = path.split("/").filter(Boolean).length;
-    const score = 10 - Math.min(depth, 6) + (WANTED.test(text) ? 2 : 0);
+    const score =
+      10 - Math.min(depth, 6) + (WANTED.test(text) ? 2 : 0) + (PRODUCT_WORDS.test(words) ? 4 : 0);
     const held = scored.get(url.href);
     if (!held || held.score < score) scored.set(url.href, { url, score });
   }

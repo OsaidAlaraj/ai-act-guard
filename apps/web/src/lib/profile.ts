@@ -1,5 +1,6 @@
 // The profile card (D14): what we know about the company and the tool so far. Only what the legal
 // test asks is shown; a suggestion from their text is marked unconfirmed until they answer.
+import { nextFullStep } from "@aag/engine";
 import { answerText } from "./copy";
 import { factById, type Flow } from "./flow";
 import { toTicks } from "./screening";
@@ -60,9 +61,11 @@ function banned(flow: Flow): ProfileRow | undefined {
 
 export function profile(flow: Flow): Profile {
   const sides: Record<Side, ProfileRow[]> = { company: [], tool: [] };
+  // Once every question is asked, a suggestion for one that was not can never be confirmed.
+  const finished = nextFullStep(flow.answers).kind === "result";
   for (const [id, [side, label]] of Object.entries(PROFILE_ROWS)) {
     const given = flow.answers[id];
-    const value = given ?? flow.hints.find((h) => h.factId === id)?.value;
+    const value = given ?? (finished ? undefined : flow.hints.find((h) => h.factId === id)?.value);
     const option = factById(id)?.options.find((o) => o.value === value);
     if (!option) continue;
     sides[side].push({

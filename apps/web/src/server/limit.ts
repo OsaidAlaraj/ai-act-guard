@@ -27,3 +27,18 @@ export function createLimiter(max: number, windowMs: number, now: () => number =
 export function callerKey(request: Request, header = process.env.AAG_TRUSTED_IP_HEADER): string {
   return (header && request.headers.get(header)?.split(",").at(-1)?.trim()) || "everyone";
 }
+
+/** Failed sign-ins are counted per email and caller together, so no stranger locks an expert out. */
+export const signInKey = (email: string, request: Request) =>
+  `sign-in:${email}:${callerKey(request)}`;
+
+/** Said once at start: without the header one visitor's use counts against everyone. */
+export function warnIfSharedLimit(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+  warn: (message: string) => void = console.warn,
+) {
+  if (env.NODE_ENV !== "production" || env.AAG_TRUSTED_IP_HEADER) return;
+  warn(
+    "WARNING: AAG_TRUSTED_IP_HEADER is not set, so ALL visitors share one rate limit. Set it to the header your host overwrites (x-real-ip on Vercel).",
+  );
+}

@@ -43,3 +43,12 @@ export function findBannedWording(text: string): string[] {
     return new RegExp(`\\b${term}\\b`, flags).test(withoutDisclaimer);
   });
 }
+
+/** `text` with every banned term replaced, so a stranger's sentence can be shown as evidence. */
+export function maskBannedWording(text: string): string {
+  return findBannedWording(text).reduce(
+    (masked, term) =>
+      masked.replace(new RegExp(`\\b${term}\\b`, term === "CE" ? "g" : "gi"), "[…]"),
+    text,
+  );
+}

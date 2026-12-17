@@ -94,7 +94,7 @@ Fill `## Outcome` and `## Evidence` (each oracle's command and actual green outp
 paste its report line into Evidence. A red run stops and asks.
 
 Push the branch and open a PR to `main` with the Outcome as its body (`gh pr create` if available;
-otherwise print the GitHub compare URL). CI (`verify` + `mutation`) gates the merge. Until a GitHub
+otherwise print the GitHub compare URL). CI (`verify` + `e2e`) gates the merge; `mutation` runs on `main` afterwards. Until a GitHub
 remote exists, stop here and tell Osaid the branch is ready.
 
 **Stop and ask only on a surprise:** CI red; an unresolved blocking finding; a design decision made

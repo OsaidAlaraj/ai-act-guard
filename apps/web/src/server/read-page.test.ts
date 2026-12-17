@@ -1,5 +1,5 @@
 import { BANNED_WORDING, findBannedWording, type ModelPort } from "@aag/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { FetchFailure, FetchedPage } from "./fetch-page";
 import { callCap, createCallBudget, problemMessage, readLimited, readPage } from "./read-page";
 
@@ -37,12 +37,49 @@ describe("readPage", () => {
     expect(result).toEqual({ status: "failed" });
   });
 
-  it("never shows a page quote with banned wording", async () => {
+  it("shows the sentence of a suggestion with its banned wording masked", async () => {
     for (const term of BANNED_WORDING) {
       const quote = `our assistant is ${term} and ready`;
       const result = await readPage({ description: quote }, { model: saying(quote), fetch });
-      expect(result, term).toMatchObject({ status: "ok", hints: [] });
+      expect(result, term).toMatchObject({
+        status: "ok",
+        hints: [{ factId: "usesAi", value: "yes", quote: "our assistant is […] and ready" }],
+      });
+      if (result.status !== "ok") continue;
+      expect(findBannedWording(result.hints[0]!.quote), term).toEqual([]);
     }
+  });
+
+  it("logs a failed and a capped reading by status and error name only", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const broken: ModelPort = {
+      complete: () => Promise.reject(new TypeError(`SECRET ${TEXT}`)),
+    };
+    await readPage({ description: TEXT }, { model: broken, fetch });
+    await readPage({ description: TEXT }, { model: createCallBudget(model, 0), fetch });
+    expect(log.mock.calls).toEqual([
+      ["Page reading failed:", "TypeError"],
+      ["Page reading capped:", "CallCapError"],
+    ]);
+    log.mockRestore();
+  });
+
+  it("starts the call budget again the next day, and not before", async () => {
+    let now = Date.UTC(2026, 11, 17, 9);
+    const budget = createCallBudget(model, 3, () => now);
+    const read = async () =>
+      (await readPage({ description: TEXT }, { model: budget, fetch })).status;
+    expect(await read()).toBe("ok");
+    now = Date.UTC(2026, 11, 17, 23, 59);
+    expect(await read()).toBe("capped");
+    now = Date.UTC(2026, 11, 18, 0, 1);
+    expect(await read()).toBe("ok");
+  });
+
+  it("says when only the first part of a very large page was read", async () => {
+    const cut = async () => ({ ok: true, title: "T", text: LONG, truncated: true }) as const;
+    const result = await readPage({ url: "https://shop.example/" }, { model, fetch: cut });
+    expect(result).toMatchObject({ status: "ok", truncated: true });
   });
 
   it("stops at the call cap, and lets a run under it pass", async () => {
@@ -87,7 +124,7 @@ describe("reading more than the first page", () => {
     expect(asked).toHaveLength(4);
     expect(result).toMatchObject({
       status: "ok",
-      pages: ["/", "/product", "/pricing", "/security"],
+      pages: ["/", "/product", "/features", "/pricing"],
     });
   });
 

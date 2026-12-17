@@ -17,9 +17,10 @@ export function compareExtractions(runs: readonly Answers[]): ExtractionComparis
   const agreed = new Map<string, string>();
   const disagreed: string[] = [];
   for (const id of ids) {
-    const [first, ...rest] = runs.map((run) => (Object.hasOwn(run, id) ? run[id] : undefined));
-    if (first !== undefined && rest.every((value) => value === first)) agreed.set(id, first);
-    else disagreed.push(id);
+    const found = runs.flatMap((run) => (Object.hasOwn(run, id) ? [run[id]!] : []));
+    // Only different values are a disagreement; a run that says nothing just drops the suggestion.
+    if (new Set(found).size > 1) disagreed.push(id);
+    else if (found.length === runs.length) agreed.set(id, found[0]!);
   }
   return { agreed: Object.fromEntries(agreed), disagreed };
 }

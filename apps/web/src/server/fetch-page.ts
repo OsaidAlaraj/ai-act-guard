@@ -13,7 +13,7 @@ const TIMEOUT_MS = 10_000;
 const MAX_REDIRECTS = 3;
 /** Parsing is synchronous and its cost grows with nesting, so deeply nested pages are refused. */
 const MAX_DEPTH = 500;
-const USER_AGENT = "AIActGuard/0.1 (reads one page on request)";
+const USER_AGENT = "Keel/0.1 (reads up to four pages on request)";
 
 /**
  * Why a page was not read. "not-allowed" is robots.txt, "refused" is the site turning visitors
@@ -137,7 +137,7 @@ function request(url: URL, options: FetchOptions, signal: AbortSignal): Promise<
 async function body(
   response: IncomingMessage,
   signal: AbortSignal,
-): Promise<{ text: string; truncated: boolean }> {
+): Promise<{ bytes: Buffer; truncated: boolean }> {
   const encoding = response.headers["content-encoding"]?.trim().toLowerCase();
   const decoder =
     encoding === "gzip"
@@ -168,7 +168,26 @@ async function body(
     stream.destroy();
     response.destroy();
   }
-  return { text: Buffer.concat(chunks).toString("utf8"), truncated };
+  return { bytes: Buffer.concat(chunks), truncated };
+}
+
+/** The reply's own charset, from its header or else its first meta tag; UTF-8 otherwise. */
+function decode(bytes: Buffer, contentType: string): string {
+  const named = [
+    /charset\s*=\s*["']?([\w.:-]{1,40})/i.exec(contentType)?.[1],
+    /<meta[^<>]{0,200}?charset\s*=\s*["']?([\w.:-]{1,40})/i.exec(
+      bytes.subarray(0, 4_096).toString("latin1"),
+    )?.[1],
+  ];
+  for (const label of named) {
+    if (!label) continue;
+    try {
+      return new TextDecoder(label).decode(bytes);
+    } catch {
+      // A charset this runtime does not know: the next one named, then UTF-8.
+    }
+  }
+  return new TextDecoder().decode(bytes);
 }
 
 /** Undefined when the page may be read; otherwise the robots.txt line that forbids it. */
@@ -180,7 +199,7 @@ async function robotsVerdict(url: URL, options: FetchOptions, signal: AbortSigna
       response.destroy();
       return undefined;
     }
-    const parsed = robotsParser(robots.href, (await body(response, signal)).text);
+    const parsed = robotsParser(robots.href, (await body(response, signal)).bytes.toString("utf8"));
     if (parsed.isAllowed(url.href, USER_AGENT) !== false) return undefined;
     const line = parsed.getMatchingLineNumber(url.href, USER_AGENT);
     return line > 0 ? `line ${line}` : "a rule for all robots";
@@ -208,11 +227,13 @@ async function getHtml(address: string, options: FetchOptions, signal: AbortSign
       response.destroy();
       throw new PageError(failureForStatus(status), String(status));
     }
-    if (!/^text\/html\b/i.test(response.headers["content-type"] ?? "")) {
+    const type = response.headers["content-type"] ?? "";
+    if (!/^text\/html\b/i.test(type)) {
       response.destroy();
       throw new PageError("not-html");
     }
-    return { url, ...(await body(response, signal)) };
+    const { bytes, truncated } = await body(response, signal);
+    return { url, text: decode(bytes, type), truncated };
   }
   throw new PageError("unreachable", "too many redirects");
 }
@@ -246,7 +267,8 @@ function readableText(html: string, url: URL) {
   // A sign-in page says nothing about the product, however it is dressed up.
   const signIn = page.passwordField || SIGN_IN.test(page.title) || SIGN_IN.test(url.pathname);
   if (signIn && page.bodyLength < 800) throw new PageError("login-wall");
-  if (page.bodyLength === 0) throw new PageError("not-html");
+  // A page built by scripts has an empty body; a full description still says what it is.
+  if (page.bodyLength === 0 && page.describedLength < 200) throw new PageError("too-little-text");
   return page;
 }
 
