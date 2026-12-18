@@ -37,7 +37,7 @@ export type FullRuleId =
   | "6-2"
   | "6-3"
   | "6-4"
-  | `Art${9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 26 | 27 | 86}`
+  | `Art${9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 20 | 26 | 27 | 43 | 53 | 55 | 72 | 73 | 86}`
   | "49-1"
   | "49-3";
 
@@ -58,8 +58,11 @@ const ANNEX_III_FROM = "2027-12-02";
 const IN_FORCE = "2025-02-02";
 const NEW_PROHIBITIONS_FROM = "2026-12-02";
 const PUBLIC_AUTHORITIES_BY = "2030-08-02";
+const PRODUCT_ROUTE_FROM = "2028-08-02";
+const GPAI_FROM = "2025-08-02";
 
-type FullOutcome = Outcome & { readonly variant?: string };
+/** `cite` adds sources that depend on the answers, such as the one Annex III point in question. */
+type FullOutcome = Outcome & { readonly variant?: string; readonly cite?: readonly string[] };
 
 const applies = (reason: string, appliesFrom: string): FullOutcome => ({
   verdict: "applies",
@@ -84,30 +87,88 @@ const changed = (a: Answers) => ["name", "substantial", "purpose"].includes(a.ch
 const providerRole = (a: Answers) => a.role === "provider" || a.role === "both";
 const deployerRole = (a: Answers) => a.role === "deployer" || a.role === "both";
 
+type Route = "annex-iii" | "annex-i";
 type Classification =
-  | { readonly kind: "high" | "exempt" | "not" }
-  | { readonly kind: "open"; readonly missing: readonly string[]; readonly reason?: string };
+  | {
+      readonly kind: "high" | "exempt" | "not";
+      /** The Annex III point, when the tool is in a listed area. */
+      readonly point?: string;
+      readonly route?: Route;
+      readonly phrase?: string;
+    }
+  | {
+      readonly kind: "open";
+      readonly missing: readonly string[];
+      readonly reason?: string;
+      readonly route?: undefined;
+      readonly point?: undefined;
+      readonly phrase?: undefined;
+    };
 
-/** Art. 6 read for this version's scope: Annex III point 4, then the Art. 6(3) filter. */
+/** The Annex III areas other than employment, by the answer that names them. */
+const AREAS: Readonly<Record<string, { readonly point: string; readonly phrase: string }>> = {
+  "remote-biometric": {
+    point: "1",
+    phrase: "identifying people at a distance from their biometric data",
+  },
+  "biometric-categorisation": {
+    point: "1",
+    phrase: "sorting people by sensitive traits worked out from their biometric data",
+  },
+  emotion: { point: "1", phrase: "recognising people’s emotions" },
+  infrastructure: { point: "2", phrase: "use as a safety part of critical infrastructure" },
+  education: { point: "3", phrase: "education and vocational training" },
+  "public-benefits": { point: "5", phrase: "deciding on essential public benefits and services" },
+  credit: { point: "5", phrase: "judging people’s creditworthiness or credit score" },
+  insurance: { point: "5", phrase: "risk assessment and pricing in life and health insurance" },
+  emergency: { point: "5", phrase: "emergency calls, dispatch or patient triage" },
+  "law-enforcement": { point: "6", phrase: "law enforcement" },
+  migration: { point: "7", phrase: "migration, asylum and border control" },
+  justice: { point: "8", phrase: "the administration of justice" },
+  elections: { point: "8", phrase: "influencing the outcome of elections or referendums" },
+};
+
+const EMPLOYMENT = "recruitment or worker management";
+
+/** Art. 6 read for the listed areas of Annex III, and the product route of Art. 6(1). */
 function classify(a: Answers): Classification {
-  const other = a.otherAnnexIII === "area" || a.otherAnnexIII === "product";
+  const hiring = ["recruitment", "workforce", "both"].includes(a.hiringUse ?? "");
+  const area = a.otherAnnexIII === "area" ? AREAS[a.annexArea ?? ""] : undefined;
+  const elsewhere = a.otherAnnexIII === "area" && a.annexArea === "elsewhere";
+  const product = a.otherAnnexIII === "product";
   const outside: Classification = {
     kind: "open",
     missing: [],
     reason:
-      "We can’t tell: this version does not assess the other high-risk area or regulated product you named. An expert has to.",
+      "We can’t tell: the area or product you named does not fit a point of Annex III or Annex I on your answers. A lawyer has to place it.",
   };
-  if (["recruitment", "workforce", "both"].includes(a.hiringUse ?? "")) {
-    if (a.profiling === "yes" || a.taskType === "material") return { kind: "high" };
-    if (other) return outside;
+  if (hiring || area) {
+    if (hiring && (elsewhere || product)) return outside;
+    const where = hiring
+      ? { point: "4", phrase: EMPLOYMENT }
+      : { point: area!.point, phrase: area!.phrase };
+    const route = "annex-iii" as const;
+    if (a.profiling === "yes" || a.taskType === "material")
+      return { kind: "high", ...where, route };
     if (answered(a, "taskType") && a.profiling === "no") {
-      return a.otherAnnexIII === "no"
-        ? { kind: "exempt" }
+      const settled = a.otherAnnexIII === "no" || a.otherAnnexIII === "area";
+      return settled
+        ? { kind: "exempt", ...where, route }
         : { kind: "open", missing: ["otherAnnexIII"] };
     }
     return { kind: "open", missing: unanswered(a, "taskType", "profiling") };
   }
-  if (other) return outside;
+  if (elsewhere) return outside;
+  if (a.otherAnnexIII === "area") return { kind: "open", missing: ["annexArea"] };
+  if (product) {
+    if (a.productRoute === "third-party") return { kind: "high", route: "annex-i" };
+    if (a.productRoute === "none") {
+      return a.hiringUse === "no"
+        ? { kind: "not" }
+        : { kind: "open", missing: unanswered(a, "hiringUse") };
+    }
+    return { kind: "open", missing: unanswered(a, "productRoute") };
+  }
   if (a.hiringUse === "no" && a.otherAnnexIII === "no") return { kind: "not" };
   return { kind: "open", missing: unanswered(a, "hiringUse", "otherAnnexIII") };
 }
@@ -142,17 +203,36 @@ function prohibited(id: ProhibitedId): (a: Answers) => FullOutcome {
 
 function classification(a: Answers): FullOutcome {
   const c = classify(a);
-  if (c.kind === "open") return open(c.missing, c.reason);
+  if (c.kind === "open") {
+    // While the answer is open, name the area being weighed.
+    const hiring = ["recruitment", "workforce", "both"].includes(a.hiringUse ?? "");
+    const area = a.otherAnnexIII === "area" ? AREAS[a.annexArea ?? ""] : undefined;
+    const point = hiring ? "4" : area?.point;
+    return { ...open(c.missing, c.reason), ...(point ? { cite: [`AIA-AnnexIII-${point}`] } : {}) };
+  }
+  if (c.kind === "high" && c.route === "annex-i") {
+    return {
+      ...applies(
+        "The tool is high-risk: it is a safety part of a product, or is itself a product, that must pass an outside safety check before sale under Union product law (Article 6(1), Annex I).",
+        PRODUCT_ROUTE_FROM,
+      ),
+      cite: ["AIA-AnnexI", "AIA-Art6-1"],
+    };
+  }
   if (c.kind === "high") {
-    return applies(
-      "The tool is high-risk: it is intended for recruitment or worker management (Annex III, point 4).",
-      ANNEX_III_FROM,
-    );
+    return {
+      ...applies(
+        `The tool is high-risk: it is intended for ${c.phrase} (Annex III, point ${c.point}).`,
+        ANNEX_III_FROM,
+      ),
+      cite: [`AIA-AnnexIII-${c.point}`],
+    };
   }
   return not(
     c.kind === "exempt"
       ? "The tool is in a listed area, but on your answers an Article 6(3) exception may take it out of high-risk, if it also poses no significant risk of harm."
-      : "The tool is not used in a high-risk area this version assesses.",
+      : "The tool is not in a high-risk area or product route on your answers.",
+    c.kind === "exempt" ? { cite: [`AIA-AnnexIII-${c.point}`] } : {},
   );
 }
 
@@ -192,7 +272,9 @@ function roleChange(a: Answers): FullOutcome {
 }
 
 /** Who carries a high-risk duty, once the tool is classified. */
-function duty(a: Answers, side: AppliesTo, text: string): FullOutcome {
+type Text = string | ((a: Answers) => string);
+
+function duty(a: Answers, side: AppliesTo, text: Text): FullOutcome {
   const c = classify(a);
   const otherRole = not(
     side === "provider"
@@ -211,10 +293,42 @@ function duty(a: Answers, side: AppliesTo, text: string): FullOutcome {
   if (c.kind === "not" || c.kind === "exempt") return not(NOT_HIGH_RISK);
   if (c.kind === "open") return open(c.missing, c.reason);
   const mine = side === "provider" ? providerRole(a) || changed(a) : deployerRole(a);
-  if (mine) return applies(text, ANNEX_III_FROM);
+  const words = typeof text === "function" ? text(a) : text;
+  if (mine) return applies(words, c.route === "annex-i" ? PRODUCT_ROUTE_FROM : ANNEX_III_FROM);
   if (!answered(a, "role")) return open(["role"]);
   if (side === "provider" && !answered(a, "changedTool")) return open(["changedTool"]);
   return otherRole;
+}
+
+const GPAI_JUDGEMENT = ["gpaiModel", "systemicRisk"];
+
+/** A general-purpose model provider's duty (Arts. 53 to 55), apart from the AI-system duties. */
+function gpaiDuty(text: string, systemic: boolean): (a: Answers) => FullOutcome {
+  return (a) => {
+    if (a.role === "deployer") {
+      return not(
+        "Doesn’t apply to you: this is a duty of the provider of the general-purpose AI model.",
+      );
+    }
+    if (!answered(a, "role")) return open(["role"]);
+    if (a.gpaiModel === "no") {
+      return not("You do not provide a general-purpose AI model, so this duty does not apply.");
+    }
+    if (!answered(a, "gpaiModel")) return open(["gpaiModel"]);
+    if (systemic && a.systemicRisk === "no") {
+      return not(
+        "Your model was trained with less computing than the level at which systemic risk is presumed (Article 51(2)). The Commission can still name a model as carrying systemic risk.",
+      );
+    }
+    if (systemic && !answered(a, "systemicRisk")) return open(["systemicRisk"]);
+    return applies(text, GPAI_FROM);
+  };
+}
+
+/** Where a provider duty applies on its face from 2 August 2026 but only for high-risk systems. */
+function onFace(a: Answers, article: number): string {
+  const from = classify(a).route === "annex-i" ? "2 August 2028" : "2 December 2027";
+  return `Article ${article} applies from 2 August 2026 on its face, but it covers systems classified as high-risk, which for this tool starts on ${from}.`;
 }
 
 const ON_MARKET =
@@ -272,12 +386,51 @@ type Narrow = (a: Answers, outcome: FullOutcome) => FullOutcome;
 const CLASSIFYING = ["taskType", "profiling"];
 const DUTY_JUDGEMENT = [...CLASSIFYING, "changedTool", "onMarketHighRisk"];
 
+/** Several narrowings, one after the other. */
+const all =
+  (...narrows: Narrow[]): Narrow =>
+  (a, outcome) =>
+    narrows.reduce((found, narrow) => narrow(a, found), outcome);
+
+/** A duty the law gives only for Annex III systems is not a duty on the product route. */
+const annexIIIOnly =
+  (article: string): Narrow =>
+  (a, outcome) => {
+    const c = classify(a);
+    return outcome.verdict !== "does-not-apply" && c.kind === "high" && c.route === "annex-i"
+      ? not(`${article} covers systems listed in Annex III, not the product route.`)
+      : outcome;
+  };
+
+/** Some Annex III duties leave out point 2, critical infrastructure. */
+const exceptCriticalInfrastructure =
+  (article: string): Narrow =>
+  (a, outcome) => {
+    const c = classify(a);
+    return outcome.verdict !== "does-not-apply" && c.kind === "high" && c.point === "2"
+      ? not(`${article} leaves out systems in Annex III point 2 (critical infrastructure).`)
+      : outcome;
+  };
+
+/** Through the product route the product’s own law shapes every duty: a lawyer has to say how. */
+function viaProductLaw(outcome: FullOutcome): FullOutcome {
+  return {
+    verdict: "cannot-tell",
+    reason: `${outcome.reason} Because this comes through the product route, a lawyer has to check how the product’s own safety law and Articles 2(2) and 43(3) shape this duty.`,
+    missingFacts: [],
+    variant: "lawyer-product",
+    cite: ["AIA-AnnexI", "AIA-Art6-1"],
+    ...(outcome.appliesFrom ? { appliesFrom: outcome.appliesFrom } : {}),
+  };
+}
+
 function dutyRule(
   id: FullRuleId,
   provision: string,
   side: AppliesTo,
-  text: string,
+  text: Text,
   narrow: Narrow = (_, outcome) => outcome,
+  extra: readonly string[] = [],
 ): Definition {
   return {
     id,
@@ -285,6 +438,7 @@ function dutyRule(
     appliesTo: side,
     provisionIds: [
       provision,
+      ...extra,
       ...(id === "Art16" ? ["AIA-Art22"] : []),
       "AIA-Art6-2",
       "AIA-Art111-2",
@@ -293,7 +447,10 @@ function dutyRule(
     judgement: DUTY_JUDGEMENT,
     evaluate: (a) => {
       const outcome = narrow(a, duty(a, side, text));
-      return outcome.verdict === "applies" ? transition(a, side, outcome) : outcome;
+      if (outcome.verdict !== "applies") return outcome;
+      return classify(a).route === "annex-i"
+        ? viaProductLaw(outcome)
+        : transition(a, side, outcome);
     },
   };
 }
@@ -390,7 +547,7 @@ const DEFINITIONS: readonly Definition[] = [
   {
     id: "6-2",
     step: "high-risk",
-    provisionIds: ["AIA-Art6-2", "AIA-AnnexIII-4", "AIA-AnnexIII", "AIA-Art6-1", "EC-GHRD-2026"],
+    provisionIds: ["AIA-Art6-2", "AIA-AnnexIII", "AIA-Art6-1", "EC-GHRD-2026"],
     judgement: CLASSIFYING,
     evaluate: classification,
   },
@@ -424,6 +581,95 @@ const DEFINITIONS: readonly Definition[] = [
     "provider",
     "As its provider, you also carry the duties listed in Article 16, among them a quality management system, keeping documentation and logs, the assessment procedure in Article 43, the declaration and marking in Articles 47 and 48, registration and corrective action. If you are established outside the EU, you must also appoint an authorised representative in the EU before the tool is made available (Article 22).",
   ),
+  dutyRule(
+    "Art17",
+    "AIA-Art17",
+    "provider",
+    "As its provider, you must put a quality management system in place, written down as policies, procedures and instructions. It covers at least how you stay within the law, design and test the tool, manage its data and risks, monitor it after sale, report incidents, keep records and who is accountable; how heavy it is should fit the size of your organisation, in particular for a small business or start-up (Article 17).",
+  ),
+  dutyRule(
+    "Art18",
+    "AIA-Art18",
+    "provider",
+    "As its provider, you must keep the technical documentation, the quality system papers, any decisions of an outside assessment body and the EU declaration for 10 years after the tool is placed on the market, and keep the logs the tool generates, as far as they are under your control, for a period that fits its purpose and at least six months (Articles 18 and 19).",
+    undefined,
+    ["AIA-Art19"],
+  ),
+  dutyRule(
+    "Art20",
+    "AIA-Art20",
+    "provider",
+    "As its provider, if you have reason to think the tool does not meet the requirements, you must act at once: correct it, withdraw it, disable it or recall it, and tell distributors and deployers. If it presents a risk, you must investigate and tell the market surveillance authorities. When an authority asks, you must give it the information, documents and logs it needs, in a language it can easily understand (Articles 20 and 21).",
+    undefined,
+    ["AIA-Art21"],
+  ),
+  dutyRule(
+    "Art43",
+    "AIA-Art43",
+    "provider",
+    (a) => {
+      const c = classify(a);
+      const how =
+        c.route === "annex-i"
+          ? "The procedure is the one your product law requires, and it must also cover the requirements of this law."
+          : c.point === "1"
+            ? "For biometric systems (Annex III point 1) you may choose internal control or a procedure with an outside body when you have applied harmonised standards; you must use the outside body when such standards do not exist or you did not apply them in full."
+            : "For your area (Annex III points 2 to 8) the procedure is internal control, with no outside body.";
+      return `As its provider, before the tool is placed on the market or put into service you must put it through the assessment procedure in Article 43, draw up the EU declaration that it meets the requirements, and mark it as Article 48 requires (Articles 43, 47 and 48). ${how} A new procedure is needed after a substantial modification. ${onFace(a, 43)}`;
+    },
+    undefined,
+    ["AIA-Art47", "AIA-Art48"],
+  ),
+  dutyRule(
+    "Art72",
+    "AIA-Art72",
+    "provider",
+    (a) =>
+      `As its provider, you must set up and document a post-market monitoring system, proportionate to the tool and its risks, that collects and analyses data on how the tool performs over its life. It rests on a monitoring plan that is part of the technical documentation (Article 72). ${onFace(a, 72)}`,
+  ),
+  dutyRule(
+    "Art73",
+    "AIA-Art73",
+    "provider",
+    (a) =>
+      `As its provider, you must report any serious incident to the market surveillance authority of the country where it happened: immediately after you establish, or reasonably suspect, a link with the tool and at the latest 15 days after you become aware; within two days for a widespread infringement; within 10 days if a person died. Then you must investigate and take corrective action without delay (Article 73). ${onFace(a, 73)}`,
+  ),
+  {
+    id: "Art53",
+    step: "verdict",
+    appliesTo: "provider",
+    provisionIds: [
+      "AIA-Art53",
+      "AIA-Art54",
+      "AIA-Art3-63",
+      "AIA-Art111-3",
+      "AIA-Art113",
+      "EC-GGPAI-2025",
+    ],
+    judgement: GPAI_JUDGEMENT,
+    evaluate: gpaiDuty(
+      "As the provider of a general-purpose AI model, you must keep technical documentation of the model up to date, give the businesses that build on it the information they need for their own duties, have a policy to respect EU copyright law including rights holders’ opt-outs, and publish a sufficiently detailed summary of the content used for training, using the AI Office’s template (Article 53). Models released under a free and open-source licence are exempt from the first two, unless they carry systemic risk. If you are established outside the EU, appoint an authorised representative in the EU before placing the model on the market (Article 54). These duties have applied since 2 August 2025; the Commission can enforce them, with fines, from 2 August 2026; a model placed on the market before 2 August 2025 has until 2 August 2027 (Article 111(3)).",
+      false,
+    ),
+  },
+  {
+    id: "Art55",
+    step: "verdict",
+    appliesTo: "provider",
+    provisionIds: [
+      "AIA-Art55",
+      "AIA-Art51",
+      "AIA-Art52",
+      "AIA-Art3-65",
+      "AIA-Art101",
+      "EC-GGPAI-2025",
+    ],
+    judgement: GPAI_JUDGEMENT,
+    evaluate: gpaiDuty(
+      "As the provider of a general-purpose AI model with systemic risk, you must also evaluate the model with standardised protocols, including adversarial testing, assess and reduce systemic risks at Union level, track and report serious incidents and corrective measures to the AI Office without undue delay, and keep the model and its infrastructure adequately secure (Article 55). You must notify the Commission within two weeks once the model passes the systemic-risk level (Article 52(1)).",
+      true,
+    ),
+  },
   {
     id: "6-4",
     step: "verdict",
@@ -449,6 +695,7 @@ const DEFINITIONS: readonly Definition[] = [
     "AIA-Art49",
     "provider",
     "As its provider, you must register yourself and the tool in the EU database before it is placed on the market or put into service; Annex VIII lists what to submit (Article 49(1)). Article 49 applies from 2 August 2026 on its face, but it covers systems classified as high-risk, which for this area starts on 2 December 2027.",
+    all(annexIIIOnly("Article 49(1)"), exceptCriticalInfrastructure("Article 49(1)")),
   ),
   dutyRule(
     "Art26",
@@ -461,23 +708,36 @@ const DEFINITIONS: readonly Definition[] = [
     "AIA-Art86",
     "deployer",
     "As its deployer, when a decision based on its output has legal or similarly significant effects on someone, you must be able to explain to them on request the role of the tool and the main elements of the decision (Article 86). Article 86 applies from 2 August 2026 on its face, but it covers high-risk systems, which for this area starts on 2 December 2027.",
+    all(annexIIIOnly("Article 86"), exceptCriticalInfrastructure("Article 86")),
   ),
   dutyRule(
     "Art27",
     "AIA-Art27",
     "deployer",
     "Before first use, you must assess the impact on people’s fundamental rights and notify the result to the market surveillance authority (Article 27).",
-    onlyFor(
-      ["authority", "public-service"],
-      "This assessment is for public bodies and providers of public services when using a tool of this kind.",
-    ),
+    all(annexIIIOnly("Article 27"), exceptCriticalInfrastructure("Article 27"), (a, outcome) => {
+      // Credit and life or health insurance tools need the assessment whoever uses them (Art. 27(1)).
+      if (outcome.verdict === "does-not-apply") return outcome;
+      const named =
+        a.otherAnnexIII === "area" && ["credit", "insurance"].includes(a.annexArea ?? "");
+      return named
+        ? outcome
+        : onlyFor(
+            ["authority", "public-service"],
+            "This assessment is for public bodies and providers of public services when using a tool of this kind.",
+          )(a, outcome);
+    }),
   ),
   dutyRule(
     "49-3",
     "AIA-Art49",
     "deployer",
     "As a public authority, you must register yourself and your use of the tool in the EU database before using it (Article 49(3)).",
-    onlyFor(["authority"], "Registering your use is a duty of public authorities only."),
+    all(
+      annexIIIOnly("Article 49(3)"),
+      exceptCriticalInfrastructure("Article 49(3)"),
+      onlyFor(["authority"], "Registering your use is a duty of public authorities only."),
+    ),
   ),
 ];
 
@@ -505,7 +765,7 @@ function inScope(a: Answers, outcome: FullOutcome): FullOutcome {
 export function evaluateFullRules(answers: Answers): FullObligation[] {
   const base = evaluateRules(answers);
   return DEFINITIONS.map((rule) => {
-    const found = inScope(answers, rule.evaluate(answers, base));
+    const { cite = [], ...found } = inScope(answers, rule.evaluate(answers, base));
     // A question already answered is never listed as missing, even where the finding stays open.
     const outcome = {
       ...found,
@@ -514,7 +774,7 @@ export function evaluateFullRules(answers: Answers): FullObligation[] {
     return {
       ruleId: rule.id,
       step: rule.step,
-      citations: rule.provisionIds,
+      citations: [...rule.provisionIds, ...cite],
       ...(rule.appliesTo ? { appliesTo: rule.appliesTo } : {}),
       ...outcome,
       confidence: confidenceFor({

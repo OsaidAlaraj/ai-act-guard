@@ -45,6 +45,16 @@ const PROVIDER_DUTIES: readonly FullRuleId[] = [
   "Art16",
 ];
 
+/** The provider duties added after Art. 16, in rule order (Arts. 53 and 55 need a model of one's own). */
+const MORE_PROVIDER_DUTIES: readonly FullRuleId[] = [
+  "Art17",
+  "Art18",
+  "Art20",
+  "Art43",
+  "Art72",
+  "Art73",
+];
+
 export const FULL_SCENARIOS: readonly FullScenario[] = [
   {
     id: "H1",
@@ -75,6 +85,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       ...START,
       ...NO_PROHIBITED,
       role: "provider",
+      gpaiModel: "no",
       hiringUse: "recruitment",
       otherAnnexIII: "no",
       taskType: "material",
@@ -86,7 +97,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
     },
     role: "provider",
     applies: ["2-scope", "6-2", "Art4"],
-    cannotTell: [...PROVIDER_DUTIES, "49-1"],
+    cannotTell: [...PROVIDER_DUTIES, ...MORE_PROVIDER_DUTIES, "49-1"],
     review: "lawyer",
   },
   {
@@ -96,6 +107,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       ...START,
       ...NO_PROHIBITED,
       role: "both",
+      gpaiModel: "no",
       hiringUse: "both",
       otherAnnexIII: "no",
       taskType: "material",
@@ -113,6 +125,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       "6-2",
       "Art4",
       ...PROVIDER_DUTIES,
+      ...MORE_PROVIDER_DUTIES,
       "49-1",
       "Art26",
       "Art86",
@@ -129,6 +142,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       ...START,
       ...NO_PROHIBITED,
       role: "provider",
+      gpaiModel: "no",
       hiringUse: "recruitment",
       otherAnnexIII: "no",
       taskType: "narrow",
@@ -149,6 +163,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       ...START,
       ...NO_PROHIBITED,
       role: "provider",
+      gpaiModel: "no",
       hiringUse: "recruitment",
       otherAnnexIII: "no",
       taskType: "narrow",
@@ -160,7 +175,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       sectorOrCountries: "no",
     },
     role: "provider",
-    applies: ["2-scope", "6-2", "Art4", ...PROVIDER_DUTIES, "49-1"],
+    applies: ["2-scope", "6-2", "Art4", ...PROVIDER_DUTIES, ...MORE_PROVIDER_DUTIES, "49-1"],
     cannotTell: [],
     review: "lawyer",
   },

@@ -476,6 +476,18 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
   const steps = items(by("reasoning")?.blocks);
   const smallprint = texts(by("smallprint")?.blocks);
   const rest = [
+    ...detail("penalties", "THE CEILINGS IN THE LAW").flatMap((node, i) =>
+      i === 0
+        ? [
+            node,
+            h(
+              Text,
+              { key: "penalties-note", style: [styles.rowText, { marginBottom: 8 }] },
+              texts(by("penalties")?.blocks)[0] ?? "",
+            ),
+          ]
+        : [node],
+    ),
     ...detail("missing", "WHAT WE COULD NOT SETTLE"),
     ...(vendor && vendor.type === "copy"
       ? [

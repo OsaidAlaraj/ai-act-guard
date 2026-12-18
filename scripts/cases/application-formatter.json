@@ -11,6 +11,7 @@
     "p5Emotion": "no",
     "p5Sexual": "no",
     "role": "provider",
+    "gpaiModel": "no",
     "hiringUse": "recruitment",
     "otherAnnexIII": "no",
     "taskType": "narrow",

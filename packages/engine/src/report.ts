@@ -15,6 +15,7 @@ export const REPORT_SECTIONS = [
   { id: "changes", title: "What would change this" },
   { id: "rules", title: "Rules that apply" },
   { id: "timeline", title: "Your deadlines" },
+  { id: "penalties", title: "What a breach could cost" },
   { id: "missing", title: "What is missing" },
   { id: "next", title: "Next steps" },
   { id: "vendor", title: "Questions for your vendor" },
@@ -215,6 +216,46 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
     "On request, explain the tool’s role and the main elements of a decision with legal or similarly significant effect that the person sees as harming their health, safety or fundamental rights.",
     "days",
   ],
+  Art17: [
+    "Management and quality",
+    "Write down a quality management system: policies and procedures for design, testing, data, risk, monitoring after sale, incident reporting, records and who is accountable.",
+    "months",
+  ],
+  Art18: [
+    "Quality and engineering",
+    "Keep the technical documentation, quality papers and EU declaration for 10 years, and the logs the tool generates for at least six months.",
+    "weeks",
+  ],
+  Art20: [
+    "Quality and management",
+    "Set up how you correct, withdraw or recall the tool, tell distributors and deployers, and answer an authority’s requests for documents and logs.",
+    "weeks",
+  ],
+  Art43: [
+    "Product owner and a lawyer",
+    "Put the tool through the assessment procedure, draw up the EU declaration and apply the marking, before it is placed on the market.",
+    "months",
+  ],
+  Art72: [
+    "Engineering and quality",
+    "Set up post-market monitoring and write its plan as part of the technical documentation.",
+    "weeks",
+  ],
+  Art73: [
+    "Management and quality",
+    "Agree who reports a serious incident to the authority, and within what time (15 days; 2 days for a widespread infringement; 10 days if someone died).",
+    "days",
+  ],
+  Art53: [
+    "Engineering and a lawyer",
+    "Keep the model’s technical documentation, give downstream builders the information they need, set a copyright policy, and publish the training-content summary.",
+    "months",
+  ],
+  Art55: [
+    "Engineering, security and a lawyer",
+    "Evaluate the model including adversarial testing, assess and reduce systemic risks, report serious incidents to the AI Office, secure the model, and notify the Commission.",
+    "months",
+  ],
   "49-1": ["Product owner", "Register yourself and the tool in the EU database.", "a day"],
   "49-3": ["Operations", "Register your use of the tool in the EU database.", "a day"],
 };
@@ -274,6 +315,102 @@ function groupBy(all: readonly FullObligation[], changed: ReturnType<typeof flip
     groups.set(key, [...(groups.get(key) ?? []), ruleId]);
   }
   return groups;
+}
+
+/** Which fine ceiling in Art. 99 (or Art. 101) a rule falls under. Typed by rule id, so none is forgotten. */
+const FINE_TIER: Readonly<Record<FullRuleId, "none" | "ban" | "duty" | "gpai">> = {
+  "2-scope": "none",
+  "5-1-a": "ban",
+  "5-1-b": "ban",
+  "5-1-ba": "ban",
+  "5-1-bb": "ban",
+  "5-1-c": "ban",
+  "5-1-d": "ban",
+  "5-1-e": "ban",
+  "5-1-f": "ban",
+  "5-1-g": "ban",
+  "5-1-h": "ban",
+  "25-1": "duty",
+  "6-2": "none",
+  "6-3": "none",
+  "6-4": "none",
+  "50-1": "duty",
+  "50-2": "duty",
+  "50-3": "duty",
+  "50-4a": "duty",
+  "50-4b": "duty",
+  Art4: "none",
+  Art9: "duty",
+  Art10: "duty",
+  Art11: "duty",
+  Art12: "duty",
+  Art13: "duty",
+  Art14: "duty",
+  Art15: "duty",
+  Art16: "duty",
+  Art17: "duty",
+  Art18: "duty",
+  Art20: "duty",
+  Art26: "duty",
+  Art27: "none",
+  Art43: "duty",
+  Art53: "gpai",
+  Art55: "gpai",
+  Art72: "duty",
+  Art73: "duty",
+  Art86: "none",
+  "49-1": "duty",
+  "49-3": "none",
+};
+
+function penaltyBlocks(
+  ruleIds: readonly FullRuleId[],
+  item: (heading: string, lines: readonly string[], ids?: readonly string[]) => Block,
+  text: (value: string) => Block,
+): readonly Block[] {
+  const tiers = new Set(ruleIds.map((id) => FINE_TIER[id]));
+  return [
+    text(
+      "These are the ceilings the law sets, not a forecast. Each country’s authority sets the actual fine and must keep it effective, proportionate and dissuasive; for small and medium-sized businesses, including start-ups, each ceiling is the lower of the two amounts (Article 99(1) and (6)).",
+    ),
+    ...(tiers.has("ban")
+      ? [
+          item(
+            "Banned practices",
+            ["Up to EUR 35 million or 7% of worldwide yearly turnover, whichever is higher."],
+            ["AIA-Art99"],
+          ),
+        ]
+      : []),
+    ...(tiers.has("duty")
+      ? [
+          item(
+            "Provider, deployer and transparency duties",
+            [
+              "Up to EUR 15 million or 3% of worldwide yearly turnover, whichever is higher.",
+              "This covers the provider duties in Article 16, the deployer duties in Article 26, the transparency duties in Article 50, and the duties of a company that becomes the provider under Article 25.",
+            ],
+            ["AIA-Art99"],
+          ),
+        ]
+      : []),
+    ...(tiers.has("gpai")
+      ? [
+          item(
+            "General-purpose AI model providers",
+            [
+              "The Commission can fine up to 3% of worldwide yearly turnover or EUR 15 million, whichever is higher. Its powers to fine start on 2 August 2026.",
+            ],
+            ["AIA-Art101"],
+          ),
+        ]
+      : []),
+    item(
+      "Wrong or misleading information to an authority",
+      ["Up to EUR 7.5 million or 1% of worldwide yearly turnover, whichever is higher."],
+      ["AIA-Art99"],
+    ),
+  ];
 }
 
 const when = (date: string, today: string) =>
@@ -354,6 +491,11 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
       item(o.appliesFrom!, [
         `${ruleTitle(o.ruleId)}${o.appliesFrom! <= date ? " — already applies" : ""}`,
       ]),
+    ),
+    penalties: penaltyBlocks(
+      yes.map((o) => o.ruleId),
+      item,
+      text,
     ),
     missing: [
       ...open.map((o) =>

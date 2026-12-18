@@ -15,6 +15,7 @@ const DATE = "2026-12-15";
 const FACTS: Record<string, string> = {
   ...FULL_SCENARIOS.find((s) => s.id === "H7")!.facts,
   role: "both",
+  gpaiModel: "no",
   interaction: "public-direct",
   writesOwnText: "generates",
   onMarketBeforeAug2026: "no",

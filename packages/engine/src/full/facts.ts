@@ -99,6 +99,28 @@ export const FULL_FACTS: readonly Fact[] = [
   },
   shared("role"),
   {
+    id: "gpaiModel",
+    step: "role",
+    question: "Do you offer an AI model that can do many different tasks, for others to build on?",
+    help: "For example a large language model you trained or fine-tuned heavily and make available to other companies. Using someone else’s model inside your own product does not count.",
+    why: "Providers of general-purpose AI models carry their own duties, apart from those for AI systems (Articles 51 to 55).",
+    options: options(
+      ["yes", "Yes, we provide such a model"],
+      ["no", "No, we use other companies’ models, or none"],
+    ),
+  },
+  {
+    id: "systemicRisk",
+    step: "role",
+    question: "Was that model trained with more than 10^25 floating point operations of computing?",
+    help: "That is a very large training run. If you are not sure, the Commission can also name a model as carrying systemic risk.",
+    why: "A general-purpose model trained with more than 10^25 operations is presumed to carry systemic risk, which adds duties (Articles 51(2) and 55).",
+    options: options(
+      ["yes", "Yes, more than that, or the Commission named it"],
+      ["no", "No, less than that"],
+    ),
+  },
+  {
     id: "hiringUse",
     step: "high-risk",
     question: "Is the tool used to hire people or to manage them at work?",
@@ -118,8 +140,8 @@ export const FULL_FACTS: readonly Fact[] = [
     id: "otherAnnexIII",
     step: "high-risk",
     question: "Is it used in another sensitive area, or as a safety part of a product?",
-    help: "The law lists more high-risk areas. This version cannot judge them, so an expert would.",
-    why: "Other areas and regulated products can also make a tool high-risk (Article 6 and Annex III). This version does not assess them, so an expert would.",
+    help: "The law lists more high-risk areas, and products with their own safety rules can be high-risk too.",
+    why: "Other areas listed in Annex III, and tools that are a safety part of a regulated product, can also be high-risk (Article 6(1) and (2)).",
     options: options(
       [
         "area",
@@ -127,6 +149,61 @@ export const FULL_FACTS: readonly Fact[] = [
       ],
       ["product", "Yes: it is a regulated product, or a safety part of one"],
       ["no", "No"],
+    ),
+  },
+  {
+    id: "annexArea",
+    step: "high-risk",
+    question: "Which of these areas is it used in?",
+    help: "Pick the closest one. These are the areas Annex III of the law lists as high-risk; a lawyer checks the details.",
+    why: "Each listed area is a separate point of Annex III, and the points differ in which duties follow (Article 6(2), Annex III points 1 to 3 and 5 to 8).",
+    options: options(
+      [
+        "remote-biometric",
+        "Identifying people from their face or body at a distance, not only confirming who someone says they are",
+      ],
+      [
+        "biometric-categorisation",
+        "Sorting people into groups by sensitive traits worked out from their biometric data",
+      ],
+      ["emotion", "Recognising people’s emotions"],
+      [
+        "infrastructure",
+        "A safety part in running digital infrastructure, road traffic, or the supply of water, gas, heating or electricity",
+      ],
+      [
+        "education",
+        "Education and training: admission, assessing learning, the right level of education, or spotting cheating in tests",
+      ],
+      [
+        "public-benefits",
+        "A public body deciding who gets essential public benefits and services, including healthcare",
+      ],
+      ["credit", "Judging people’s creditworthiness or credit score (not detecting fraud)"],
+      ["insurance", "Assessing risk and setting prices for life or health insurance"],
+      [
+        "emergency",
+        "Emergency calls, dispatching emergency services, or sorting emergency patients",
+      ],
+      ["law-enforcement", "Law enforcement"],
+      ["migration", "Migration, asylum or border control"],
+      ["justice", "Courts and judges, or settling disputes outside court"],
+      ["elections", "Influencing how people vote in an election or referendum"],
+      ["elsewhere", "None of these fits exactly"],
+    ),
+  },
+  {
+    id: "productRoute",
+    step: "high-risk",
+    question: "Does the product need a third-party safety check before it is sold?",
+    help: "Products such as medical devices, machinery, lifts, toys, radio equipment or vehicles must pass a safety check by an outside body before sale, under their own product law.",
+    why: "A tool that is a safety part of such a product, or is itself such a product, is high-risk only if the product must undergo that outside check (Article 6(1)).",
+    options: options(
+      [
+        "third-party",
+        "Yes: the tool is a safety part of it, or is the product, and an outside body must check it before sale",
+      ],
+      ["none", "No outside check is needed, or the tool is not a safety part of the product"],
     ),
   },
   {

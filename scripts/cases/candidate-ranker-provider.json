@@ -14,6 +14,7 @@
     "p5Emotion": "no",
     "p5Sexual": "no",
     "role": "provider",
+    "gpaiModel": "no",
     "hiringUse": "recruitment",
     "otherAnnexIII": "no",
     "taskType": "material",
@@ -65,6 +66,12 @@
       "Art14": "cannot-tell",
       "Art15": "cannot-tell",
       "Art16": "cannot-tell",
+      "Art17": "cannot-tell",
+      "Art18": "cannot-tell",
+      "Art20": "cannot-tell",
+      "Art43": "cannot-tell",
+      "Art72": "cannot-tell",
+      "Art73": "cannot-tell",
       "49-1": "cannot-tell"
     }
   }
