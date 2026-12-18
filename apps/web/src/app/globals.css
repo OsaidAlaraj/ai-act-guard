@@ -4205,3 +4205,21 @@ dialog::backdrop {
   width: fit-content;
   min-height: 28px;
 }
+
+/* Nothing readable is smaller than 12px, and every link is a comfortable target. */
+.donuts .ring strong small,
+.source-chips small[data-binding],
+.first-step h3 small {
+  font-size: 0.75rem;
+}
+.site-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
+/* The logo link is a target in its own right, wide enough to hit with a thumb. */
+.brand-home {
+  min-width: 32px;
+  min-height: 32px;
+}
