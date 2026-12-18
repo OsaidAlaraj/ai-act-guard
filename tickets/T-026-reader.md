@@ -107,3 +107,26 @@ Remaining misses are questions the three runs disagreed on (reported, not sugges
 ## Outcome
 
 Before 11 right / 1 wrong / 12 missed of 24 expected; after 28 right / 0 wrong / 4 missed.
+
+## Amendment 2026-12-18: agreement rule and link choice
+
+Same 12 cases, Gemini `gemini-3.5-flash-lite`, one run each (model output varies between runs).
+`proven — driven via scripts/read-bench.ts`.
+
+| Reader | Right | Wrong | Missed |
+| ------ | ----- | ----- | ------ |
+| T-026 as shipped (recorded 2026-12-16) | 28 | 0 | 4 |
+| Same code, run 2026-12-18 (link fix only) | 31 | 0 real (2 flagged: Harvest, see below) | 2 |
+| Two of three runs, any quote | 32 | 2 real (Synthesia) | 1 |
+| **Two of three runs, same sentence (shipped)** | **35** | **1 real (Synthesia hiringUse)** | **1** |
+
+- Misses came from the 3-of-3 rule: one silent run, or one whose quote was not verbatim on the
+  page, dropped an answer the other runs found (affectiva `emotionOrBiometric`, userlike `usesAi`).
+- Two runs agreeing on the value alone let wrong answers through (Synthesia
+  `emotionOrBiometric=yes` from "act angry, sad, or thrilled"); requiring the same sentence in both
+  removed that one. The remaining Synthesia `hiringUse=workforce` quotes a sentence that does say
+  "interviews"; it is a model error that repeats, not a rule gap.
+- The Harvest "negative" case is stale: its `/features` page now says "Harvest AI … inside Claude"
+  (checked 2026-12-18). Its ground truth needs a different plain non-AI site.
+- `chooseLinks` now takes the page language, so a front page at `/` linking into `/en-us/` is
+  followed (Workday read 0 extra pages before, 3 now); tours and demos rank last.

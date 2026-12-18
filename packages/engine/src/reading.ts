@@ -203,6 +203,29 @@ interface Round {
   readonly model: string;
 }
 
+const sentence = (quote: string) => quote.toLowerCase().replace(/\s+/g, " ").trim();
+
+/**
+ * One hint per agreed fact. When all runs agree, the first run's hint. When only two did, they must
+ * also have quoted the same sentence: a wrong answer tends to change its evidence from run to run,
+ * a right one keeps pointing at the same words.
+ */
+function settled(all: readonly Hint[], agreed: Answers): Hint[] {
+  const kept: Hint[] = [];
+  for (const [factId, value] of Object.entries(agreed)) {
+    const given = all.filter((h) => h.factId === factId && h.value === value);
+    const repeated = given.find(
+      (h) => given.filter((o) => sentence(o.quote) === sentence(h.quote)).length >= AGREEING_RUNS,
+    );
+    const chosen = given.length >= EXTRACTION_RUNS ? given[0] : repeated;
+    if (chosen) kept.push(chosen);
+  }
+  return kept;
+}
+
+/** Runs that must give the same value for a fact to be suggested. */
+const AGREEING_RUNS = 2;
+
 async function round(
   model: ModelPort,
   system: string,
@@ -234,10 +257,12 @@ async function round(
   const answers = runs.map((hints): Answers =>
     Object.fromEntries(hints.map((h) => [h.factId, h.value])),
   );
-  const { agreed, disagreed: differing } = compareExtractions(answers);
+  // Two runs of three are enough when no run says otherwise: one silent run, or one whose quote
+  // was not on the page, must not lose an answer the others found (adr-005, amended 2026-12-18).
+  const { agreed, disagreed: differing } = compareExtractions(answers, AGREEING_RUNS);
   // Two values in one reply is instability too, even when every run does it (D13.4).
   const disagreed = [...new Set([...differing, ...conflicts])];
-  return { hints: runs[0]!.filter((h) => agreed[h.factId] === h.value), disagreed, model: used };
+  return { hints: settled(runs.flat(), agreed), disagreed, model: used };
 }
 
 export async function readFacts(

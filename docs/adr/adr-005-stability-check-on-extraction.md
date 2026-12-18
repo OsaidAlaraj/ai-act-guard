@@ -16,9 +16,11 @@ model reading a website or document into fact hints.
 ## Decision
 
 - The **model's fact extraction** runs 3 times (same input, temperature 0, through `ModelPort`).
-- The engine compares the runs with `compareExtractions`: a fact is suggested only if every run
-  gives the same value. A run that leaves the fact out drops the suggestion and nothing more; only
-  **different values** are a disagreement (amended 2026-12-17, review note J1: omissions sent nearly
+- The engine compares the runs with `compareExtractions`: a fact is suggested only if at least
+  two of the three runs give the same value and quote the same sentence, and no run gives another value (all three giving it needs no matching quote) (amended 2026-12-18: the bench
+  showed one silent run, or one whose quote was not on the page, losing answers the others found:
+  `read-validation.json` cases affectiva and userlike). A fact only one run gives is dropped, and
+  only **different values** are a disagreement (amended 2026-12-17, review note J1: omissions sent nearly
   every link to a lawyer for questions that did not matter).
 - The `disagreement` rule sends a case to a lawyer only when the disagreed fact was asked and the
   person answered "I don't know"; its reason names the question (escalation rulebook version 2).
