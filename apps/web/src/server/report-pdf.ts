@@ -17,6 +17,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { createElement as h, type ReactNode } from "react";
 import { readable, SCOPE_TITLE } from "../lib/report-view";
+import { sourceLabel } from "../lib/source-label";
 
 export const PDF_FOOTER = "AI-generated indicative assessment, not legal advice.";
 
@@ -150,9 +151,6 @@ const styles = StyleSheet.create({
   },
 });
 
-/** "Article 50(1): AI systems that…" is cited as "Article 50(1)"; the link still opens the text. */
-const short = (title: string) => title.replace(/^((?:Article|Annex) [^:]+):.*$/, "$1");
-
 function sources(ids: readonly string[]): ReactNode {
   return h(
     Text,
@@ -163,7 +161,7 @@ function sources(ids: readonly string[]): ReactNode {
       const link = h(
         Link,
         { key: id, src: found?.sourceUrl ?? "", style: styles.sourceLink },
-        `${short(found?.title ?? id)} [${kind}]`,
+        `${sourceLabel(found?.title ?? id)} [${kind}]`,
       );
       return i ? ["; ", link] : ["Sources: ", link];
     }),
@@ -175,6 +173,9 @@ const items = (blocks: readonly Block[] | undefined): Item[] =>
   (blocks ?? []).filter((b): b is Item => b.type === "item");
 const texts = (blocks: readonly Block[] | undefined): string[] =>
   (blocks ?? []).flatMap((b) => (b.type === "text" ? [b.text] : []));
+
+/** The lines of a next step that have a place of their own on the page. */
+const STEP_LINES = ["Who:", "Because of:", "By when:", "Rough effort:"];
 
 /** "Applies: Telling people…" becomes its verdict and its title. */
 function verdictOf(heading: string): { label: string; title: string } {
@@ -357,8 +358,14 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
               h(
                 Text,
                 { style: styles.rowText },
-                `${lineValue(t.lines, "Who:")} · ${lineValue(t.lines, "Because of:")}`,
+                [lineValue(t.lines, "Who:"), lineValue(t.lines, "Because of:")]
+                  .filter(Boolean)
+                  .join(" · "),
               ),
+              // Any other line of the step (what follows if a lawyer says yes) is kept.
+              ...t.lines
+                .filter((l) => !STEP_LINES.some((label) => l.startsWith(label)))
+                .map((l, i) => h(Text, { key: `x${i}`, style: styles.rowText }, l)),
             ),
             h(
               View,
@@ -476,6 +483,20 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
   const steps = items(by("reasoning")?.blocks);
   const smallprint = texts(by("smallprint")?.blocks);
   const rest = [
+    ...detail("penalties", "THE CEILINGS IN THE LAW").flatMap((node, i) =>
+      i === 0
+        ? [
+            node,
+            ...texts(by("penalties")?.blocks).map((para, i) =>
+              h(
+                Text,
+                { key: `penalties-note${i}`, style: [styles.rowText, { marginBottom: 6 }] },
+                para,
+              ),
+            ),
+          ]
+        : [node],
+    ),
     ...detail("missing", "WHAT WE COULD NOT SETTLE"),
     ...(vendor && vendor.type === "copy"
       ? [

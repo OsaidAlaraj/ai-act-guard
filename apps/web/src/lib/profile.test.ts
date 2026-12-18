@@ -34,6 +34,7 @@ describe("profile", () => {
 
   it("marks I don’t know, and sums the banned-use screen in one row", () => {
     let next = answer(answer(flow, "usesAi", "yes"), "euLink", "unknown");
+    next = answer(next, "scopeExclusion", "none");
     expect(profile(next).company[0]).toMatchObject({ id: "euLink", state: "unsure" });
     for (const fact of FULL_FACTS.filter((f) => f.step === "prohibited")) {
       next = answer(next, fact.id, "no");

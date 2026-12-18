@@ -34,8 +34,10 @@ export default async function TestCasesPage() {
               <Link href={`/expert/test-cases/${row.id}`}>
                 <strong>{row.data.title}</strong>
                 <span>
-                  {row.data.reference ? "Has a reference answer" : "No reference answer yet"} ·{" "}
-                  {day.format(row.updatedAt)}
+                  {row.data.reference
+                    ? `Reference answer by ${row.data.reference.author}`
+                    : "No reference answer yet"}{" "}
+                  · {day.format(row.updatedAt)}
                 </span>
               </Link>
             </li>

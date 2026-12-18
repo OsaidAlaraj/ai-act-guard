@@ -223,7 +223,8 @@ const SKIPPED_SECTION =
   /^(?:\/[a-z]{2}(?:[-_][a-z]{2})?)?\/(?:careers?|jobs?|press|blog|news|legal|impressum|datenschutz|support|help|status|downloads?|(?:contact|privacy|terms|cookies?)(?:-[a-z-]+)?)(?:\/|$)/i;
 /** Signing in and paying, wherever in the path, and files. */
 /** Pages that show or sell the product rather than describe it: ranked below the rest. */
-const SHOWCASE = /tours?|demos?|webinars?|videos?|stories|case[- ]stud|resources|events?|ebooks?/i;
+export const SHOWCASE =
+  /\b(?:tours?|demos?|webinars?|videos?|stories|case[- ]stud\w*|resources|events?|ebooks?)\b/i;
 const SKIPPED =
   /\/(?:log-?in|sign-?(?:in|up)|register|cart|checkout|account|password)(?:\/|$)|\.(pdf|png|jpe?g|gif|svg|zip|webp|mp4|xml|json|docx?|xlsx?)$/i;
 
@@ -237,12 +238,23 @@ export function chooseLinks(
   max: number,
   lang = "",
 ): URL[] {
+  return rankLinks(base, candidates, lang)
+    .slice(0, max)
+    .map((entry) => entry.url);
+}
+
+/** Every page worth following, best first, each with the words of its link. */
+export function rankLinks(
+  base: URL,
+  candidates: readonly PageLink[],
+  lang = "",
+): { url: URL; text: string }[] {
   const host = (url: URL) => url.hostname.replace(/^www\./, "");
   const locale = (url: URL) =>
     /^\/([a-z]{2})(?:[-_][a-z]{2})?(?:\/|$)/i.exec(url.pathname)?.[1]?.toLowerCase();
   // A front page with no language in its address is in the page's own language.
   const own = locale(base) ?? (/^[a-z]{2}/i.exec(lang)?.[0]?.toLowerCase() || undefined);
-  const scored = new Map<string, { url: URL; score: number }>();
+  const scored = new Map<string, { url: URL; text: string; score: number }>();
   for (const { href, text } of candidates) {
     let url: URL;
     try {
@@ -270,10 +282,9 @@ export function chooseLinks(
       (PRODUCT_WORDS.test(words) ? 4 : 0) -
       (SHOWCASE.test(words) ? 5 : 0);
     const held = scored.get(url.href);
-    if (!held || held.score < score) scored.set(url.href, { url, score });
+    if (!held || held.score < score) scored.set(url.href, { url, text, score });
   }
   return [...scored.values()]
     .sort((a, b) => b.score - a.score)
-    .slice(0, max)
-    .map((entry) => entry.url);
+    .map(({ url, text }) => ({ url, text }));
 }

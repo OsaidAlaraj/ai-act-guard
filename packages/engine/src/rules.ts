@@ -34,7 +34,7 @@ export const RULES: readonly Rule[] = [
   {
     id: "50-2",
     step: "transparency",
-    provisionIds: ["AIA-Art50-2", "AIA-Art111-4", "EC-G50-2026"],
+    provisionIds: ["AIA-Art50-2", "AIA-Art50-7", "AIA-Art111-4", "EC-G50-2026"],
   },
   {
     id: "50-3",
@@ -44,9 +44,13 @@ export const RULES: readonly Rule[] = [
   {
     id: "50-4a",
     step: "transparency",
-    provisionIds: ["AIA-Art50-4", "AIA-Art50-5", "AIA-Art3-60"],
+    provisionIds: ["AIA-Art50-4", "AIA-Art50-5", "AIA-Art50-7", "AIA-Art3-60"],
   },
-  { id: "50-4b", step: "transparency", provisionIds: ["AIA-Art50-4", "AIA-Art50-5"] },
+  {
+    id: "50-4b",
+    step: "transparency",
+    provisionIds: ["AIA-Art50-4", "AIA-Art50-5", "AIA-Art50-7"],
+  },
   {
     id: "Art4",
     step: "literacy",
@@ -247,9 +251,29 @@ export const JUDGEMENT_FACTS: Partial<Record<RuleId, readonly string[]>> = {
 
 export const answered = (answers: Answers, factId: string): boolean => known(answers[factId]);
 
+const HOW_TO_TELL =
+  " Give the notice clearly, at the latest when the person first interacts with the tool or is exposed to it, and in a form that meets the accessibility requirements (Article 50(5)).";
+const CODES_OF_PRACTICE =
+  " Codes of practice on detecting, marking and labelling generated content are being drawn up at Union level, and the Commission assesses whether following one is adequate (Article 50(7)).";
+/** What Article 50(5) and (7) add to a transparency duty once it applies. */
+const DETAILS: Partial<Record<RuleId, string>> = {
+  "50-1": HOW_TO_TELL,
+  "50-2": CODES_OF_PRACTICE,
+  "50-3": HOW_TO_TELL,
+  "50-4a": HOW_TO_TELL + CODES_OF_PRACTICE,
+  "50-4b": HOW_TO_TELL + CODES_OF_PRACTICE,
+};
+
+function withDetails(id: RuleId, outcome: Outcome): Outcome {
+  const more = DETAILS[id];
+  return more && outcome.verdict === "applies"
+    ? { ...outcome, reason: `${outcome.reason}${more}` }
+    : outcome;
+}
+
 export function evaluateRules(answers: Answers): ObligationResult[] {
   return RULES.map((rule) => {
-    const outcome = EVALUATORS[rule.id](answers);
+    const outcome = withDetails(rule.id, EVALUATORS[rule.id](answers));
     return {
       ruleId: rule.id,
       step: rule.step,

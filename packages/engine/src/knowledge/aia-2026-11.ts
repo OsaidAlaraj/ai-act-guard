@@ -1,6 +1,7 @@
 // Legal knowledge base, version 2026.11 (T-002 C1). Law texts verbatim from the Official Journal
 // (Publications Office Cellar copies of Reg. 2024/1689 and Reg. 2026/1744); guidance as summaries.
 import type { Provision } from "../ports";
+import { COVERAGE_PROVISIONS } from "./aia-2026-11-coverage";
 import { HIRING_PROVISIONS } from "./aia-2026-11-hiring";
 
 export const LEGAL_CONTENT_VERSION = "2026.11";
@@ -135,5 +136,15 @@ export const PROVISIONS_2026_11: readonly Provision[] = [
     binding: false,
     sourceUrl: "https://digital-strategy.ec.europa.eu/en/faqs/ai-literacy-questions-answers",
   },
+  {
+    id: "EC-GGPAI-2025",
+    title: "Commission guidelines on providers of general-purpose AI models (summary)",
+    text: "The Commission’s guidelines of 18 July 2025 (not legally binding) say that a model is indicatively a general-purpose AI model when more than 10^23 floating point operations were used to train it and it can generate language, images or video; this is not absolute, and a model below the level can still qualify if it shows significant generality. A company that modifies or fine-tunes a model becomes its provider only in exceptional cases, when the change uses more than one third of the original model’s training computing; otherwise it documents the modification. A model trained with more than 10^25 operations is presumed to carry systemic risk, and its provider must notify the Commission within two weeks. Providers may follow the voluntary General-Purpose AI Code of Practice of 10 July 2025 to show they meet Articles 53 and 55. The Commission’s enforcement powers, including fines, start on 2 August 2026.",
+    binding: false,
+    appliesFrom: "2025-08-02",
+    sourceUrl:
+      "https://digital-strategy.ec.europa.eu/en/faqs/guidelines-obligations-gpai-providers",
+  },
   ...HIRING_PROVISIONS,
+  ...COVERAGE_PROVISIONS,
 ];

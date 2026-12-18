@@ -6,6 +6,7 @@
 import type { Block } from "@aag/engine";
 import { useState } from "react";
 import { provision } from "../lib/flow";
+import { sourceLabel } from "../lib/source-label";
 
 const VERDICT = "Applies|Does not apply|Can’t tell yet";
 const VERDICT_FIRST = new RegExp(`^(${VERDICT}): (.*)$`);
@@ -33,7 +34,7 @@ export function Sources({ ids, label = "Sources" }: { ids: readonly string[]; la
       <span>{label}</span>
       {ids.map((id) => (
         <a key={id} href={provision(id)?.sourceUrl} target="_blank" rel="noreferrer">
-          {provision(id)?.title ?? id}
+          {sourceLabel(provision(id)?.title ?? id)}
           <small data-binding={provision(id)?.binding || undefined}>
             {provision(id)?.binding ? "binding" : "guidance"}
           </small>

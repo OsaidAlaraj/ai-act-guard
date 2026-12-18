@@ -41,7 +41,8 @@ jobs:
   # Runtime harness (adr-002): the built app in the runner's Chrome, plus the planted-fault proof.
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # Browser tests (49) take about 8 minutes, the negative control about the same, plus install and build.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

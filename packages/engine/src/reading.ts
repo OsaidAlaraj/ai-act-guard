@@ -145,12 +145,25 @@ const QUESTIONS = PAGE_FACTS.map((fact) => {
   ].join("\n");
 }).join("\n\n");
 
-/** The page's own words for a quote, matched whatever its spacing and capitals. */
+/**
+ * Typographic apostrophes, quotation marks and dashes written the plain way. One character for
+ * one character, so a position in the folded text is the same position in the page's own text.
+ */
+const fold = (text: string) =>
+  text
+    .replace(/[\u2018\u2019\u201a\u2032]/g, "'")
+    .replace(/[\u201c\u201d\u201e\u2033]/g, '"')
+    .replace(/[\u2010-\u2015\u2212]/g, "-");
+
+/** The page's own words for a quote, matched whatever its spacing, capitals and punctuation style. */
 function onPage(text: string, quote: string): string | undefined {
-  const words = quote.trim().split(/\s+/);
+  const words = fold(quote).trim().split(/\s+/);
   const pattern = words.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+");
   // Whole words only: "our assistant" is not evidence in "your assistantship".
-  return new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, "iu").exec(text)?.[0];
+  const found = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, "iu").exec(
+    fold(text),
+  );
+  return found ? text.slice(found.index, found.index + found[0].length) : undefined;
 }
 
 /** Keeps only replies that name a real option and quote words that are really there. */

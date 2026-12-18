@@ -2,6 +2,7 @@
 // the call budget; nothing typed or fetched is stored.
 import {
   maskBannedWording,
+  pickPages,
   readFacts,
   type Hint,
   type ModelPort,
@@ -9,7 +10,7 @@ import {
 } from "@aag/engine";
 import type { FetchFailure, FetchedPage } from "./fetch-page";
 import { readDocument, type DocumentFailure } from "./read-document";
-import { chooseLinks } from "./read-extract";
+import { rankLinks, SHOWCASE } from "./read-extract";
 
 /** Pages of the same website read after the one the person gave. */
 export const EXTRA_PAGES = 3;
@@ -79,10 +80,19 @@ export interface ReadInput {
   readonly file?: string | undefined;
 }
 
+/** What really happened, in order. Paths only: nothing a page wrote is passed on but its path. */
+export type Progress =
+  | { readonly step: "opened"; readonly path: string }
+  | { readonly step: "chose"; readonly paths: readonly string[] }
+  | { readonly step: "read"; readonly path: string }
+  | { readonly step: "checking" };
+
 export interface ReadDeps {
   readonly model?: ModelPort | undefined;
   readonly fetch: (url: string) => Promise<FetchedPage>;
   readonly signal?: AbortSignal;
+  /** Told as each step is done, so the person can watch the reading happen. */
+  readonly onProgress?: (progress: Progress) => void;
 }
 
 class CallCapError extends Error {}
@@ -150,16 +160,61 @@ interface Gathered {
   readonly pages: readonly string[];
 }
 
+/** How many ranked links the model is shown when it chooses the extra pages. */
+const CHOOSE_FROM = 24;
+
+/** The extra pages to read: the model's choice from the ranked list, else the first few by rank. */
+async function pagesToRead(
+  base: URL,
+  page: Extract<FetchedPage, { ok: true }>,
+  deps: ReadDeps,
+  productName: string | undefined,
+): Promise<URL[]> {
+  const all = rankLinks(base, page.links ?? [], page.lang);
+  // Pages that show the product, not explain it, are not offered while there are enough others.
+  const explaining = all.filter((e) => !SHOWCASE.test(`${e.url.pathname} ${e.text}`));
+  const ranked = (explaining.length > EXTRA_PAGES ? explaining : all).slice(0, CHOOSE_FROM);
+  const byRank = ranked.slice(0, EXTRA_PAGES).map((entry) => entry.url);
+  if (!deps.model || ranked.length <= EXTRA_PAGES) return byRank;
+  try {
+    const chosen = await pickPages(
+      deps.model,
+      ranked.map(({ url, text }, id) => ({
+        id,
+        path: pathOf(url.href),
+        text: text.replace(/\s+/g, " ").slice(0, 80),
+      })),
+      EXTRA_PAGES,
+      { productName, signal: deps.signal },
+    );
+    return chosen.length ? chosen.map((id) => ranked[id]!.url) : byRank;
+  } catch {
+    // A choice that failed, or ran into the call cap, never stops the reading: rank decides.
+    return byRank;
+  }
+}
+
 /** The page, then a few more of the same website that say what the product is. */
-async function gather(page: Extract<FetchedPage, { ok: true }>, deps: ReadDeps): Promise<Gathered> {
+async function gather(
+  page: Extract<FetchedPage, { ok: true }>,
+  deps: ReadDeps,
+  productName?: string,
+): Promise<Gathered> {
   const sections = [page.text.slice(0, FIRST_PAGE_CHARS)];
   const pages = [pathOf(page.finalUrl ?? "")];
+  deps.onProgress?.({ step: "opened", path: pages[0]! });
   const base = URL.canParse(page.finalUrl ?? "") ? new URL(page.finalUrl!) : undefined;
   if (base && page.links?.length) {
-    const wanted = chooseLinks(base, page.links, EXTRA_PAGES, page.lang);
+    const wanted = await pagesToRead(base, page, deps, productName);
+    deps.onProgress?.({ step: "chose", paths: wanted.map((url) => pathOf(url.href)) });
     const deadline = new Promise<undefined>((done) => setTimeout(done, EXTRA_PAGES_MS, undefined));
+    // Each page is announced when it arrives, not when the slowest one does.
     const fetched = await Promise.all(
-      wanted.map((url) => Promise.race([deps.fetch(url.href).catch(() => undefined), deadline])),
+      wanted.map(async (url) => {
+        const got = await Promise.race([deps.fetch(url.href).catch(() => undefined), deadline]);
+        if (got?.ok) deps.onProgress?.({ step: "read", path: pathOf(url.href) });
+        return got;
+      }),
     );
     for (const extra of fetched) {
       if (!extra?.ok || !extra.finalUrl) continue;
@@ -202,7 +257,7 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
         message: problemMessage(page.reason, page.detail),
       };
     }
-    const site = await gather(page, deps);
+    const site = await gather(page, deps, input.tool);
     // Words about the page itself do not count as reading it.
     if (!text.trim() && site.text.replace(/\s+/g, " ").trim().length < LEAST_TEXT) {
       return {
@@ -216,6 +271,7 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
     pageText = site.text;
     truncated = page.truncated === true;
   }
+  deps.onProgress?.({ step: "checking" });
   try {
     const read = await readFacts(deps.model, pageText, {
       lang,

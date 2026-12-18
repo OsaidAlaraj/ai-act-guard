@@ -15,6 +15,7 @@ export const REPORT_SECTIONS = [
   { id: "changes", title: "What would change this" },
   { id: "rules", title: "Rules that apply" },
   { id: "timeline", title: "Your deadlines" },
+  { id: "penalties", title: "What a breach could cost" },
   { id: "missing", title: "What is missing" },
   { id: "next", title: "Next steps" },
   { id: "vendor", title: "Questions for your vendor" },
@@ -215,6 +216,51 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
     "On request, explain the tool’s role and the main elements of a decision with legal or similarly significant effect that the person sees as harming their health, safety or fundamental rights.",
     "days",
   ],
+  Art17: [
+    "Management and quality",
+    "Write down a quality management system: policies and procedures for design, testing, data, risk, monitoring after sale, incident reporting, records and who is accountable.",
+    "months",
+  ],
+  Art18: [
+    "Quality and engineering",
+    "Keep the technical documentation, quality papers and EU declaration for 10 years, and the logs the tool generates for at least six months.",
+    "weeks",
+  ],
+  Art20: [
+    "Quality and management",
+    "Set up how you correct, withdraw or recall the tool, tell distributors and deployers, and answer an authority’s requests for documents and logs.",
+    "weeks",
+  ],
+  "25-4": [
+    "Product owner and a lawyer",
+    "Agree in writing with each supplier of a model, tool, service or component what information, technical access and help you need.",
+    "weeks",
+  ],
+  Art43: [
+    "Product owner and a lawyer",
+    "Put the tool through the assessment procedure, draw up the EU declaration and apply the marking, before it is placed on the market.",
+    "months",
+  ],
+  Art72: [
+    "Engineering and quality",
+    "Set up post-market monitoring and write its plan as part of the technical documentation.",
+    "weeks",
+  ],
+  Art73: [
+    "Management and quality",
+    "Agree who reports a serious incident to the authority, and within what time (15 days; 2 days for a widespread infringement; 10 days if someone died).",
+    "days",
+  ],
+  Art53: [
+    "Engineering and a lawyer",
+    "Keep the model’s technical documentation, give downstream builders the information they need, set a copyright policy, and publish the training-content summary.",
+    "months",
+  ],
+  Art55: [
+    "Engineering, security and a lawyer",
+    "Evaluate the model including adversarial testing, assess and reduce systemic risks, report serious incidents to the AI Office, secure the model, and notify the Commission.",
+    "months",
+  ],
   "49-1": ["Product owner", "Register yourself and the tool in the EU database.", "a day"],
   "49-3": ["Operations", "Register your use of the tool in the EU database.", "a day"],
 };
@@ -276,6 +322,137 @@ function groupBy(all: readonly FullObligation[], changed: ReturnType<typeof flip
   return groups;
 }
 
+/** What the "other" tier names: duties Article 99(3) to (5) does not list, so Article 99(1) governs. */
+const OTHER_LABEL: Readonly<Partial<Record<FullRuleId, string>>> = {
+  Art27: "27",
+  Art72: "72",
+  Art73: "73",
+  Art86: "86",
+  "49-3": "49(3)",
+};
+
+/** Which fine ceiling in Art. 99 (or Art. 101) a rule falls under. Typed by rule id, so none is forgotten. */
+const FINE_TIER: Readonly<Record<FullRuleId, "none" | "ban" | "duty" | "gpai" | "other">> = {
+  "2-scope": "none",
+  "5-1-a": "ban",
+  "5-1-b": "ban",
+  "5-1-ba": "ban",
+  "5-1-bb": "ban",
+  "5-1-c": "ban",
+  "5-1-d": "ban",
+  "5-1-e": "ban",
+  "5-1-f": "ban",
+  "5-1-g": "ban",
+  "5-1-h": "ban",
+  "25-1": "duty",
+  "6-2": "none",
+  "6-3": "none",
+  "6-4": "none",
+  "50-1": "duty",
+  "50-2": "duty",
+  "50-3": "duty",
+  "50-4a": "duty",
+  "50-4b": "duty",
+  Art4: "none",
+  Art9: "duty",
+  Art10: "duty",
+  Art11: "duty",
+  Art12: "duty",
+  Art13: "duty",
+  Art14: "duty",
+  Art15: "duty",
+  Art16: "duty",
+  "25-4": "duty",
+  Art17: "duty",
+  Art18: "duty",
+  Art20: "duty",
+  Art26: "duty",
+  Art27: "other",
+  Art43: "duty",
+  Art53: "gpai",
+  Art55: "gpai",
+  Art72: "other",
+  Art73: "other",
+  Art86: "other",
+  "49-1": "duty",
+  "49-3": "other",
+};
+
+function articleList(ids: readonly FullRuleId[]): string {
+  const names = [...new Set(ids.map((id) => OTHER_LABEL[id]).filter(Boolean))] as string[];
+  const last = names.pop();
+  return `Article${names.length ? "s" : ""} ${names.length ? `${names.join(", ")} and ${last}` : last}`;
+}
+
+function penaltyBlocks(
+  ruleIds: readonly FullRuleId[],
+  item: (heading: string, lines: readonly string[], ids?: readonly string[]) => Block,
+  text: (value: string) => Block,
+  size?: string,
+): readonly Block[] {
+  const tiers = new Set(ruleIds.map((id) => FINE_TIER[id]));
+  const intro =
+    "These are the ceilings the law sets, not a forecast. Each country’s authority sets the actual fine and must keep it effective, proportionate and dissuasive.";
+  const bySize =
+    size === "sme"
+      ? "As a small or medium-sized business, including a start-up, each fine under Article 99 is capped at the lower of the two amounts (Article 99(6)). Article 101, for model providers, has no such rule."
+      : size === "smc"
+        ? "As a small mid-cap company, the lower of the two amounts is the cap on the 15 million and 7.5 million ceilings, not for the banned practices (Article 99(6a)). Article 101, for model providers, has no such rule."
+        : "Small and medium-sized businesses, including start-ups, are capped at the lower of the two amounts for each fine under Article 99 (Article 99(6)). Small mid-cap companies get the same for the 15 million and 7.5 million ceilings only (Article 99(6a)). Article 101 has no such rule.";
+  return [
+    text(intro),
+    text(bySize),
+    ...(tiers.has("ban")
+      ? [
+          item(
+            "Banned practices",
+            ["Up to EUR 35 million or 7% of worldwide yearly turnover, whichever is higher."],
+            ["AIA-Art99"],
+          ),
+        ]
+      : []),
+    ...(tiers.has("duty")
+      ? [
+          item(
+            "Provider, deployer and transparency duties",
+            [
+              "Up to EUR 15 million or 3% of worldwide yearly turnover, whichever is higher.",
+              "This covers the provider duties in Article 16 (a company that becomes the provider under Article 25(1) carries them too), the deployer duties in Article 26, the transparency duties in Article 50, and the obligations in Article 25(2) and (4) (Article 99(4)).",
+            ],
+            ["AIA-Art99"],
+          ),
+        ]
+      : []),
+    ...(tiers.has("other")
+      ? [
+          item(
+            "Other duties in this report",
+            [
+              `${articleList(ruleIds.filter((id) => FINE_TIER[id] === "other"))} ${ruleIds.filter((id) => FINE_TIER[id] === "other").length > 1 ? "are" : "is"} not named in the ceilings of Article 99(3) to (5). Each country sets the penalty under Article 99(1); a lawyer has to check what applies to you.`,
+            ],
+            ["AIA-Art99"],
+          ),
+        ]
+      : []),
+    ...(tiers.has("gpai")
+      ? [
+          item(
+            "General-purpose AI model providers",
+            [
+              "The Commission can fine up to 3% of worldwide yearly turnover or EUR 15 million, whichever is higher. Its powers to fine start on 2 August 2026.",
+            ],
+            ["AIA-Art101"],
+          ),
+        ]
+      : []),
+    item(
+      "Wrong or misleading information to an authority",
+      ["Up to EUR 7.5 million or 1% of worldwide yearly turnover, whichever is higher."],
+      ["AIA-Art99"],
+    ),
+  ];
+}
+
 const when = (date: string, today: string) =>
   date <= today ? `now (applies since ${date})` : `before ${date}`;
 
@@ -298,6 +475,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   const changed = flips(answers, all);
   // Art. 111(2): answered, and still not ours to decide.
   const deferred = open.filter((o) => o.variant?.includes("lawyer-2027"));
+  const dateOpen = duties.filter((o) => o.variant?.includes("date-open"));
   const role = result.role;
   const dated = duties
     .filter((o) => o.appliesFrom)
@@ -355,7 +533,26 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
         `${ruleTitle(o.ruleId)}${o.appliesFrom! <= date ? " — already applies" : ""}`,
       ]),
     ),
+    penalties: penaltyBlocks(
+      // Through the product route the duties wait for a lawyer, but the ceilings are the same.
+      [...yes, ...open.filter((o) => o.variant?.includes("lawyer-product"))].map((o) => o.ruleId),
+      item,
+      text,
+      answers.companySize,
+    ),
     missing: [
+      ...(dateOpen.length
+        ? [
+            item(
+              "A lawyer has to confirm these dates",
+              [
+                `${dateOpen.map((o) => ruleTitle(o.ruleId)).join("; ")}.`,
+                "Article 113(c) delays only Chapter III, Sections 1 to 3. These duties sit elsewhere, so read literally they apply from 2 August 2026, although they cover systems classified as high-risk, which for your tool starts later. We show the later date; a lawyer should confirm it.",
+              ],
+              ["AIA-Art113"],
+            ),
+          ]
+        : []),
       ...open.map((o) =>
         item(ruleTitle(o.ruleId), [o.reason, ...o.missingFacts.map((id) => questionOf(id))]),
       ),
@@ -432,6 +629,16 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
     }),
     smallprint: [
       text("AI-generated indicative assessment, not legal advice."),
+      item(
+        "Laws that apply alongside the AI Act",
+        [
+          "Data protection: the AI Act does not change the GDPR or the rules on privacy and confidential communications. An impact assessment under the GDPR can be cross-referred to in the fundamental rights assessment (Article 2(7) and Article 27(4)).",
+          "Product safety and consumer protection rules stay as they are (Article 2(9)).",
+          "National or collective rules can be more favourable to workers who face AI at work (Article 2(11)).",
+          "How these fit your case is not decided here: a lawyer has to check it.",
+        ],
+        ["AIA-Art2", "AIA-Art27"],
+      ),
       text(`Legal content version ${result.legalContentVersion}.`),
       text("The next steps are a draft that no lawyer has reviewed."),
       text(

@@ -11,6 +11,8 @@ const MAX_BODY = 20_000 + Math.ceil(MAX_FILE_BYTES / 3) * 4;
 /** A reading that takes longer gives up, so its slot is freed. */
 const DEADLINE_MS = 240_000;
 
+const STREAM = "application/x-ndjson";
+
 const allow = createLimiter(READINGS_PER_VISITOR, 600_000);
 let running = 0;
 
@@ -43,13 +45,45 @@ export async function POST(request: Request) {
   if (running >= MAX_RUNNING) return Response.json({ status: "busy" }, { status: 429 });
   running += 1;
   const signal = AbortSignal.any([request.signal, AbortSignal.timeout(DEADLINE_MS)]);
-  try {
-    const result = await readPage(input, {
-      model: configuredModel(),
-      signal,
-      fetch: (url) => fetchPage(url, { testOrigin: process.env.AAG_TEST_PAGE_ORIGIN, signal }),
+  const deps = {
+    model: configuredModel(),
+    signal,
+    fetch: (url: string) =>
+      fetchPage(url, { testOrigin: process.env.AAG_TEST_PAGE_ORIGIN, signal }),
+  };
+  if (request.headers.get("accept")?.includes(STREAM)) {
+    // One JSON line per step really finished, then one last line with the whole result.
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const send = (line: unknown) => {
+          try {
+            controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`));
+          } catch {
+            // The visitor left; the reading ends through the signal.
+          }
+        };
+        try {
+          const result = await readPage(input, { ...deps, onProgress: send });
+          send({ done: result });
+        } catch {
+          send({ done: { status: "failed" } });
+        } finally {
+          running -= 1;
+          try {
+            controller.close();
+          } catch {
+            // Already closed because the visitor left.
+          }
+        }
+      },
     });
-    return Response.json(result);
+    return new Response(stream, {
+      headers: { "content-type": STREAM, "cache-control": "no-store" },
+    });
+  }
+  try {
+    return Response.json(await readPage(input, deps));
   } finally {
     running -= 1;
   }

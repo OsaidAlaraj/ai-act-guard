@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import { POST } from "../app/api/report/route";
 import { restore } from "../lib/flow";
 import { reportInput } from "../lib/report-input";
+import { readable } from "../lib/report-view";
 import { REPORTS_PER_VISITOR } from "./limit";
 import { PDF_FOOTER, reportPdf } from "./report-pdf";
 
@@ -49,6 +50,33 @@ describe("the report PDF", () => {
       if (!LEFT_ON_SCREEN.has(id)) expect(all).toContain(title);
     expect(all).not.toContain("What would change this");
     expect(findBannedWording(all)).toEqual([]);
+  });
+
+  it("shows every line of a next step, and no dangling separator when a line is missing", async () => {
+    const facts = FULL_SCENARIOS.find((s) => s.id === "H2")!.facts;
+    const run = runFull(facts);
+    const input = reportInput(
+      restore(JSON.stringify({ ...flow, answers: facts, order: run.questionsAsked })),
+      run.result,
+      "2026-12-18",
+    );
+    const sections = buildReport(input);
+    const response = await reportPdf("Northstar Reply", sections);
+    const { text } = await extractText(await getDocumentProxy(new Uint8Array(response)));
+    const all = text.join("\n").replace(/[ \t]+/g, " ");
+    // Every line of every numbered step, whatever its label, reaches the paper.
+    const steps = readable(sections)
+      .find((s) => s.id === "next")!
+      .blocks.filter((b) => b.type === "item" && /^\d+\./.test(b.heading));
+    expect(steps.length).toBeGreaterThan(0);
+    for (const b of steps) {
+      if (b.type !== "item") continue;
+      for (const line of b.lines) {
+        const value = line.replace(/^[^:]+:\s*/, "").split(" (")[0]!;
+        expect(all.replace(/\s+/g, " "), line).toContain(value.slice(0, 40));
+      }
+    }
+    expect(all).not.toMatch(/ ·\s*(\n|$)/);
   });
 
   it("keeps the advice to ask an expert when no expert check is needed", async () => {

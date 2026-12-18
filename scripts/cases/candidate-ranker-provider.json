@@ -8,12 +8,14 @@
   "facts": {
     "usesAi": "yes",
     "euLink": "yes",
+    "scopeExclusion": "none",
     "p5Manipulation": "no",
     "p5Scoring": "no",
     "p5Biometric": "no",
     "p5Emotion": "no",
     "p5Sexual": "no",
     "role": "provider",
+    "gpaiModel": "no",
     "hiringUse": "recruitment",
     "otherAnnexIII": "no",
     "taskType": "material",
@@ -23,6 +25,7 @@
     "emotionOrBiometric": "no",
     "onMarketHighRisk": "yes-unchanged",
     "publicCustomers": "no",
+    "thirdPartyParts": "no",
     "sectorOrCountries": "no"
   },
   "reference": {
@@ -65,6 +68,12 @@
       "Art14": "cannot-tell",
       "Art15": "cannot-tell",
       "Art16": "cannot-tell",
+      "Art17": "cannot-tell",
+      "Art18": "cannot-tell",
+      "Art20": "cannot-tell",
+      "Art43": "cannot-tell",
+      "Art72": "cannot-tell",
+      "Art73": "cannot-tell",
       "49-1": "cannot-tell"
     }
   }

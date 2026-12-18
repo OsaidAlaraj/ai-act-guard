@@ -61,7 +61,8 @@ async function accessible(page: Page) {
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
 }
 
-for (const scenario of [CHATBOT, pick("H1"), pick("H2")]) {
+// H10 is another Annex III area than hiring; H11 provides a general-purpose model.
+for (const scenario of [CHATBOT, pick("H1"), pick("H2"), pick("H10"), pick("H11")]) {
   test(`${scenario.id} ${scenario.title}: entry to result`, async ({ page }) => {
     await start(page);
     expect(await answerAll(page, scenario.facts)).toEqual(runFull(scenario.facts).questionsAsked);
@@ -107,6 +108,8 @@ test("every screen passes axe and has no banned wording", async ({ page }) => {
   await answersButton(page).click();
   await accessible(page);
   await page.keyboard.press("Escape");
+  await answerOne(page, CHATBOT.facts);
+  // The scope question comes before the banned-use screen.
   await answerOne(page, CHATBOT.facts);
   await expect(title(page)).toHaveText(BANNED_SCREEN);
   await accessible(page);
@@ -344,4 +347,23 @@ test("the full report opens section by section and downloads as a PDF", async ({
   const file = page.waitForEvent("download");
   await report.getByRole("button", { name: "Download PDF" }).click();
   expect((await file).suggestedFilename()).toBe("ai-act-report.pdf");
+});
+
+test("a credit tool's report names its Annex III point, its ceilings and plain source labels", async ({
+  page,
+}) => {
+  await start(page);
+  await answerAll(page, pick("H10").facts);
+  await confirm(page);
+  const report = page.getByRole("region", { name: "Full report" });
+  const rail = report.getByRole("navigation", { name: "Report sections" });
+  const titleOf = (id: string) => REPORT_SECTIONS.find((s) => s.id === id)!.title;
+  await rail.getByRole("button", { name: titleOf("penalties"), exact: true }).click();
+  await expect(report.getByText("EUR 15 million").first()).toBeVisible();
+  await expect(report.getByText("Article 99(6a)", { exact: false }).first()).toBeVisible();
+  await rail.getByRole("button", { name: titleOf("rules"), exact: true }).click();
+  await expect(report.getByRole("link", { name: /^Annex III, point 5/ }).first()).toBeVisible();
+  await expect(report.getByRole("link", { name: /^Article 43/ }).first()).toBeVisible();
+  // The official heading of Article 48 is banned wording on a result page; only its number shows.
+  expect(findBannedWording(await report.innerText())).toEqual([]);
 });

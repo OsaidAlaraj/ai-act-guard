@@ -109,6 +109,33 @@ describe("readFacts", () => {
     expect((await readFacts(loose.port, PAGE)).hints[0]!.quote).toBe("writes new answers");
   });
 
+  it("accepts a quote whose apostrophes, quotation marks or dashes are written the plain way", async () => {
+    const page =
+      "Lyro answers only from your data, says “I don’t know” instead of guessing – always.";
+    const plain = model([
+      fact(
+        "writesOwnText",
+        "generates",
+        `Lyro answers only from your data, says "I don't know" instead of guessing - always.`,
+      ),
+    ]);
+    const read = await readFacts(plain.port, page);
+    // The quote shown is the page's own, with its own punctuation.
+    expect(read.hints[0]?.quote).toBe(page);
+  });
+
+  it("still refuses a quote that differs in a word, whatever its punctuation", async () => {
+    const page = "Lyro says “I don’t know” instead of guessing, so customers get answers.";
+    const wrong = model([
+      fact(
+        "writesOwnText",
+        "generates",
+        `Lyro says "I do know" instead of guessing, so customers get answers.`,
+      ),
+    ]);
+    expect((await readFacts(wrong.port, page)).hints).toEqual([]);
+  });
+
   it("refuses a quote padded out to the minimum length", async () => {
     const padded = model([fact("writesOwnText", "generates", "an          AI")]);
     expect((await readFacts(padded.port, PAGE)).hints).toEqual([]);
