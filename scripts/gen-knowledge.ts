@@ -96,7 +96,7 @@ heads.forEach((start, k) => {
 });
 
 /** One definition of Article 3, by its number: the label line, then the text. */
-function definition(n: number): string {
+function definition(n: number | string): string {
   const at = lines.findIndex((l) => l.trim() === `(${n})`);
   if (at < 0) throw new Error(`Definition (${n}) not found`);
   return clean([lines[at + 1]!]);
@@ -154,6 +154,25 @@ entries.push({
   title: "Article 111(3): general-purpose models already on the market",
   text: paragraph(111, 3),
   appliesFrom: "2025-08-02",
+});
+
+// Small and medium-sized businesses, and small mid-caps (SMCs): the Act's own definitions.
+for (const [n, id, name] of [
+  ["14a", "AIA-Art3-14a", "SME"],
+  ["14b", "AIA-Art3-14b", "SMC"],
+] as const) {
+  entries.push({
+    id,
+    title: `Article 3(${n}): definition of '${name}'`,
+    text: definition(n),
+    appliesFrom: "2025-02-02",
+  });
+}
+entries.push({
+  id: "AIA-Art50-7",
+  title: "Article 50(7): codes of practice on marking and labelling",
+  text: paragraph(50, 7),
+  appliesFrom: "2026-08-02",
 });
 
 entries.push({

@@ -109,6 +109,8 @@ test("every screen passes axe and has no banned wording", async ({ page }) => {
   await accessible(page);
   await page.keyboard.press("Escape");
   await answerOne(page, CHATBOT.facts);
+  // The scope question comes before the banned-use screen.
+  await answerOne(page, CHATBOT.facts);
   await expect(title(page)).toHaveText(BANNED_SCREEN);
   await accessible(page);
   await answerAll(page, CHATBOT.facts);

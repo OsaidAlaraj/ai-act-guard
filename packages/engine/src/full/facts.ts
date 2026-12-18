@@ -31,6 +31,24 @@ export const FULL_FACTS: readonly Fact[] = [
     options: options(["yes", "Yes, at least one of these"], ["no", "No, none of these"]),
   },
   {
+    id: "scopeExclusion",
+    step: "start",
+    question: "Is the tool used only for one of these purposes?",
+    help: "The AI Act leaves some uses out completely. Pick one only if it is the tool’s only use; a tool that also has an ordinary business use is not left out.",
+    why: "Article 2 leaves out AI used exclusively for military, defence or national security, AI made and used for the sole purpose of scientific research, research and testing before a tool is sold or put into use, private non-professional use by a person, and most free and open-source tools.",
+    options: options(
+      ["military", "Only for military, defence or national security"],
+      ["research", "Only for scientific research, and built for that sole purpose"],
+      [
+        "prerelease",
+        "Still in research, testing or development, not yet sold or put into use (testing in real conditions does not count)",
+      ],
+      ["personal", "Used by a private person only, for a personal non-professional activity"],
+      ["opensource", "Released under a free and open-source licence"],
+      ["none", "None of these"],
+    ),
+  },
+  {
     id: "p5Manipulation",
     step: "prohibited",
     question:
@@ -213,6 +231,17 @@ export const FULL_FACTS: readonly Fact[] = [
     ),
   },
   {
+    id: "productSection",
+    step: "high-risk",
+    question: "Which list is the product’s safety law on?",
+    help: "Annex I of the law has two lists. Section A covers, among others, toys, lifts, radio equipment, pressure equipment, cableways, protective equipment, gas appliances, medical devices and in vitro diagnostic devices. Section B covers civil aviation security, two- and three-wheel vehicles, agricultural and forestry vehicles, marine equipment, rail interoperability, motor vehicles, civil aviation and machinery. If you are unsure, say so: a lawyer places it.",
+    why: "For products on the Section B list only Article 6(1) and Articles 102 to 112 of the AI Act apply; the other duties reach a product on the Section A list (Article 2(2) and Annex I).",
+    options: options(
+      ["a", "Section A: toys, lifts, radio equipment, medical devices or similar"],
+      ["b", "Section B: vehicles, aviation, rail, marine equipment, machinery or similar"],
+    ),
+  },
+  {
     id: "changedTool",
     step: "high-risk",
     question: "Have you made this tool your own in any of these ways?",
@@ -285,6 +314,27 @@ export const FULL_FACTS: readonly Fact[] = [
     help: "Older high-risk tools used by public bodies must meet the rules by 2 August 2030.",
     why: "High-risk tools already on the market that public authorities use must be brought into line by 2 August 2030 (Article 111(2)).",
     options: yesNo,
+  },
+  {
+    id: "thirdPartyParts",
+    step: "verdict",
+    question:
+      "Does the tool build in AI models, tools, services, components or processes from another company?",
+    help: "For example a model from a model provider, a cloud service or a data pipeline you bought. Free and open-source tools you take from the public do not count, unless they are general-purpose AI models.",
+    why: "A provider of a high-risk system and the third party that supplies parts used in it must agree in writing what information and technical access the provider needs to meet its duties (Article 25(4)).",
+    options: yesNo,
+  },
+  {
+    id: "companySize",
+    step: "verdict",
+    question: "How big is your company?",
+    help: "The law uses the EU’s own definitions of a small or medium-sized business (SME, including start-ups) and a small mid-cap company (SMC). Say “I don’t know” if unsure.",
+    why: "SMEs and small mid-caps may use a simplified form for technical documentation, their quality system may be lighter, and their fines are capped at the lower amount (Articles 11(1), 17(2), 99(6) and (6a); definitions in Article 3(14a) and (14b)).",
+    options: options(
+      ["sme", "A small or medium-sized business (SME), including a start-up"],
+      ["smc", "A small mid-cap company (SMC)"],
+      ["large", "Larger than that"],
+    ),
   },
   {
     id: "trainsModels",

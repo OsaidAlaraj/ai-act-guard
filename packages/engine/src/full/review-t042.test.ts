@@ -11,6 +11,8 @@ import { FULL_SCENARIOS } from "./scenarios";
 const BASE = {
   ...FULL_SCENARIOS.find((s) => s.id === "H2")!.facts,
   onMarketHighRisk: "no",
+  thirdPartyParts: "no",
+  companySize: "large",
   trainsModels: "no",
 };
 const verdict = (answers: Record<string, string>, id: string) =>
@@ -201,6 +203,7 @@ describe("what a breach could cost, read against Article 99", () => {
       hiringUse: "no",
       otherAnnexIII: "product",
       productRoute: "third-party",
+      productSection: "a",
     });
     expect(text).toContain("EUR 15 million");
   });
@@ -215,6 +218,7 @@ describe("a general-purpose model provider is not left to the automatic path", (
   const model = {
     usesAi: "yes",
     euLink: "yes",
+    scopeExclusion: "none",
     p5Manipulation: "no",
     p5Scoring: "no",
     p5Biometric: "no",

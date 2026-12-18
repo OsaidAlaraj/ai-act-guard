@@ -75,7 +75,8 @@ describe("legal knowledge base 2026.11 (C1)", () => {
 
   it("dates Article 50 from 2 August 2026 and Article 4 from 2 February 2025", async () => {
     const art50 = PROVISIONS_2026_11.filter((p) => p.id.startsWith("AIA-Art50-"));
-    expect(art50.length).toBe(5);
+    // Paragraphs 1 to 5 and 7: 6 is a savings clause, not a duty.
+    expect(art50.map((p) => p.id).sort()).toEqual([1, 2, 3, 4, 5, 7].map((n) => `AIA-Art50-${n}`));
     for (const { id, appliesFrom } of art50) expect(appliesFrom, id).toBe("2026-08-02");
     // Article 4 has applied since 2 Feb 2025 (Art. 113(a)); only its wording changed on 27 Jul 2026.
     expect((await kb.getProvision("AIA-Art4"))?.appliesFrom).toBe("2025-02-02");

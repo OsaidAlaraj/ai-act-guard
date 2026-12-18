@@ -34,6 +34,7 @@ export type FullRuleId =
   | ProhibitedId
   | "2-scope"
   | "25-1"
+  | "25-4"
   | "6-2"
   | "6-3"
   | "6-4"
@@ -96,6 +97,8 @@ type Classification =
       /** Every Annex III point the answers name: a tool can sit in two areas at once. */
       readonly points?: readonly string[];
       readonly route?: Route;
+      /** Which list of Annex I the product's law is on, when the tool is on the product route. */
+      readonly section?: "a" | "b";
       readonly phrase?: string;
     }
   | {
@@ -103,6 +106,7 @@ type Classification =
       readonly missing: readonly string[];
       readonly reason?: string;
       readonly route?: undefined;
+      readonly section?: undefined;
       readonly point?: undefined;
       readonly points?: undefined;
       readonly phrase?: undefined;
@@ -175,7 +179,11 @@ function classify(a: Answers): Classification {
   if (elsewhere) return outside;
   if (a.otherAnnexIII === "area") return { kind: "open", missing: ["annexArea"] };
   if (product) {
-    if (a.productRoute === "third-party") return { kind: "high", route: "annex-i" };
+    if (a.productRoute === "third-party") {
+      const section =
+        a.productSection === "a" || a.productSection === "b" ? a.productSection : undefined;
+      return { kind: "high", route: "annex-i", ...(section ? { section } : {}) };
+    }
     if (a.productRoute === "none") {
       return a.hiringUse === "no"
         ? { kind: "not" }
@@ -187,6 +195,8 @@ function classify(a: Answers): Classification {
   return { kind: "open", missing: unanswered(a, "hiringUse", "otherAnnexIII") };
 }
 
+const SECTION_B =
+  "Because the product’s law is on Section B of Annex I, only Article 6(1) and Articles 102 to 112 of the AI Act apply to it (Article 2(2)); the requirements for the AI part come through that product law.";
 const NOT_HIGH_RISK = "The tool is not high-risk on your answers, so this duty does not apply.";
 const PROVIDERS_EXCEPTION =
   "Doesn’t apply to you: documenting an exception is the provider’s duty.";
@@ -234,10 +244,12 @@ function classification(a: Answers): FullOutcome {
   if (c.kind === "high" && c.route === "annex-i") {
     return {
       ...applies(
-        "The tool is high-risk: it is a safety part of a product, or is itself a product, that must pass an outside safety check before sale under Union product law (Article 6(1), Annex I).",
+        `The tool is high-risk: it is a safety part of a product, or is itself a product, that must pass an outside safety check before sale under Union product law (Article 6(1), Annex I).${
+          c.section === "b" ? ` ${SECTION_B}` : ""
+        }`,
         PRODUCT_ROUTE_FROM,
       ),
-      cite: ["AIA-AnnexI", "AIA-Art6-1"],
+      cite: ["AIA-AnnexI", "AIA-Art6-1", "AIA-Art2"],
     };
   }
   if (c.kind === "high") {
@@ -288,6 +300,11 @@ function roleChange(a: Answers): FullOutcome {
     return not("Nothing you told us makes you the provider of a high-risk system.");
   }
   if (c.kind === "open") return open(c.missing, c.reason);
+  if (c.route === "annex-i" && c.section === "b") {
+    return not(
+      `Article 25 is not among the provisions that apply to Section B products. ${SECTION_B}`,
+    );
+  }
   if (a.role === "deployer" && changed(a)) {
     return applies(
       "Because you put your name on it, substantially changed it or changed its purpose, you count as its provider and take on the provider’s duties (Article 25(1)).",
@@ -471,10 +488,10 @@ const nationalRegistration: Narrow = (a, outcome) => {
 function viaProductLaw(outcome: FullOutcome): FullOutcome {
   return {
     verdict: "cannot-tell",
-    reason: `${outcome.reason} Because this comes through the product route, a lawyer has to check how the product’s own safety law and Articles 2(2) and 43(3) shape this duty.`,
+    reason: `${outcome.reason} Because this comes through the product route, a lawyer has to check how the product’s own safety law and Article 2(2), Article 2(13) and Article 43(3) shape this duty.`,
     missingFacts: [],
     variant: "lawyer-product",
-    cite: ["AIA-AnnexI", "AIA-Art6-1"],
+    cite: ["AIA-AnnexI", "AIA-Art6-1", "AIA-Art2"],
     ...(outcome.appliesFrom ? { appliesFrom: outcome.appliesFrom } : {}),
   };
 }
@@ -503,9 +520,11 @@ function dutyRule(
     evaluate: (a) => {
       const outcome = narrow(a, duty(a, side, text));
       if (outcome.verdict !== "applies") return outcome;
-      return classify(a).route === "annex-i"
-        ? viaProductLaw(outcome)
-        : transition(a, side, outcome);
+      const c = classify(a);
+      if (c.route !== "annex-i") return transition(a, side, outcome);
+      return c.section === "b"
+        ? { ...not(`This duty does not reach the tool. ${SECTION_B}`), cite: ["AIA-Art2"] }
+        : viaProductLaw(outcome);
     },
   };
 }
@@ -521,12 +540,39 @@ const onlyFor =
     return open([...outcome.missingFacts, "publicSector"]);
   };
 
-const providerDuty = (n: 9 | 11 | 12 | 13 | 14 | 15, text: string) =>
+/** What the Act gives small and medium-sized businesses and small mid-caps (Art. 3(14a), (14b)). */
+const smallBusiness =
+  (note: string): Narrow =>
+  (a, outcome) =>
+    outcome.verdict === "applies" && ["sme", "smc"].includes(a.companySize ?? "")
+      ? {
+          ...outcome,
+          variant: [outcome.variant, "small-business"].filter(Boolean).join("+"),
+          reason: `${outcome.reason} ${note}`,
+        }
+      : outcome;
+
+/** Art. 25(4): a written agreement with whoever supplies parts of the system. */
+const needsParts: Narrow = (a, outcome) => {
+  if (outcome.verdict === "does-not-apply") return outcome;
+  if (a.thirdPartyParts === "no") {
+    return not(
+      "You build in no AI model, tool, service, component or process from another company, so there is no supplier agreement to make.",
+    );
+  }
+  return answered(a, "thirdPartyParts")
+    ? outcome
+    : open([...outcome.missingFacts, "thirdPartyParts"]);
+};
+
+const providerDuty = (n: 9 | 11 | 12 | 13 | 14 | 15, text: string, narrow?: Narrow) =>
   dutyRule(
     `Art${n}`,
     `AIA-Art${n}`,
     "provider",
     `As its provider, you must ${text} (Article ${n}).`,
+    narrow,
+    n === 11 ? ["AIA-Art3-14a", "AIA-Art3-14b"] : [],
   );
 
 const dataDuty = dutyRule(
@@ -619,6 +665,9 @@ const DEFINITIONS: readonly Definition[] = [
   providerDuty(
     11,
     "draw up technical documentation before it is placed on the market and keep it up to date",
+    smallBusiness(
+      "As a small or medium-sized business, including a start-up, or a small mid-cap company, you may give the elements of Annex IV in a simplified manner, using the Commission’s simplified form (Article 11(1)).",
+    ),
   ),
   providerDuty(12, "build it so that it records events automatically over its lifetime"),
   providerDuty(
@@ -641,6 +690,17 @@ const DEFINITIONS: readonly Definition[] = [
     "AIA-Art17",
     "provider",
     "As its provider, you must put a quality management system in place, written down as policies, procedures and instructions. It covers at least how you stay within the law, design and test the tool, manage its data and risks, monitor it after sale, report incidents, keep records and who is accountable; how heavy it is should fit the size of your organisation, in particular for a small business or start-up (Article 17).",
+    smallBusiness(
+      "As a small or medium-sized business, including a start-up, or a small mid-cap company, how heavy your system must be is proportionate to your size; the rigour and level of protection the law asks for stay the same (Article 17(2)).",
+    ),
+  ),
+  dutyRule(
+    "25-4",
+    "AIA-Art25",
+    "provider",
+    "As its provider, you and each company that supplies an AI model, tool, service, component or process built into the tool must agree in writing what information, technical access and other help you need to meet your duties. This does not apply to a free and open-source tool, service, process or component made public by a third party, unless it is a general-purpose AI model (Article 25(4)).",
+    needsParts,
+    ["AIA-Art3-3"],
   ),
   dutyRule(
     "Art18",
@@ -811,11 +871,37 @@ export const FULL_RULES: readonly FullRule[] = DEFINITIONS.map(
 );
 
 /** Nothing applies to a tool that is not AI or has no EU link; an unknown keeps findings open. */
-function inScope(a: Answers, outcome: FullOutcome): FullOutcome {
+const LEFT_OUT: Readonly<Record<string, string>> = {
+  military:
+    "Article 2(3): the Act does not apply to AI systems used exclusively for military, defence or national security purposes.",
+  research:
+    "Article 2(6): the Act does not apply to AI systems or models, including their output, specifically developed and put into service for the sole purpose of scientific research and development.",
+  prerelease:
+    "Article 2(8): the Act does not apply to research, testing or development of an AI system before it is placed on the market or put into service. Testing in real-world conditions is not covered by that exclusion.",
+};
+
+/** A reason a tool is left out of the Act, by the answer that claims it. */
+function leftOut(a: Answers, ruleId: FullRuleId): string | undefined {
+  const claim = a.scopeExclusion ?? "";
+  if (claim in LEFT_OUT) return LEFT_OUT[claim];
+  // A private person using a tool, not its maker (Art. 2(10)).
+  if (claim === "personal" && a.role === "deployer") {
+    return "Article 2(10): the Act does not apply to the obligations of deployers who are natural persons using AI systems in the course of a purely personal non-professional activity.";
+  }
+  // Free and open-source tools keep Articles 5 and 50 and their high-risk duties (Art. 2(12)).
+  if (claim === "opensource" && ruleId === "Art4") {
+    return "Article 2(12): the Act does not apply to AI systems released under free and open-source licences, unless they are placed on the market or put into service as high-risk systems or fall under Article 5 or 50. The tool’s other duties stay as shown.";
+  }
+  return undefined;
+}
+
+function inScope(a: Answers, outcome: FullOutcome, ruleId: FullRuleId): FullOutcome {
   if (a.usesAi === "no") return not("The tool is not an AI system, so this does not apply.");
   if (a.euLink === "no") {
     return not("The tool has no link to the EU on your answers, so the AI Act does not reach it.");
   }
+  const excluded = leftOut(a, ruleId);
+  if (excluded) return not(excluded, { cite: ["AIA-Art2"] });
   if (outcome.verdict === "does-not-apply" || (a.usesAi === "yes" && a.euLink === "yes")) {
     return outcome;
   }
@@ -825,7 +911,7 @@ function inScope(a: Answers, outcome: FullOutcome): FullOutcome {
 export function evaluateFullRules(answers: Answers): FullObligation[] {
   const base = evaluateRules(answers);
   return DEFINITIONS.map((rule) => {
-    const { cite = [], ...found } = inScope(answers, rule.evaluate(answers, base));
+    const { cite = [], ...found } = inScope(answers, rule.evaluate(answers, base), rule.id);
     // A question already answered is never listed as missing, even where the finding stays open.
     const outcome = {
       ...found,

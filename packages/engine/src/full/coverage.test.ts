@@ -8,6 +8,8 @@ import { PROVISIONS_2026_11 } from "../knowledge/aia-2026-11";
 const BASE = {
   ...FULL_SCENARIOS.find((s) => s.id === "H2")!.facts,
   onMarketHighRisk: "no",
+  thirdPartyParts: "no",
+  companySize: "large",
   trainsModels: "no",
 };
 const verdict = (answers: Record<string, string>, id: string) =>

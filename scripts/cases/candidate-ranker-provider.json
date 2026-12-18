@@ -8,6 +8,7 @@
   "facts": {
     "usesAi": "yes",
     "euLink": "yes",
+    "scopeExclusion": "none",
     "p5Manipulation": "no",
     "p5Scoring": "no",
     "p5Biometric": "no",
@@ -24,6 +25,7 @@
     "emotionOrBiometric": "no",
     "onMarketHighRisk": "yes-unchanged",
     "publicCustomers": "no",
+    "thirdPartyParts": "no",
     "sectorOrCountries": "no"
   },
   "reference": {

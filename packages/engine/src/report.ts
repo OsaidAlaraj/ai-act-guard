@@ -231,6 +231,11 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
     "Set up how you correct, withdraw or recall the tool, tell distributors and deployers, and answer an authority’s requests for documents and logs.",
     "weeks",
   ],
+  "25-4": [
+    "Product owner and a lawyer",
+    "Agree in writing with each supplier of a model, tool, service or component what information, technical access and help you need.",
+    "weeks",
+  ],
   Art43: [
     "Product owner and a lawyer",
     "Put the tool through the assessment procedure, draw up the EU declaration and apply the marking, before it is placed on the market.",
@@ -357,6 +362,7 @@ const FINE_TIER: Readonly<Record<FullRuleId, "none" | "ban" | "duty" | "gpai" | 
   Art14: "duty",
   Art15: "duty",
   Art16: "duty",
+  "25-4": "duty",
   Art17: "duty",
   Art18: "duty",
   Art20: "duty",
@@ -382,12 +388,19 @@ function penaltyBlocks(
   ruleIds: readonly FullRuleId[],
   item: (heading: string, lines: readonly string[], ids?: readonly string[]) => Block,
   text: (value: string) => Block,
+  size?: string,
 ): readonly Block[] {
   const tiers = new Set(ruleIds.map((id) => FINE_TIER[id]));
+  const intro =
+    "These are the ceilings the law sets, not a forecast. Each country’s authority sets the actual fine and must keep it effective, proportionate and dissuasive; ";
+  const bySize =
+    size === "sme"
+      ? "As a small or medium-sized business, including a start-up, each fine under Article 99 is capped at the lower of the two amounts (Article 99(6)). Article 101, for model providers, has no such rule."
+      : size === "smc"
+        ? "As a small mid-cap company, the lower of the two amounts is the cap on the 15 million and 7.5 million ceilings, not for the banned practices (Article 99(6a)). Article 101, for model providers, has no such rule."
+        : "for small and medium-sized businesses, including start-ups, each fine under Article 99 is capped at the lower of the two amounts (Article 99(6)); for small mid-cap companies the same holds for the 15 million and 7.5 million ceilings only (Article 99(6a)). Article 101 has no such rule.";
   return [
-    text(
-      "These are the ceilings the law sets, not a forecast. Each country’s authority sets the actual fine and must keep it effective, proportionate and dissuasive; for small and medium-sized businesses, including start-ups, each fine under Article 99 is capped at the lower of the two amounts (Article 99(6)); for small mid-cap companies the same holds for the 15 million and 7.5 million ceilings only (Article 99(6a)). Article 101 has no such rule.",
-    ),
+    text(size === "sme" || size === "smc" ? `${intro.trim()} ${bySize}` : `${intro}${bySize}`),
     ...(tiers.has("ban")
       ? [
           item(
@@ -523,6 +536,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
       [...yes, ...open.filter((o) => o.variant?.includes("lawyer-product"))].map((o) => o.ruleId),
       item,
       text,
+      answers.companySize,
     ),
     missing: [
       ...open.map((o) =>
@@ -601,6 +615,16 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
     }),
     smallprint: [
       text("AI-generated indicative assessment, not legal advice."),
+      item(
+        "Laws that apply alongside the AI Act",
+        [
+          "Data protection: the AI Act does not change the GDPR or the rules on privacy and confidential communications. An impact assessment under the GDPR can be cross-referred to in the fundamental rights assessment (Article 2(7) and Article 27(4)).",
+          "Product safety and consumer protection rules stay as they are (Article 2(9)).",
+          "National or collective rules can be more favourable to workers who face AI at work (Article 2(11)).",
+          "How these fit your case is not decided here: a lawyer has to check it.",
+        ],
+        ["AIA-Art2", "AIA-Art27"],
+      ),
       text(`Legal content version ${result.legalContentVersion}.`),
       text("The next steps are a draft that no lawyer has reviewed."),
       text(

@@ -93,6 +93,14 @@ export const ESCALATION_RULES: readonly EscalationRule[] = [
       provides(input) && input.findings.some((f) => f.ruleId === "6-2" && possible(f)),
   },
   {
+    id: "scope-exclusion",
+    level: "lawyer",
+    reason:
+      "You say the Act does not cover the tool because of how it is used. These exclusions are read narrowly, so a lawyer has to check yours.",
+    fires: ({ answers }) =>
+      ["military", "research", "prerelease", "personal"].includes(answers.scopeExclusion ?? ""),
+  },
+  {
     id: "gpai-systemic-risk",
     level: "lawyer",
     reason: "You provide a general-purpose AI model that may carry systemic risk.",

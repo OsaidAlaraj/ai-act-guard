@@ -16,7 +16,7 @@ export interface FullScenario {
   readonly review: ReviewLevel;
 }
 
-const START = { usesAi: "yes", euLink: "yes" };
+const START = { usesAi: "yes", euLink: "yes", scopeExclusion: "none" };
 const NO_PROHIBITED = {
   p5Manipulation: "no",
   p5Scoring: "no",
@@ -93,6 +93,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       emotionOrBiometric: "no",
       onMarketHighRisk: "yes-unchanged",
       publicCustomers: "no",
+      thirdPartyParts: "no",
       sectorOrCountries: "no",
     },
     role: "provider",
@@ -116,6 +117,8 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       publicSector: "authority",
       onMarketHighRisk: "yes-unchanged",
       publicCustomers: "yes",
+      thirdPartyParts: "no",
+      companySize: "large",
       trainsModels: "no",
       sectorOrCountries: "no",
     },
@@ -171,6 +174,8 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       ...STAFF_SELECTS,
       emotionOrBiometric: "no",
       onMarketHighRisk: "no",
+      thirdPartyParts: "no",
+      companySize: "large",
       trainsModels: "yes",
       sectorOrCountries: "no",
     },
@@ -270,6 +275,8 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       onMarketBeforeAug2026: "no",
       emotionOrBiometric: "no",
       onMarketHighRisk: "no",
+      thirdPartyParts: "no",
+      companySize: "large",
       trainsModels: "no",
       sectorOrCountries: "no",
     },

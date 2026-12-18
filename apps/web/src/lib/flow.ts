@@ -352,6 +352,7 @@ const RULE_TITLES: Readonly<Record<FullRuleId, string>> = {
   Art26: "Duties when using a high-risk tool",
   Art27: "Fundamental rights impact assessment",
   Art86: "Explaining significant decisions on request",
+  "25-4": "Written agreement with suppliers of parts",
   Art17: "Quality management system",
   Art18: "Keeping documents and logs",
   Art20: "Corrective action and working with authorities",

@@ -5,6 +5,7 @@
   "facts": {
     "usesAi": "yes",
     "euLink": "yes",
+    "scopeExclusion": "none",
     "p5Manipulation": "no",
     "p5Scoring": "no",
     "p5Biometric": "no",

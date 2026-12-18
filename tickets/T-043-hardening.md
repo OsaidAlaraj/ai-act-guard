@@ -41,6 +41,13 @@ Step 2 (e2e):
 - **C9** — A general-purpose model provider is escalated (systemic risk: lawyer; otherwise a
   compliance expert) · oracle: `review-t042.test.ts` "not left to the automatic path"
 
+Step 3 (law gaps; provisions from `scripts/gen-knowledge.ts`, never memory):
+
+- **C10** — Article 2 exclusions (2(3), 2(6), 2(8), 2(10), 2(12)) · oracle: `packages/engine/src/full/law-gaps.test.ts` "Article 2"
+- **C11** — Annex I Section A vs B (Art. 2(2), 2(13)) · oracle: same file, "Annex I Section A and Section B"
+- **C12** — Art. 25(4) supplier agreement, SME/SMC relief (Art. 3(14a), 3(14b), 11(1), 17(2), 99(6), 99(6a)) · oracle: same file, "value chain"
+- **C13** — Art. 50(5) and 50(7) details, laws beside the Act as lawyer items · oracle: same file, "Article 50 details"
+
 **Done when:** every oracle is green, `pnpm verify` is green, the full e2e run is green.
 
 ## Research
@@ -70,3 +77,11 @@ differences only). Reviewers: `legal-claims-reviewer`, `correctness-reviewer` (2
 Red: `pnpm exec vitest run packages/engine/src/full/review-t042.test.ts` → `15 failed | 3 passed`.
 
 Red (C9): `expected 'automatic' to be 'lawyer'`. Full e2e: `npx playwright test` → `49 passed (7.5m)`; before: `40 passed, 1 failed, 5 did not run` (the expert journey needs about 51 s against a 30 s default; now `test.slow()`).
+
+Step 3 evidence: the new test file was written before the rules but first run after them; so the
+tests were checked by mutation instead: with the exclusion check and the Section B branch disabled
+`law-gaps.test.ts` gives `8 failed | 10 passed`, restored `18 passed`. New questions
+(`scopeExclusion`, `productSection`, `thirdPartyParts`, `companySize`) changed the question lists of
+scenarios H2, H3, H5, H10 and the invented cases in `scripts/cases/`; the e2e axe test now answers the
+scope question before the banned-use screen. Full e2e before the last two fixes: `48 passed, 1 failed`
+(the axe test, fixed and passing alone).
