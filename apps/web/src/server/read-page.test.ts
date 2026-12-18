@@ -1,7 +1,14 @@
 import { BANNED_WORDING, findBannedWording, type ModelPort } from "@aag/engine";
 import { describe, expect, it, vi } from "vitest";
 import type { FetchFailure, FetchedPage } from "./fetch-page";
-import { callCap, createCallBudget, problemMessage, readLimited, readPage } from "./read-page";
+import {
+  callCap,
+  createCallBudget,
+  problemMessage,
+  readLimited,
+  readPage,
+  type Progress,
+} from "./read-page";
 
 const TEXT = "Northstar Reply is an AI assistant that writes new answers.";
 
@@ -126,6 +133,41 @@ describe("reading more than the first page", () => {
       status: "ok",
       pages: ["/", "/product", "/features", "/pricing"],
     });
+  });
+
+  it("reports each step as it is done: opened, chose, read each page, then checking", async () => {
+    const seen: Progress[] = [];
+    const fetch = async (url: string) =>
+      url === "https://shop.example/"
+        ? home(["product", "pricing", "features"].map((p) => ({ href: `/${p}`, text: p })))
+        : ok(url, `Page ${url}. ${"More about what it does. ".repeat(5)}`);
+    await readPage(
+      { url: "https://shop.example/" },
+      { model: ai, fetch, onProgress: (p) => seen.push(p) },
+    );
+    expect(seen[0]).toEqual({ step: "opened", path: "/" });
+    expect(seen[1]).toEqual({ step: "chose", paths: ["/product", "/features", "/pricing"] });
+    expect(
+      seen
+        .slice(2, 5)
+        .map((p) => (p.step === "read" ? p.path : ""))
+        .sort(),
+    ).toEqual(["/features", "/pricing", "/product"]);
+    expect(seen[5]).toEqual({ step: "checking" });
+    expect(seen).toHaveLength(6);
+  });
+
+  it("reports nothing for a page that failed, so no step is shown that did not happen", async () => {
+    const seen: Progress[] = [];
+    const fetch = async (url: string) =>
+      url === "https://shop.example/"
+        ? home([{ href: "/product", text: "product" }])
+        : ({ ok: false, reason: "not-found" } as const);
+    await readPage(
+      { url: "https://shop.example/" },
+      { model: ai, fetch, onProgress: (p) => seen.push(p) },
+    );
+    expect(seen.map((p) => p.step)).toEqual(["opened", "chose", "checking"]);
   });
 
   const LINKS = ["product", "pricing", "security", "about", "features", "platform", "science"].map(

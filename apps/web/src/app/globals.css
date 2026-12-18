@@ -4223,3 +4223,51 @@ dialog::backdrop {
   min-width: 32px;
   min-height: 32px;
 }
+
+/* The reading screen: what has really been read so far, and what was found. */
+.read-steps {
+  list-style: none;
+  margin: 8px auto 0;
+  padding: 0;
+  max-width: 460px;
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+.read-steps li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.read-steps li[data-state="now"] {
+  color: var(--muted);
+}
+.read-steps .mark {
+  flex: none;
+  width: 1.2em;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.found {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  text-align: left;
+}
+.found li {
+  display: grid;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.found .found-answer {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.found blockquote {
+  margin: 0;
+}

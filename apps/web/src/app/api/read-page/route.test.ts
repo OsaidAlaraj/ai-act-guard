@@ -65,3 +65,28 @@ describe("read-page route", () => {
     await Promise.all(running);
   });
 });
+
+describe("read-page route, streamed", () => {
+  it("answers a streaming request with lines and a last line holding the result", async () => {
+    const response = await POST(
+      new Request("http://x/api/read-page", {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/x-ndjson" },
+        body: JSON.stringify({ description: "A chatbot that writes its own answers to shoppers." }),
+      }),
+    );
+    expect(response.headers.get("content-type")).toBe("application/x-ndjson");
+    const lines = (await response.text())
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l) as object);
+    // A description has no page to open: the model's step is the only one, then the result.
+    expect(lines.at(-1)).toHaveProperty("done");
+    expect(lines.slice(0, -1).every((l) => "step" in l)).toBe(true);
+  });
+
+  it("answers a request that does not ask for a stream with plain JSON, as before", async () => {
+    const response = await post({ description: "A chatbot that writes its own answers." });
+    expect(response.headers.get("content-type")).toContain("application/json");
+  });
+});

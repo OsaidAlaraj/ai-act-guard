@@ -80,10 +80,19 @@ export interface ReadInput {
   readonly file?: string | undefined;
 }
 
+/** What really happened, in order. Paths only: nothing a page wrote is passed on but its path. */
+export type Progress =
+  | { readonly step: "opened"; readonly path: string }
+  | { readonly step: "chose"; readonly paths: readonly string[] }
+  | { readonly step: "read"; readonly path: string }
+  | { readonly step: "checking" };
+
 export interface ReadDeps {
   readonly model?: ModelPort | undefined;
   readonly fetch: (url: string) => Promise<FetchedPage>;
   readonly signal?: AbortSignal;
+  /** Told as each step is done, so the person can watch the reading happen. */
+  readonly onProgress?: (progress: Progress) => void;
 }
 
 class CallCapError extends Error {}
@@ -193,12 +202,19 @@ async function gather(
 ): Promise<Gathered> {
   const sections = [page.text.slice(0, FIRST_PAGE_CHARS)];
   const pages = [pathOf(page.finalUrl ?? "")];
+  deps.onProgress?.({ step: "opened", path: pages[0]! });
   const base = URL.canParse(page.finalUrl ?? "") ? new URL(page.finalUrl!) : undefined;
   if (base && page.links?.length) {
     const wanted = await pagesToRead(base, page, deps, productName);
+    deps.onProgress?.({ step: "chose", paths: wanted.map((url) => pathOf(url.href)) });
     const deadline = new Promise<undefined>((done) => setTimeout(done, EXTRA_PAGES_MS, undefined));
+    // Each page is announced when it arrives, not when the slowest one does.
     const fetched = await Promise.all(
-      wanted.map((url) => Promise.race([deps.fetch(url.href).catch(() => undefined), deadline])),
+      wanted.map(async (url) => {
+        const got = await Promise.race([deps.fetch(url.href).catch(() => undefined), deadline]);
+        if (got?.ok) deps.onProgress?.({ step: "read", path: pathOf(got.finalUrl ?? url.href) });
+        return got;
+      }),
     );
     for (const extra of fetched) {
       if (!extra?.ok || !extra.finalUrl) continue;
@@ -255,6 +271,7 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
     pageText = site.text;
     truncated = page.truncated === true;
   }
+  deps.onProgress?.({ step: "checking" });
   try {
     const read = await readFacts(deps.model, pageText, {
       lang,

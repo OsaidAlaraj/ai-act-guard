@@ -18,6 +18,8 @@ import {
 } from "../lib/flow";
 import { SCREENING, screenOf } from "../lib/screening";
 import { checkId, newCheck } from "../lib/check-id";
+import { readReply } from "../lib/read-stream";
+import type { Progress as ReadStep } from "../server/read-page";
 import { Entry, type EntryValues } from "./Entry";
 import Link from "next/link";
 import { Logo } from "./Logo";
@@ -40,6 +42,7 @@ const Question = dynamic(loadQuestion);
 const Screening = dynamic(loadScreening);
 const Reading = dynamic(loadReading, { loading: () => <p role="status">Reading…</p> });
 const Notice = dynamic(loadNotice);
+const Found = dynamic(() => import("./Reading").then((module) => module.Found));
 const CheckPanel = dynamic(loadCheck);
 const Result = dynamic(loadResult);
 const Profile = dynamic(loadProfile);
@@ -110,22 +113,34 @@ export function Assessment() {
   const { reading, link, description, tool } = flow;
   // The file itself is never saved with the answers.
   const attached = useRef<File | undefined>(undefined);
+  // What the server reports while it reads, and whether the findings are still being shown.
+  const [steps, setSteps] = useState<readonly ReadStep[]>([]);
+  const [found, setFound] = useState(false);
   useEffect(() => {
     if (!reading) return;
     const abort = new AbortController();
+    setSteps([]);
+    setFound(false);
     void encode(attached.current)
       .then((file) =>
         fetch("/api/read-page", {
           method: "POST",
-          headers: { "content-type": "application/json" },
+          headers: { "content-type": "application/json", accept: "application/x-ndjson" },
           body: JSON.stringify({ url: link, description, file, tool }),
           signal: abort.signal,
         }),
       )
-      .then((response) => response.json())
+      .then((response) =>
+        readReply(response, (step) => {
+          if (!abort.signal.aborted) setSteps((now) => [...now, step]);
+        }),
+      )
       .catch(() => undefined)
       .then((reply) => {
-        if (!abort.signal.aborted) setFlow((now) => finishReading(now, reply));
+        if (abort.signal.aborted) return;
+        setFlow((now) => finishReading(now, reply));
+        const hints = (reply as { hints?: unknown } | undefined)?.hints;
+        setFound(Array.isArray(hints) && hints.length > 0 && !!link);
       });
     return () => abort.abort();
   }, [reading, link, description, tool]);
@@ -278,6 +293,7 @@ export function Assessment() {
         )}
         <Changing.Provider value={flow.editing?.from === "review"}>
           {current.kind === "question" &&
+            !found &&
             (screen === SCREENING ? (
               <Screening
                 key={SCREENING}
@@ -298,9 +314,22 @@ export function Assessment() {
               />
             ))}
         </Changing.Provider>
+        {found && current.kind === "question" && (
+          <Found
+            host={URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined}
+            pages={[
+              ...new Set(
+                steps.flatMap((s) => (s.step === "chose" ? [] : "path" in s ? [s.path] : [])),
+              ),
+            ]}
+            hints={flow.hints}
+            onContinue={() => setFound(false)}
+          />
+        )}
         {current.kind === "reading" && (
           <Reading
             host={URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined}
+            steps={steps}
             onSkip={() => setFlow({ ...flow, reading: false, acknowledged: true })}
           />
         )}

@@ -60,10 +60,19 @@ async function startWith(page: Page, link: string) {
   await begin(page, "Northstar Support Ltd", "Northstar Reply", link);
 }
 
+/** The reader's last line is its result; the lines before it are the steps. */
+const result = async (response: { text: () => Promise<string> }) =>
+  JSON.parse((await response.text()).trim().split("\n").at(-1)!).done;
+
 const first = (page: Page) => page.getByRole("heading", { level: 1, name: FACTS[0]!.question });
 
 test("a page gives a suggestion with its quote, and never an answer", async ({ page }) => {
   await startWith(page, "http://127.0.0.1:3102/product");
+  // The findings come first, each with the sentence it came from, before the questions.
+  await expect(page.getByRole("heading", { name: "We read 127.0.0.1" })).toBeVisible();
+  await expect(page.getByText("1 page read (/product)")).toBeVisible();
+  await expect(page.getByText(`“${QUOTE}”`)).toBeVisible();
+  await page.getByRole("button", { name: "Go to the questions" }).click();
   await expect(first(page)).toBeVisible();
   await expect(page.getByText(`“${QUOTE}”`)).toBeVisible();
   await expect(page.getByText("Suggested", { exact: true })).toBeVisible();
@@ -98,7 +107,7 @@ test("a page that tells software what to answer gives no suggestion", async ({ p
 test("a private address is refused and the questions still run", async ({ page }) => {
   const reply = page.waitForResponse("**/api/read-page");
   await startWith(page, "http://192.168.0.1/");
-  expect(await (await reply).json()).toMatchObject({ status: "unreadable", reason: "blocked" });
+  expect(await result(await reply)).toMatchObject({ status: "unreadable", reason: "blocked" });
   // The page says the real reason, not a general "could not reach".
   await expect(page.getByText("That address is not one we are allowed to visit.")).toBeVisible();
   await page.getByRole("button", { name: "Ask me the questions" }).click();
@@ -131,7 +140,7 @@ test("a file that is not a document is explained, and the questions still run", 
 }) => {
   const reply = page.waitForResponse("**/api/read-page");
   await startWithFile(page, Buffer.from("not really a pdf"));
-  expect(await (await reply).json()).toEqual({ status: "bad-file", reason: "wrong-type" });
+  expect(await result(await reply)).toEqual({ status: "bad-file", reason: "wrong-type" });
   await expect(page.getByText("We could not read that file.")).toBeVisible();
   await page.getByRole("button", { name: "Ask me the questions" }).click();
   await expect(first(page)).toBeVisible();
@@ -157,6 +166,6 @@ test("text inside a real PDF is read in the built app", async ({ page }) => {
   prompts.length = 0;
   const reply = page.waitForResponse("**/api/read-page");
   await startWithFile(page, Buffer.from(pdf));
-  expect((await (await reply).json()).status).toBe("ok");
+  expect((await result(await reply)).status).toBe("ok");
   expect(prompts.at(-1)!.user).toContain("Northstar Reply");
 });
