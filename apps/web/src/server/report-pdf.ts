@@ -487,10 +487,12 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
       i === 0
         ? [
             node,
-            h(
-              Text,
-              { key: "penalties-note", style: [styles.rowText, { marginBottom: 8 }] },
-              texts(by("penalties")?.blocks)[0] ?? "",
+            ...texts(by("penalties")?.blocks).map((para, i) =>
+              h(
+                Text,
+                { key: `penalties-note${i}`, style: [styles.rowText, { marginBottom: 6 }] },
+                para,
+              ),
             ),
           ]
         : [node],

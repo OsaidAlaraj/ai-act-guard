@@ -296,3 +296,37 @@ describe("the date a lawyer has to confirm (Articles 43, 47, 48, 49, 72, 73, 86)
     expect(item && item.type === "item" ? item.sources : []).toContain("AIA-Art113");
   });
 });
+
+describe("the penalties introduction reads in short paragraphs", () => {
+  it("keeps each paragraph under 300 characters and keeps both facts", () => {
+    for (const size of [undefined, "sme", "smc"]) {
+      const answers = {
+        ...BASE,
+        taskType: "material",
+        profiling: "yes",
+        ...(size ? { companySize: size } : {}),
+      };
+      const { result } = runFull(answers);
+      const report = buildReport({
+        answers,
+        result,
+        ruleTitle: (id: string) => id,
+        hints: [],
+        disagreed: [],
+        model: "",
+        date: "2026-12-18",
+        company: "Test Ltd",
+        tool: "Tool",
+        link: "",
+      } as never);
+      const intro = report
+        .find((s) => s.id === "penalties")!
+        .blocks.filter((b) => b.type === "text");
+      expect(intro.length, String(size)).toBeGreaterThanOrEqual(2);
+      for (const b of intro) if (b.type === "text") expect(b.text.length, b.text).toBeLessThan(300);
+      const all = intro.map((b) => (b.type === "text" ? b.text : "")).join(" ");
+      expect(all).toContain("effective, proportionate and dissuasive");
+      expect(all).toContain("Article 101");
+    }
+  });
+});

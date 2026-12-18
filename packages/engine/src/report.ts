@@ -392,15 +392,16 @@ function penaltyBlocks(
 ): readonly Block[] {
   const tiers = new Set(ruleIds.map((id) => FINE_TIER[id]));
   const intro =
-    "These are the ceilings the law sets, not a forecast. Each country’s authority sets the actual fine and must keep it effective, proportionate and dissuasive; ";
+    "These are the ceilings the law sets, not a forecast. Each country’s authority sets the actual fine and must keep it effective, proportionate and dissuasive.";
   const bySize =
     size === "sme"
       ? "As a small or medium-sized business, including a start-up, each fine under Article 99 is capped at the lower of the two amounts (Article 99(6)). Article 101, for model providers, has no such rule."
       : size === "smc"
         ? "As a small mid-cap company, the lower of the two amounts is the cap on the 15 million and 7.5 million ceilings, not for the banned practices (Article 99(6a)). Article 101, for model providers, has no such rule."
-        : "for small and medium-sized businesses, including start-ups, each fine under Article 99 is capped at the lower of the two amounts (Article 99(6)); for small mid-cap companies the same holds for the 15 million and 7.5 million ceilings only (Article 99(6a)). Article 101 has no such rule.";
+        : "Small and medium-sized businesses, including start-ups, are capped at the lower of the two amounts for each fine under Article 99 (Article 99(6)). Small mid-cap companies get the same for the 15 million and 7.5 million ceilings only (Article 99(6a)). Article 101 has no such rule.";
   return [
-    text(size === "sme" || size === "smc" ? `${intro.trim()} ${bySize}` : `${intro}${bySize}`),
+    text(intro),
+    text(bySize),
     ...(tiers.has("ban")
       ? [
           item(

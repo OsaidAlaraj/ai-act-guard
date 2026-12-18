@@ -79,6 +79,13 @@ alignment, not a new design (no samples shown). Checked by rendering the H2 repo
   its "If it does, these duties follow: …" line; every line now reaches the paper · oracle:
   `report-pdf.test.ts` "shows every line of a next step…" (red: line missing, then green)
 
+Polish pass (new and changed screens; screenshots at 375 and 1280 px before and after, in the scratchpad `shots` folder):
+
+- Checked: the new question screens (Article 2 exclusions, annex area, size, parts, general-purpose model, systemic risk), the result page, "What a breach could cost", the PDF pages. No horizontal scroll at either width, no overlap, long option text wraps, axe passes in the e2e run.
+- **C23** — the penalties introduction was one 5-line paragraph; it is now two short paragraphs, on screen and in the PDF · oracle: `review-t042.test.ts` "the penalties introduction reads in short paragraphs"
+- Not changed: the question flow, colours, spacing and components (they already follow the quiet design); no new design was needed.
+- Seen, not changed (content, not polish): for a provider whose duties are only "can't tell yet", the penalties list shows only the misleading-information ceiling, not the 15 million one.
+
 **Done when:** every oracle is green, `pnpm verify` is green, the full e2e run is green.
 
 ## Research
