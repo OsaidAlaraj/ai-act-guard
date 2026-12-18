@@ -170,6 +170,20 @@ describe("reading more than the first page", () => {
     expect(seen.map((p) => p.step)).toEqual(["opened", "chose", "checking"]);
   });
 
+  it("reports a page that redirects under the path it was chosen by, so its row is finished", async () => {
+    const seen: Progress[] = [];
+    const fetch = async (url: string) =>
+      url === "https://shop.example/"
+        ? home([{ href: "/product", text: "product" }])
+        : ok("https://shop.example/en/product-new", `Page ${url}. ${"More. ".repeat(20)}`);
+    await readPage(
+      { url: "https://shop.example/" },
+      { model: ai, fetch, onProgress: (p) => seen.push(p) },
+    );
+    expect(seen).toContainEqual({ step: "chose", paths: ["/product"] });
+    expect(seen).toContainEqual({ step: "read", path: "/product" });
+  });
+
   const LINKS = ["product", "pricing", "security", "about", "features", "platform", "science"].map(
     (p) => ({ href: `/${p}`, text: p }),
   );

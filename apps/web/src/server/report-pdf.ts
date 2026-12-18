@@ -17,6 +17,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { createElement as h, type ReactNode } from "react";
 import { readable, SCOPE_TITLE } from "../lib/report-view";
+import { sourceLabel } from "../lib/source-label";
 
 export const PDF_FOOTER = "AI-generated indicative assessment, not legal advice.";
 
@@ -150,9 +151,6 @@ const styles = StyleSheet.create({
   },
 });
 
-/** "Article 50(1): AI systems that…" is cited as "Article 50(1)"; the link still opens the text. */
-const short = (title: string) => title.replace(/^((?:Article|Annex) [^:]+):.*$/, "$1");
-
 function sources(ids: readonly string[]): ReactNode {
   return h(
     Text,
@@ -163,7 +161,7 @@ function sources(ids: readonly string[]): ReactNode {
       const link = h(
         Link,
         { key: id, src: found?.sourceUrl ?? "", style: styles.sourceLink },
-        `${short(found?.title ?? id)} [${kind}]`,
+        `${sourceLabel(found?.title ?? id)} [${kind}]`,
       );
       return i ? ["; ", link] : ["Sources: ", link];
     }),

@@ -70,7 +70,11 @@ export async function POST(request: Request) {
           send({ done: { status: "failed" } });
         } finally {
           running -= 1;
-          controller.close();
+          try {
+            controller.close();
+          } catch {
+            // Already closed because the visitor left.
+          }
         }
       },
     });

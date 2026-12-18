@@ -91,8 +91,10 @@ type Route = "annex-iii" | "annex-i";
 type Classification =
   | {
       readonly kind: "high" | "exempt" | "not";
-      /** The Annex III point, when the tool is in a listed area. */
+      /** The first Annex III point, when the tool is in a listed area. */
       readonly point?: string;
+      /** Every Annex III point the answers name: a tool can sit in two areas at once. */
+      readonly points?: readonly string[];
       readonly route?: Route;
       readonly phrase?: string;
     }
@@ -102,6 +104,7 @@ type Classification =
       readonly reason?: string;
       readonly route?: undefined;
       readonly point?: undefined;
+      readonly points?: undefined;
       readonly phrase?: undefined;
     };
 
@@ -143,14 +146,25 @@ function classify(a: Answers): Classification {
       "We can’t tell: the area or product you named does not fit a point of Annex III or Annex I on your answers. A lawyer has to place it.",
   };
   if (hiring || area) {
-    if (hiring && (elsewhere || product)) return outside;
-    const where = hiring
-      ? { point: "4", phrase: EMPLOYMENT }
-      : { point: area!.point, phrase: area!.phrase };
+    const named = [
+      ...(hiring ? [{ point: "4", phrase: EMPLOYMENT }] : []),
+      ...(area ? [area] : []),
+    ];
+    const where = {
+      point: named[0]!.point,
+      points: named.map((n) => n.point),
+      phrase: named.map((n) => n.phrase).join(" and "),
+    };
     const route = "annex-iii" as const;
+    // "Another area" was answered: which one decides the procedure and who owes what.
+    if (hiring && a.otherAnnexIII === "area" && !answered(a, "annexArea")) {
+      return { kind: "open", missing: ["annexArea"] };
+    }
     if (a.profiling === "yes" || a.taskType === "material")
       return { kind: "high", ...where, route };
     if (answered(a, "taskType") && a.profiling === "no") {
+      // Another area or a product the exception was not checked for is a lawyer's to place.
+      if (hiring && (elsewhere || product)) return outside;
       const settled = a.otherAnnexIII === "no" || a.otherAnnexIII === "area";
       return settled
         ? { kind: "exempt", ...where, route }
@@ -201,14 +215,21 @@ function prohibited(id: ProhibitedId): (a: Answers) => FullOutcome {
   };
 }
 
+const citePoints = (points: readonly string[] | undefined) =>
+  [...new Set(points ?? [])].map((p) => `AIA-AnnexIII-${p}`);
+const pointsWord = (points: readonly string[] | undefined) =>
+  points && points.length > 1
+    ? `points ${points.slice(0, -1).join(", ")} and ${points.at(-1)}`
+    : `point ${points?.[0]}`;
+
 function classification(a: Answers): FullOutcome {
   const c = classify(a);
   if (c.kind === "open") {
     // While the answer is open, name the area being weighed.
     const hiring = ["recruitment", "workforce", "both"].includes(a.hiringUse ?? "");
     const area = a.otherAnnexIII === "area" ? AREAS[a.annexArea ?? ""] : undefined;
-    const point = hiring ? "4" : area?.point;
-    return { ...open(c.missing, c.reason), ...(point ? { cite: [`AIA-AnnexIII-${point}`] } : {}) };
+    const points = [...(hiring ? ["4"] : []), ...(area ? [area.point] : [])];
+    return { ...open(c.missing, c.reason), ...(points.length ? { cite: citePoints(points) } : {}) };
   }
   if (c.kind === "high" && c.route === "annex-i") {
     return {
@@ -222,17 +243,17 @@ function classification(a: Answers): FullOutcome {
   if (c.kind === "high") {
     return {
       ...applies(
-        `The tool is high-risk: it is intended for ${c.phrase} (Annex III, point ${c.point}).`,
+        `The tool is high-risk: it is intended for ${c.phrase} (Annex III, ${pointsWord(c.points)}).`,
         ANNEX_III_FROM,
       ),
-      cite: [`AIA-AnnexIII-${c.point}`],
+      cite: citePoints(c.points),
     };
   }
   return not(
     c.kind === "exempt"
       ? "The tool is in a listed area, but on your answers an Article 6(3) exception may take it out of high-risk, if it also poses no significant risk of harm."
       : "The tool is not in a high-risk area or product route on your answers.",
-    c.kind === "exempt" ? { cite: [`AIA-AnnexIII-${c.point}`] } : {},
+    c.kind === "exempt" ? { cite: citePoints(c.points) } : {},
   );
 }
 
@@ -246,6 +267,11 @@ function exception(a: Answers): FullOutcome {
     );
   }
   if (c.kind === "not") return not("No exception is needed: the tool is not in a listed area.");
+  if (c.route === "annex-i") {
+    return not(
+      "Article 6(3) gives an exception to systems listed in Annex III only, not to the product route.",
+    );
+  }
   return not(
     a.profiling === "yes"
       ? "A listed tool that profiles people is always high-risk, so no exception is open."
@@ -265,7 +291,7 @@ function roleChange(a: Answers): FullOutcome {
   if (a.role === "deployer" && changed(a)) {
     return applies(
       "Because you put your name on it, substantially changed it or changed its purpose, you count as its provider and take on the provider’s duties (Article 25(1)).",
-      ANNEX_III_FROM,
+      c.route === "annex-i" ? PRODUCT_ROUTE_FROM : ANNEX_III_FROM,
     );
   }
   return open(unanswered(a, "role", "changedTool"));
@@ -282,8 +308,13 @@ function duty(a: Answers, side: AppliesTo, text: Text): FullOutcome {
       : "Doesn’t apply to you: this is a duty of the business that uses the tool (its deployer).",
     side === "provider" && a.role === "deployer" && c.kind === "high"
       ? {
-          vendorQuestion:
-            "Your tool is used for decisions about people’s work. How are you preparing to meet the provider duties for high-risk AI systems before 2 December 2027?",
+          vendorQuestion: `Your tool is high-risk because of ${
+            c.route === "annex-i"
+              ? "its use as a safety part of a product, or as a product, that needs an outside safety check"
+              : c.phrase
+          }. How are you preparing to meet the provider duties for high-risk AI systems before ${
+            c.route === "annex-i" ? "2 August 2028" : "2 December 2027"
+          }?`,
         }
       : {},
   );
@@ -317,7 +348,7 @@ function gpaiDuty(text: string, systemic: boolean): (a: Answers) => FullOutcome 
     if (!answered(a, "gpaiModel")) return open(["gpaiModel"]);
     if (systemic && a.systemicRisk === "no") {
       return not(
-        "Your model was trained with less computing than the level at which systemic risk is presumed (Article 51(2)). The Commission can still name a model as carrying systemic risk.",
+        "Your model was trained with less computing than the level at which systemic risk is presumed (Article 51(2)). That level only creates a presumption: a model can also be found to have high-impact capabilities by evaluation, and the Commission can name a model as carrying systemic risk (Article 51(1)).",
       );
     }
     if (systemic && !answered(a, "systemicRisk")) return open(["systemicRisk"]);
@@ -407,10 +438,34 @@ const exceptCriticalInfrastructure =
   (article: string): Narrow =>
   (a, outcome) => {
     const c = classify(a);
-    return outcome.verdict !== "does-not-apply" && c.kind === "high" && c.point === "2"
+    return outcome.verdict !== "does-not-apply" &&
+      c.kind === "high" &&
+      c.points?.every((p) => p === "2")
       ? not(`${article} leaves out systems in Annex III point 2 (critical infrastructure).`)
       : outcome;
   };
+
+/** The Annex III points the procedure depends on are sources of the duty too. */
+const citesAreas: Narrow = (a, outcome) =>
+  outcome.verdict === "does-not-apply"
+    ? outcome
+    : { ...outcome, cite: [...(outcome.cite ?? []), ...citePoints(classify(a).points)] };
+
+/** Point 2 systems are left out of the EU database and registered nationally (Art. 49(1), (5)). */
+const nationalRegistration: Narrow = (a, outcome) => {
+  const c = classify(a);
+  if (outcome.verdict === "does-not-apply" || c.kind !== "high") return outcome;
+  if (!c.points?.every((p) => p === "2")) return outcome;
+  return {
+    verdict: "cannot-tell",
+    reason:
+      "Your tool is in Annex III point 2, so it is not entered in the EU database. Article 49(5) requires it to be registered at national level instead. How that works is set by national rules, so a lawyer has to check it for your country.",
+    missingFacts: [],
+    variant: "national-registration",
+    cite: ["AIA-Art49"],
+    ...(outcome.appliesFrom ? { appliesFrom: outcome.appliesFrom } : {}),
+  };
+};
 
 /** Through the product route the product’s own law shapes every duty: a lawyer has to say how. */
 function viaProductLaw(outcome: FullOutcome): FullOutcome {
@@ -612,12 +667,12 @@ const DEFINITIONS: readonly Definition[] = [
       const how =
         c.route === "annex-i"
           ? "The procedure is the one your product law requires, and it must also cover the requirements of this law."
-          : c.point === "1"
-            ? "For biometric systems (Annex III point 1) you may choose internal control or a procedure with an outside body when you have applied harmonised standards; you must use the outside body when such standards do not exist or you did not apply them in full."
-            : "For your area (Annex III points 2 to 8) the procedure is internal control, with no outside body.";
+          : c.points?.includes("1")
+            ? "For biometric systems (Annex III point 1) you may choose internal control or a procedure with an outside body when you have applied harmonised standards or common specifications; you must use the outside body when they do not exist, you did not apply them in full, or a standard was published with a restriction. Where the tool is meant for law enforcement, immigration or asylum authorities or EU institutions, the market surveillance authority acts as that outside body (Article 43(1))."
+            : "For your area (Annex III points 2 to 8) the procedure is internal control, with no outside body (Article 43(2)).";
       return `As its provider, before the tool is placed on the market or put into service you must put it through the assessment procedure in Article 43, draw up the EU declaration that it meets the requirements, and mark it as Article 48 requires (Articles 43, 47 and 48). ${how} A new procedure is needed after a substantial modification. ${onFace(a, 43)}`;
     },
-    undefined,
+    citesAreas,
     ["AIA-Art47", "AIA-Art48"],
   ),
   dutyRule(
@@ -632,7 +687,7 @@ const DEFINITIONS: readonly Definition[] = [
     "AIA-Art73",
     "provider",
     (a) =>
-      `As its provider, you must report any serious incident to the market surveillance authority of the country where it happened: immediately after you establish, or reasonably suspect, a link with the tool and at the latest 15 days after you become aware; within two days for a widespread infringement; within 10 days if a person died. Then you must investigate and take corrective action without delay (Article 73). ${onFace(a, 73)}`,
+      `As its provider, you must report any serious incident to the market surveillance authority of the country where it happened: immediately after you establish, or reasonably suspect, a link with the tool and at the latest 15 days after you or, where applicable, the deployer become aware; within two days for a widespread infringement or a serious incident of the kind in Article 3(49), point (b); within 10 days if a person died. Then you must investigate and take corrective action without delay (Article 73). ${onFace(a, 73)}`,
   ),
   {
     id: "Art53",
@@ -648,7 +703,7 @@ const DEFINITIONS: readonly Definition[] = [
     ],
     judgement: GPAI_JUDGEMENT,
     evaluate: gpaiDuty(
-      "As the provider of a general-purpose AI model, you must keep technical documentation of the model up to date, give the businesses that build on it the information they need for their own duties, have a policy to respect EU copyright law including rights holders’ opt-outs, and publish a sufficiently detailed summary of the content used for training, using the AI Office’s template (Article 53). Models released under a free and open-source licence are exempt from the first two, unless they carry systemic risk. If you are established outside the EU, appoint an authorised representative in the EU before placing the model on the market (Article 54). These duties have applied since 2 August 2025; the Commission can enforce them, with fines, from 2 August 2026; a model placed on the market before 2 August 2025 has until 2 August 2027 (Article 111(3)).",
+      "As the provider of a general-purpose AI model, you must keep technical documentation of the model up to date, give the businesses that build on it the information they need for their own duties, have a policy to respect EU copyright law including rights holders’ opt-outs, and publish a sufficiently detailed summary of the content used for training, using the AI Office’s template (Article 53). Models released under a free and open-source licence that lets people access, use, change and share the model, with its parameters including the weights, its architecture and its usage information made publicly available, are exempt from the first two, unless they carry systemic risk (Article 53(2)). If you are established outside the EU, appoint an authorised representative in the EU before placing the model on the market; the same open-source exemption applies to that duty (Article 54). These duties have applied since 2 August 2025; the Commission can enforce them, with fines, from 2 August 2026; a model placed on the market before 2 August 2025 has until 2 August 2027 (Article 111(3)).",
       false,
     ),
   },
@@ -694,8 +749,13 @@ const DEFINITIONS: readonly Definition[] = [
     "49-1",
     "AIA-Art49",
     "provider",
-    "As its provider, you must register yourself and the tool in the EU database before it is placed on the market or put into service; Annex VIII lists what to submit (Article 49(1)). Article 49 applies from 2 August 2026 on its face, but it covers systems classified as high-risk, which for this area starts on 2 December 2027.",
-    all(annexIIIOnly("Article 49(1)"), exceptCriticalInfrastructure("Article 49(1)")),
+    (a) =>
+      `As its provider, you must register yourself and the tool in the EU database before it is placed on the market or put into service; Annex VIII lists what to submit (Article 49(1)).${
+        classify(a).points?.some((p) => ["1", "6", "7"].includes(p))
+          ? " For your area the entry goes in a secure, non-public section of the database and holds only part of that information (Article 49(4))."
+          : ""
+      } Article 49 applies from 2 August 2026 on its face, but it covers systems classified as high-risk, which for this area starts on 2 December 2027.`,
+    all(annexIIIOnly("Article 49(1)"), nationalRegistration),
   ),
   dutyRule(
     "Art26",

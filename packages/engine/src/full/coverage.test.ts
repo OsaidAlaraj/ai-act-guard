@@ -50,14 +50,18 @@ describe("other Annex III areas and the product route", () => {
     expect(verdict(hiring, "Art27").verdict).toBe("does-not-apply");
   });
 
-  it("critical infrastructure (point 2) is left out of registration and explanation rights", () => {
+  it("critical infrastructure (point 2) is left out of the EU database and explanation rights", () => {
     const infra = {
       ...credit,
       annexArea: "infrastructure",
       taskType: "material",
       profiling: "yes",
     };
-    expect(verdict(infra, "49-1").verdict).toBe("does-not-apply");
+    // Art. 49(5): registered at national level instead, which a lawyer has to place.
+    expect(verdict(infra, "49-1").verdict).toBe("cannot-tell");
+    expect(verdict({ ...infra, role: "deployer", publicSector: "authority" }, "49-3").verdict).toBe(
+      "does-not-apply",
+    );
     expect(verdict({ ...infra, role: "deployer" }, "Art86").verdict).toBe("does-not-apply");
   });
 

@@ -1,0 +1,62 @@
+# T-043: Hardening before publish: legal review fixes, e2e, law gaps, open questions, review pack, reader, PDF
+
+**Type:** Component · **Phase:** Stage A · **Depends on:** T-040, T-041, T-042 · **ADR:** cites adr-001, adr-002
+
+| Started    | Completed |
+| ---------- | --------- |
+| 2026-12-18 |           |
+
+## Goal
+
+Close the quality gaps found after T-042 so the prototype can be shown to a lawyer: fix what the
+legal and correctness reviewers found, prove the whole app end to end, widen what the law
+engine covers, make open legal questions visible instead of decided, and bring the PDF in line
+with the screen. Customers see fewer wrong "high-risk" and "not high-risk" results and no banned
+wording on screen; the lawyer gets a pack to mark agree or disagree.
+
+## Acceptance criteria
+
+Step 1 (review fixes):
+
+- **C1** — A second Annex III area never erases the first; a profiling hiring tool stays high-risk
+  with a product or "elsewhere" named · oracle: `packages/engine/src/full/review-t042.test.ts`
+  "a second area never erases the first"
+- **C2** — Point 2 systems get "can't tell, registered at national level" (Art. 49(5)), not "does
+  not apply" · oracle: same file, "registration of point 2 systems"
+- **C3** — The product route carries its own date (25(1), vendor question) and no Art. 6(3)
+  exception text · oracle: same file, "the product route carries its own date and wording"
+- **C4** — Art. 6(1a)-(1c), Art. 43(1), 49(4), 53(2), 54, 73 and the area options follow the
+  consolidated text · oracle: same file, "wording the law supports"
+- **C5** — Fines text follows Art. 99(6), (6a), the "other" tier and the product-route tier ·
+  oracle: same file, "what a breach could cost"
+- **C6** — No source label shows banned wording · oracle: `apps/web/src/lib/source-label.test.ts`
+- **C7** — A redirected page finishes its row in the reading progress · oracle:
+  `apps/web/src/server/read-page.test.ts` "reports a page that redirects"
+
+**Done when:** every oracle is green, `pnpm verify` is green, the full e2e run is green.
+
+## Research
+
+Consolidated text of Reg. (EU) 2024/1689, CELEX 02024R1689-20260727, fetched with
+`Accept: application/xhtml+xml` from `https://publications.europa.eu/resource/celex/02024R1689-20260727`;
+`scripts/gen-knowledge.ts` regenerated from it gives the committed knowledge file (formatting
+differences only). Reviewers: `legal-claims-reviewer`, `correctness-reviewer` (2026-12-18).
+
+## Technical Plan
+
+- **What:** `packages/engine/src/full/rules.ts` (`classify` keeps every named Annex III point; point 2
+  national registration; route-aware dates and vendor question), `full/facts.ts` (help and option
+  words), `report.ts` (penalty tiers), `apps/web/src/lib/source-label.ts` (new), `ReportBlock.tsx`,
+  `report-pdf.ts`, `read-page.ts`, `api/read-page/route.ts`.
+  Evidence: `novel — driven via review-t042.test.ts red (15 failed) then green`.
+
+## Blast radius
+
+- **Signature change:** `classify` gains `points`; its only consumers are in `rules.ts`.
+- **Question flow:** a hiring tool that names "another listed area" is now asked which one
+  (`annexArea`); verified by `full.test.ts` scenario question lists.
+- **Irreversible sink:** none. No model call, no database write.
+
+## Evidence
+
+Red: `pnpm exec vitest run packages/engine/src/full/review-t042.test.ts` → `15 failed | 3 passed`.

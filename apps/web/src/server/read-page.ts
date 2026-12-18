@@ -212,7 +212,7 @@ async function gather(
     const fetched = await Promise.all(
       wanted.map(async (url) => {
         const got = await Promise.race([deps.fetch(url.href).catch(() => undefined), deadline]);
-        if (got?.ok) deps.onProgress?.({ step: "read", path: pathOf(got.finalUrl ?? url.href) });
+        if (got?.ok) deps.onProgress?.({ step: "read", path: pathOf(url.href) });
         return got;
       }),
     );

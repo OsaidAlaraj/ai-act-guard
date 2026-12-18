@@ -166,7 +166,7 @@ export const FULL_FACTS: readonly Fact[] = [
         "biometric-categorisation",
         "Sorting people into groups by sensitive traits worked out from their biometric data",
       ],
-      ["emotion", "Recognising people’s emotions"],
+      ["emotion", "Recognising people’s emotions from their biometric data, such as face or voice"],
       [
         "infrastructure",
         "A safety part in running digital infrastructure, road traffic, or the supply of water, gas, heating or electricity",
@@ -185,10 +185,16 @@ export const FULL_FACTS: readonly Fact[] = [
         "emergency",
         "Emergency calls, dispatching emergency services, or sorting emergency patients",
       ],
-      ["law-enforcement", "Law enforcement"],
+      ["law-enforcement", "Used by or for the police or other law enforcement authorities"],
       ["migration", "Migration, asylum or border control"],
-      ["justice", "Courts and judges, or settling disputes outside court"],
-      ["elections", "Influencing how people vote in an election or referendum"],
+      [
+        "justice",
+        "Helping a court, or settling disputes outside court, by researching and interpreting facts and the law",
+      ],
+      [
+        "elections",
+        "Influencing how people vote in an election or referendum, where voters are directly exposed to its output",
+      ],
       ["elsewhere", "None of these fits exactly"],
     ),
   },
@@ -196,7 +202,7 @@ export const FULL_FACTS: readonly Fact[] = [
     id: "productRoute",
     step: "high-risk",
     question: "Does the product need a third-party safety check before it is sold?",
-    help: "Products such as medical devices, machinery, lifts, toys, radio equipment or vehicles must pass a safety check by an outside body before sale, under their own product law.",
+    help: "Some products, such as medical devices, lifts or toys, must pass a safety check by an outside body before sale, under their own product law. A safety part is one whose failure could endanger health or safety; help, speed-up, convenience or quality-check features alone do not count, and a check needed only for radio or electromagnetic reasons does not count.",
     why: "A tool that is a safety part of such a product, or is itself such a product, is high-risk only if the product must undergo that outside check (Article 6(1)).",
     options: options(
       [

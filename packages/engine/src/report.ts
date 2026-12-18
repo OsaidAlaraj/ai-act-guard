@@ -317,8 +317,17 @@ function groupBy(all: readonly FullObligation[], changed: ReturnType<typeof flip
   return groups;
 }
 
+/** What the "other" tier names: duties Article 99(3) to (5) does not list, so Article 99(1) governs. */
+const OTHER_LABEL: Readonly<Partial<Record<FullRuleId, string>>> = {
+  Art27: "27",
+  Art72: "72",
+  Art73: "73",
+  Art86: "86",
+  "49-3": "49(3)",
+};
+
 /** Which fine ceiling in Art. 99 (or Art. 101) a rule falls under. Typed by rule id, so none is forgotten. */
-const FINE_TIER: Readonly<Record<FullRuleId, "none" | "ban" | "duty" | "gpai">> = {
+const FINE_TIER: Readonly<Record<FullRuleId, "none" | "ban" | "duty" | "gpai" | "other">> = {
   "2-scope": "none",
   "5-1-a": "ban",
   "5-1-b": "ban",
@@ -352,16 +361,22 @@ const FINE_TIER: Readonly<Record<FullRuleId, "none" | "ban" | "duty" | "gpai">> 
   Art18: "duty",
   Art20: "duty",
   Art26: "duty",
-  Art27: "none",
+  Art27: "other",
   Art43: "duty",
   Art53: "gpai",
   Art55: "gpai",
-  Art72: "duty",
-  Art73: "duty",
-  Art86: "none",
+  Art72: "other",
+  Art73: "other",
+  Art86: "other",
   "49-1": "duty",
-  "49-3": "none",
+  "49-3": "other",
 };
+
+function articleList(ids: readonly FullRuleId[]): string {
+  const names = [...new Set(ids.map((id) => OTHER_LABEL[id]).filter(Boolean))] as string[];
+  const last = names.pop();
+  return `Article${names.length ? "s" : ""} ${names.length ? `${names.join(", ")} and ${last}` : last}`;
+}
 
 function penaltyBlocks(
   ruleIds: readonly FullRuleId[],
@@ -371,7 +386,7 @@ function penaltyBlocks(
   const tiers = new Set(ruleIds.map((id) => FINE_TIER[id]));
   return [
     text(
-      "These are the ceilings the law sets, not a forecast. Each country’s authority sets the actual fine and must keep it effective, proportionate and dissuasive; for small and medium-sized businesses, including start-ups, each ceiling is the lower of the two amounts (Article 99(1) and (6)).",
+      "These are the ceilings the law sets, not a forecast. Each country’s authority sets the actual fine and must keep it effective, proportionate and dissuasive; for small and medium-sized businesses, including start-ups, each fine under Article 99 is capped at the lower of the two amounts (Article 99(6)); for small mid-cap companies the same holds for the 15 million and 7.5 million ceilings only (Article 99(6a)). Article 101 has no such rule.",
     ),
     ...(tiers.has("ban")
       ? [
@@ -388,7 +403,18 @@ function penaltyBlocks(
             "Provider, deployer and transparency duties",
             [
               "Up to EUR 15 million or 3% of worldwide yearly turnover, whichever is higher.",
-              "This covers the provider duties in Article 16, the deployer duties in Article 26, the transparency duties in Article 50, and the duties of a company that becomes the provider under Article 25.",
+              "This covers the provider duties in Article 16 (a company that becomes the provider under Article 25(1) carries them too), the deployer duties in Article 26, the transparency duties in Article 50, and the obligations in Article 25(2) and (4) (Article 99(4)).",
+            ],
+            ["AIA-Art99"],
+          ),
+        ]
+      : []),
+    ...(tiers.has("other")
+      ? [
+          item(
+            "Other duties in this report",
+            [
+              `${articleList(ruleIds.filter((id) => FINE_TIER[id] === "other"))} ${ruleIds.filter((id) => FINE_TIER[id] === "other").length > 1 ? "are" : "is"} not named in the ceilings of Article 99(3) to (5). Each country sets the penalty under Article 99(1); a lawyer has to check what applies to you.`,
             ],
             ["AIA-Art99"],
           ),
@@ -493,7 +519,8 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
       ]),
     ),
     penalties: penaltyBlocks(
-      yes.map((o) => o.ruleId),
+      // Through the product route the duties wait for a lawyer, but the ceilings are the same.
+      [...yes, ...open.filter((o) => o.variant?.includes("lawyer-product"))].map((o) => o.ruleId),
       item,
       text,
     ),
