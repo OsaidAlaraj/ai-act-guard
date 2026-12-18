@@ -474,6 +474,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   const changed = flips(answers, all);
   // Art. 111(2): answered, and still not ours to decide.
   const deferred = open.filter((o) => o.variant?.includes("lawyer-2027"));
+  const dateOpen = duties.filter((o) => o.variant?.includes("date-open"));
   const role = result.role;
   const dated = duties
     .filter((o) => o.appliesFrom)
@@ -539,6 +540,18 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
       answers.companySize,
     ),
     missing: [
+      ...(dateOpen.length
+        ? [
+            item(
+              "A lawyer has to confirm these dates",
+              [
+                `${dateOpen.map((o) => ruleTitle(o.ruleId)).join("; ")}.`,
+                "Article 113(c) delays only Chapter III, Sections 1 to 3. These duties sit elsewhere, so read literally they apply from 2 August 2026, although they cover systems classified as high-risk, which for your tool starts later. We show the later date; a lawyer should confirm it.",
+              ],
+              ["AIA-Art113"],
+            ),
+          ]
+        : []),
       ...open.map((o) =>
         item(ruleTitle(o.ruleId), [o.reason, ...o.missingFacts.map((id) => questionOf(id))]),
       ),

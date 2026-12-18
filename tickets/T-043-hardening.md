@@ -48,6 +48,14 @@ Step 3 (law gaps; provisions from `scripts/gen-knowledge.ts`, never memory):
 - **C12** — Art. 25(4) supplier agreement, SME/SMC relief (Art. 3(14a), 3(14b), 11(1), 17(2), 99(6), 99(6a)) · oracle: same file, "value chain"
 - **C13** — Art. 50(5) and 50(7) details, laws beside the Act as lawyer items · oracle: same file, "Article 50 details"
 
+Step 4 (date question):
+
+- **C14** — Arts 43/47/48, 49, 72, 73, 86 keep their wording and carry "A lawyer has to confirm this
+  date" in the reason, a `date-open` variant and a report item; the set is derived from
+  `DATE_TO_CONFIRM` and from every reason that says "on its face" · oracle:
+  `review-t042.test.ts` "the date a lawyer has to confirm" (red: 3 failed, then green)
+- **C15** — `docs/open-legal-questions.md` lists 14 unsettled questions with provision ids and readings
+
 **Done when:** every oracle is green, `pnpm verify` is green, the full e2e run is green.
 
 ## Research

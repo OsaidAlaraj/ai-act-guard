@@ -373,6 +373,31 @@ function gpaiDuty(text: string, systemic: boolean): (a: Answers) => FullOutcome 
   };
 }
 
+/**
+ * Duties whose start date is an open legal question. Article 113(c) delays Chapter III Sections 1
+ * to 3 only, and these Articles sit elsewhere, so read literally they apply from 2 August 2026.
+ * The product keeps its wording (they cover systems classified as high-risk, which starts later)
+ * and says a lawyer has to confirm it. Each entry says where the Article sits.
+ */
+export const DATE_TO_CONFIRM: Readonly<Partial<Record<FullRuleId, string>>> = {
+  Art43: "Articles 43, 47 and 48 are in Chapter III, Section 5",
+  "49-1": "Article 49 is in Chapter III, Section 5",
+  Art72: "Article 72 is in Chapter IX, Section 1",
+  Art73: "Article 73 is in Chapter IX, Section 2",
+  Art86: "Article 86 is in Chapter IX, Section 4",
+};
+
+/** Adds the note to a duty on the list, once it applies. */
+function dateOpen(id: FullRuleId, outcome: FullOutcome): FullOutcome {
+  const where = DATE_TO_CONFIRM[id];
+  if (!where || outcome.verdict !== "applies") return outcome;
+  return {
+    ...outcome,
+    variant: [outcome.variant, "date-open"].filter(Boolean).join("+"),
+    reason: `${outcome.reason} A lawyer has to confirm this date: Article 113(c) delays only Chapter III, Sections 1 to 3, and ${where}, so read literally the duty applies from 2 August 2026 (Article 113).`,
+  };
+}
+
 /** Where a provider duty applies on its face from 2 August 2026 but only for high-risk systems. */
 function onFace(a: Answers, article: number): string {
   const from = classify(a).route === "annex-i" ? "2 August 2028" : "2 December 2027";
@@ -518,7 +543,7 @@ function dutyRule(
     ],
     judgement: DUTY_JUDGEMENT,
     evaluate: (a) => {
-      const outcome = narrow(a, duty(a, side, text));
+      const outcome = dateOpen(id, narrow(a, duty(a, side, text)));
       if (outcome.verdict !== "applies") return outcome;
       const c = classify(a);
       if (c.route !== "annex-i") return transition(a, side, outcome);

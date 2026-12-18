@@ -5,7 +5,7 @@ import { findBannedWording } from "../legal-test";
 import { buildReport } from "../report";
 import { runFull } from "./assessment";
 import { FULL_FACTS } from "./facts";
-import { evaluateFullRules } from "./rules";
+import { DATE_TO_CONFIRM, evaluateFullRules } from "./rules";
 import { FULL_SCENARIOS } from "./scenarios";
 
 const BASE = {
@@ -242,5 +242,57 @@ describe("a general-purpose model provider is not left to the automatic path", (
 
   it("a company that provides no model stays automatic", () => {
     expect(review({ gpaiModel: "no" }).level).toBe("automatic");
+  });
+});
+
+describe("the date a lawyer has to confirm (Articles 43, 47, 48, 49, 72, 73, 86)", () => {
+  const providerFacts = { ...BASE, taskType: "material", profiling: "yes" };
+  const deployerFacts = { ...providerFacts, role: "deployer", changedTool: "no" };
+  const everyAnswer = [providerFacts, deployerFacts];
+
+  it("each such duty says so, in the reason and in the variant", () => {
+    for (const id of Object.keys(DATE_TO_CONFIRM)) {
+      const found = everyAnswer.map((a) => verdict(a, id)).find((o) => o.verdict === "applies");
+      expect(found, id).toBeDefined();
+      expect(found!.reason, id).toContain("A lawyer has to confirm this date");
+      expect(found!.reason, id).toContain("Article 113");
+      expect(found!.variant, id).toContain("date-open");
+    }
+  });
+
+  it("every duty that is dated 'on its face' is on the list, so none is forgotten", () => {
+    for (const a of everyAnswer) {
+      for (const o of evaluateFullRules(a)) {
+        if (o.reason.includes("on its face")) {
+          expect(Object.keys(DATE_TO_CONFIRM), o.ruleId).toContain(o.ruleId);
+        }
+      }
+    }
+  });
+
+  it("duties in Sections 1 to 3 are not marked, because Article 113(c) names them", () => {
+    for (const id of ["Art9", "Art17", "Art26", "Art27"]) {
+      for (const a of everyAnswer) expect(verdict(a, id).reason).not.toContain("confirm this date");
+    }
+  });
+
+  it("the report lists the dates to confirm, with Article 113 as source", () => {
+    const { result } = runFull(providerFacts);
+    const report = buildReport({
+      answers: providerFacts,
+      result,
+      ruleTitle: (id: string) => id,
+      hints: [],
+      disagreed: [],
+      model: "",
+      date: "2026-12-18",
+      company: "Test Ltd",
+      tool: "Tool",
+      link: "",
+    } as never);
+    const missing = report.find((s) => s.id === "missing")!.blocks;
+    const item = missing.find((b) => b.type === "item" && b.heading.includes("date"));
+    expect(item).toBeDefined();
+    expect(item && item.type === "item" ? item.sources : []).toContain("AIA-Art113");
   });
 });
