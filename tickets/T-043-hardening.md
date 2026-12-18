@@ -33,6 +33,14 @@ Step 1 (review fixes):
 - **C7** — A redirected page finishes its row in the reading progress · oracle:
   `apps/web/src/server/read-page.test.ts` "reports a page that redirects"
 
+Step 2 (e2e):
+
+- **C8** — Credit (Annex III point 5) and general-purpose-model paths run entry to result, and a
+  credit report shows its ceilings and plain source labels · oracle: `e2e/flow.spec.ts` H10, H11,
+  "a credit tool's report"
+- **C9** — A general-purpose model provider is escalated (systemic risk: lawyer; otherwise a
+  compliance expert) · oracle: `review-t042.test.ts` "not left to the automatic path"
+
 **Done when:** every oracle is green, `pnpm verify` is green, the full e2e run is green.
 
 ## Research
@@ -60,3 +68,5 @@ differences only). Reviewers: `legal-claims-reviewer`, `correctness-reviewer` (2
 ## Evidence
 
 Red: `pnpm exec vitest run packages/engine/src/full/review-t042.test.ts` → `15 failed | 3 passed`.
+
+Red (C9): `expected 'automatic' to be 'lawyer'`. Full e2e: `npx playwright test` → `49 passed (7.5m)`; before: `40 passed, 1 failed, 5 did not run` (the expert journey needs about 51 s against a 30 s default; now `test.slow()`).

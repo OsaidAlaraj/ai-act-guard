@@ -210,3 +210,33 @@ describe("what a breach could cost, read against Article 99", () => {
     expect(findBannedWording(text)).toEqual([]);
   });
 });
+
+describe("a general-purpose model provider is not left to the automatic path", () => {
+  const model = {
+    usesAi: "yes",
+    euLink: "yes",
+    p5Manipulation: "no",
+    p5Scoring: "no",
+    p5Biometric: "no",
+    p5Emotion: "no",
+    p5Sexual: "no",
+    role: "provider",
+    hiringUse: "no",
+    otherAnnexIII: "no",
+    interaction: "public-direct",
+    writesOwnText: "generates",
+    onMarketBeforeAug2026: "no",
+    emotionOrBiometric: "no",
+    sectorOrCountries: "no",
+  };
+  const review = (extra: Record<string, string>) => runFull({ ...model, ...extra }).result.review;
+
+  it("a model with systemic risk goes to a lawyer, one without to a compliance expert", () => {
+    expect(review({ gpaiModel: "yes", systemicRisk: "yes" }).level).toBe("lawyer");
+    expect(review({ gpaiModel: "yes", systemicRisk: "no" }).level).toBe("compliance-expert");
+  });
+
+  it("a company that provides no model stays automatic", () => {
+    expect(review({ gpaiModel: "no" }).level).toBe("automatic");
+  });
+});

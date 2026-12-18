@@ -55,6 +55,7 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   page,
   browser,
 }) => {
+  test.slow(); // two people, two browsers and several axe passes: well over the default 30 seconds
   const customer = await (await browser.newContext()).newPage();
   await customer.goto("/check");
   await begin(customer, "TalentCo", "TalentRank");
