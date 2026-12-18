@@ -56,6 +56,13 @@ Step 4 (date question):
   `review-t042.test.ts` "the date a lawyer has to confirm" (red: 3 failed, then green)
 - **C15** — `docs/open-legal-questions.md` lists 14 unsettled questions with provision ids and readings
 
+Step 5 (review pack):
+
+- **C16** — `docs/lawyer-review-pack.md` is generated from the engine (`scripts/gen-review-pack.ts`),
+  carries "AI draft, not reviewed" and an agree/disagree column; a test fails if the file lags the
+  rules or misses a scenario · oracle: `scripts/review-pack.test.ts`
+- **C17** — the test-case list shows who wrote each reference answer (the shipped ones say "Not reviewed by an expert")
+
 **Done when:** every oracle is green, `pnpm verify` is green, the full e2e run is green.
 
 ## Research
