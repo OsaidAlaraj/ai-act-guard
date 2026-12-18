@@ -4198,3 +4198,10 @@ dialog::backdrop {
     white-space: nowrap;
   }
 }
+
+/* Footer links stand one under another; the target-size rule above made them run on in a line. */
+.site-foot nav a {
+  display: block;
+  width: fit-content;
+  min-height: 28px;
+}
