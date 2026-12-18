@@ -5,10 +5,10 @@
 (`too-little-text` in `apps/web/src/server/read-page.ts`). In the benchmark set,
 `hubspot-login-wall` ends this way by design (`smarteye-thin-page` is thin but still readable).
 
-**Measured on 2026-12-18** (`fetchPage` over the 24 public pages of
+**Measured on 2026-12-18** (`fetchPage` over the 23 public pages of
 `apps/web/src/server/read-validation.json`, command: the offline measurement described in
-`tickets/T-043-hardening.md`): 23 pages gave enough text; 1 gave none (the login wall, which a
-browser would not fix either). So in this set, rendering would have changed **0 of 24** results. The
+`tickets/T-043-hardening.md`): 22 pages gave enough text; 1 gave none (the login wall, which a
+browser would not fix either). So in this set, rendering would have changed **0 of 23** results. The
 set is small and chosen from well-known sites, so it says little about the long tail.
 
 **What it would take.** A headless browser (Playwright/Chromium) in a separate worker.
