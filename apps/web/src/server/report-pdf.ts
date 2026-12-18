@@ -174,6 +174,9 @@ const items = (blocks: readonly Block[] | undefined): Item[] =>
 const texts = (blocks: readonly Block[] | undefined): string[] =>
   (blocks ?? []).flatMap((b) => (b.type === "text" ? [b.text] : []));
 
+/** The lines of a next step that have a place of their own on the page. */
+const STEP_LINES = ["Who:", "Because of:", "By when:", "Rough effort:"];
+
 /** "Applies: Telling people…" becomes its verdict and its title. */
 function verdictOf(heading: string): { label: string; title: string } {
   const cut = heading.indexOf(": ");
@@ -355,8 +358,14 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
               h(
                 Text,
                 { style: styles.rowText },
-                `${lineValue(t.lines, "Who:")} · ${lineValue(t.lines, "Because of:")}`,
+                [lineValue(t.lines, "Who:"), lineValue(t.lines, "Because of:")]
+                  .filter(Boolean)
+                  .join(" · "),
               ),
+              // Any other line of the step (what follows if a lawyer says yes) is kept.
+              ...t.lines
+                .filter((l) => !STEP_LINES.some((label) => l.startsWith(label)))
+                .map((l, i) => h(Text, { key: `x${i}`, style: styles.rowText }, l)),
             ),
             h(
               View,

@@ -71,6 +71,14 @@ Step 6 (reader):
 - **C21** — `docs/reader-headless-rendering.md` records cost and risk of browser rendering; not built
 - Not run: the model benchmark (`scripts/read-bench.ts`) on the 25 cases; it calls the configured model (Gemini) and was held for the owner's go-ahead
 
+Step 7 (PDF): the PDF already used the screen's typeface, colours, cover and penalties section, so this was
+alignment, not a new design (no samples shown). Checked by rendering the H2 report to images
+(`pymupdf`, 60 dpi) and reading pages 2, 3 and 6.
+
+- **C22** — a next step that has no "Because of" line printed "Management and a lawyer ·" and dropped
+  its "If it does, these duties follow: …" line; every line now reaches the paper · oracle:
+  `report-pdf.test.ts` "shows every line of a next step…" (red: line missing, then green)
+
 **Done when:** every oracle is green, `pnpm verify` is green, the full e2e run is green.
 
 ## Research
