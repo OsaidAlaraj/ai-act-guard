@@ -9,7 +9,14 @@ export interface ExtractionComparison {
   readonly disagreed: readonly string[];
 }
 
-export function compareExtractions(runs: readonly Answers[]): ExtractionComparison {
+/**
+ * `needed` is how many runs must give a fact for it to count; every run by default. Whatever its
+ * value, two different values for one fact are always a disagreement.
+ */
+export function compareExtractions(
+  runs: readonly Answers[],
+  needed: number = runs.length,
+): ExtractionComparison {
   if (runs.length !== EXTRACTION_RUNS) {
     throw new Error(`The stability check needs ${EXTRACTION_RUNS} runs, got ${runs.length}`);
   }
@@ -20,7 +27,7 @@ export function compareExtractions(runs: readonly Answers[]): ExtractionComparis
     const found = runs.flatMap((run) => (Object.hasOwn(run, id) ? [run[id]!] : []));
     // Only different values are a disagreement; a run that says nothing just drops the suggestion.
     if (new Set(found).size > 1) disagreed.push(id);
-    else if (found.length === runs.length) agreed.set(id, found[0]!);
+    else if (found.length >= needed) agreed.set(id, found[0]!);
   }
   return { agreed: Object.fromEntries(agreed), disagreed };
 }

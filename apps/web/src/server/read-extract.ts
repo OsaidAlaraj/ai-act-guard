@@ -193,7 +193,7 @@ export function extractPage(source: string): Extracted {
   const outline = [
     ...new Set([
       ...(title ? [`Title: ${title}`] : []),
-      ...ogTitle.map((text) => `Site: ${text}`),
+      ...ogTitle.filter((text) => text !== title).map((text) => `Site: ${text}`),
       ...description.map((text) => `Description: ${text}`),
       ...structured,
       ...headings.map((text) => `Heading: ${text}`),
@@ -222,6 +222,8 @@ const WANTED = new RegExp(
 const SKIPPED_SECTION =
   /^(?:\/[a-z]{2}(?:[-_][a-z]{2})?)?\/(?:careers?|jobs?|press|blog|news|legal|impressum|datenschutz|support|help|status|downloads?|(?:contact|privacy|terms|cookies?)(?:-[a-z-]+)?)(?:\/|$)/i;
 /** Signing in and paying, wherever in the path, and files. */
+/** Pages that show or sell the product rather than describe it: ranked below the rest. */
+const SHOWCASE = /tours?|demos?|webinars?|videos?|stories|case[- ]stud|resources|events?|ebooks?/i;
 const SKIPPED =
   /\/(?:log-?in|sign-?(?:in|up)|register|cart|checkout|account|password)(?:\/|$)|\.(pdf|png|jpe?g|gif|svg|zip|webp|mp4|xml|json|docx?|xlsx?)$/i;
 
@@ -229,11 +231,17 @@ const SKIPPED =
  * Up to `max` pages of the same website that most likely describe the product, best first.
  * Same host (or its `www.` twin) only; a link into another language of the site is not followed.
  */
-export function chooseLinks(base: URL, candidates: readonly PageLink[], max: number): URL[] {
+export function chooseLinks(
+  base: URL,
+  candidates: readonly PageLink[],
+  max: number,
+  lang = "",
+): URL[] {
   const host = (url: URL) => url.hostname.replace(/^www\./, "");
   const locale = (url: URL) =>
     /^\/([a-z]{2})(?:[-_][a-z]{2})?(?:\/|$)/i.exec(url.pathname)?.[1]?.toLowerCase();
-  const own = locale(base);
+  // A front page with no language in its address is in the page's own language.
+  const own = locale(base) ?? (/^[a-z]{2}/i.exec(lang)?.[0]?.toLowerCase() || undefined);
   const scored = new Map<string, { url: URL; score: number }>();
   for (const { href, text } of candidates) {
     let url: URL;
@@ -256,7 +264,11 @@ export function chooseLinks(base: URL, candidates: readonly PageLink[], max: num
     // A short path ("/product") is a section of the site; a deep one is usually an article.
     const depth = path.split("/").filter(Boolean).length;
     const score =
-      10 - Math.min(depth, 6) + (WANTED.test(text) ? 2 : 0) + (PRODUCT_WORDS.test(words) ? 4 : 0);
+      10 -
+      Math.min(depth, 6) +
+      (WANTED.test(text) ? 2 : 0) +
+      (PRODUCT_WORDS.test(words) ? 4 : 0) -
+      (SHOWCASE.test(words) ? 5 : 0);
     const held = scored.get(url.href);
     if (!held || held.score < score) scored.set(url.href, { url, score });
   }

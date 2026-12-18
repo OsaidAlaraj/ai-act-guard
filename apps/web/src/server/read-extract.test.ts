@@ -73,6 +73,18 @@ describe("extractPage", () => {
   });
 });
 
+describe("extractPage outline", () => {
+  it("does not repeat the title as a site name", () => {
+    const page = extractPage(
+      '<html><head><title>Acme AI</title><meta property="og:title" content="Acme AI"></head><body><p>' +
+        "Acme reads and ranks candidate applications for hiring teams every day.</p></body></html>",
+    );
+    expect(page.text.split("\n").filter((line) => line.includes("Acme AI"))).toEqual([
+      "Title: Acme AI",
+    ]);
+  });
+});
+
 describe("chooseLinks", () => {
   const base = new URL("https://www.example.com/");
   const link = (href: string, text = "") => ({ href, text });
@@ -130,6 +142,28 @@ describe("chooseLinks", () => {
         (u) => u.pathname,
       ),
     ).toEqual(["/product", "/de/preise"]);
+  });
+
+  it("follows a site whose front page has no language in its address but its pages do", () => {
+    const home = new URL("https://www.workday.example/");
+    const links = [
+      { href: "/en-us/ai-agents/sana.html", text: "Explore Sana" },
+      { href: "/de-de/ai-agents/sana.html", text: "Sana" },
+    ];
+    expect(chooseLinks(home, links, 3, "en-us").map((u) => u.pathname)).toEqual([
+      "/en-us/ai-agents/sana.html",
+    ]);
+    expect(chooseLinks(home, links, 3, "").map((u) => u.pathname)).toEqual([]);
+  });
+
+  it("ranks a product tour below the pages that describe the product", () => {
+    const found = pick(
+      link("/product-tours"),
+      link("/platform/our-science"),
+      link("/solutions/assessments"),
+    );
+    expect(found.at(-1)).toBe("/product-tours");
+    expect(found).toHaveLength(3);
   });
 
   it("prefers a section to a deep article, lists a page once, and stops at the limit", () => {

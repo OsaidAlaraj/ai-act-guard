@@ -156,7 +156,7 @@ async function gather(page: Extract<FetchedPage, { ok: true }>, deps: ReadDeps):
   const pages = [pathOf(page.finalUrl ?? "")];
   const base = URL.canParse(page.finalUrl ?? "") ? new URL(page.finalUrl!) : undefined;
   if (base && page.links?.length) {
-    const wanted = chooseLinks(base, page.links, EXTRA_PAGES);
+    const wanted = chooseLinks(base, page.links, EXTRA_PAGES, page.lang);
     const deadline = new Promise<undefined>((done) => setTimeout(done, EXTRA_PAGES_MS, undefined));
     const fetched = await Promise.all(
       wanted.map((url) => Promise.race([deps.fetch(url.href).catch(() => undefined), deadline])),
