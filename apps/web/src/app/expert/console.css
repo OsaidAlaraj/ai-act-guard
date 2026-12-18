@@ -1524,7 +1524,7 @@ nav.filters {
 }
 
 /* On a phone a wide table becomes one card per row, each value beside its column's name. */
-@media (max-width: 600px) {
+@media (max-width: 1000px) {
   .data.stack thead {
     position: absolute;
     width: 1px;
@@ -1567,18 +1567,6 @@ nav.filters {
     color: var(--muted);
     font-weight: 400;
     text-align: left;
-  }
-  /* The four filters sit two by two. */
-  .menu-drops {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .menu-drop.end {
-    margin-left: 0;
-  }
-  .menu-drop summary {
-    justify-content: space-between;
   }
 }
 
@@ -1695,4 +1683,43 @@ nav.filters {
     background: var(--bg);
     color: var(--ink);
   }
+}
+
+@media (max-width: 600px) {
+  /* The four filters sit two by two. */
+  .menu-drops {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .menu-drop.end {
+    margin-left: 0;
+  }
+  .menu-drop summary {
+    justify-content: space-between;
+  }
+}
+
+/* Between a phone and a laptop the invite form keeps the address on a line of its own. */
+@media (max-width: 1000px) {
+  .invite-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .invite-row .field:first-child {
+    grid-column: 1 / -1;
+  }
+  .invite-row .primary {
+    margin-top: 0;
+    align-self: end;
+  }
+}
+
+.side-foot small {
+  font-size: 0.75rem;
+}
+.data th a,
+.data td a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
 }
