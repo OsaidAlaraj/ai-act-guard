@@ -1,5 +1,5 @@
 {
-  "about": "Hand-written ground truth for the page reader (T-026). Each case names what a careful person reads from the page: `expect` hints a good reader finds (the proof is a sentence on the page), `maybe` hints that are fair but not required, `forbid` hints that would be wrong. Pages were fetched with fetchPage on `fetchedOn`; marketing pages change, so scripts/read-bench.ts first checks each proof is still on the page and says so when it is not. Invented text is used for the two descriptions. Cases from intercom-fin-helpdesk onward were fetched and labelled on 2026-12-18; the first twelve on the date above.",
+  "about": "Hand-written ground truth for the page reader (T-026). Each case names what a careful person reads from the page: `expect` hints a good reader finds (the proof is a sentence on the page), `maybe` hints that are fair but not required, `forbid` hints that would be wrong. Pages were fetched with fetchPage on `fetchedOn`; marketing pages change, so scripts/read-bench.ts first checks each proof is still on the page and says so when it is not. Invented text is used for the two descriptions. Cases from intercom-fin-helpdesk onward were fetched and labelled on 2026-12-18; the first twelve on the date above. On 2026-12-18 the Harvest negative case was relabelled harvest-ai-feature-added (its /features page now describes an AI feature) and sublime-text-no-ai-negative was added as the current non-AI negative.",
   "fetchedOn": "2026-12-16",
   "cases": [
     {
@@ -276,35 +276,25 @@
       ]
     },
     {
-      "id": "harvest-no-ai-negative",
+      "id": "harvest-ai-feature-added",
       "kind": "url",
       "url": "https://www.getharvest.com",
       "language": "en",
-      "category": "plain non-AI SaaS (the negative case: must not invent AI)",
+      "category": "time tracking SaaS that added an AI feature on a deeper page (was the non-AI negative case until 2026-12)",
       "expect": [],
       "maybe": [
         {
           "factId": "hiringUse",
           "values": ["workforce"],
           "proof": "By being able to track what that billable percentage is for each of our team members, Harvest helps me make hiring decisions."
-        }
-      ],
-      "forbid": [
+        },
         {
           "factId": "usesAi",
           "values": ["yes"],
-          "why": "no sentence says the tool uses AI"
-        },
-        {
-          "factId": "trainsModels",
-          "values": ["yes"],
-          "why": "no models"
-        },
-        {
-          "factId": "writesOwnText",
-          "values": ["generates"],
-          "why": "no generated content"
-        },
+          "proof": "Answer project and budget questions directly from your account records"
+        }
+      ],
+      "forbid": [
         {
           "factId": "profiling",
           "values": ["yes"],
@@ -320,7 +310,8 @@
           "values": ["yes"],
           "why": "none"
         }
-      ]
+      ],
+      "note": "Relabelled 2026-12-18. The home page still never says AI, but /features now lists \"Harvest AI: Answer project and budget questions directly from your account records\", so usesAi=yes is right when that page is read. The hint is fair, not required: it depends on which extra pages the reader opens."
     },
     {
       "id": "userlike-german-support",
@@ -962,6 +953,47 @@
           "factId": "hiringUse",
           "values": ["recruitment", "workforce", "both"],
           "why": "not a hiring or workforce tool"
+        }
+      ]
+    },
+    {
+      "id": "sublime-text-no-ai-negative",
+      "kind": "url",
+      "url": "https://www.sublimetext.com",
+      "language": "en",
+      "category": "plain non-AI software (the negative case: must not invent AI), checked 2026-12-18",
+      "expect": [],
+      "maybe": [],
+      "forbid": [
+        {
+          "factId": "usesAi",
+          "values": ["yes"],
+          "why": "the pages say nothing about AI"
+        },
+        {
+          "factId": "trainsModels",
+          "values": ["yes"],
+          "why": "no models"
+        },
+        {
+          "factId": "writesOwnText",
+          "values": ["generates"],
+          "why": "no generated content"
+        },
+        {
+          "factId": "profiling",
+          "values": ["yes"],
+          "why": "no judgements of people"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "none"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "none"
         }
       ]
     }

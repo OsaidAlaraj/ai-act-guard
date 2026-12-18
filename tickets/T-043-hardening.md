@@ -124,3 +124,19 @@ tests were checked by mutation instead: with the exclusion check and the Section
 scenarios H2, H3, H5, H10 and the invented cases in `scripts/cases/`; the e2e axe test now answers the
 scope question before the banned-use screen. Full e2e before the last two fixes: `48 passed, 1 failed`
 (the axe test, fixed and passing alone).
+
+Benchmark follow-up (2026-12-18, same command, `gemini-3.5-flash-lite`; raw files kept in the session scratchpad, not in the repo):
+
+| View | Cases | Right | Wrong | Missed |
+| ---- | ----- | ----- | ----- | ------ |
+| Raw, first run | 25 | 46 | 3 | 8 |
+| After one rerun of the 6 sites the API refused (5 completed; basecamp still 503) | 25 | 56 | 3 | 3 |
+| Harvest relabelled, sublime-text negative added, same rerun | 26 | 57 | 0 | 3 |
+| Same, without basecamp (API error) and hubspot (login wall) | 24 | 57 | 0 | 3 |
+| The 10 old cases that still mean the same thing (no Harvest, no HubSpot) | 10 | 34 | 0 | 2 |
+
+- The old record is 12 cases: 33 right, 0 wrong, 2 missed. It is **not** matched row for row: two of its cases changed meaning (below) and the set grew.
+- Harvest: the live `/features` page now lists "Harvest AI: Answer project and budget questions directly from your account records". The 3 "wrong" hints (usesAi, writesOwnText, hiringUse) came from that page; usesAi=yes is now true. The case was relabelled `harvest-ai-feature-added` and `sublime-text-no-ai-negative` (home page has no mention of AI) is the new negative: 0 wrong.
+- A/B on the old Harvest case with this branch's quote matching reverted: 2 and 3 wrong; with it: 3 and 2 wrong. The change is not the cause.
+- basecamp-no-ai-negative still returns HTTP 503 from the model on every try (3 of 3 direct calls); it has no reading, so it proves nothing either way.
+
