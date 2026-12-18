@@ -63,6 +63,14 @@ Step 5 (review pack):
   rules or misses a scenario · oracle: `scripts/review-pack.test.ts`
 - **C17** — the test-case list shows who wrote each reference answer (the shipped ones say "Not reviewed by an expert")
 
+Step 6 (reader):
+
+- **C18** — benchmark set widened from 12 to 25 cases (13 public pages, proofs checked on the live text on 2026-12-18; `read-validation.json`); offline measure of the text the model is shown: `53 of 53` proofs present before any change
+- **C19** — quote matching ignores typographic apostrophes, quotes and dashes (6 of 61 proofs contain them) and still returns the page's own words · oracle: `reading.test.ts` "accepts a quote whose apostrophes…" (red, then green) and "still refuses a quote that differs in a word"
+- **C20** — sitemap and privacy-page discovery NOT built: with 53 of 53 proofs already in the text read, no gain is measurable on this set (the proofs were taken from the pages the reader opens, so the set cannot show it either way)
+- **C21** — `docs/reader-headless-rendering.md` records cost and risk of browser rendering; not built
+- Not run: the model benchmark (`scripts/read-bench.ts`) on the 25 cases; it calls the configured model (Gemini) and was held for the owner's go-ahead
+
 **Done when:** every oracle is green, `pnpm verify` is green, the full e2e run is green.
 
 ## Research

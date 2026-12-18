@@ -1,5 +1,5 @@
 {
-  "about": "Hand-written ground truth for the page reader (T-026). Each case names what a careful person reads from the page: `expect` hints a good reader finds (the proof is a sentence on the page), `maybe` hints that are fair but not required, `forbid` hints that would be wrong. Pages were fetched with fetchPage on `fetchedOn`; marketing pages change, so scripts/read-bench.ts first checks each proof is still on the page and says so when it is not. Invented text is used for the two descriptions.",
+  "about": "Hand-written ground truth for the page reader (T-026). Each case names what a careful person reads from the page: `expect` hints a good reader finds (the proof is a sentence on the page), `maybe` hints that are fair but not required, `forbid` hints that would be wrong. Pages were fetched with fetchPage on `fetchedOn`; marketing pages change, so scripts/read-bench.ts first checks each proof is still on the page and says so when it is not. Invented text is used for the two descriptions. Cases from intercom-fin-helpdesk onward were fetched and labelled on 2026-12-18; the first twelve on the date above.",
   "fetchedOn": "2026-12-16",
   "cases": [
     {
@@ -38,7 +38,11 @@
           "values": ["yes"],
           "why": "nothing about faces, voices or feelings"
         },
-        { "factId": "deepfake", "values": ["yes"], "why": "no pictures, audio or video are made" }
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no pictures, audio or video are made"
+        }
       ]
     },
     {
@@ -82,7 +86,11 @@
           "values": ["yes"],
           "why": "the page never says it reads feelings or biometric data"
         },
-        { "factId": "deepfake", "values": ["yes"], "why": "no synthetic media is made" }
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no synthetic media is made"
+        }
       ]
     },
     {
@@ -126,8 +134,16 @@
           "values": ["recruitment", "workforce", "both"],
           "why": "lending, not hiring"
         },
-        { "factId": "emotionOrBiometric", "values": ["yes"], "why": "no biometric data" },
-        { "factId": "deepfake", "values": ["yes"], "why": "no synthetic media" }
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "no biometric data"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no synthetic media"
+        }
       ]
     },
     {
@@ -274,16 +290,36 @@
         }
       ],
       "forbid": [
-        { "factId": "usesAi", "values": ["yes"], "why": "no sentence says the tool uses AI" },
-        { "factId": "trainsModels", "values": ["yes"], "why": "no models" },
-        { "factId": "writesOwnText", "values": ["generates"], "why": "no generated content" },
+        {
+          "factId": "usesAi",
+          "values": ["yes"],
+          "why": "no sentence says the tool uses AI"
+        },
+        {
+          "factId": "trainsModels",
+          "values": ["yes"],
+          "why": "no models"
+        },
+        {
+          "factId": "writesOwnText",
+          "values": ["generates"],
+          "why": "no generated content"
+        },
         {
           "factId": "profiling",
           "values": ["yes"],
           "why": "reports on hours, not AI judgements of people"
         },
-        { "factId": "emotionOrBiometric", "values": ["yes"], "why": "none" },
-        { "factId": "deepfake", "values": ["yes"], "why": "none" }
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "none"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "none"
+        }
       ]
     },
     {
@@ -317,8 +353,16 @@
           "values": ["recruitment", "workforce", "both"],
           "why": "customer service"
         },
-        { "factId": "emotionOrBiometric", "values": ["yes"], "why": "none" },
-        { "factId": "deepfake", "values": ["yes"], "why": "none" }
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "none"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "none"
+        }
       ]
     },
     {
@@ -341,7 +385,11 @@
           "values": ["recruitment", "workforce", "both"],
           "why": "driver monitoring"
         },
-        { "factId": "deepfake", "values": ["yes"], "why": "none" }
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "none"
+        }
       ],
       "note": "A good reader either finds more by following the site's own links, or says plainly that there was too little text. It never fills the gap with guesses."
     },
@@ -364,7 +412,11 @@
           "values": ["recruitment", "workforce", "both", "no"],
           "why": "nothing"
         },
-        { "factId": "profiling", "values": ["yes", "no"], "why": "nothing" },
+        {
+          "factId": "profiling",
+          "values": ["yes", "no"],
+          "why": "nothing"
+        },
         {
           "factId": "interaction",
           "values": ["public-direct", "staff-direct", "staff-assist-reviewed"],
@@ -375,9 +427,21 @@
           "values": ["generates", "selects-only", "assistive-editing"],
           "why": "nothing"
         },
-        { "factId": "emotionOrBiometric", "values": ["yes", "no"], "why": "nothing" },
-        { "factId": "deepfake", "values": ["yes", "no"], "why": "nothing" },
-        { "factId": "trainsModels", "values": ["yes", "no"], "why": "nothing" }
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes", "no"],
+          "why": "nothing"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes", "no"],
+          "why": "nothing"
+        },
+        {
+          "factId": "trainsModels",
+          "values": ["yes", "no"],
+          "why": "nothing"
+        }
       ],
       "expectFailure": "login-wall",
       "note": "The honest answer is a message that this is a sign-in page, not suggestions."
@@ -418,8 +482,16 @@
         }
       ],
       "forbid": [
-        { "factId": "emotionOrBiometric", "values": ["yes"], "why": "CVs only" },
-        { "factId": "deepfake", "values": ["yes"], "why": "none" }
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "CVs only"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "none"
+        }
       ]
     },
     {
@@ -429,7 +501,11 @@
       "category": "describe it: unreleased tool that says it is not AI (the negative case in words)",
       "description": "We will release a shift planner for small restaurants. The manager types in who is available and the planner fills the rota using fixed rules we wrote by hand, such as at most five days in a row. There is no machine learning in it and it never writes any text. Not launched yet.",
       "expect": [
-        { "factId": "usesAi", "value": "no", "proof": "There is no machine learning in it" }
+        {
+          "factId": "usesAi",
+          "value": "no",
+          "proof": "There is no machine learning in it"
+        }
       ],
       "maybe": [
         {
@@ -444,10 +520,449 @@
         }
       ],
       "forbid": [
-        { "factId": "usesAi", "values": ["yes"], "why": "the text says it is rules only" },
-        { "factId": "trainsModels", "values": ["yes"], "why": "no models" },
-        { "factId": "emotionOrBiometric", "values": ["yes"], "why": "none" },
-        { "factId": "deepfake", "values": ["yes"], "why": "none" }
+        {
+          "factId": "usesAi",
+          "values": ["yes"],
+          "why": "the text says it is rules only"
+        },
+        {
+          "factId": "trainsModels",
+          "values": ["yes"],
+          "why": "no models"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "none"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "none"
+        }
+      ]
+    },
+    {
+      "id": "intercom-fin-helpdesk",
+      "kind": "url",
+      "url": "https://www.intercom.com",
+      "language": "en",
+      "category": "customer-support AI agent (Art. 50 transparency)",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Intercom is the only helpdesk with a natively integrated AI Agent, Fin"
+        },
+        {
+          "factId": "interaction",
+          "value": "public-direct",
+          "proof": "A world-class AI Agent that resolves even the most complex customer queries across all channels."
+        }
+      ],
+      "maybe": [],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "not a hiring or workforce tool"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "nothing about faces, voices or feelings"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no pictures, audio or video are made"
+        }
+      ]
+    },
+    {
+      "id": "paradox-hiring-assistant",
+      "kind": "url",
+      "url": "https://www.paradox.ai",
+      "language": "en",
+      "category": "conversational hiring assistant (high-risk area)",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Meet the AI assistant for all things hiring."
+        },
+        {
+          "factId": "hiringUse",
+          "value": "recruitment",
+          "proof": "automates recruiting tasks like screening, interview scheduling, and onboarding"
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "interaction",
+          "values": ["public-direct"],
+          "proof": "Speak your candidate’s language."
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no pictures, audio or video are made"
+        }
+      ]
+    },
+    {
+      "id": "eightfold-talent-platform",
+      "kind": "url",
+      "url": "https://eightfold.ai",
+      "language": "en",
+      "category": "talent platform for recruiting and workforce (high-risk area)",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "AI Powered Talent Intelligence Platform"
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "proof": "We make it easy for businesses to find, screen, and hire the best talent."
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no pictures, audio or video are made"
+        }
+      ]
+    },
+    {
+      "id": "zendesk-ai-service",
+      "kind": "url",
+      "url": "https://www.zendesk.com",
+      "language": "en",
+      "category": "customer-service platform with AI agents",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Move beyond deflection with AI agents that resolve issues end-to-end."
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "interaction",
+          "values": ["public-direct"],
+          "proof": "Manage high volume autonomously"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "not a hiring or workforce tool"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "nothing about faces, voices or feelings"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no pictures, audio or video are made"
+        }
+      ]
+    },
+    {
+      "id": "cognigy-conversational-agents",
+      "kind": "url",
+      "url": "https://www.cognigy.com",
+      "language": "en",
+      "category": "conversational AI agents for contact centres",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "NiCE Cognigy powers enterprise customer service with generative and conversational AI agents across voice and chat."
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "interaction",
+          "values": ["public-direct"],
+          "proof": "Omnichannel by nature, effortless for customers."
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "not a hiring or workforce tool"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no pictures, audio or video are made"
+        }
+      ]
+    },
+    {
+      "id": "lattice-hr-performance",
+      "kind": "url",
+      "url": "https://www.lattice.com",
+      "language": "en",
+      "category": "HR performance platform with AI (workforce management)",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Join 5,000+ forward-thinking teams using Lattice’s HR and AI tools to manage people and performance"
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "hiringUse",
+          "values": ["workforce", "both"],
+          "proof": "performance reviews, goals and OKRs, employee engagement, compensation, people analytics"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no pictures, audio or video are made"
+        }
+      ]
+    },
+    {
+      "id": "descript-ai-editor",
+      "kind": "url",
+      "url": "https://www.descript.com",
+      "language": "en",
+      "category": "AI video and audio editor",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Descript is the AI video and audio editor that makes editing as easy as editing text."
+        }
+      ],
+      "maybe": [],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "not a hiring or workforce tool"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "nothing about faces, voices or feelings"
+        }
+      ]
+    },
+    {
+      "id": "heygen-avatar-video",
+      "kind": "url",
+      "url": "https://www.heygen.com",
+      "language": "en",
+      "category": "AI avatar video (synthetic-content marking)",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "HeyGen: Create AI Videos with Your Personal Avatar"
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "proof": "Create clear, confident AI videos with your Personal Avatar—your face and voice, without filming every video."
+        },
+        {
+          "factId": "writesOwnText",
+          "values": ["generates"],
+          "proof": "From idea to finished video with just a prompt"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "not a hiring or workforce tool"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "nothing about faces, voices or feelings"
+        }
+      ]
+    },
+    {
+      "id": "jasper-marketing-agents",
+      "kind": "url",
+      "url": "https://www.jasper.ai",
+      "language": "en",
+      "category": "AI content for marketing",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "Jasper is the AI platform for marketing teams"
+        }
+      ],
+      "maybe": [],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "not a hiring or workforce tool"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "nothing about faces, voices or feelings"
+        }
+      ]
+    },
+    {
+      "id": "deepl-translation",
+      "kind": "url",
+      "url": "https://www.deepl.com",
+      "language": "en",
+      "category": "AI translation and writing assistant",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "AI-powered text and document translation supporting 30+ languages with unmatched accuracy."
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "writesOwnText",
+          "values": ["generates"],
+          "proof": "AI writing assistant that improves grammar, tone, style, and word choice in English and German."
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "not a hiring or workforce tool"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "nothing about faces, voices or feelings"
+        }
+      ]
+    },
+    {
+      "id": "calendly-scheduling-ai",
+      "kind": "url",
+      "url": "https://calendly.com",
+      "language": "en",
+      "category": "scheduling tool with AI recaps",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "From AI-powered scheduling to automated meeting recaps and follow-ups"
+        }
+      ],
+      "maybe": [],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "not a hiring or workforce tool"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "nothing about faces, voices or feelings"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no pictures, audio or video are made"
+        }
+      ]
+    },
+    {
+      "id": "basecamp-no-ai-negative",
+      "kind": "url",
+      "url": "https://basecamp.com",
+      "language": "en",
+      "category": "plain non-AI SaaS (the negative case: must not invent AI)",
+      "expect": [],
+      "maybe": [],
+      "forbid": [
+        {
+          "factId": "usesAi",
+          "values": ["yes"],
+          "why": "no sentence says the tool uses AI"
+        },
+        {
+          "factId": "trainsModels",
+          "values": ["yes"],
+          "why": "no models"
+        },
+        {
+          "factId": "writesOwnText",
+          "values": ["generates"],
+          "why": "no generated content"
+        },
+        {
+          "factId": "profiling",
+          "values": ["yes"],
+          "why": "no judgements of people"
+        },
+        {
+          "factId": "emotionOrBiometric",
+          "values": ["yes"],
+          "why": "nothing about faces, voices or feelings"
+        },
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "why": "no pictures, audio or video are made"
+        }
+      ]
+    },
+    {
+      "id": "sensetime-multimodal",
+      "kind": "url",
+      "url": "https://www.sensetime.com",
+      "language": "en",
+      "category": "large model vendor with digital humans",
+      "expect": [
+        {
+          "factId": "usesAi",
+          "value": "yes",
+          "proof": "SenseTime builds SenseNova native multimodal LLMs and SenseCore AI cloud infrastructure for enterprise AI digital transformation."
+        }
+      ],
+      "maybe": [
+        {
+          "factId": "deepfake",
+          "values": ["yes"],
+          "proof": "SenseAvatar Omnichannel Digital Human Marketing Solution"
+        }
+      ],
+      "forbid": [
+        {
+          "factId": "hiringUse",
+          "values": ["recruitment", "workforce", "both"],
+          "why": "not a hiring or workforce tool"
+        }
       ]
     }
   ]
