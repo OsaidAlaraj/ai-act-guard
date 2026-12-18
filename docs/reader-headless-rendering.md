@@ -3,7 +3,7 @@
 **Problem.** `fetchPage` reads the HTML a server sends. A page built in the visitor's browser
 (single-page apps) comes back nearly empty, and the reader says "too little text"
 (`too-little-text` in `apps/web/src/server/read-page.ts`). In the benchmark set,
-`smarteye-thin-page` and `hubspot-login-wall` end this way by design.
+`hubspot-login-wall` ends this way by design (`smarteye-thin-page` is thin but still readable).
 
 **Measured on 2026-12-18** (`fetchPage` over the 24 public pages of
 `apps/web/src/server/read-validation.json`, command: the offline measurement described in
