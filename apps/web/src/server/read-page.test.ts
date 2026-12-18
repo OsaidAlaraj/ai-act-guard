@@ -128,6 +128,75 @@ describe("reading more than the first page", () => {
     });
   });
 
+  const LINKS = ["product", "pricing", "security", "about", "features", "platform", "science"].map(
+    (p) => ({ href: `/${p}`, text: p }),
+  );
+  const pagesModel = (reply: unknown): ModelPort => ({
+    async complete(request) {
+      return request.purpose === "pick-pages"
+        ? { json: reply, model: "fake", usage: { inputTokens: 0, outputTokens: 0 } }
+        : ai.complete(request);
+    },
+  });
+  const readWith = async (reply: unknown) => {
+    const asked: string[] = [];
+    const fetch = async (url: string) => {
+      asked.push(url);
+      return url === "https://shop.example/"
+        ? home(LINKS)
+        : ok(url, `Page ${url}. ${"More about what it does. ".repeat(5)}`);
+    };
+    const result = await readPage(
+      { url: "https://shop.example/" },
+      { model: pagesModel(reply), fetch },
+    );
+    return { asked, result };
+  };
+
+  it("reads the pages the model chose, in place of the first few by rank", async () => {
+    // Ids are positions in the ranked list (product, features, platform, pricing, security, about).
+    const { asked, result } = await readWith({ pages: [5, 4, 3] });
+    expect(result).toMatchObject({ status: "ok", pages: ["/", "/about", "/security", "/pricing"] });
+    expect(asked).toEqual([
+      "https://shop.example/",
+      "https://shop.example/about",
+      "https://shop.example/security",
+      "https://shop.example/pricing",
+    ]);
+  });
+
+  it("does not offer a case study or a tour to the model while there are other pages", async () => {
+    const offered: string[] = [];
+    const spy: ModelPort = {
+      async complete(request) {
+        if (request.purpose !== "pick-pages") return ai.complete(request);
+        offered.push(request.prompt);
+        return { json: { pages: [] }, model: "fake", usage: { inputTokens: 0, outputTokens: 0 } };
+      },
+    };
+    const links = [
+      ...LINKS,
+      { href: "/case-studies/acme-scales-support", text: "Case study: Acme" },
+    ];
+    const fetch = async (url: string) =>
+      url === "https://shop.example/"
+        ? home(links)
+        : ok(url, "Page. More about what it does here.");
+    await readPage({ url: "https://shop.example/" }, { model: spy, fetch });
+    expect(offered).toHaveLength(1);
+    expect(offered[0]).toContain("/product");
+    expect(offered[0]).not.toContain("case-studies");
+  });
+
+  it("falls back to the first few by rank when the choice is unusable", async () => {
+    const { asked, result } = await readWith({ nope: true });
+    expect(asked).toHaveLength(4);
+    expect(result).toMatchObject({
+      status: "ok",
+      pages: ["/", "/product", "/features", "/platform"],
+    });
+  });
+
   it("never follows a link off the site, to a sign-in page or to a file", async () => {
     const asked: string[] = [];
     const fetch = async (url: string) => {

@@ -130,3 +130,19 @@ Same 12 cases, Gemini `gemini-3.5-flash-lite`, one run each (model output varies
   (checked 2026-12-18). Its ground truth needs a different plain non-AI site.
 - `chooseLinks` now takes the page language, so a front page at `/` linking into `/en-us/` is
   followed (Workday read 0 extra pages before, 3 now); tours and demos rank last.
+
+## Amendment 2026-12-18 (2): the model chooses the extra pages (T-040)
+
+`pickPages` (engine) shows the model up to 24 ranked same-site links, without tours, demos,
+webinars or case studies while other pages remain, and it answers with ids from that list only;
+any failure or the call cap falls back to the rank order. It costs one more model call per reading
+(four, not three). `proven — driven via scripts/read-bench.ts` and a side-by-side on six real sites.
+
+- Real sites, rank vs model (first three extra pages): Zest rank `/whats-new, /use-case, …` vs model
+  `/solutions/credit-underwriting, /solutions/fraud-detection, /use-case/underwriting`; Synthesia
+  rank `/information-technology, /sessions, /api` vs model `/sessions, /features/avatars,
+  /features/ai-dubbing`; Affectiva rank `/solutions/` vs model `/product/emotion-sdk/`.
+- Benchmark, same 12 cases: 33 right, 0 real wrong, 2 missed (rule only, same day: 35 / 1 / 1).
+  The difference is inside the variation between runs of the model; this set cannot show a gain.
+- A first run let the model pick a case study (SMARTEYE), whose headline became a wrong
+  `hiringUse`; case studies and tours are now never offered while other pages remain.

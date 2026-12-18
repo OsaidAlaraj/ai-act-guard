@@ -79,6 +79,7 @@ export {
   type Hint,
   type PageReading,
 } from "./reading";
+export { pickPages, type PageCandidate, type PickOptions } from "./pages";
 export {
   REPORT_SECTIONS,
   buildReport,
