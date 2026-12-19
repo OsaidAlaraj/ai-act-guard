@@ -17,13 +17,10 @@ import { Logo } from "./Logo";
 import { Sources } from "./ReportBlock";
 import { ExpertAsk, ResultProgress } from "./ResultProgress";
 import { Report } from "./Report";
+import { Button } from "./keel/Button";
+import { Tally } from "./keel/Tally";
+import { VerdictDisc } from "./keel/VerdictDisc";
 import { Tabs, type Tab } from "./Tabs";
-
-const VERDICTS: Record<StepVerdict, string> = {
-  applies: "● Applies",
-  "does-not-apply": "○ Does not apply",
-  "cannot-tell": "◐ Can’t tell yet",
-};
 
 const GROUPS: readonly (readonly [StepVerdict, string])[] = [
   ["applies", "Applies"],
@@ -183,9 +180,9 @@ function Rules({
     <p key={id} className="missing">
       <span>{factById(id)?.question ?? id}</span>
       {answered.includes(id) && (
-        <button type="button" className="secondary" onClick={() => onChange(id)}>
+        <Button variant="secondary" onClick={() => onChange(id)}>
           Change answer
-        </button>
+        </Button>
       )}
     </p>
   );
@@ -207,9 +204,7 @@ function Rules({
             <details>
               <summary>
                 <span>{ruleTitle(o.ruleId)}</span>
-                <span className="verdict" data-verdict={o.verdict}>
-                  {VERDICTS[o.verdict]}
-                </span>
+                <VerdictDisc verdict={o.verdict} />
               </summary>
               {o.verdict !== "does-not-apply" && dutySide(o.ruleId) && (
                 <p className="muted">{SIDE[dutySide(o.ruleId)!]}</p>
@@ -253,9 +248,9 @@ function Blocked({ flow, onChange }: { flow: Flow; onChange: (id: string) => voi
           <p className="muted">One answer is holding everything back</p>
           <h2>{factById(first)?.question}</h2>
         </div>
-        <button type="button" className="primary" onClick={() => onChange(first)}>
+        <Button variant="primary" onClick={() => onChange(first)}>
           Answer it
-        </button>
+        </Button>
       </header>
       {would.length > 0 && (
         <div className="callout-more">
@@ -358,6 +353,7 @@ export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
           What applies to {tool}
         </h1>
         <p className="scope">{SCOPE_WORDS[scope]}</p>
+        <Tally verdicts={rules.map((o) => o.verdict)} />
         {disclaimer}
       </header>
       <Blocked flow={flow} onChange={onChange} />

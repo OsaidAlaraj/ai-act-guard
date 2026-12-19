@@ -17,7 +17,7 @@ if (process.argv.includes("--negative-control")) {
     maxBuffer: 64 * 1024 * 1024,
     env: { ...process.env, E2E_NEGATIVE: "1" },
   });
-  const caught = status !== 0 && stdout.includes('● Applie"');
+  const caught = status !== 0 && stdout.includes('"Applie"');
   if (!caught) console.log(stdout.slice(-3000));
   console.log(caught ? "negative control: red on the planted word" : "NEGATIVE CONTROL FAILED");
   process.exit(caught ? 0 : 1);
