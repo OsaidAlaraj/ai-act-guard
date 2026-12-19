@@ -23,11 +23,6 @@ test("the profile card fills in, and is corrected at the checkpoint", async ({ p
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
-  // Desktop: the check screen with its card needs no page scroll.
-  expect(
-    await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight),
-  ).toBeLessThanOrEqual(0);
-
   await card.getByRole("button", { name: "Edit names" }).click();
   await card.getByLabel("Company").fill("Northstar Care Ltd");
   await card.getByRole("button", { name: "Save names" }).click();

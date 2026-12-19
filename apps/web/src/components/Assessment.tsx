@@ -16,13 +16,16 @@ import {
   view,
   type Flow,
 } from "../lib/flow";
-import { SCREENING, screenOf } from "../lib/screening";
+import { SCREENING, SCREENING_FACTS, screenOf } from "../lib/screening";
 import { checkId, newCheck } from "../lib/check-id";
 import { readReply } from "../lib/read-stream";
 import type { Progress as ReadStep } from "../server/read-page";
 import { Entry, type EntryValues } from "./Entry";
 import Link from "next/link";
+import { FlowWindow } from "./FlowWindow";
 import { Logo } from "./Logo";
+import { Why, AlreadyAnswered } from "./Why";
+import "../app/keel-question.css";
 import { StartOver } from "./StartOver";
 import { Changing } from "./Changing";
 
@@ -222,24 +225,15 @@ export function Assessment() {
 
   if (current.kind === "entry") {
     return (
-      <div className="shell home">
-        <header className="top">
-          <p className="brand">
-            <Link href="/" className="brand-home" aria-label="Keel, front page">
-              <Logo /> Keel
-            </Link>
-          </p>
-        </header>
-        <main>
-          <Entry
-            key={loaded ? "ready" : "loading"}
-            ready={loaded}
-            returned={returned}
-            initial={{ ...flow, file: attached.current }}
-            onStart={start}
-          />
-        </main>
-      </div>
+      <FlowWindow where="Check a tool">
+        <Entry
+          key={loaded ? "ready" : "loading"}
+          ready={loaded}
+          returned={returned}
+          initial={{ ...flow, file: attached.current }}
+          onStart={start}
+        />
+      </FlowWindow>
     );
   }
 
@@ -250,35 +244,158 @@ export function Assessment() {
     setMove({ screen, answered, back: move.screen !== "" && answered < move.answered });
   // Screens still to come, plus those already behind.
   const total = list.length + estimateRemaining(flow.answers);
+  const host = URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined;
+  const startOver = (
+    <StartOver
+      flow={flow}
+      finished={current.kind === "result"}
+      onStartOver={() => {
+        fromResult.current = false;
+        newCheck();
+        setReturned(true);
+        attached.current = undefined;
+        setFlow(EMPTY_FLOW);
+      }}
+    />
+  );
+
+  if (current.kind === "result") {
+    return (
+      <div className="shell">
+        <header className="top">
+          <p className="brand">
+            <Link href="/" className="brand-home" aria-label="Keel, front page">
+              <Logo /> <span>Keel</span>
+            </Link>
+          </p>
+          <div className="tools">{startOver}</div>
+        </header>
+        <main className="wide" data-back={move.back || undefined}>
+          <Result
+            flow={flow}
+            result={current.result}
+            check={checkId()}
+            onChange={change}
+            onAskExpert={() => setFlow({ ...flow, expertRequested: true })}
+          />
+        </main>
+        <footer className="foot">AI-generated indicative assessment. Not legal advice.</footer>
+      </div>
+    );
+  }
+
+  const fact = current.kind === "question" ? current.fact : undefined;
+  // The screening card asks several questions at once: its side column follows the first.
+  const whyFact = fact && screen === SCREENING ? SCREENING_FACTS[0]! : fact;
+  const whyHint = fact
+    ? screen === SCREENING
+      ? flow.hints.find((h) => screenOf(h.factId) === SCREENING)
+      : hintFor(flow, fact.id)
+    : undefined;
+  const where =
+    current.kind === "question"
+      ? "Questions"
+      : current.kind === "check"
+        ? "Check your answers"
+        : "Reading";
+
+  const screenBody = (
+    <>
+      {current.kind === "question" && !found && (
+        <Changing.Provider value={flow.editing?.from === "review"}>
+          {screen === SCREENING ? (
+            <Screening
+              key={SCREENING}
+              previous={flow.memory}
+              hints={flow.hints}
+              ticked={flow.ticked}
+              onAnswer={(values, ticked) => setFlow(answerScreen(flow, values, ticked))}
+              onBack={back}
+            />
+          ) : (
+            <Question
+              key={current.fact.id}
+              fact={current.fact}
+              previous={flow.memory[current.fact.id]}
+              hint={hintFor(flow, current.fact.id)}
+              onAnswer={(value) => setFlow(answer(flow, current.fact.id, value))}
+              onBack={back}
+            />
+          )}
+        </Changing.Provider>
+      )}
+      {found && current.kind === "question" && (
+        <Found
+          host={host}
+          pages={[
+            ...new Set(
+              steps.flatMap((s) => (s.step === "chose" ? [] : "path" in s ? [s.path] : [])),
+            ),
+          ]}
+          hints={flow.hints}
+          onContinue={() => setFound(false)}
+        />
+      )}
+      {current.kind === "reading" && (
+        <Reading
+          host={host}
+          steps={steps}
+          onSkip={() => setFlow({ ...flow, reading: false, acknowledged: true })}
+        />
+      )}
+      {current.kind === "notice" && (
+        <Notice
+          note={flow.note}
+          link={flow.link}
+          onContinue={() => setFlow({ ...flow, acknowledged: true })}
+          onTryLink={() => {
+            setReturned(true);
+            setFlow({
+              ...flow,
+              started: false,
+              reading: false,
+              note: "",
+              acknowledged: false,
+              hints: [],
+              editing: null,
+            });
+          }}
+          value={{ description: flow.description, file: attached.current }}
+          onAdd={({ file, description }) => {
+            attached.current = file;
+            setFlow({ ...flow, link: "", description, note: "", reading: true });
+          }}
+        />
+      )}
+      {current.kind === "check" && (
+        <CheckPanel
+          flow={flow}
+          section={section}
+          onSection={setSection}
+          onChange={change}
+          onConfirm={() => setFlow({ ...flow, confirmed: true })}
+        />
+      )}
+    </>
+  );
+
   return (
-    <div className="shell">
-      <header className="top">
-        <p className="brand">
-          <Link href="/" className="brand-home" aria-label="Keel, front page">
-            <Logo /> <span>Keel</span>
-          </Link>
-        </p>
-        <div className="tools">
+    <FlowWindow
+      subject={flow.tool && flow.company ? `${flow.tool} at ${flow.company}` : undefined}
+      where={where}
+      actions={
+        <>
           {/* The checkpoint already lists every answer with a Change button: one place to edit. */}
           {current.kind !== "check" && <Answers flow={flow} onChange={change} />}
-          <StartOver
-            flow={flow}
-            finished={current.kind === "result"}
-            onStartOver={() => {
-              fromResult.current = false;
-              newCheck();
-              setReturned(true);
-              attached.current = undefined;
-              setFlow(EMPTY_FLOW);
-            }}
-          />
-        </div>
-      </header>
-      <main
-        className={current.kind === "result" ? "wide" : "flow"}
+          {startOver}
+        </>
+      }
+    >
+      <div
+        className={current.kind === "question" && !found ? "keel-q" : "keel-q keel-q--single"}
         data-back={move.back || undefined}
       >
-        {current.kind !== "result" && (
+        <div className="keel-q-main">
           <Progress
             current={
               current.kind === "question"
@@ -290,90 +407,24 @@ export function Assessment() {
             answered={answered}
             total={current.kind === "check" ? list.length : Math.max(total, answered + 1)}
           />
-        )}
-        <Changing.Provider value={flow.editing?.from === "review"}>
-          {current.kind === "question" &&
-            !found &&
-            (screen === SCREENING ? (
-              <Screening
-                key={SCREENING}
-                previous={flow.memory}
-                hints={flow.hints}
-                ticked={flow.ticked}
-                onAnswer={(values, ticked) => setFlow(answerScreen(flow, values, ticked))}
-                onBack={back}
-              />
-            ) : (
-              <Question
-                key={current.fact.id}
-                fact={current.fact}
-                previous={flow.memory[current.fact.id]}
-                hint={hintFor(flow, current.fact.id)}
-                onAnswer={(value) => setFlow(answer(flow, current.fact.id, value))}
-                onBack={back}
-              />
-            ))}
-        </Changing.Provider>
-        {found && current.kind === "question" && (
-          <Found
-            host={URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined}
-            pages={[
-              ...new Set(
-                steps.flatMap((s) => (s.step === "chose" ? [] : "path" in s ? [s.path] : [])),
-              ),
-            ]}
-            hints={flow.hints}
-            onContinue={() => setFound(false)}
-          />
-        )}
-        {current.kind === "reading" && (
-          <Reading
-            host={URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined}
-            steps={steps}
-            onSkip={() => setFlow({ ...flow, reading: false, acknowledged: true })}
-          />
-        )}
-        {current.kind === "notice" && (
-          <Notice
-            note={flow.note}
-            onContinue={() => setFlow({ ...flow, acknowledged: true })}
-            value={{ description: flow.description, file: attached.current }}
-            onAdd={({ file, description }) => {
-              attached.current = file;
-              setFlow({ ...flow, link: "", description, note: "", reading: true });
-            }}
-          />
+          {screenBody}
+        </div>
+        {current.kind === "question" && !found && whyFact && (
+          <div className="keel-q-side">
+            <Why
+              fact={whyFact}
+              hint={whyHint}
+              host={host}
+              read={flow.model !== ""}
+              chosen={flow.answers[whyFact.id]}
+            />
+            <AlreadyAnswered flow={flow} />
+          </div>
         )}
         {current.kind === "check" && (
-          <CheckPanel
-            flow={flow}
-            section={section}
-            onSection={setSection}
-            onChange={change}
-            onConfirm={() => setFlow({ ...flow, confirmed: true })}
-          />
+          <Profile flow={flow} onRename={(names) => setFlow({ ...flow, ...names })} />
         )}
-        {current.kind === "result" && (
-          <Result
-            flow={flow}
-            result={current.result}
-            check={checkId()}
-            onChange={change}
-            onAskExpert={() => setFlow({ ...flow, expertRequested: true })}
-          />
-        )}
-        {current.kind !== "result" && (
-          <Profile
-            flow={flow}
-            onRename={
-              current.kind === "check" ? (names) => setFlow({ ...flow, ...names }) : undefined
-            }
-          />
-        )}
-      </main>
-      {current.kind === "result" && (
-        <footer className="foot">AI-generated indicative assessment. Not legal advice.</footer>
-      )}
-    </div>
+      </div>
+    </FlowWindow>
   );
 }
