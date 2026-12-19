@@ -1,0 +1,584 @@
+/* The expert area in the glass design: shell, sign-in, the case desk and the case page.
+   Parts shared with the other screens (window, discs, buttons) live in keel.css; everything here is
+   `desk-` prefixed or scoped under `.keel-stage`. Pages not yet redrawn (log, test cases, team,
+   messages, website) keep their older inner styles inside the new white panel. */
+
+.desk-stage {
+  padding-bottom: 0;
+}
+.desk-stage .keel-window {
+  min-height: calc(100vh - 24px);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+.desk-stage .keel-panel {
+  padding: 0;
+  overflow: auto;
+}
+.desk-main {
+  display: block;
+  padding: 40px 48px 28px;
+}
+.desk-bar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.desk-home {
+  color: var(--keel-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.desk-who {
+  align-self: center;
+  max-width: 280px;
+  overflow: hidden;
+  color: var(--keel-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.desk-foot {
+  margin: 48px 0 0;
+  color: var(--keel-muted);
+  font-size: 12px;
+}
+
+/* Pages that still use the older inner styles: quiet them to the new ink and hairlines. */
+.desk-main .muted,
+.desk-main .small {
+  color: var(--keel-muted);
+}
+.desk-main .card {
+  margin: 0 0 14px;
+  padding: 22px 24px 24px;
+  border: 1px solid var(--keel-hairline);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(10, 12, 28, 0.05);
+}
+.desk-main .card > h2:first-child,
+.desk-main .card > summary:first-child h2 {
+  margin: 0 0 10px;
+  font: 550 17px/1.3 var(--keel-sans);
+  letter-spacing: -0.01em;
+}
+.desk-main h1:not(.keel-headline) {
+  font: 550 34px/1.1 var(--keel-sans);
+  letter-spacing: -0.035em;
+}
+.desk-main a:not([class]) {
+  color: var(--keel-accent);
+  text-underline-offset: 3px;
+}
+.desk-main .primary,
+.desk-main .secondary,
+.desk-main .quiet {
+  height: 36px;
+  min-height: 36px;
+  padding: 0 15px;
+  border-radius: 10px;
+  box-shadow: none;
+  background-image: none;
+  font: 500 14px/1 var(--keel-sans);
+}
+.desk-main .primary {
+  border: 1px solid var(--keel-accent);
+  background: var(--keel-accent);
+  color: #fff;
+}
+.desk-main .secondary,
+.desk-main .quiet {
+  border: 1px solid var(--keel-hairline);
+  background: #fff;
+  color: var(--keel-ink);
+}
+.desk-main input,
+.desk-main select,
+.desk-main textarea {
+  border: 1px solid rgba(10, 12, 28, 0.28);
+  border-radius: 10px;
+  font: 400 14.5px/1.4 var(--keel-sans);
+}
+
+/* The desk */
+.desk-headline {
+  max-width: 640px;
+}
+.desk-sub {
+  max-width: 62ch;
+  margin: 10px 0 0;
+  color: var(--keel-muted);
+  font-size: 15px;
+}
+.desk-tabs {
+  display: flex;
+  gap: 30px;
+  margin: 26px 0 0;
+  border-bottom: 1px solid var(--keel-hairline);
+}
+.desk-tabs .keel-tab {
+  display: inline-block;
+  padding-bottom: 13px;
+  text-decoration: none;
+}
+.desk-tabs .keel-tab[aria-current="page"] {
+  border-bottom-color: var(--keel-ink);
+  color: var(--keel-ink);
+  font-weight: 550;
+}
+.desk-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.desk-main .desk-levels a {
+  padding: 5px 12px;
+  border-radius: 999px;
+  color: var(--keel-muted);
+  font-size: 13px;
+  text-decoration: none;
+  box-shadow: 0 0 0 1px var(--keel-hairline);
+}
+.desk-main .desk-levels a[aria-current="page"] {
+  background: var(--keel-ink);
+  color: #fff;
+  box-shadow: none;
+}
+.desk-group {
+  margin: 26px 0 10px;
+}
+.desk-none {
+  margin: 26px 0 0;
+  color: var(--keel-muted);
+}
+
+/* A case row: white, no edge bar; the disc and its word carry the verdict. */
+.desk-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.desk-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1.4fr) minmax(0, 1.1fr) 130px auto;
+  grid-template-areas:
+    "disc title verdict step go"
+    "disc meta verdict step go";
+  align-items: center;
+  column-gap: 18px;
+  row-gap: 2px;
+  padding: 16px 20px 16px 22px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--keel-hairline),
+    0 1px 2px rgba(10, 12, 28, 0.04);
+}
+.desk-row-disc {
+  grid-area: disc;
+}
+.desk-row-nodisc {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--keel-hairline);
+}
+.desk-row-title {
+  grid-area: title;
+  color: var(--keel-ink);
+  text-decoration: none;
+}
+.desk-row-title b {
+  display: block;
+  font: 550 16px/1.3 var(--keel-sans);
+  letter-spacing: -0.01em;
+}
+.desk-row-title small {
+  color: var(--keel-muted);
+  font-size: 13px;
+}
+.desk-row-title:hover b {
+  text-decoration: underline;
+}
+.desk-row-meta {
+  grid-area: meta;
+  color: var(--keel-muted);
+  font-size: 12.5px;
+}
+.desk-high {
+  color: var(--keel-accent);
+  font-weight: 550;
+}
+.desk-row-verdict {
+  grid-area: verdict;
+  display: grid;
+  gap: 1px;
+}
+.desk-row-verdict b {
+  font: 550 13.5px/1.4 var(--keel-sans);
+}
+.desk-row-verdict small {
+  color: var(--keel-muted);
+  font-size: 12.5px;
+}
+.desk-row-step {
+  grid-area: step;
+  color: var(--keel-muted);
+  font-size: 12.5px;
+}
+.desk-steps {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+.desk-steps i {
+  display: block;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #e3e3e9;
+}
+.desk-steps i[data-on] {
+  background: var(--keel-ink);
+}
+.desk-row-go {
+  grid-area: go;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+}
+.desk-row-go .keel-btn {
+  height: 34px;
+}
+
+/* People: flat fills, white initials, a white ring where they overlap. */
+.desk-avs {
+  display: flex;
+}
+.desk-av {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-left: -8px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  color: #fff;
+  font: 600 11.5px/1 var(--keel-sans);
+}
+.desk-av:first-child {
+  margin-left: 0;
+}
+
+/* The empty desk */
+.desk-empty {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 44px 26px 40px;
+  border: 1.5px dashed rgba(10, 12, 28, 0.2);
+  border-radius: 16px;
+  text-align: center;
+}
+.desk-empty .keel-disc {
+  width: 40px;
+  height: 40px;
+}
+.desk-empty h2 {
+  margin: 4px 0 0;
+  font: 550 20px/1.3 var(--keel-sans);
+  letter-spacing: -0.02em;
+}
+.desk-empty p {
+  max-width: 46ch;
+  margin: 0 0 10px;
+  color: var(--keel-muted);
+}
+
+/* The case: queue, the case itself, your answer. */
+.desk-case .desk-case-grid {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr) 360px;
+  gap: 32px;
+  align-items: start;
+}
+.desk-case .desk-case-grid:has(> .queue[data-closed]) {
+  grid-template-columns: 56px minmax(0, 1fr) 360px;
+}
+.desk-case-title {
+  font-size: 30px;
+}
+.desk-case-main {
+  min-width: 0;
+}
+.desk-case-main > p:not(.keel-label):not(.desk-sub) {
+  margin: 10px 0 0;
+}
+.desk-case-main > .card:first-of-type,
+.desk-case-main > p + .card {
+  margin-top: 16px;
+}
+.desk-main .keel-tally-discs {
+  justify-content: flex-start;
+}
+.desk-main .keel-tally-counts {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 8px 26px;
+}
+.desk-rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+.desk-mark {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--keel-ink);
+}
+.desk-case .queue h2 {
+  margin: 0 0 8px;
+  font: 500 12px/1.4 var(--keel-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.desk-case .queue-toggle {
+  color: var(--keel-muted);
+}
+.desk-case .queue ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.desk-case .queue a {
+  display: block;
+  padding: 11px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--keel-ink);
+  text-decoration: none;
+}
+.desk-case .queue a:hover {
+  background: #f6f6f9;
+}
+.desk-case .queue a[aria-current="page"] {
+  border: 1.5px solid var(--keel-accent);
+  background: var(--keel-tint);
+  box-shadow: 0 0 0 5px rgba(184, 72, 31, 0.06);
+}
+.desk-case .case-top {
+  display: grid;
+  gap: 4px;
+}
+.desk-case .case-name strong,
+.desk-row-title b {
+  color: var(--keel-ink);
+}
+.desk-case .case-name strong {
+  font: 550 15px/1.3 var(--keel-sans);
+}
+.desk-case .case-name span,
+.desk-case .case-marks,
+.desk-case .queue a .muted {
+  color: var(--keel-muted);
+  font-size: 12.5px;
+}
+.desk-case .case-chip {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.desk-case .case-chip.high {
+  background: none;
+  color: var(--keel-accent);
+  font-weight: 550;
+}
+.desk-answer {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 14px;
+}
+.desk-answer .card {
+  margin: 0;
+}
+.desk-answer .field {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.desk-answer textarea {
+  min-height: 84px;
+  padding: 10px 12px;
+}
+.desk-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.desk-finish {
+  display: grid;
+  gap: 12px;
+}
+.desk-consequence {
+  margin: 0;
+  color: var(--keel-muted);
+  font-size: 13.5px;
+}
+.desk-finish .keel-btn {
+  justify-self: start;
+}
+
+/* Sign-in */
+.desk-signin {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  padding-bottom: 56px;
+}
+.desk-signin-brand {
+  justify-self: start;
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+.desk-signin-brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--keel-ink);
+  text-decoration: none;
+}
+.desk-signin-card {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  align-self: center;
+  width: min(440px, 100%);
+  padding: 36px 36px 32px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgba(10, 12, 28, 0.16),
+    0 62px 83px rgba(0, 0, 0, 0.08),
+    0 18px 25px rgba(0, 0, 0, 0.05);
+}
+.desk-signin-card .keel-headline {
+  margin: 0;
+}
+.desk-signin-card .desk-sub {
+  margin: -4px 0 4px;
+}
+.desk-signin-card .field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.desk-signin-card input {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid rgba(10, 12, 28, 0.28);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--keel-ink);
+  font: 400 15px/1.4 var(--keel-sans);
+}
+.desk-signin-card .password {
+  position: relative;
+}
+.desk-signin-card .peek {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--keel-muted);
+}
+.desk-signin-card .peek svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.desk-signin-card .rule {
+  margin: 0;
+  color: var(--keel-muted);
+  font-size: 13px;
+}
+.desk-signin-card .error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--keel-tint);
+  box-shadow: inset 0 0 0 1px var(--keel-accent);
+  color: #8a3416;
+  font-size: 14px;
+}
+.desk-signin-card .keel-btn {
+  justify-content: center;
+  height: 40px;
+}
+
+@media (max-width: 1100px) {
+  .desk-case .desk-case-grid,
+  .desk-case .desk-case-grid:has(> .queue[data-closed]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-answer {
+    position: static;
+  }
+  .desk-case .queue {
+    order: 3;
+  }
+}
+@media (max-width: 900px) {
+  .desk-stage,
+  .desk-signin {
+    padding-inline: 12px;
+  }
+  .desk-main {
+    padding: 28px 18px 24px;
+  }
+  .desk-row {
+    grid-template-columns: 30px minmax(0, 1fr);
+    grid-template-areas:
+      "disc title"
+      "disc meta"
+      ". verdict"
+      ". step"
+      ". go";
+    row-gap: 8px;
+  }
+  .desk-row-go {
+    justify-content: flex-start;
+  }
+  .desk-who {
+    display: none;
+  }
+}

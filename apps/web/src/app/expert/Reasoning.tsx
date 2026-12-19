@@ -2,12 +2,8 @@ import { LEGAL_TEST_STEPS, type FullAssessmentResult, type FullObligation } from
 import { factById, ruleTitle, STEP_NAMES } from "../../lib/flow";
 import { own, shared } from "../../lib/shared";
 import { Sources } from "../../components/ReportBlock";
-
-const VERDICTS = {
-  applies: "Applies",
-  "does-not-apply": "Doesn’t apply",
-  "cannot-tell": "Can’t tell yet",
-} as const;
+import { Tally } from "../../components/keel/Tally";
+import { VerdictDisc } from "../../components/keel/VerdictDisc";
 
 /** The engine's sentence when it only knows that something is unanswered. */
 const GENERIC = "We can’t tell yet: we need to know more";
@@ -32,9 +28,7 @@ function Rule({
       <details>
         <summary>
           <span>{ruleTitle(o.ruleId)}</span>
-          <span className="verdict" data-verdict={o.verdict}>
-            {VERDICTS[o.verdict]}
-          </span>
+          <VerdictDisc verdict={o.verdict} />
         </summary>
         {!(missing.length > 0 && reason.startsWith(GENERIC)) && <p>{reason}</p>}
         {missing.length > 0 && (
@@ -111,10 +105,7 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
     <>
       <section className="card">
         <h2>The position</h2>
-        <p className="tally">
-          <strong>{applying.length}</strong> apply · <strong>{open.length}</strong> need judgment ·{" "}
-          <strong>{out.length}</strong> don’t apply
-        </p>
+        <Tally verdicts={result.obligations.map((o) => o.verdict)} />
       </section>
 
       {open.length > 0 && (
