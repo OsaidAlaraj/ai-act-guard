@@ -5,6 +5,7 @@ import { PAGE_FACTS, type Hint } from "@aag/engine";
 import { stepRows } from "../lib/read-stream";
 import type { Progress } from "../server/read-page";
 import { Describe, type Material } from "./Describe";
+import { Button } from "./keel/Button";
 import { VerdictMark } from "./keel/VerdictDisc";
 
 function useHeadingFocus() {
@@ -51,9 +52,9 @@ export function Reading({ host, steps, onSkip }: Props) {
         )}
       </div>
       <div className="actions">
-        <button type="button" className="quiet" onClick={onSkip}>
+        <Button variant="secondary" onClick={onSkip}>
           Skip, just ask me
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -93,8 +94,8 @@ export function Found({
               <li key={hint.factId}>
                 <strong>{fact.question}</strong>
                 <span className="found-answer">Suggested: {label}</span>
-                <blockquote className="hint">
-                  <p>“{hint.quote}”</p>
+                <blockquote className="keel-found-quote">
+                  <mark>“{hint.quote}”</mark>
                 </blockquote>
               </li>
             );
@@ -102,9 +103,9 @@ export function Found({
         </ul>
       </div>
       <div className="actions">
-        <button type="button" className="primary" onClick={onContinue}>
+        <Button variant="primary" onClick={onContinue}>
           Go to the questions
-        </button>
+        </Button>
       </div>
     </section>
   );
@@ -152,7 +153,7 @@ export function Notice({
         <p className="muted">
           {off
             ? "Answer the questions. You choose every answer yourself anyway."
-            : "You can try another link, describe the tool in a few words, or go straight to the questions. Your result does not depend on this."}
+            : "Your result does not depend on this."}
         </p>
       </div>
       <div className="actions keel-state-actions">

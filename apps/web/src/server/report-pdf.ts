@@ -2,7 +2,7 @@
 import type { Block, ReportSection } from "@aag/engine";
 import { PROVISIONS_2026_11 } from "@aag/engine";
 import {
-  Circle,
+  Rect,
   Document,
   Font,
   Link,
@@ -44,8 +44,8 @@ Font.registerHyphenationCallback((word) => [word]);
 const INK = "#161513";
 const MUTED = "#57554f";
 const LINE = "#e4e3de";
-const ACCENT = "#ff4d24";
-const ACCENT_TEXT = "#b8310f";
+const ACCENT = "#b8481f";
+const ACCENT_TEXT = "#9c3a17";
 const SOFT = "#f3f3f1";
 
 const styles = StyleSheet.create({
@@ -260,7 +260,7 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
         h(
           Svg,
           { width: 18, height: 18, viewBox: "0 0 24 24" },
-          h(Circle, { cx: 12, cy: 12, r: 8.5, stroke: "#ffffff", strokeWidth: 5, fill: "none" }),
+          h(Rect, { x: 1, y: 1, width: 22, height: 22, rx: 7, ry: 7, fill: "#ffffff" }),
         ),
         h(Text, { style: styles.coverBrandName }, "Keel"),
       ),

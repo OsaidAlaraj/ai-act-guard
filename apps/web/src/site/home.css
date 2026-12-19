@@ -249,7 +249,11 @@
 }
 .kh-hero-win {
   width: min(1040px, 100%);
-  margin: 56px auto -190px;
+  margin: 56px auto 0;
+  /* Cropped here, not by a negative margin: that laid the window over the facts below. */
+  max-height: 420px;
+  overflow: hidden;
+  border-radius: 18px 18px 0 0;
   text-align: left;
 }
 @media (max-width: 640px) {
@@ -273,7 +277,6 @@
   }
   .kh-hero-win {
     margin-top: 40px;
-    margin-bottom: -120px;
   }
 }
 

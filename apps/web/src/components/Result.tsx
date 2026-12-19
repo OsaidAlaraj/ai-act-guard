@@ -1,9 +1,10 @@
 "use client";
 
 import { evaluateFullRules, type FullAssessmentResult } from "@aag/engine";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { factById, ruleTitle, screens, type Flow } from "../lib/flow";
 import { markSent, wasSent } from "../lib/check-id";
+import { FlowWindow } from "./FlowWindow";
 import { Logo } from "./Logo";
 import { ExpertAsk, ResultProgress } from "./ResultProgress";
 import { Report } from "./Report";
@@ -17,6 +18,8 @@ interface Props {
   /** The random id of this check, kept in the browser. */
   check: string;
   onAskExpert: () => void;
+  /** "Your answers" and "Start over", for the window's top bar. */
+  actions: ReactNode;
 }
 
 /** Posts the flow with the check's id, so the server updates one case and one log row. */
@@ -94,7 +97,7 @@ function Blocked({ flow, onChange }: { flow: Flow; onChange: (id: string) => voi
   );
 }
 
-export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
+export function Result({ flow, result, check, onChange, onAskExpert, actions }: Props) {
   const { tool, order: answered } = flow;
   const level = result.review.level;
   const sent = useExpertQueue(flow, check, level !== "automatic");
@@ -126,51 +129,56 @@ export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
 
   if (notAi) {
     return (
-      <section className="result swap">
-        <header>
-          <h1 ref={heading} tabIndex={-1}>
-            The AI Act does not cover {tool}
-          </h1>
-          {disclaimer}
-        </header>
-        <div className="box">
-          <p>
-            You said it only follows fixed rules a person wrote. If it learns from data or writes
-            its own replies, change that answer.
-          </p>
-          <button type="button" className="secondary" onClick={() => onChange("usesAi")}>
-            Change answer
-          </button>
-        </div>
-        {progress}
-        <details className="box">
-          <summary>Full report and PDF</summary>
-          <Report flow={flow} result={result} />
-        </details>
-        {ask}
-      </section>
+      <FlowWindow
+        subject={flow.company ? `${tool} at ${flow.company}` : tool}
+        where="Result"
+        actions={actions}
+      >
+        <section className="result swap">
+          <header>
+            <h1 ref={heading} tabIndex={-1}>
+              The AI Act does not cover {tool}
+            </h1>
+            {disclaimer}
+          </header>
+          <div className="box">
+            <p>
+              You said it only follows fixed rules a person wrote. If it learns from data or writes
+              its own replies, change that answer.
+            </p>
+            <button type="button" className="secondary" onClick={() => onChange("usesAi")}>
+              Change answer
+            </button>
+          </div>
+          {progress}
+          <details className="box">
+            <summary>Full report and PDF</summary>
+            <Report flow={flow} result={result} />
+          </details>
+          {ask}
+        </section>
+      </FlowWindow>
     );
   }
 
   return (
-    <section className="result swap">
-      <ReportScreen
-        flow={flow}
-        result={result}
-        onChange={onChange}
-        heading={heading}
-        below={
-          <div className="keel-below">
-            <Blocked flow={flow} onChange={onChange} />
-            {progress}
-            <div className="box">
-              <h2>Full report</h2>
-              <Report flow={flow} result={result} />
-            </div>
-            {ask}
-          </div>
-        }
-      />
-    </section>
+    <ReportScreen
+      flow={flow}
+      result={result}
+      onChange={onChange}
+      heading={heading}
+      actions={actions}
+      above={<Blocked flow={flow} onChange={onChange} />}
+      below={
+        <div className="keel-below">
+          {progress}
+          <details className="box">
+            <summary>Full report, section by section</summary>
+            <Report flow={flow} result={result} />
+          </details>
+          {ask}
+        </div>
+      }
+    />
   );
 }

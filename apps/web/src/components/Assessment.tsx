@@ -21,9 +21,7 @@ import { checkId, newCheck } from "../lib/check-id";
 import { readReply } from "../lib/read-stream";
 import type { Progress as ReadStep } from "../server/read-page";
 import { Entry, type EntryValues } from "./Entry";
-import Link from "next/link";
 import { FlowWindow } from "./FlowWindow";
-import { Logo } from "./Logo";
 import { Why, AlreadyAnswered } from "./Why";
 import "../app/keel-question.css";
 import { StartOver } from "./StartOver";
@@ -77,8 +75,6 @@ export function Assessment() {
   const [flow, setFlow] = useState<Flow>(EMPTY_FLOW);
   const [loaded, setLoaded] = useState(false);
   const [returned, setReturned] = useState(false);
-  // The open section of the review, kept while one answer is being changed.
-  const [section, setSection] = useState("");
 
   useEffect(() => {
     setFlow(restore(stored()));
@@ -261,29 +257,19 @@ export function Assessment() {
 
   if (current.kind === "result") {
     return (
-      <div className="shell">
-        <header className="top">
-          <p className="brand">
-            <Link href="/" className="brand-home" aria-label="Keel, front page">
-              <Logo /> <span>Keel</span>
-            </Link>
-          </p>
-          <div className="tools">
+      <Result
+        flow={flow}
+        result={current.result}
+        check={checkId()}
+        actions={
+          <>
             <Answers flow={flow} onChange={change} />
             {startOver}
-          </div>
-        </header>
-        <main className="wide" data-back={move.back || undefined}>
-          <Result
-            flow={flow}
-            result={current.result}
-            check={checkId()}
-            onChange={change}
-            onAskExpert={() => setFlow({ ...flow, expertRequested: true })}
-          />
-        </main>
-        <footer className="foot">AI-generated indicative assessment. Not legal advice.</footer>
-      </div>
+          </>
+        }
+        onChange={change}
+        onAskExpert={() => setFlow({ ...flow, expertRequested: true })}
+      />
     );
   }
 
@@ -373,8 +359,6 @@ export function Assessment() {
       {current.kind === "check" && (
         <CheckPanel
           flow={flow}
-          section={section}
-          onSection={setSection}
           onChange={change}
           onConfirm={() => setFlow({ ...flow, confirmed: true })}
         />
@@ -395,21 +379,22 @@ export function Assessment() {
       }
     >
       <div
-        className={current.kind === "question" && !found ? "keel-q" : "keel-q keel-q--single"}
+        className={
+          (current.kind === "question" && !found) || current.kind === "check"
+            ? "keel-q"
+            : "keel-q keel-q--single"
+        }
         data-back={move.back || undefined}
       >
         <div className="keel-q-main">
-          <Progress
-            current={
-              current.kind === "question"
-                ? current.fact.step
-                : current.kind === "check"
-                  ? undefined
-                  : "start"
-            }
-            answered={answered}
-            total={current.kind === "check" ? list.length : Math.max(total, answered + 1)}
-          />
+          {/* Reading, its findings and its failure are not questions: nothing to count yet. */}
+          {((current.kind === "question" && !found) || current.kind === "check") && (
+            <Progress
+              current={current.kind === "question" ? current.fact.step : undefined}
+              answered={answered}
+              total={current.kind === "check" ? list.length : Math.max(total, answered + 1)}
+            />
+          )}
           {screenBody}
         </div>
         {current.kind === "question" && !found && whyFact && (
@@ -425,7 +410,9 @@ export function Assessment() {
           </div>
         )}
         {current.kind === "check" && (
-          <Profile flow={flow} onRename={(names) => setFlow({ ...flow, ...names })} />
+          <div className="keel-q-side">
+            <Profile flow={flow} onRename={(names) => setFlow({ ...flow, ...names })} />
+          </div>
         )}
       </div>
     </FlowWindow>

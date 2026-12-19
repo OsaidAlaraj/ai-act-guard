@@ -24,6 +24,10 @@ export const countedRules = (result: FullAssessmentResult): FullObligation[] =>
 /** "3 of 42 rules apply to Support Assistant." Both numbers are counts of the engine's rules. */
 export function headline(rules: readonly FullObligation[], tool: string): string {
   const applies = rules.filter((o) => o.verdict === "applies").length;
+  // "0 apply" reads as good news; while rules are still open it is not news at all.
+  if (applies === 0 && rules.some((o) => o.verdict === "cannot-tell")) {
+    return `We can’t tell yet which rules apply to ${tool}.`;
+  }
   return `${applies} of ${rules.length} rules apply to ${tool}.`;
 }
 

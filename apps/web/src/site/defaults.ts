@@ -141,7 +141,7 @@ export const HOME_DEFAULTS = {
       },
     ],
     button: link("Become a partner", "#contact"),
-    talk: link("Talk to a lawyer", "#contact"),
+    talk: link("Partner with us", "#contact"),
     expert: {
       title: "Are you one of our experts?",
       text: "Sign in to the case queue, reference answers and test cases.",

@@ -335,13 +335,6 @@
   flex-wrap: wrap;
   gap: 8px 26px;
 }
-.desk-rule {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  width: 100%;
-}
 .desk-mark {
   display: inline-block;
   width: 22px;
@@ -580,5 +573,46 @@
   }
   .desk-who {
     display: none;
+  }
+}
+
+/* The chosen filter stays readable: the link colour above would paint terracotta on ink. */
+.desk-main .filters a[aria-current="page"] {
+  color: var(--paper);
+}
+
+/* Counts are facts, not verdicts: ink, not the accent. */
+.desk-main .tiles strong {
+  color: var(--keel-ink);
+}
+
+/* Phones: one column everywhere, and nothing wider than the panel. */
+@media (max-width: 700px) {
+  .desk-stage .desk-who,
+  .desk-bar > span:not(:last-of-type) {
+    display: none;
+  }
+  .desk-stage .desk-bar .keel-bar-actions {
+    margin-left: auto;
+  }
+  .desk-stage .keel-bar-actions .keel-btn {
+    white-space: nowrap;
+  }
+  .desk-main .invite-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-main .editor,
+  .desk-main .editor :is(details, fieldset, .item, .group, .field) {
+    min-width: 0;
+  }
+  .desk-main .editor .item-bar {
+    flex-wrap: wrap;
+  }
+  .desk-main :is(input, select, textarea) {
+    max-width: 100%;
+  }
+  .desk-main :is(.primary, .secondary, .quiet) {
+    white-space: normal;
   }
 }

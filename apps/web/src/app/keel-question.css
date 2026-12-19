@@ -29,7 +29,7 @@
   text-decoration: underline;
 }
 /* The older header buttons, flat and in the same family, inside the glass bar. */
-.keel-flow .keel-bar-actions button {
+.keel-flow .keel-bar-actions button:not(.keel-btn) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -43,7 +43,7 @@
   box-shadow: none;
   cursor: pointer;
 }
-.keel-flow .keel-bar-actions button:hover {
+.keel-flow .keel-bar-actions button:not(.keel-btn):hover {
   background: #f6f6f9;
 }
 .keel-btn--ghost {
@@ -571,4 +571,38 @@ input[type="checkbox"] ~ .keel-dot {
   margin: 0;
   color: var(--keel-muted);
   font-size: 14px;
+}
+
+/* Phones: "Keel" in the breadcrumb leads home, so the two-icon rail and the long crumb go. */
+@media (max-width: 700px) {
+  .keel-flow .keel-rail {
+    display: none;
+  }
+  .keel-flow .keel-panel {
+    padding: 24px 16px 40px;
+  }
+  .keel-flow .keel-crumbs li:has(b) {
+    display: none;
+  }
+}
+
+/* Checkpoint: the groups stacked, each under its label. */
+.keel-group {
+  margin-top: 24px;
+}
+.keel-group h2 {
+  margin: 0 0 4px;
+}
+
+/* What the page said, marked the way the report marks it. */
+.keel-found-quote {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.keel-found-quote mark {
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--keel-hl);
+  color: var(--keel-hl-text);
 }

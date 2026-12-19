@@ -5,7 +5,8 @@ import { useMemo, useState, type ReactNode, type Ref } from "react";
 import { ruleTitle, type Flow } from "../../lib/flow";
 import { downloadReport } from "../Report";
 import { Button } from "../keel/Button";
-import { GlassWindow, ShellTabs } from "../keel/Shell";
+import { FlowWindow } from "../FlowWindow";
+import { ShellTabs } from "../keel/Shell";
 import { Tally } from "../keel/Tally";
 import { VerdictDisc } from "../keel/VerdictDisc";
 import { VERDICT_ORDER, VERDICT_WORD } from "../keel/verdict";
@@ -30,13 +31,16 @@ function RuleList({
   onSelect: (id: FullRuleId) => void;
 }) {
   const [showNo, setShowNo] = useState(false);
+  const [touched, setTouched] = useState(false);
   return (
     <div className="keel-rules">
       {VERDICT_ORDER.map((verdict) => {
         const group = rules.filter((o) => o.verdict === verdict);
         if (group.length === 0) return null;
         const folded =
-          verdict === "does-not-apply" && !showNo && !group.some((o) => o.ruleId === selected);
+          verdict === "does-not-apply" &&
+          !showNo &&
+          !(touched && group.some((o) => o.ruleId === selected));
         return (
           <section key={verdict} aria-labelledby={`rules-${verdict}`}>
             <h3 className="keel-label" id={`rules-${verdict}`}>
@@ -60,7 +64,10 @@ function RuleList({
                       className="keel-rule"
                       aria-current={o.ruleId === selected ? "true" : undefined}
                       aria-controls="rule-evidence"
-                      onClick={() => onSelect(o.ruleId)}
+                      onClick={() => {
+                        setTouched(true);
+                        onSelect(o.ruleId);
+                      }}
                     >
                       <span className="keel-rule-text">
                         <b>{ruleTitle(o.ruleId)}</b>
@@ -93,28 +100,25 @@ function Todo({ tasks, open }: { tasks: readonly Task[]; open: boolean }) {
     <div className="keel-board">
       {LANES.map((lane) => {
         const inLane = tasks.filter((t) => t.lane === lane);
+        if (inLane.length === 0) return null;
         return (
           <section key={lane} aria-labelledby={`lane-${lane}`}>
             <h3 className="keel-label" id={`lane-${lane}`}>
               {lane}
             </h3>
-            {inLane.length === 0 ? (
-              <p className="keel-muted">Nothing here.</p>
-            ) : (
-              <ol>
-                {inLane.map((t) => (
-                  <li key={t.title} className="keel-task">
-                    {t.because && <small>{t.because}</small>}
-                    <b>{t.title}</b>
-                    <span className="keel-muted">{t.who}</span>
-                    <span className="keel-task-foot">
-                      {t.due && <span>{t.due}</span>}
-                      <span>{t.effort}</span>
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
+            <ol>
+              {inLane.map((t) => (
+                <li key={t.title} className="keel-task">
+                  {t.because && <small>{t.because}</small>}
+                  <b>{t.title}</b>
+                  <span className="keel-muted">{t.who}</span>
+                  <span className="keel-task-foot">
+                    {t.due && <span>{t.due}</span>}
+                    <span>Effort: {t.effort}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
           </section>
         );
       })}
@@ -128,13 +132,19 @@ export function ReportScreen({
   result,
   onChange,
   heading,
+  actions,
+  above,
   below,
 }: {
   flow: Flow;
   result: FullAssessmentResult;
   onChange: (factId: string) => void;
   heading: Ref<HTMLHeadingElement>;
-  /** Whatever sits under the report inside the panel: open question, progress, full report. */
+  /** Buttons for the window's top bar, beside the PDF. */
+  actions?: ReactNode;
+  /** What has to be seen before the rules: the one answer holding everything back. */
+  above?: ReactNode;
+  /** Whatever sits under the report inside the panel: progress, full report, the expert. */
   below: ReactNode;
 }) {
   const rules = useMemo(() => countedRules(result), [result]);
@@ -146,40 +156,32 @@ export function ReportScreen({
   const tasks = useMemo(() => tasksOf(flow, result), [flow, result]);
   const [pdf, setPdf] = useState<"idle" | "making" | "failed">("idle");
   const hasOpen = rules.some((o) => o.verdict === "cannot-tell");
-  const who = flow.company ? `${flow.tool}, ${flow.company}` : flow.tool;
 
   return (
-    <div className="keel-stage keel-stage--inline keel-report">
-      <GlassWindow
-        rail={{
-          label: "Report",
-          items: [
-            { id: "home", label: "Front page", href: "/", icon: "home" },
-            { id: "report", label: "This report", href: "#report", icon: "doc", current: true },
-          ],
-        }}
-        bar={
-          <>
-            Assessments <span aria-hidden="true">›</span> <b>{who}</b>
-            <div className="keel-bar-actions">
-              <Button
-                variant="primary"
-                aria-busy={pdf === "making"}
-                disabled={pdf === "making"}
-                onClick={() => {
-                  setPdf("making");
-                  downloadReport(flow).then(
-                    () => setPdf("idle"),
-                    () => setPdf("failed"),
-                  );
-                }}
-              >
-                Download PDF
-              </Button>
-            </div>
-          </>
-        }
-      >
+    <FlowWindow
+      subject={flow.company ? `${flow.tool} at ${flow.company}` : flow.tool}
+      where="Result"
+      actions={
+        <>
+          {actions}
+          <Button
+            variant="primary"
+            aria-busy={pdf === "making"}
+            disabled={pdf === "making"}
+            onClick={() => {
+              setPdf("making");
+              downloadReport(flow).then(
+                () => setPdf("idle"),
+                () => setPdf("failed"),
+              );
+            }}
+          >
+            Download PDF
+          </Button>
+        </>
+      }
+    >
+      <div className="keel-report">
         <header className="keel-hd">
           <div>
             <p className="keel-label">Indicative assessment, not legal advice. AI-generated.</p>
@@ -198,6 +200,7 @@ export function ReportScreen({
         <span className="sr-only" role="status">
           {pdf === "making" ? "Making the PDF" : ""}
         </span>
+        {above}
         <ShellTabs
           label="Report"
           active={tab}
@@ -244,7 +247,7 @@ export function ReportScreen({
           ]}
         />
         {below}
-      </GlassWindow>
-    </div>
+      </div>
+    </FlowWindow>
   );
 }

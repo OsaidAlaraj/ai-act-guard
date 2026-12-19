@@ -322,6 +322,7 @@ test("the full report opens section by section and downloads as a PDF", async ({
   await start(page);
   await answerAll(page, pick("H1").facts);
   await confirm(page);
+  await page.getByText("Full report, section by section").click();
   const report = page.getByRole("region", { name: "Full report" });
   const rail = report.getByRole("navigation", { name: "Report sections" });
   await expect(rail.getByRole("listitem")).toHaveCount(REPORT_SECTIONS.length);
@@ -341,6 +342,7 @@ test("a credit tool's report names its Annex III point, its ceilings and plain s
   await start(page);
   await answerAll(page, pick("H10").facts);
   await confirm(page);
+  await page.getByText("Full report, section by section").click();
   const report = page.getByRole("region", { name: "Full report" });
   const rail = report.getByRole("navigation", { name: "Report sections" });
   const titleOf = (id: string) => REPORT_SECTIONS.find((s) => s.id === id)!.title;

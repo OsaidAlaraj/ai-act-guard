@@ -1,15 +1,10 @@
 /* Keel report screen (T-044-2). Uses the tokens of keel.css; adds no new colour token. */
-.keel-stage--inline {
-  /* clip, not hidden: the glow is wider than the stage, and focus must not scroll it sideways */
-  overflow: clip;
-  min-height: 0;
-  padding: 16px 24px 32px;
+.keel-report .keel-tally-discs,
+.keel-report .keel-tally-counts {
+  justify-content: flex-start;
 }
-.keel-report .keel-main {
-  min-height: 0;
-}
-.keel-report .keel-panel {
-  padding: 40px 48px;
+.keel-report > .callout {
+  margin-bottom: 28px;
 }
 .keel-muted {
   margin: 0;
