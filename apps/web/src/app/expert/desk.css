@@ -635,3 +635,10 @@
 .desk-main .desk-rows {
   padding-left: 0;
 }
+
+/* Phones: the case comes alone; the list is one tap away on the Cases crumb. */
+@media (max-width: 700px) {
+  .desk-case .desk-case-grid > .queue {
+    display: none;
+  }
+}

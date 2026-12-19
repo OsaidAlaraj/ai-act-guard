@@ -344,3 +344,21 @@
 .keel-bar-actions .keel-btn {
   white-space: nowrap;
 }
+
+/* The browser's own surfaces wear the same accent. */
+::selection {
+  background: #ffd9c4;
+  color: var(--keel-ink);
+}
+input,
+textarea {
+  caret-color: #b8481f;
+}
+html {
+  scrollbar-color: rgba(10, 12, 28, 0.25) transparent;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}

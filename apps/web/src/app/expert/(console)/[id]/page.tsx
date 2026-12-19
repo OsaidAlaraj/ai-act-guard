@@ -51,14 +51,12 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
       <div className="desk-case-grid">
         <Queue open={id} />
         <article className="desk-case-main">
-          <p className="keel-label">
-            Case · <span className="cap">{found.role}</span>
-          </p>
           <h1 className="keel-headline desk-case-title">
             {found.tool} · {found.company}
           </h1>
           <p className="desk-sub">
-            Sent {day.format(found.createdAt)}. Legal content version {result.legalContentVersion}.
+            Role: <span className="cap">{found.role}</span>. Sent {day.format(found.createdAt)}.
+            Legal content version {result.legalContentVersion}.
             {flow.link && ` Page given: ${flow.link}`}
           </p>
           {saved.has(CONTACT) && (

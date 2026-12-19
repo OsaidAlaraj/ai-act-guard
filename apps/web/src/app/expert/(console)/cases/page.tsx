@@ -94,7 +94,6 @@ export default async function CasesPage({
 
   return (
     <div className="expert desk">
-      <p className="keel-label">Expert desk</p>
       <h1 className="keel-headline desk-headline">
         {level === "all" && show !== "answered" ? sentence(waitingAll) : "Cases"}
       </h1>

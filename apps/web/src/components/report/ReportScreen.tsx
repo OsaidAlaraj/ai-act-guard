@@ -184,11 +184,11 @@ export function ReportScreen({
       <div className="keel-report">
         <header className="keel-hd">
           <div>
-            <p className="keel-label">Indicative assessment, not legal advice. AI-generated.</p>
             <h1 className="keel-headline" ref={heading} tabIndex={-1}>
               {headline(rules, flow.tool)}
             </h1>
             <p className="keel-muted">{SCOPE_WORDS[scope]}</p>
+            <p className="keel-muted">Indicative assessment, not legal advice. AI-generated.</p>
           </div>
           <Tally verdicts={rules.map((o) => o.verdict)} />
         </header>
