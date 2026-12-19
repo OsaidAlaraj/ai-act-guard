@@ -7,7 +7,7 @@ import { currentExpert, database } from "../../../../server/expert";
 import { caseVerdicts, headline, stepOf } from "../../case-standing";
 import { inState } from "../../case-state";
 import { DeskRow } from "../../DeskRow";
-import { day } from "../../Queue";
+import { moment } from "../../Queue";
 
 export const metadata = { title: "Cases" };
 
@@ -70,7 +70,7 @@ export default async function CasesPage({
                 role={c.role}
                 level={c.level}
                 highStakes={c.highStakes}
-                date={day.format(c.createdAt)}
+                date={`${moment.format(c.createdAt)} UTC`}
                 reason={c.reasons[0] ?? ""}
                 verdict={found && headline(found)}
                 counts={found}

@@ -606,3 +606,10 @@ input[type="checkbox"] ~ .keel-dot {
   background: var(--keel-hl);
   color: var(--keel-hl-text);
 }
+
+.keel-crumb-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 36px;
+  min-height: 24px;
+}

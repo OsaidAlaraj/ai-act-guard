@@ -123,14 +123,14 @@ button:active:enabled {
   padding: 0 20px;
 }
 .primary {
-  background: var(--ink);
+  background: var(--accent);
   color: var(--paper);
   border: 0;
   padding-inline: 30px;
   font-weight: 500;
 }
 .primary:hover:enabled {
-  box-shadow: 0 10px 22px -10px rgb(22 21 19 / 55%);
+  background: #a33f1a;
 }
 .primary:disabled {
   background: var(--line);
@@ -1636,7 +1636,7 @@ html {
   position: sticky;
   top: 0;
   z-index: 5;
-  background: rgb(243 243 241 / 90%);
+  background: rgb(255 255 255 / 90%);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
 }
@@ -2090,7 +2090,7 @@ a.primary {
   font-size: 0.92rem;
 }
 .report .rail li button:hover {
-  background: #f3f3f1;
+  background: #f6f6f9;
 }
 .report .rail li button[aria-current] {
   color: var(--ink);

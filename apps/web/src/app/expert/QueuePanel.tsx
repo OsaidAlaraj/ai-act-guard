@@ -19,7 +19,7 @@ export function QueuePanel({ count, children }: { count: number; children: React
   );
   return (
     <nav className="queue" aria-label="Cases" data-closed={closed || undefined}>
-      <h2>
+      <div className="queue-head">
         <button
           type="button"
           className="queue-toggle"
@@ -32,7 +32,7 @@ export function QueuePanel({ count, children }: { count: number; children: React
           <span>Cases ({count})</span>
           <i aria-hidden="true" />
         </button>
-      </h2>
+      </div>
       {!closed && children}
     </nav>
   );

@@ -313,7 +313,7 @@ export function ScrollStory() {
                 <div className="kh-scene-head">
                   <div>
                     <h3 id="story-2" className="kh-h3">
-                      <span data-kh="big">3</span> of 14 rules apply to ScreenWise.
+                      <span data-kh="big">3</span> rules apply to ScreenWise.
                     </h3>
                     <p className="kh-muted">Indicative assessment, not legal advice.</p>
                   </div>

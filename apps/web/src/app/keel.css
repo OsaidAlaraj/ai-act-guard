@@ -340,3 +340,7 @@
     font-size: 28px;
   }
 }
+
+.keel-bar-actions .keel-btn {
+  white-space: nowrap;
+}

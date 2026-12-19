@@ -80,7 +80,9 @@ export default async function MessagesPage({
           ))}
         </nav>
       </div>
-      {rows.length === 0 && <p className="empty">Nothing here.</p>}
+      {rows.length === 0 && (
+        <p className="empty">No messages here. The contact form on the front page sends them.</p>
+      )}
       {rows.length > 0 && (
         // Keyed by the view, so ticks do not carry over to another list.
         <form id="bulk" key={filter} className="bulk">

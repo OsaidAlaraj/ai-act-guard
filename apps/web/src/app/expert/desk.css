@@ -342,7 +342,7 @@
   border-radius: 6px;
   background: var(--keel-ink);
 }
-.desk-case .queue h2 {
+.desk-case .queue .queue-head {
   margin: 0 0 8px;
   font: 500 12px/1.4 var(--keel-mono);
   letter-spacing: 0.08em;
@@ -615,4 +615,23 @@
   .desk-main :is(.primary, .secondary, .quiet) {
     white-space: normal;
   }
+}
+
+/* Nothing readable under 12px: the browser's own shrink of <small> took it to 10.4px. */
+.desk-stage small {
+  font-size: max(12px, 0.85em);
+}
+.desk-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.desk-main .rows ~ p a {
+  display: inline-block;
+  min-height: 24px;
+}
+
+/* The old list indent of the expert area does not apply to the desk rows. */
+.desk-main .desk-rows {
+  padding-left: 0;
 }
