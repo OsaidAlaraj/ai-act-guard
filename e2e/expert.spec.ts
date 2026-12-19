@@ -137,6 +137,7 @@ test("an expert writes a test case and the runner can download it", async ({ pag
 test("the menu reaches every expert page, and each page tells the expert where things stand", async ({
   page,
 }) => {
+  test.slow(); // seven pages, each a full load and an axe pass
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
   const menu = page.getByRole("navigation", { name: "Expert area" });
@@ -165,16 +166,24 @@ test("the menu reaches every expert page, and each page tells the expert where t
     .getByRole("navigation", { name: "Show" })
     .getByRole("link", { name: "Answered" })
     .click();
-  await expect(page.getByRole("row", { name: /TalentRank · TalentCo/ })).toContainText("Answered");
+  // A finished case sits under "Answered", its step bar full.
+  await expect(
+    page
+      .getByRole("region", { name: /Answered/ })
+      .getByRole("listitem")
+      .filter({
+        hasText: /TalentRank\s*TalentCo/,
+      }),
+  ).toContainText("Step 5 of 5");
   await page
     .getByRole("navigation", { name: "Show" })
     .getByRole("link", { name: "Waiting" })
     .click();
-  await expect(page.getByText("No cases match")).toBeVisible();
+  await expect(page.getByText("No cases are waiting for you.")).toBeVisible();
 
   // A case opened from the list keeps "Cases" lit in the menu and leads back to the list.
   await page.getByRole("navigation", { name: "Show" }).getByRole("link", { name: "All" }).click();
-  await page.getByRole("link", { name: /TalentRank · TalentCo/ }).click();
+  await page.getByRole("link", { name: /TalentRank\s*TalentCo/ }).click();
   await expect(menu.getByRole("link", { name: /^Cases/ })).toHaveAttribute("aria-current", "page");
   await page
     .getByRole("navigation", { name: "Expert area" })
@@ -319,7 +328,11 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
   const menu = page.getByRole("navigation", { name: "Expert area" });
-  await expect(menu.getByRole("link", { name: /^Messages/ })).toContainText("1");
+  // The rail shows icons only, so the count is part of the link's name.
+  await expect(menu.getByRole("link", { name: /^Messages/ })).toHaveAttribute(
+    "aria-label",
+    "Messages, 1 unread",
+  );
   await menu.getByRole("link", { name: /^Messages/ }).click();
   await expect(page.getByText("We would like to be a pilot firm.")).toBeVisible();
   await accessible(page);
