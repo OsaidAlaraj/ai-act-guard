@@ -339,7 +339,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await page.getByRole("button", { name: "Mark as read" }).click();
   await expect(menu.getByRole("link", { name: /^Messages/ })).not.toContainText("1");
   await page.getByRole("button", { name: "Archive" }).click();
-  await expect(page.getByText("Nothing here.")).toBeVisible();
+  await expect(page.getByText(/^No messages here/)).toBeVisible();
   // An archived message offers no "Mark as read", which would move it back to the inbox.
   await page.getByRole("link", { name: "Archived" }).click();
   await expect(page.getByText("We would like to be a pilot firm.")).toBeVisible();
