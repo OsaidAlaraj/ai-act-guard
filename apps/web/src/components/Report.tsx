@@ -12,7 +12,7 @@ const isNot = (block: Block) =>
   block.type === "item" && block.heading.startsWith("Does not apply:");
 
 /** Asks the server for the PDF of these answers and hands it to the browser. */
-async function download(flow: Flow) {
+export async function downloadReport(flow: Flow) {
   const response = await fetch("/api/report", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -86,7 +86,7 @@ export function Report({ flow, result }: { flow: Flow; result: FullAssessmentRes
           disabled={state === "making"}
           onClick={() => {
             setState("making");
-            download(flow).then(
+            downloadReport(flow).then(
               () => setState("idle"),
               () => setState("failed"),
             );

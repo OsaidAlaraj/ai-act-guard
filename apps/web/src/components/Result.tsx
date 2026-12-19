@@ -1,36 +1,14 @@
 "use client";
 
-import {
-  evaluateFullRules,
-  type Block,
-  type FullAssessmentResult,
-  type FullObligation,
-  type StepVerdict,
-} from "@aag/engine";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { dutySide, factById, ruleTitle, screens, type Flow } from "../lib/flow";
-import { reportSections } from "../lib/report-input";
+import { evaluateFullRules, type FullAssessmentResult } from "@aag/engine";
+import { useEffect, useRef, useState } from "react";
+import { factById, ruleTitle, screens, type Flow } from "../lib/flow";
 import { markSent, wasSent } from "../lib/check-id";
-import { own, shared } from "../lib/shared";
-import { Donuts } from "./Donuts";
 import { Logo } from "./Logo";
-import { Sources } from "./ReportBlock";
 import { ExpertAsk, ResultProgress } from "./ResultProgress";
 import { Report } from "./Report";
 import { Button } from "./keel/Button";
-import { Tally } from "./keel/Tally";
-import { VerdictDisc } from "./keel/VerdictDisc";
-import { Tabs, type Tab } from "./Tabs";
-
-const GROUPS: readonly (readonly [StepVerdict, string])[] = [
-  ["applies", "Applies"],
-  ["cannot-tell", "Still open"],
-  ["does-not-apply", "Does not apply"],
-];
-
-const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
-
-const SIDE = { provider: "Provider duty", deployer: "Deployer duty" } as const;
+import { ReportScreen } from "./report/ReportScreen";
 
 interface Props {
   flow: Flow;
@@ -77,156 +55,6 @@ function useAssessmentLog(flow: Flow, check: string) {
     return () => abort.abort();
   }, [flow, check]);
 }
-
-type Entry = Extract<Block, { type: "item" }>;
-
-const LANES = ["Now", "Next 12 months", "Later"] as const;
-
-/** Which lane a to-do falls in, from its "By when" line: now, within a year, or later. */
-function laneOf(when: string, today: Date): { lane: (typeof LANES)[number]; label: string } {
-  const date = when.match(/\d{4}-\d{2}-\d{2}/)?.[0];
-  if (!date || /^(now|as soon)/i.test(when)) return { lane: "Now", label: "Now" };
-  const from = new Date(`${date}T00:00:00Z`);
-  const year = new Date(today);
-  year.setUTCFullYear(year.getUTCFullYear() + 1);
-  return {
-    lane: from <= year ? "Next 12 months" : "Later",
-    label: `By ${day.format(from)}`,
-  };
-}
-
-/** The report's next steps as three lanes: what to do now, within a year, and later. */
-function Board({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
-  const steps = useMemo(() => {
-    const date = new Date().toISOString().slice(0, 10);
-    const sections = reportSections(flow, result, date);
-    const next = sections.find((s) => s.id === "next")!;
-    // "First: have a lawyer check" is said in its own card.
-    return next.blocks.filter((b): b is Entry => b.type === "item" && /^\d+\./.test(b.heading));
-  }, [flow, result]);
-  if (steps.length === 0) {
-    const open = result.obligations.some((o) => o.verdict === "cannot-tell");
-    return (
-      <p className="muted">
-        {open
-          ? "No steps yet: answer the points under “Still open” first."
-          : "Nothing to do on these answers."}
-      </p>
-    );
-  }
-  const today = new Date();
-  const cards = steps.map((step) => {
-    const line = (prefix: string) =>
-      step.lines
-        .find((l) => l.startsWith(prefix))
-        ?.slice(prefix.length)
-        .trim() ?? "";
-    const { lane, label } = laneOf(line("By when:"), today);
-    return {
-      step,
-      lane,
-      label,
-      who: line("Who:"),
-      effort: line("Rough effort:"),
-      because: line("Because of:"),
-    };
-  });
-  return (
-    <div className="board">
-      {LANES.map((lane) => {
-        const inLane = cards.filter((c) => c.lane === lane);
-        return (
-          <section key={lane} aria-label={lane} data-empty={inLane.length === 0 || undefined}>
-            <h3>{lane}</h3>
-            {inLane.length === 0 ? (
-              <p className="muted">Nothing here.</p>
-            ) : (
-              <ol>
-                {inLane.map((c) => (
-                  <li key={c.step.heading}>
-                    <b title={c.step.heading.replace(/^\d+\.\s*/, "")}>
-                      {c.step.heading.replace(/^\d+\.\s*/, "")}
-                    </b>
-                    <span className="who">{c.who}</span>
-                    <span className="tags">
-                      {lane !== "Now" && <em>{c.label}</em>}
-                      <em>{c.effort}</em>
-                    </span>
-                    {c.because && <span className="because">{c.because}</span>}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </section>
-        );
-      })}
-    </div>
-  );
-}
-
-function Rules({
-  group,
-  open,
-  answered,
-  onChange,
-}: {
-  group: readonly FullObligation[];
-  open: boolean;
-  answered: readonly string[];
-  onChange: (id: string) => void;
-}) {
-  const common = open ? shared(group) : { tail: [], missing: [] };
-  const ask = (id: string) => (
-    <p key={id} className="missing">
-      <span>{factById(id)?.question ?? id}</span>
-      {answered.includes(id) && (
-        <Button variant="secondary" onClick={() => onChange(id)}>
-          Change answer
-        </Button>
-      )}
-    </p>
-  );
-  return (
-    <>
-      {(common.tail.length > 0 || common.missing.length > 0) && (
-        <div className="common">
-          {common.tail.length > 0 && (
-            <p>
-              For all {group.length}: {common.tail.join(" ")}
-            </p>
-          )}
-          {common.missing.map(ask)}
-        </div>
-      )}
-      <ul className="rows duties">
-        {group.map((o) => (
-          <li key={o.ruleId} id={`duty-${o.ruleId}`}>
-            <details>
-              <summary>
-                <span>{ruleTitle(o.ruleId)}</span>
-                <VerdictDisc verdict={o.verdict} />
-              </summary>
-              {o.verdict !== "does-not-apply" && dutySide(o.ruleId) && (
-                <p className="muted">{SIDE[dutySide(o.ruleId)!]}</p>
-              )}
-              <p>{own(o.reason, common.tail)}</p>
-              {o.appliesFrom && <p className="muted">From {day.format(new Date(o.appliesFrom))}</p>}
-              {o.missingFacts.filter((id) => !common.missing.includes(id)).map(ask)}
-              {o.vendorQuestion && <p>Ask your vendor: “{o.vendorQuestion}”</p>}
-              <Sources ids={o.citations} />
-            </details>
-          </li>
-        ))}
-      </ul>
-    </>
-  );
-}
-
-const SCOPE_WORDS: Record<StepVerdict, string> = {
-  applies: "The AI Act covers this tool.",
-  "does-not-apply": "On your answers, the AI Act does not cover this tool.",
-  "cannot-tell": "We can’t tell yet whether the AI Act covers this tool.",
-};
 
 /** The questions every rule waits on: without them nothing can be settled. */
 const BLOCKING = ["usesAi", "euLink"] as const;
@@ -282,29 +110,7 @@ export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   // Whether the Act covers the tool is said in words; it is not one more rule to count.
-  const rules = result.obligations.filter((o) => o.ruleId !== "2-scope");
-  const scope = result.obligations.find((o) => o.ruleId === "2-scope")!.verdict;
   const notAi = flow.answers.usesAi === "no";
-  const of = (verdict: StepVerdict) => rules.filter((o) => o.verdict === verdict);
-
-  const tabs: Tab[] = [
-    ...GROUPS.map(([verdict, label]) => ({
-      id: verdict,
-      label,
-      count: of(verdict).length,
-      content: of(verdict).length ? (
-        <Rules
-          group={of(verdict)}
-          open={verdict === "cannot-tell"}
-          answered={answered}
-          onChange={onChange}
-        />
-      ) : (
-        <p className="muted">No rules here.</p>
-      ),
-    })),
-  ];
-  const [active, setActive] = useState<string>(GROUPS[0]![0]);
 
   const disclaimer = (
     <p className="muted">Indicative assessment, not legal advice. AI-generated.</p>
@@ -348,32 +154,23 @@ export function Result({ flow, result, check, onChange, onAskExpert }: Props) {
 
   return (
     <section className="result swap">
-      <header>
-        <h1 ref={heading} tabIndex={-1}>
-          What applies to {tool}
-        </h1>
-        <p className="scope">{SCOPE_WORDS[scope]}</p>
-        <Tally verdicts={rules.map((o) => o.verdict)} />
-        {disclaimer}
-      </header>
-      <Blocked flow={flow} onChange={onChange} />
-      {progress}
-      <div className="box">
-        <h2>Where your tool meets the law</h2>
-        <Donuts obligations={rules} />
-      </div>
-      <div className="box">
-        <h2>What to do, by when</h2>
-        <Board flow={flow} result={result} />
-      </div>
-      <div className="box" id="result-tabs">
-        <Tabs label="Your result" tabs={tabs} active={active} onSelect={setActive} />
-      </div>
-      <div className="box">
-        <h2>Full report</h2>
-        <Report flow={flow} result={result} />
-      </div>
-      {ask}
+      <ReportScreen
+        flow={flow}
+        result={result}
+        onChange={onChange}
+        heading={heading}
+        below={
+          <div className="keel-below">
+            <Blocked flow={flow} onChange={onChange} />
+            {progress}
+            <div className="box">
+              <h2>Full report</h2>
+              <Report flow={flow} result={result} />
+            </div>
+            {ask}
+          </div>
+        }
+      />
     </section>
   );
 }

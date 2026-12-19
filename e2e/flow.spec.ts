@@ -18,11 +18,6 @@ const VERDICT = {
   "does-not-apply": "Doesn’t apply",
   "cannot-tell": "Can’t tell yet",
 } as const;
-const TABS = {
-  applies: "Applies",
-  "cannot-tell": "Still open",
-  "does-not-apply": "Does not apply",
-};
 
 test.beforeEach(async ({ page }) => {
   if (!process.env.E2E_NEGATIVE) return;
@@ -69,22 +64,26 @@ for (const scenario of [CHATBOT, pick("H1"), pick("H2"), pick("H10"), pick("H11"
     await confirm(page);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Support Assistant");
     const { result } = runFull(scenario.facts);
+    const unfold = page.getByRole("button", { name: "Show these rules" });
+    if (await unfold.count()) await unfold.click();
     for (const verdict of ["applies", "cannot-tell", "does-not-apply"] as const) {
       // Whether the Act covers the tool is a sentence on the result, not a counted rule.
       const count = result.obligations.filter(
         (o) => o.ruleId !== "2-scope" && o.verdict === verdict,
       ).length;
-      await page.getByRole("tab", { name: new RegExp(`^${TABS[verdict]}`) }).click();
-      await expect(page.locator("span.keel-verdict")).toHaveText(
+      await expect(page.locator(`.keel-rules .keel-verdict[data-verdict="${verdict}"]`)).toHaveText(
         Array(count).fill(VERDICT[verdict]),
       );
     }
     await expect(page.getByRole("complementary", { name: "Expert review" })).toHaveCount(
       result.review.level === "automatic" ? 0 : 1,
     );
-    for (const rule of (await page.locator(".duties > li").all()).slice(0, 4)) {
-      await rule.locator("summary").click();
-      await expect(rule.getByRole("link").first()).toHaveAttribute("href", /^https?:/);
+    for (const rule of (await page.locator(".keel-rule").all()).slice(0, 4)) {
+      await rule.click();
+      await expect(page.locator("#rule-evidence").getByRole("link").first()).toHaveAttribute(
+        "href",
+        /^https?:/,
+      );
     }
   });
 }
@@ -164,7 +163,7 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
   await expect(check(page)).toBeFocused();
   await tabTo(page, "button", "Looks right");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: /^What applies to/ })).toBeFocused();
+  await expect(page.getByRole("heading", { name: /^\d+ of \d+ rules apply to/ })).toBeFocused();
 });
 
 test("going back keeps every answer, and so does the start page", async ({ page }) => {
