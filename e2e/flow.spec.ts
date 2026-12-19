@@ -14,9 +14,9 @@ const pick = (id: string) => FULL_SCENARIOS.find((s) => s.id === id)!;
 const CHATBOT = pick("H7");
 
 const VERDICT = {
-  applies: "● Applies",
-  "does-not-apply": "○ Does not apply",
-  "cannot-tell": "◐ Can’t tell yet",
+  applies: "Applies",
+  "does-not-apply": "Doesn’t apply",
+  "cannot-tell": "Can’t tell yet",
 } as const;
 const TABS = {
   applies: "Applies",
@@ -29,8 +29,8 @@ test.beforeEach(async ({ page }) => {
   // Planted fault: the page misspells a verdict.
   await page.addInitScript(() => {
     new MutationObserver(() => {
-      for (const p of document.querySelectorAll("span.verdict")) {
-        if (p.textContent?.includes("Applies")) p.textContent = "● Applie";
+      for (const p of document.querySelectorAll("span.keel-verdict")) {
+        if (p.textContent?.includes("Applies")) p.textContent = "Applie";
       }
     }).observe(document, { subtree: true, childList: true });
   });
@@ -75,7 +75,9 @@ for (const scenario of [CHATBOT, pick("H1"), pick("H2"), pick("H10"), pick("H11"
         (o) => o.ruleId !== "2-scope" && o.verdict === verdict,
       ).length;
       await page.getByRole("tab", { name: new RegExp(`^${TABS[verdict]}`) }).click();
-      await expect(page.locator("span.verdict")).toHaveText(Array(count).fill(VERDICT[verdict]));
+      await expect(page.locator("span.keel-verdict")).toHaveText(
+        Array(count).fill(VERDICT[verdict]),
+      );
     }
     await expect(page.getByRole("complementary", { name: "Expert review" })).toHaveCount(
       result.review.level === "automatic" ? 0 : 1,

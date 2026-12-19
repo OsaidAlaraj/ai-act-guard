@@ -1,0 +1,299 @@
+/* Keel: calm glass workspace. Tokens and the shared parts. Everything here is `keel-` prefixed so
+   it never touches the older screens. Values come from the agreed sample, with the corrections of
+   the accessibility critique (muted .68, functional text 12px at least). */
+:root {
+  --keel-ink: rgba(10, 12, 28, 0.9);
+  --keel-muted: rgba(10, 12, 28, 0.68);
+  --keel-hairline: rgba(10, 12, 28, 0.08);
+  --keel-accent: #b8481f;
+  --keel-on-accent: #ffffff;
+  --keel-on-ink: #ffffff;
+  --keel-tint: #fffaf6;
+  --keel-hl: #f8dccb;
+  --keel-hl-text: #5e2208;
+  --keel-disc-off: #efeff3;
+  --keel-glass: rgba(242, 242, 246, 0.74);
+  --keel-wash: #fff1e8;
+  --keel-glow-1: rgba(255, 150, 60, 0.24);
+  --keel-glow-2: rgba(255, 95, 95, 0.2);
+  --keel-glow-3: rgba(240, 120, 170, 0.2);
+  --keel-glow-4: rgba(255, 196, 90, 0.26);
+  --keel-sans: var(--font-keel-sans), system-ui, sans-serif;
+  --keel-mono: var(--font-keel-mono), ui-monospace, monospace;
+}
+
+/* Glass window: a frosted window over a soft warm glow. */
+.keel-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100vh;
+  padding: 24px 56px 0;
+  background: #fff;
+  color: var(--keel-ink);
+  font: 400 15px/1.55 var(--keel-sans);
+}
+.keel-stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: -260px;
+  top: -300px;
+  width: calc(100% + 520px);
+  height: 940px;
+  border-radius: 50%;
+  filter: blur(80px);
+  background: linear-gradient(
+    90deg,
+    var(--keel-glow-1),
+    var(--keel-glow-2) 36%,
+    var(--keel-glow-3) 68%,
+    var(--keel-glow-4)
+  );
+}
+.keel-stage::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto 0;
+  height: 560px;
+  background: linear-gradient(var(--keel-wash), transparent);
+}
+.keel-window {
+  display: flex;
+  min-height: 640px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--keel-glass);
+  backdrop-filter: blur(26px);
+  box-shadow:
+    0 0 0 0.5px rgba(10, 12, 28, 0.16),
+    0 149px 199px rgba(0, 0, 0, 0.08),
+    0 62px 83px rgba(0, 0, 0, 0.06),
+    0 33px 44px rgba(0, 0, 0, 0.05),
+    0 18px 25px rgba(0, 0, 0, 0.04),
+    0 10px 13px rgba(0, 0, 0, 0.03);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .keel-window {
+    background: #f2f2f6;
+    backdrop-filter: none;
+  }
+}
+.keel-rail {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 60px;
+  padding: 14px 0;
+}
+.keel-rail ul {
+  display: contents;
+  list-style: none;
+}
+.keel-mark {
+  width: 26px;
+  height: 26px;
+  margin-bottom: 14px;
+  border-radius: 8px;
+  background: var(--keel-ink);
+}
+.keel-rail a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--keel-muted);
+}
+.keel-rail a[aria-current="page"] {
+  background: #fff;
+  color: var(--keel-ink);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.14),
+    0 0 0 0.5px var(--keel-hairline);
+}
+.keel-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  margin: 8px 8px 0 0;
+  border-radius: 12px 12px 0 0;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px var(--keel-hairline);
+}
+.keel-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--keel-hairline);
+  color: var(--keel-muted);
+  font-size: 14px;
+}
+.keel-bar b {
+  color: var(--keel-ink);
+  font-weight: 550;
+}
+.keel-bar-actions {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+.keel-tabs {
+  display: flex;
+  flex: none;
+  gap: 30px;
+  height: 48px;
+  align-items: flex-end;
+  padding: 0 28px;
+  border-bottom: 1px solid var(--keel-hairline);
+}
+.keel-tab {
+  padding: 0 0 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--keel-muted);
+  font: 400 14.5px/1.4 var(--keel-sans);
+}
+.keel-tab[aria-selected="true"] {
+  border-bottom-color: var(--keel-ink);
+  color: var(--keel-ink);
+  font-weight: 550;
+}
+.keel-tab small {
+  margin-left: 6px;
+  font-size: 12px;
+}
+.keel-panel {
+  flex: 1;
+  min-height: 0;
+  padding: 44px 56px;
+}
+
+/* Focus: always visible, in ink, on every part. */
+.keel-stage :focus-visible {
+  outline: 2px solid var(--keel-ink);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+/* Type */
+.keel-label {
+  font: 500 12px/1.4 var(--keel-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--keel-muted);
+}
+.keel-headline {
+  margin: 8px 0 0;
+  font: 550 34px/1.1 var(--keel-sans);
+  letter-spacing: -0.035em;
+}
+
+/* Buttons: flat. No gradient, no shadow, in any state. */
+.keel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 15px;
+  border-radius: 10px;
+  font: 500 14px/1 var(--keel-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.keel-btn--primary {
+  border: 1px solid var(--keel-accent);
+  background: var(--keel-accent);
+  color: var(--keel-on-accent);
+}
+.keel-btn--secondary {
+  border: 1px solid var(--keel-hairline);
+  background: #fff;
+  color: var(--keel-ink);
+}
+.keel-btn--primary:hover {
+  background: #a33f1a;
+}
+.keel-btn--secondary:hover {
+  background: #f6f6f9;
+}
+.keel-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Verdict disc: a mark and its word, side by side. */
+.keel-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.keel-verdict[data-verdict="cannot-tell"] {
+  color: var(--keel-accent);
+}
+.keel-disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+.keel-disc--sm {
+  width: 20px;
+  height: 20px;
+}
+.keel-disc svg {
+  display: block;
+  width: 62%;
+  height: 62%;
+}
+.keel-disc[data-verdict="applies"] {
+  background: var(--keel-ink);
+  color: var(--keel-on-ink);
+}
+.keel-disc[data-verdict="cannot-tell"] {
+  background: #fff;
+  color: var(--keel-accent);
+  box-shadow: inset 0 0 0 1.7px var(--keel-accent);
+}
+.keel-disc[data-verdict="does-not-apply"] {
+  background: var(--keel-disc-off);
+  color: var(--keel-muted);
+  box-shadow: inset 0 0 0 1px var(--keel-hairline);
+}
+
+/* Tally: one small disc per rule, then the counts as words. */
+.keel-tally-discs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+}
+.keel-tally-counts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 26px;
+  margin: 12px 0 0;
+  color: var(--keel-muted);
+  font-size: 14px;
+}
+.keel-tally-counts b {
+  margin-right: 5px;
+  color: var(--keel-ink);
+  font-size: 15px;
+  font-weight: 550;
+}
