@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Logo } from "../../../components/Logo";
 import { useState } from "react";
+import { Button } from "../../../components/keel/Button";
 import "../console.css";
+import "../desk.css";
 
 /** Invited experts only: a first visit also needs the invite code. */
 export default function SignIn() {
@@ -45,24 +46,24 @@ export default function SignIn() {
   }
 
   return (
-    <main className="page">
-      <p className="brand">
+    <main className="keel-stage desk-signin">
+      <p className="desk-signin-brand">
         <Link href="/" className="brand-home" aria-label="Keel, front page">
-          <Logo />
+          <span className="desk-mark" aria-hidden="true" />
           Keel · Expert area
         </Link>
       </p>
       {/* Not action={...}: React clears an action form's fields after it runs, so a wrong code would
           wipe the email and password too. */}
       <form
-        className="card sign-in"
+        className="desk-signin-card"
         onSubmit={(event) => {
           event.preventDefault();
           void submit(new FormData(event.currentTarget));
         }}
       >
-        <h1>{joining ? "Create your account" : "Sign in"}</h1>
-        <p className="lede">
+        <h1 className="keel-headline">{joining ? "Create your account" : "Sign in"}</h1>
+        <p className="desk-sub">
           {joining ? "Use the one-time code you were given." : "For invited experts and admins."}
         </p>
         <label className="field">
@@ -114,19 +115,18 @@ export default function SignIn() {
             {problem}
           </p>
         )}
-        <button type="submit" className="primary" disabled={busy}>
+        <Button variant="primary" type="submit" disabled={busy}>
           {joining ? "Create account" : "Sign in"}
-        </button>
-        <button
-          type="button"
-          className="quiet"
+        </Button>
+        <Button
+          variant="secondary"
           onClick={() => {
             setProblem("");
             setJoining(!joining);
           }}
         >
           {joining ? "I already have an account" : "First time here? Use your invite"}
-        </button>
+        </Button>
       </form>
     </main>
   );

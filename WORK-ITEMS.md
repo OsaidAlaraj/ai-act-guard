@@ -22,5 +22,6 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-021 | Gemini as a free model provider | Component | Needs review | A | [T-021](tickets/T-021-gemini-provider.md): not yet run against the real Gemini API |
 | T-026 | A smarter website reader, scored on 12 cases | Component | Needs review | A | [T-026](tickets/T-026-reader.md): 28 right, 0 wrong, 4 missed (was 11 / 1 / 12) |
 | T-044 | Keel UI redesign 1: tokens, glass shell, flat buttons, verdict disc, tally | Component | Needs review | design | [T-044](tickets/T-044-ui-shared-parts.md): Phase 6 reviewers and negative control not run |
+| T-048 | Keel UI redesign 5: expert sign-in, desk and case page | Component | Needs review | design | [T-048](tickets/T-048-ui-expert.md): no company send exists, so the consequence line says nothing is sent |
 | — | After the demo (review of 2026-12-17): G3 Gemini billing and company details on the privacy page (the professor decides) | Small change | Not started | after A | none yet |
 | — | Put back, in a new design: "Not legal advice." under the question card, and "How your details are used" on the start page (both removed 2026-12-17) | Small change | Not started | A | none yet |
