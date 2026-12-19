@@ -275,7 +275,14 @@ export function Assessment() {
 
   const fact = current.kind === "question" ? current.fact : undefined;
   // The screening card asks several questions at once: its side column follows the first.
-  const whyFact = fact && screen === SCREENING ? SCREENING_FACTS[0]! : fact;
+  // It names no single Article, so it gets no chip: each use's Article is under the choices.
+  const whyFact =
+    fact && screen === SCREENING
+      ? {
+          ...SCREENING_FACTS[0]!,
+          why: "The EU AI Act bans these uses outright. “What the law says”, under the choices, gives the Article behind each one.",
+        }
+      : fact;
   const whyHint = fact
     ? screen === SCREENING
       ? flow.hints.find((h) => screenOf(h.factId) === SCREENING)

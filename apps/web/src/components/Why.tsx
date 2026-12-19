@@ -88,7 +88,8 @@ export function Why({ fact, hint, host, read, chosen }: WhyProps) {
 /** Rows from the profile already filled in, each with a small disc and the answer in words. */
 export function AlreadyAnswered({ flow }: { flow: Flow }) {
   const { company, tool } = profile(flow);
-  const rows: ProfileRow[] = [...company, ...tool];
+  // A suggestion nobody has confirmed is not an answer: it shows on its option, never here.
+  const rows: ProfileRow[] = [...company, ...tool].filter((row) => row.state !== "suggested");
   return (
     <aside className="keel-answered" aria-label="Your profile">
       <h2 className="keel-label">Already answered</h2>
@@ -98,10 +99,7 @@ export function AlreadyAnswered({ flow }: { flow: Flow }) {
           <li key={row.id} data-state={row.state}>
             <VerdictMark verdict={row.state === "answered" ? "applies" : "cannot-tell"} size="sm" />
             <span className="keel-answered-q">{row.label}</span>
-            <span className="keel-answered-a">
-              {row.value}
-              {row.state === "suggested" && <em className="suggested">Unconfirmed</em>}
-            </span>
+            <span className="keel-answered-a">{row.value}</span>
           </li>
         ))}
       </ul>

@@ -1,6 +1,22 @@
 /* Keel: the check flow (start, question steps, the two missing states). Tokens come from keel.css.
    Everything is scoped under .keel-flow so the older screens (result, expert) are untouched. */
 
+/* The window fills the screen and runs off its foot, as the design draws it. */
+.keel-flow.keel-stage {
+  display: flex;
+  flex-direction: column;
+}
+.keel-flow .keel-window {
+  flex: 1;
+  border-radius: 18px 18px 0 0;
+}
+.keel-flow {
+  caret-color: var(--keel-accent);
+}
+.keel-flow ::selection {
+  background: var(--keel-hl);
+  color: var(--keel-hl-text);
+}
 .keel-flow .keel-panel {
   padding: 40px 40px 56px;
 }
@@ -58,9 +74,12 @@
 /* ---- Start: link first, one screen ---- */
 .keel-entry {
   max-width: 620px;
+  margin: 0 auto;
+  padding-top: clamp(0px, 4vh, 48px);
 }
 .keel-entry-title {
-  margin: 10px 0 0;
+  margin: 0;
+  text-wrap: balance;
   font-size: 38px;
   line-height: 1.12;
   letter-spacing: -0.037em;
@@ -172,13 +191,16 @@
 }
 .keel-q--single {
   display: block;
-  max-width: 720px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding-top: clamp(0px, 4vh, 48px);
 }
 .keel-q-main {
   min-width: 0;
 }
 .keel-progress {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 14px;
   margin: 0 0 26px;
@@ -203,7 +225,6 @@
 }
 .keel-count {
   margin: 0;
-  white-space: nowrap;
 }
 .keel-count strong {
   color: var(--keel-ink);
@@ -229,15 +250,15 @@
 .keel-flow .sheet .sheet-body.centred {
   text-align: left;
 }
+.keel-flow .sheet > .actions .keel-btn--ghost:first-child {
+  margin-left: -15px;
+}
 .keel-flow .sheet > .actions {
   justify-content: flex-start;
   gap: 12px;
   margin-top: 28px;
   padding: 0;
   border: 0;
-}
-.keel-flow .keel-label.section {
-  margin: 0 0 10px;
 }
 .keel-flow h1.keel-question,
 .keel-flow .keel-q h1 {
@@ -246,6 +267,9 @@
   font: 550 38px/1.12 var(--keel-sans);
   letter-spacing: -0.037em;
   max-width: 640px;
+}
+.keel-flow .keel-q h1 {
+  text-wrap: balance;
 }
 .keel-flow .help {
   max-width: 560px;
@@ -289,7 +313,6 @@
   cursor: pointer;
 }
 .keel-flow .option strong {
-  display: block;
   font: 550 16.5px/1.35 var(--keel-sans);
   letter-spacing: -0.01em;
 }
@@ -300,7 +323,7 @@
   font-size: 13.5px;
 }
 .keel-flow .option .suggested {
-  margin-left: 0;
+  margin-left: 8px;
   background: var(--keel-hl);
   color: var(--keel-hl-text);
 }
@@ -505,17 +528,16 @@ input[type="checkbox"] ~ .keel-dot {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-top: 14px;
+  margin-top: 18px;
 }
 .keel-linkecho {
   display: inline-block;
-  margin: 12px 0 0;
-  padding: 10px 14px;
-  border: 1.5px solid var(--keel-accent);
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 0 0 5px rgba(184, 72, 31, 0.07);
-  font-size: 15px;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #f6f6f9;
+  color: var(--keel-muted);
+  font: 400 13px/1.5 var(--keel-mono);
   overflow-wrap: anywhere;
 }
 .keel-flow .notice {
@@ -546,6 +568,16 @@ input[type="checkbox"] ~ .keel-dot {
   .keel-flow .keel-panel {
     padding: 28px 20px 40px;
   }
+  /* On a phone the rail costs a sixth of the width; the breadcrumb already leads home. */
+  .keel-flow .keel-rail {
+    display: none;
+  }
+  .keel-flow .keel-main {
+    margin: 8px 8px 0;
+  }
+  .keel-crumbs li:not(:first-child):not(:last-child) {
+    display: none;
+  }
   .keel-pair {
     grid-template-columns: 1fr;
   }
@@ -562,6 +594,45 @@ input[type="checkbox"] ~ .keel-dot {
     flex-wrap: wrap;
   }
 }
+/* The older controls on the checkpoint, reading and found screens, in the flat family. */
+.keel-flow .primary,
+.keel-flow .secondary {
+  min-height: 36px;
+  padding: 0 15px;
+  border-radius: 10px;
+  font: 500 14px/1 var(--keel-sans);
+  box-shadow: none;
+}
+.keel-flow .primary {
+  border: 1px solid var(--keel-accent);
+  background: var(--keel-accent);
+  color: var(--keel-on-accent);
+}
+.keel-flow .primary:hover {
+  background: #a33f1a;
+}
+.keel-flow .secondary {
+  border: 1px solid rgba(10, 12, 28, 0.14);
+  background: #fff;
+  color: var(--keel-ink);
+}
+.keel-flow .tabs,
+.keel-flow .tabs [role="tab"] {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.keel-flow .tabs [role="tab"][aria-selected="true"] {
+  border: 1px solid var(--keel-hairline);
+  background: #fff;
+}
+.keel-flow .profile,
+.keel-flow .profile[data-check] {
+  border: 1px solid var(--keel-hairline);
+  border-radius: 14px;
+  background: #f6f6f9;
+  box-shadow: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .keel-flow .swap {
     animation: none;
