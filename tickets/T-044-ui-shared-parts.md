@@ -138,9 +138,10 @@ result screen shows the disc and word per rule, the tally and the new buttons. E
 avatars, desk rows and the three missing-state screens are left to later tickets (the user has
 not picked an evidence option).
 
-**Not run, by the user's instruction to skip extra tests:** the `e2e/` specs (`keel.spec.ts`, and
-`flow.spec.ts` after its verdict assertions changed), the Phase 6 reviewers, and mutation tests.
-They are written but unverified; run `pnpm e2e` before merging. `pnpm verify` is green.
+**e2e:** the earlier background run finished: `pnpm exec playwright test e2e/keel.spec.ts
+e2e/flow.spec.ts e2e/result.spec.ts` → `27 passed (5.6m)`. **Not run, by the user's instruction to
+skip extra tests:** the Phase 6 reviewers (design, a11y, correctness, patterns), mutation tests and
+the e2e negative control; run them before merging.
 
 ### Public API (kept stable for later tickets)
 
