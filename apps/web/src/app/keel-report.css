@@ -1,0 +1,318 @@
+/* Keel report screen (T-044-2). Uses the tokens of keel.css; adds no new colour token. */
+.keel-stage--inline {
+  /* clip, not hidden: the glow is wider than the stage, and focus must not scroll it sideways */
+  overflow: clip;
+  min-height: 0;
+  padding: 16px 24px 32px;
+}
+.keel-report .keel-main {
+  min-height: 0;
+}
+.keel-report .keel-panel {
+  padding: 40px 48px;
+}
+.keel-muted {
+  margin: 0;
+  color: var(--keel-muted);
+  font-size: 14px;
+}
+.keel-hd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+.keel-hd .keel-headline {
+  max-width: 640px;
+}
+.keel-hd .keel-headline:focus-visible {
+  outline-offset: 6px;
+}
+.keel-report .keel-tabs {
+  padding: 0;
+  margin-bottom: 28px;
+}
+.keel-cols {
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) minmax(0, 3fr);
+  gap: 40px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .keel-cols {
+    grid-template-columns: 1fr;
+  }
+}
+.keel-side {
+  container-type: inline-size;
+  position: sticky;
+  top: 16px;
+}
+@media (max-width: 900px) {
+  .keel-side {
+    position: static;
+  }
+}
+.keel-skip {
+  position: absolute;
+  left: -9999px;
+}
+.keel-skip:focus {
+  position: static;
+  display: inline-block;
+  margin-bottom: 12px;
+  color: var(--keel-accent);
+  font-size: 14px;
+}
+
+/* Rule list */
+.keel-rules ul {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+}
+.keel-rules h3 {
+  margin: 20px 0 10px;
+}
+.keel-rule {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 6px;
+  padding: 14px 16px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: none;
+  color: var(--keel-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.keel-rule:hover {
+  background: #f6f6f9;
+}
+.keel-rule-text {
+  display: block;
+  flex: 1;
+}
+.keel-rule-text b {
+  display: block;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+.keel-rule-text small {
+  display: block;
+  margin-top: 6px;
+  color: var(--keel-muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.keel-rule[aria-current="true"] {
+  border: 1.5px solid var(--keel-accent);
+  background: var(--keel-tint);
+  box-shadow: 0 0 0 5px rgba(184, 72, 31, 0.06);
+}
+
+/* Evidence block B */
+.keel-evidence > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 8px 0;
+}
+.keel-evidence h3 {
+  margin: 0;
+  font: 550 22px/1.25 var(--keel-sans);
+  letter-spacing: -0.02em;
+}
+.keel-evidence h4 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 12px;
+}
+.keel-why {
+  margin: 8px 0 18px;
+  font-size: 15px;
+}
+.keel-two {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px var(--keel-hairline),
+    0 24px 50px -28px rgba(60, 30, 20, 0.4);
+}
+@container (max-width: 560px) {
+  .keel-two {
+    grid-template-columns: 1fr;
+  }
+}
+.keel-page,
+.keel-law {
+  min-width: 0;
+  padding: 18px 20px 20px;
+}
+.keel-page {
+  border-radius: 16px 0 0 16px;
+}
+.keel-law {
+  border-radius: 0 16px 16px 0;
+  border-left: 1px dashed var(--keel-accent);
+  background: #faf9f7;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.keel-two ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.keel-two li {
+  margin-bottom: 16px;
+}
+.keel-two li .keel-btn {
+  margin-top: 8px;
+}
+.keel-two blockquote {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.keel-two mark {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--keel-hl);
+  box-shadow: 0 0 0 2px var(--keel-hl);
+  color: var(--keel-hl-text);
+}
+.keel-pivot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--keel-accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4 10h12M11 5l5 5-5 5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / 16px no-repeat;
+  box-shadow: 0 0 0 5px #fff;
+}
+@container (max-width: 560px) {
+  .keel-pivot {
+    display: none;
+  }
+  .keel-law {
+    border-top: 1px dashed var(--keel-accent);
+    border-left: 0;
+  }
+}
+.keel-chip {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--keel-ink);
+  color: var(--keel-on-ink);
+  font: 500 12px/1.2 var(--keel-mono);
+  letter-spacing: 0.08em;
+}
+.keel-chip:not([data-binding]) {
+  background: #fff;
+  color: var(--keel-ink);
+  box-shadow: inset 0 0 0 1px var(--keel-ink);
+}
+.keel-law a {
+  color: var(--keel-accent);
+}
+
+/* Gloss: dotted underline, shown on hover and keyboard focus, Escape closes it. */
+.keel-gloss {
+  position: relative;
+  display: inline;
+}
+.keel-gloss-term {
+  padding: 0;
+  border: 0;
+  border-bottom: 1.5px dotted var(--keel-accent);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+}
+.keel-gloss-tip {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: none;
+  width: 280px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--keel-ink);
+  color: var(--keel-on-ink);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.keel-gloss-tip small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.keel-gloss:hover .keel-gloss-tip,
+.keel-gloss:focus-within .keel-gloss-tip {
+  display: block;
+}
+.keel-gloss[data-closed] .keel-gloss-tip {
+  display: none;
+}
+
+/* To do */
+.keel-board {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 22px;
+}
+.keel-board ol {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.keel-task {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 18px 20px;
+  border: 1px solid var(--keel-hairline);
+  border-radius: 16px;
+  background: #fff;
+}
+.keel-task small {
+  color: var(--keel-muted);
+  font-size: 13px;
+}
+.keel-task b {
+  font: 550 16px/1.3 var(--keel-sans);
+}
+.keel-task-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--keel-muted);
+  font-size: 13px;
+}
+.keel-below {
+  display: grid;
+  gap: 24px;
+  margin-top: 48px;
+}

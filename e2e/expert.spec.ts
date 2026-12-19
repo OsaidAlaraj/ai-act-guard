@@ -196,7 +196,7 @@ test("every finished assessment is logged, and the expert can open it and downlo
   await begin(customer, "Logco", "LogTool");
   await answerAll(customer, quiet.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
-  await expect(customer.getByRole("heading", { name: /What applies to LogTool/ })).toBeVisible();
+  await expect(customer.getByRole("heading", { name: /rules apply to LogTool/ })).toBeVisible();
   await expect(customer.getByText("Sent to an expert", { exact: false })).toHaveCount(0);
 
   // Strangers get nothing from the log or its downloads.
