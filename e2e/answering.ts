@@ -7,7 +7,7 @@ export const sheet = (page: Page) => page.locator("form.sheet");
 export const title = (page: Page) => sheet(page).getByRole("heading", { level: 1 });
 export const BANNED_SCREEN = "Does your tool do any of these?";
 
-/** Fills the three start steps and presses Start. */
+/** Fills the start screen (link first, then the two names) and presses "Check this tool". */
 export async function begin(
   page: Page,
   company = "Northstar Support Ltd",
@@ -15,13 +15,11 @@ export async function begin(
   link = "",
 ) {
   // Typing before the page is ready is lost when it takes over the form.
-  await expect(page.getByRole("button", { name: "Continue" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Check this tool" })).toBeEnabled();
+  if (link) await page.getByLabel("Link to the tool page").fill(link);
   await page.getByLabel("Tool name").fill(tool);
-  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Company name").fill(company);
-  await page.getByRole("button", { name: "Continue" }).click();
-  if (link) await page.getByLabel("Product page (optional)").fill(link);
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Check this tool" }).click();
 }
 
 /** Returns the questions the screen settled. */

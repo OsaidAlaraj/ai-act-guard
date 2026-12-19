@@ -297,3 +297,68 @@
   font-size: 15px;
   font-weight: 550;
 }
+
+/* Phones: the window loses its rail and most of its margins, so the content gets the width. */
+@media (max-width: 700px) {
+  .keel-stage {
+    padding: 8px 8px 0;
+  }
+  .keel-window {
+    flex-direction: column;
+    border-radius: 14px;
+  }
+  .keel-rail {
+    flex-direction: row;
+    gap: 2px;
+    width: auto;
+    overflow-x: auto;
+    padding: 6px 8px;
+  }
+  .keel-mark {
+    display: none;
+  }
+  .keel-rail a {
+    flex: none;
+    width: 44px;
+    height: 40px;
+  }
+  .keel-main {
+    margin: 0;
+    border-radius: 0;
+  }
+  .keel-bar {
+    flex-wrap: wrap;
+    padding: 8px 14px;
+  }
+  .keel-tabs {
+    padding: 0 16px;
+  }
+  .keel-panel {
+    padding: 24px 16px;
+  }
+  .keel-headline {
+    font-size: 28px;
+  }
+}
+
+.keel-bar-actions .keel-btn {
+  white-space: nowrap;
+}
+
+/* The browser's own surfaces wear the same accent. */
+::selection {
+  background: #ffd9c4;
+  color: var(--keel-ink);
+}
+input,
+textarea {
+  caret-color: #b8481f;
+}
+html {
+  scrollbar-color: rgba(10, 12, 28, 0.25) transparent;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}

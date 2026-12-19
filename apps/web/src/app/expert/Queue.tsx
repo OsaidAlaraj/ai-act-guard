@@ -5,6 +5,11 @@ import { CaseRow } from "./CaseRow";
 import { QueuePanel } from "./QueuePanel";
 
 export const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+export const moment = new Intl.DateTimeFormat("en-GB", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: "UTC",
+});
 
 /** Lawyer cases first. Each row says who it is, what is at stake and why it was sent. */
 export async function Queue({ open }: { open?: string }) {

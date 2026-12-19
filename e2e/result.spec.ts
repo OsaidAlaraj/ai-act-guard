@@ -28,7 +28,7 @@ test("one open answer is named, and changing it returns to the result", async ({
   await sheet(page).locator('input[value="yes"]').check();
   await sheet(page).getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "What applies to Support Assistant",
+    /^\d+ of \d+ rules apply to Support Assistant\.$/,
   );
   await expect(blocked).toHaveCount(0);
 
@@ -36,6 +36,6 @@ test("one open answer is named, and changing it returns to the result", async ({
   await page.getByRole("button", { name: "Start over" }).click();
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "What applies to Support Assistant",
+    /^\d+ of \d+ rules apply to Support Assistant\.$/,
   );
 });

@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans, Inter, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "./keel.css";
-
-const sans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-sans",
-});
 
 // The Keel look (T-044): Inter for text, JetBrains Mono for small labels.
 const keelSans = Inter({ subsets: ["latin"], variable: "--font-keel-sans" });
@@ -47,7 +41,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${keelSans.variable} ${keelMono.variable}`}>
+    <html lang="en" className={`${keelSans.variable} ${keelMono.variable}`}>
       <body>{children}</body>
     </html>
   );

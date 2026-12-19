@@ -1,9 +1,16 @@
 import Link from "next/link";
-import { Logo } from "../components/Logo";
+import type { ReactNode } from "react";
+import type { StepVerdict } from "@aag/engine";
+import { buttonClass } from "../components/keel/Button";
+import { Icon } from "../components/keel/icons";
+import { Tally } from "../components/keel/Tally";
+import { VerdictMark } from "../components/keel/VerdictDisc";
+import { VERDICT_WORD } from "../components/keel/verdict";
 import { ContactForm } from "./ContactForm";
-import { Reveal } from "./Reveal";
+import { ScrollStory } from "./ScrollStory";
 import { SectionLink } from "./SectionLink";
 import type { HomeDoc } from "./defaults";
+import "./home.css";
 
 const Pic = ({ src, className }: { src: string; className: string }) =>
   // eslint-disable-next-line @next/next/no-img-element -- an uploaded picture, served as it is
@@ -17,7 +24,7 @@ const To = ({
 }: {
   href: string;
   className?: string | undefined;
-  children: string;
+  children: ReactNode;
 }) => {
   if (href.startsWith("#"))
     return (
@@ -36,15 +43,22 @@ const To = ({
   );
 };
 
-const verdictClass = (label: string) =>
-  label === "Applies" ? "a" : label.startsWith("Can") ? "o" : "";
+const verdictOf = (word: string): StepVerdict =>
+  word === VERDICT_WORD.applies
+    ? "applies"
+    : word === VERDICT_WORD["cannot-tell"]
+      ? "cannot-tell"
+      : "does-not-apply";
 
-function Head({ kicker, title, text }: { kicker: string; title: string; text?: string }) {
+/** The headline, with the words "the AI tool" in the accent when the title contains them. */
+function Headline({ title }: { title: string }) {
+  const at = title.indexOf("the AI tool");
+  if (at < 0) return <>{title}</>;
   return (
     <>
-      <p className="site-kick">{kicker}</p>
-      <h2 className="site-h2">{title}</h2>
-      {text && <p className="site-sub">{text}</p>}
+      {title.slice(0, at)}
+      <em>the AI tool</em>
+      {title.slice(at + "the AI tool".length)}
     </>
   );
 }
@@ -53,33 +67,33 @@ function Head({ kicker, title, text }: { kicker: string; title: string; text?: s
 export function Home({ doc }: { doc: HomeDoc }) {
   const { brand, nav, hero, facts, how, customers, sample, partners, faq, contact, footer } = doc;
   const Brand = () => (
-    <p className="brand">
-      <Link href="/" replace className="brand-home" aria-label={`${brand.name}, front page`}>
-        {brand.logo ? <Pic src={brand.logo} className="site-logo" /> : <Logo />}
+    <p className="kh-brand">
+      <Link href="/" replace className="kh-brand-link" aria-label={`${brand.name}, front page`}>
+        {brand.logo ? <Pic src={brand.logo} className="kh-logo" /> : <span className="keel-mark" />}
         {brand.name}
       </Link>
     </p>
   );
+  const rows = hero.sampleRows.map((row) => ({ ...row, v: verdictOf(row.verdict) }));
   return (
-    <div className="site">
-      <Reveal />
-      <header className="site-nav">
-        <div className="site-in">
+    <div className="kh">
+      <header className="kh-nav">
+        <div className="kh-in">
           <Brand />
-          <nav aria-label="Sections" className="site-links">
+          <nav aria-label="Sections" className="kh-links">
             {nav.links.map((l) => (
               <To key={l.label} href={l.href}>
                 {l.label}
               </To>
             ))}
           </nav>
-          <To href={nav.signIn.href} className="site-ghost">
+          <To href={nav.signIn.href} className="kh-signin">
             {nav.signIn.label}
           </To>
-          <To href={nav.cta.href} className="primary site-btn">
+          <To href={nav.cta.href} className={`${buttonClass("primary")} kh-cta`}>
             {nav.cta.label}
           </To>
-          <details className="site-menu">
+          <details className="kh-menu">
             <summary>Menu</summary>
             <nav aria-label="Sections (menu)">
               {/* The header has no room for it on a phone. */}
@@ -96,46 +110,80 @@ export function Home({ doc }: { doc: HomeDoc }) {
 
       <main>
         {hero.show && (
-          <section className="site-in site-hero" aria-labelledby="hero-title">
-            <div className="site-hero-text">
-              <p className="site-kick">{hero.kicker}</p>
-              <h1 id="hero-title">{hero.title}</h1>
-              <p className="site-lede">{hero.text}</p>
-              <div className="site-actions">
-                <To href={hero.primary.href} className="primary big site-btn">
-                  {hero.primary.label}
-                </To>
-                <To href={hero.secondary.href} className="secondary big site-btn">
-                  {hero.secondary.label}
-                </To>
-              </div>
-              <p className="muted small">{hero.note}</p>
+          <section className="kh-hero" aria-labelledby="hero-title">
+            <div className="kh-hero-text">
+              <h1 id="hero-title">
+                <Headline title={hero.title} />
+              </h1>
+              <p className="kh-lede">{hero.text}</p>
+              <To href={hero.primary.href} className="kh-ask">
+                <span className="kh-ask-text">
+                  <Icon name="doc" />
+                  Paste a link to the tool you use
+                </span>
+                <span className="keel-btn keel-btn--primary">{hero.primary.label}</span>
+              </To>
+              <p className="kh-fine">
+                {hero.describeLead} <To href={hero.describe.href}>{hero.describe.label}</To>.{" "}
+                {hero.note}
+              </p>
             </div>
-            <div className="site-hero-art">
-              {hero.image && <Pic src={hero.image} className="site-hero-img" />}
-              <div className="card site-sample">
-                <p className="site-label">{hero.sampleLabel}</p>
-                <h2 className="site-sample-title">{hero.sampleTitle}</h2>
-                <p className="muted small">Indicative assessment, not legal advice.</p>
-                <ul className="site-rows">
-                  {hero.sampleRows.map((row) => (
-                    <li key={row.label}>
-                      <span>
-                        <b>{row.label}</b>
-                        <span className="site-why">{row.why}</span>
-                      </span>
-                      <span className={`site-tag ${verdictClass(row.verdict)}`}>{row.verdict}</span>
-                    </li>
+            <div className="kh-hero-win" role="group" aria-label={hero.sampleLabel}>
+              <div className="keel-window kh-window kh-window--hero">
+                <div className="kh-rail" aria-hidden="true">
+                  <span className="keel-mark" />
+                  {(["home", "doc", "list", "users"] as const).map((name) => (
+                    <span
+                      key={name}
+                      className="kh-rail-i"
+                      data-on={name === "doc" ? "true" : undefined}
+                    >
+                      <Icon name={name} />
+                    </span>
                   ))}
-                </ul>
+                </div>
+                <div className="keel-main kh-main">
+                  <div className="keel-bar">
+                    <span className="kh-chip">{hero.sampleLabel}</span>
+                    <span>Assessments ›</span>
+                    <b>{hero.sampleTitle}</b>
+                  </div>
+                  <div className="kh-sample">
+                    <div className="kh-scene-head">
+                      <div>
+                        <p className="kh-h3">{hero.sampleTitle}</p>
+                        <p className="kh-muted">Indicative assessment, not legal advice.</p>
+                      </div>
+                      <Tally verdicts={rows.map((r) => r.v)} />
+                    </div>
+                    <ul className="kh-rules">
+                      {rows.map((row, i) => (
+                        <li
+                          key={row.label}
+                          className="kh-rule"
+                          data-selected={i === 0 ? "true" : undefined}
+                        >
+                          <VerdictMark verdict={row.v} />
+                          <div>
+                            <b>{row.label}</b>
+                            <small>{row.why}</small>
+                          </div>
+                          <span className="kh-vword" data-verdict={row.v}>
+                            {VERDICT_WORD[row.v]}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           </section>
         )}
 
         {facts.show && (
-          <section className="site-in" aria-label="At a glance">
-            <ul className="site-facts">
+          <section className="kh-in kh-facts" aria-label="At a glance">
+            <ul>
               {facts.items.map((f) => (
                 <li key={f.title}>
                   <strong>{f.title}</strong>
@@ -147,9 +195,14 @@ export function Home({ doc }: { doc: HomeDoc }) {
         )}
 
         {how.show && (
-          <section id="how" className="site-in site-sec" aria-labelledby="how-h">
-            <Head kicker={how.kicker} title={how.title} text={how.text} />
-            <ol className="site-path">
+          <section id="how" className="kh-in kh-sec kh-sec--story" aria-labelledby="how-h">
+            <header className="kh-head">
+              <h2 id="how-h" className="kh-h2">
+                {how.title}
+              </h2>
+              {how.text && <p className="kh-sub">{how.text}</p>}
+            </header>
+            <ol className="kh-steps">
               {how.steps.map((s) => (
                 <li key={s.title}>
                   <h3>{s.title}</h3>
@@ -157,20 +210,26 @@ export function Home({ doc }: { doc: HomeDoc }) {
                 </li>
               ))}
             </ol>
+            <ScrollStory />
           </section>
         )}
 
         {customers.show && (
-          <section id="customers" className="site-in site-sec">
-            <Head kicker={customers.kicker} title={customers.title} text={customers.text} />
-            <div className="site-two">
+          <section id="customers" className="kh-in kh-sec" aria-labelledby="customers-h">
+            <header className="kh-head">
+              <h2 id="customers-h" className="kh-h2">
+                {customers.title}
+              </h2>
+              {customers.text && <p className="kh-sub">{customers.text}</p>}
+            </header>
+            <div className="kh-two">
               {customers.groups.map((g) => (
-                <article key={g.title} className="card">
-                  <Pic src={g.image} className="site-card-img" />
-                  <p className="site-label">{g.label}</p>
-                  <h3>{g.title}</h3>
-                  <p className="muted">{g.text}</p>
-                  <ul className="site-tags">
+                <article key={g.label} className="kh-card-big">
+                  <Pic src={g.image} className="kh-card-img" />
+                  <h3>{g.label}</h3>
+                  <p className="kh-strong">{g.title}</p>
+                  <p className="kh-muted">{g.text}</p>
+                  <ul className="kh-tags">
                     {g.tags.map((t) => (
                       <li key={t}>{t}</li>
                     ))}
@@ -178,52 +237,63 @@ export function Home({ doc }: { doc: HomeDoc }) {
                 </article>
               ))}
             </div>
-            <p className="muted site-note">
+            <p className="kh-note">
               <To href={customers.noteLink.href}>{customers.noteLink.label}</To>
             </p>
-            {customers.note && <p className="site-phase">{customers.note}</p>}
+            {customers.note && <p className="kh-muted">{customers.note}</p>}
           </section>
         )}
 
         {sample.show && (
-          <section id="sample" className="site-in site-sec">
-            <div className="site-split">
+          <section id="sample" className="kh-in kh-sec" aria-labelledby="sample-h">
+            <div className="kh-split">
               <div>
-                <Head kicker={sample.kicker} title={sample.title} text={sample.text} />
-                <p className="site-gap">
-                  <a href={sample.button.href} className="primary site-btn" download>
+                <header className="kh-head">
+                  <h2 id="sample-h" className="kh-h2">
+                    {sample.title}
+                  </h2>
+                  {sample.text && <p className="kh-sub">{sample.text}</p>}
+                </header>
+                <p className="kh-gap">
+                  <a href={sample.button.href} className={buttonClass("primary")} download>
+                    <Icon name="download" />
                     {sample.button.label}
                   </a>
                 </p>
               </div>
-              {sample.image ? <Pic src={sample.image} className="site-sample-img" /> : <Pages />}
+              {sample.image ? <Pic src={sample.image} className="kh-sample-img" /> : <Pages />}
             </div>
           </section>
         )}
 
         {partners.show && (
-          <section id="partners" className="site-in site-sec">
-            <Head kicker={partners.kicker} title={partners.title} text={partners.text} />
-            <ul className="site-three">
+          <section id="partners" className="kh-in kh-sec" aria-labelledby="partners-h">
+            <header className="kh-head">
+              <h2 id="partners-h" className="kh-h2">
+                {partners.title}
+              </h2>
+              {partners.text && <p className="kh-sub">{partners.text}</p>}
+            </header>
+            <ul className="kh-three">
               {partners.cards.map((c) => (
-                <li key={c.title} className="card">
-                  <Pic src={c.image} className="site-card-img" />
+                <li key={c.title} className="kh-card-big">
+                  <Pic src={c.image} className="kh-card-img" />
                   <h3>{c.title}</h3>
-                  <p className="muted">{c.text}</p>
+                  <p className="kh-muted">{c.text}</p>
                 </li>
               ))}
             </ul>
-            <p className="site-gap site-cta-row">
-              <To href={partners.talk.href} className="primary site-btn">
+            <p className="kh-gap">
+              <To href={partners.talk.href} className={buttonClass("primary")}>
                 {partners.talk.label}
               </To>
             </p>
-            <div className="card site-expert">
+            <div className="kh-expert">
               <div>
                 <h3>{partners.expert.title}</h3>
-                <p className="muted">{partners.expert.text}</p>
+                <p className="kh-muted">{partners.expert.text}</p>
               </div>
-              <To href={partners.expert.button.href} className="site-quiet">
+              <To href={partners.expert.button.href} className={buttonClass("secondary")}>
                 {partners.expert.button.label}
               </To>
             </div>
@@ -231,13 +301,17 @@ export function Home({ doc }: { doc: HomeDoc }) {
         )}
 
         {faq.show && (
-          <section id="faq" className="site-in site-sec">
-            <Head kicker={faq.kicker} title={faq.title} />
-            <ul className="site-qa">
+          <section id="faq" className="kh-in kh-sec" aria-labelledby="faq-h">
+            <header className="kh-head">
+              <h2 id="faq-h" className="kh-h2">
+                {faq.title}
+              </h2>
+            </header>
+            <ul className="kh-qa">
               {faq.items.map((item) => (
-                <li key={item.question} className="card">
+                <li key={item.question} className="kh-card-big">
                   <h3>{item.question}</h3>
-                  <p className="muted">{item.answer}</p>
+                  <p className="kh-muted">{item.answer}</p>
                 </li>
               ))}
             </ul>
@@ -245,12 +319,17 @@ export function Home({ doc }: { doc: HomeDoc }) {
         )}
 
         {contact.show && (
-          <section id="contact" className="site-in site-sec">
-            <div className="card site-contact">
+          <section id="contact" className="kh-in kh-sec" aria-labelledby="contact-h">
+            <div className="kh-contact">
               <div>
-                <Head kicker={contact.kicker} title={contact.title} text={contact.text} />
-                <p className="site-mail">{contact.email}</p>
-                <p className="muted">{contact.place}</p>
+                <header className="kh-head">
+                  <h2 id="contact-h" className="kh-h2">
+                    {contact.title}
+                  </h2>
+                  {contact.text && <p className="kh-sub">{contact.text}</p>}
+                </header>
+                <p className="kh-mail">{contact.email}</p>
+                <p className="kh-muted">{contact.place}</p>
               </div>
               <ContactForm words={contact} />
             </div>
@@ -258,9 +337,9 @@ export function Home({ doc }: { doc: HomeDoc }) {
         )}
       </main>
 
-      <footer className="site-foot">
-        <div className="site-in">
-          <div className="site-foot-grid">
+      <footer className="kh-foot">
+        <div className="kh-in">
+          <div className="kh-foot-grid">
             <div>
               <Brand />
               <p>{footer.text}</p>
@@ -276,7 +355,7 @@ export function Home({ doc }: { doc: HomeDoc }) {
               </nav>
             ))}
           </div>
-          <p className="site-foot-line">
+          <p className="kh-foot-line">
             <span>{footer.line}</span>
             <span>{footer.side}</span>
           </p>
@@ -286,21 +365,14 @@ export function Home({ doc }: { doc: HomeDoc }) {
   );
 }
 
-/** Two report pages drawn in CSS, until the admin uploads a picture of the real one. */
 /** Two real pages of the sample PDF, rendered from /sample-report.pdf. */
 function Pages() {
   return (
-    <div className="site-pages" aria-hidden="true">
+    <div className="kh-pages" aria-hidden="true">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="site-paper back" src="/sample/cover.png" alt="" width={794} height={1123} />
+      <img className="kh-paper back" src="/sample/cover.png" alt="" width={794} height={1123} />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        className="site-paper front"
-        src="/sample/verdicts.png"
-        alt=""
-        width={794}
-        height={1123}
-      />
+      <img className="kh-paper front" src="/sample/verdicts.png" alt="" width={794} height={1123} />
     </div>
   );
 }

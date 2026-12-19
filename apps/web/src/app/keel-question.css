@@ -1,0 +1,686 @@
+/* Keel: the check flow (start, question steps, the two missing states). Tokens come from keel.css.
+   Everything is scoped under .keel-flow so the older screens (result, expert) are untouched. */
+
+/* The window fills the screen and runs off its foot, as the design draws it. */
+.keel-flow.keel-stage {
+  display: flex;
+  flex-direction: column;
+}
+.keel-flow .keel-window {
+  flex: 1;
+  border-radius: 18px 18px 0 0;
+}
+.keel-flow {
+  caret-color: var(--keel-accent);
+}
+.keel-flow ::selection {
+  background: var(--keel-hl);
+  color: var(--keel-hl-text);
+}
+.keel-flow .keel-panel {
+  padding: 40px 40px 56px;
+}
+.keel-flow .keel-bar {
+  min-height: 60px;
+}
+.keel-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.keel-crumbs li + li::before {
+  content: "›";
+  margin-right: 10px;
+  color: var(--keel-muted);
+}
+.keel-crumb-link {
+  color: var(--keel-ink);
+  font-weight: 550;
+  text-decoration: none;
+}
+.keel-crumb-link:hover {
+  text-decoration: underline;
+}
+/* The older header buttons, flat and in the same family, inside the glass bar. */
+.keel-flow .keel-bar-actions button:not(.keel-btn) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 15px;
+  border: 1px solid var(--keel-hairline);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--keel-ink);
+  font: 500 14px/1 var(--keel-sans);
+  box-shadow: none;
+  cursor: pointer;
+}
+.keel-flow .keel-bar-actions button:not(.keel-btn):hover {
+  background: #f6f6f9;
+}
+.keel-btn--ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--keel-ink);
+}
+.keel-btn--ghost:hover {
+  background: #f6f6f9;
+}
+
+/* ---- Start: link first, one screen ---- */
+.keel-entry {
+  max-width: 620px;
+  margin: 0 auto;
+  padding-top: clamp(0px, 4vh, 48px);
+}
+.keel-entry-title {
+  margin: 0;
+  text-wrap: balance;
+  font-size: 38px;
+  line-height: 1.12;
+  letter-spacing: -0.037em;
+}
+.keel-sub {
+  max-width: 560px;
+  margin: 14px 0 28px;
+  color: var(--keel-muted);
+  font-size: 15.5px;
+}
+.keel-modes {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #f1f1f5;
+}
+.keel-modes button {
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--keel-muted);
+  font: 500 14px/1 var(--keel-sans);
+  cursor: pointer;
+}
+.keel-modes button[aria-pressed="true"] {
+  background: #fff;
+  color: var(--keel-ink);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.14),
+    0 0 0 0.5px var(--keel-hairline);
+}
+.keel-modes button[data-filled]:not([aria-pressed="true"])::after {
+  content: " ·";
+  color: var(--keel-accent);
+}
+.keel-field {
+  display: grid;
+  gap: 6px;
+}
+.keel-field label {
+  color: var(--keel-ink);
+  font-size: 14px;
+  font-weight: 550;
+}
+.keel-field input {
+  height: 52px;
+  padding: 0 16px;
+  border: 1.5px solid rgba(10, 12, 28, 0.5);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--keel-ink);
+  font: 400 15px/1 var(--keel-sans);
+}
+.keel-field input::placeholder {
+  color: var(--keel-muted);
+}
+.keel-field input:focus-visible {
+  border-color: var(--keel-accent);
+  box-shadow: 0 0 0 5px rgba(184, 72, 31, 0.1);
+}
+.keel-field--lead input {
+  height: 58px;
+  font-size: 16px;
+}
+.keel-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 18px;
+}
+.keel-pick {
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  padding: 0 16px;
+  border: 1.5px dashed rgba(10, 12, 28, 0.5);
+  border-radius: 14px;
+  background: #fff;
+  cursor: pointer;
+}
+.keel-pick:has(:focus-visible) {
+  outline: 2px solid var(--keel-ink);
+  outline-offset: 3px;
+}
+.keel-entry-go {
+  margin-top: 24px;
+}
+.keel-entry .alert {
+  margin-top: 16px;
+}
+.keel-fine {
+  max-width: 560px;
+  margin: 28px 0 0;
+  color: var(--keel-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---- Question step ---- */
+.keel-q {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 48px;
+  align-items: start;
+}
+.keel-q--single {
+  display: block;
+  max-width: 640px;
+  margin: 0 auto;
+  padding-top: clamp(0px, 4vh, 48px);
+}
+.keel-q-main {
+  min-width: 0;
+}
+.keel-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 26px;
+}
+.keel-seg {
+  display: flex;
+  gap: 5px;
+  width: 200px;
+}
+.keel-seg i {
+  display: block;
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: #e2e2e8;
+}
+.keel-seg i[data-state="done"] {
+  background: var(--keel-ink);
+}
+.keel-seg i[data-state="now"] {
+  background: var(--keel-accent);
+}
+.keel-count {
+  margin: 0;
+}
+.keel-count strong {
+  color: var(--keel-ink);
+  font-weight: 500;
+}
+
+/* The old card, made flat: no fixed height, no shadow, no inner scrolling. */
+.keel-flow .sheet {
+  height: auto;
+  min-height: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.keel-flow .sheet:has(.law[open]) {
+  height: auto;
+}
+.keel-flow .sheet .sheet-body {
+  padding: 0;
+  overflow: visible;
+}
+.keel-flow .sheet .sheet-body.centred {
+  text-align: left;
+}
+.keel-flow .sheet > .actions .keel-btn--ghost:first-child {
+  margin-left: -15px;
+}
+.keel-flow .sheet > .actions {
+  justify-content: flex-start;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 0;
+  border: 0;
+}
+.keel-flow h1.keel-question,
+.keel-flow .keel-q h1 {
+  margin: 0;
+  color: var(--keel-ink);
+  font: 550 38px/1.12 var(--keel-sans);
+  letter-spacing: -0.037em;
+  max-width: 640px;
+}
+.keel-flow .keel-q h1 {
+  text-wrap: balance;
+}
+.keel-flow .help {
+  max-width: 560px;
+  margin: 12px 0 8px;
+  color: var(--keel-muted);
+  font-size: 15.5px;
+}
+.keel-options {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  margin-top: 18px;
+}
+.keel-differs {
+  margin: 0;
+}
+.keel-flow .option {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  padding: 17px 20px;
+  border: 1.5px solid var(--keel-hairline);
+  border-radius: 16px;
+  background: #fff;
+  cursor: pointer;
+}
+.keel-flow .option:hover {
+  border-color: rgba(10, 12, 28, 0.3);
+}
+/* The real radio or checkbox covers the whole card: it stays the control, and stays clickable. */
+.keel-flow .option input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.keel-flow .option strong {
+  font: 550 16.5px/1.35 var(--keel-sans);
+  letter-spacing: -0.01em;
+}
+.keel-flow .option small {
+  display: block;
+  margin-top: 2px;
+  color: var(--keel-muted);
+  font-size: 13.5px;
+}
+.keel-flow .option .suggested {
+  margin-left: 8px;
+  background: var(--keel-hl);
+  color: var(--keel-hl-text);
+}
+.keel-dot {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.8px solid rgba(10, 12, 28, 0.55);
+  border-radius: 50%;
+}
+input[type="checkbox"] ~ .keel-dot {
+  border-radius: 6px;
+}
+.keel-flow .option:has(:checked) {
+  border-color: var(--keel-accent);
+  background: var(--keel-tint);
+  box-shadow:
+    0 18px 36px -20px rgba(184, 72, 31, 0.45),
+    0 0 0 5px rgba(184, 72, 31, 0.06);
+}
+.keel-flow .option:has(:checked) .keel-dot {
+  border-color: var(--keel-accent);
+  background: var(--keel-accent)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.5 3.5 6.5-8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.keel-flow .option:has(:focus-visible) {
+  outline: 2px solid var(--keel-ink);
+  outline-offset: 3px;
+}
+/* The banned-use card keeps its groups, in the same flat family. */
+.keel-flow .set {
+  display: grid;
+  gap: 12px;
+  margin-top: 22px;
+}
+.keel-flow .set-title {
+  font-weight: 550;
+}
+.keel-flow .unsure {
+  color: var(--keel-muted);
+}
+.keel-flow .law {
+  max-width: 640px;
+  margin-top: 22px;
+}
+
+/* ---- Right column: why we ask, then what is answered ---- */
+.keel-q-side {
+  display: grid;
+  gap: 22px;
+  padding-top: 4px;
+}
+.keel-why h2,
+.keel-answered h2 {
+  margin: 0 0 14px;
+}
+.keel-page {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--keel-hairline);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 30px 60px -30px rgba(30, 20, 90, 0.35),
+    0 2px 6px rgba(30, 20, 90, 0.06);
+}
+.keel-page-chrome {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--keel-hairline);
+  background: #f6f6f9;
+}
+.keel-dots {
+  display: flex;
+  gap: 6px;
+}
+.keel-dots i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dadae2;
+}
+.keel-url {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 12px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--keel-hairline);
+  color: var(--keel-muted);
+  font: 400 12.5px/1.4 var(--keel-mono);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.keel-page blockquote {
+  margin: 0;
+  padding: 26px 28px;
+}
+.keel-page blockquote p {
+  margin: 0;
+  color: #47474f;
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.keel-page mark {
+  padding: 2px 3px;
+  border-radius: 4px;
+  background: var(--keel-hl);
+  box-shadow: 0 0 0 2px var(--keel-hl);
+  color: var(--keel-hl-text);
+}
+.keel-page figcaption {
+  padding: 0 28px 20px;
+  color: var(--keel-muted);
+  font-size: 13px;
+}
+.keel-note {
+  margin-top: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #f6f6f9;
+  color: #3d3d46;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.keel-note p {
+  margin: 0;
+}
+.keel-note p + p {
+  margin-top: 8px;
+}
+.keel-note b {
+  color: var(--keel-ink);
+  font-weight: 550;
+}
+.keel-source {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.keel-version {
+  color: var(--keel-muted);
+  font-size: 13px;
+}
+.keel-version a {
+  color: var(--keel-ink);
+}
+.keel-chip {
+  display: inline-flex;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--keel-ink);
+  color: #fff;
+  font: 500 12px/1.3 var(--keel-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Guidance is a different word and a different outline, not a different colour alone. */
+.keel-chip[data-kind="guidance"] {
+  background: #fff;
+  color: var(--keel-ink);
+  box-shadow: inset 0 0 0 1.5px var(--keel-ink);
+}
+.keel-chip--ink {
+  background: var(--keel-ink);
+}
+.keel-answered ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--keel-muted);
+  font-size: 14px;
+}
+.keel-answered li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--keel-hairline);
+}
+.keel-answered-q {
+  flex: 1;
+  min-width: 0;
+}
+.keel-answered-a {
+  flex: none;
+  color: var(--keel-ink);
+  font-weight: 550;
+  text-align: right;
+}
+.keel-answered .suggested {
+  margin-left: 8px;
+}
+
+/* ---- Link that could not be read ---- */
+.keel-state h1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+}
+.keel-linkecho {
+  display: inline-block;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #f6f6f9;
+  color: var(--keel-muted);
+  font: 400 13px/1.5 var(--keel-mono);
+  overflow-wrap: anywhere;
+}
+.keel-flow .notice {
+  max-width: 560px;
+  margin: 16px 0 8px;
+  color: var(--keel-ink);
+  font-size: 15.5px;
+}
+.keel-state .muted {
+  max-width: 560px;
+  margin: 0;
+  color: var(--keel-muted);
+}
+.keel-flow .sheet > .keel-state-actions {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 1100px) {
+  .keel-q {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+}
+@media (max-width: 700px) {
+  .keel-flow.keel-stage {
+    padding: 12px 8px 0;
+  }
+  .keel-flow .keel-panel {
+    padding: 28px 20px 40px;
+  }
+  /* On a phone the rail costs a sixth of the width; the breadcrumb already leads home. */
+  .keel-flow .keel-rail {
+    display: none;
+  }
+  .keel-flow .keel-main {
+    margin: 8px 8px 0;
+  }
+  .keel-crumbs li:not(:first-child):not(:last-child) {
+    display: none;
+  }
+  .keel-pair {
+    grid-template-columns: 1fr;
+  }
+  .keel-seg {
+    width: 140px;
+  }
+  .keel-flow h1.keel-question,
+  .keel-flow .keel-q h1,
+  .keel-entry-title {
+    font-size: 28px;
+  }
+  .keel-flow .keel-bar {
+    padding: 0 16px;
+    flex-wrap: wrap;
+  }
+}
+/* The older controls on the checkpoint, reading and found screens, in the flat family. */
+.keel-flow .primary,
+.keel-flow .secondary {
+  min-height: 36px;
+  padding: 0 15px;
+  border-radius: 10px;
+  font: 500 14px/1 var(--keel-sans);
+  box-shadow: none;
+}
+.keel-flow .primary {
+  border: 1px solid var(--keel-accent);
+  background: var(--keel-accent);
+  color: var(--keel-on-accent);
+}
+.keel-flow .primary:hover {
+  background: #a33f1a;
+}
+.keel-flow .secondary {
+  border: 1px solid rgba(10, 12, 28, 0.14);
+  background: #fff;
+  color: var(--keel-ink);
+}
+.keel-flow .tabs,
+.keel-flow .tabs [role="tab"] {
+  border-radius: 10px;
+  box-shadow: none;
+}
+.keel-flow .tabs [role="tab"][aria-selected="true"] {
+  border: 1px solid var(--keel-hairline);
+  background: #fff;
+}
+.keel-flow .profile,
+.keel-flow .profile[data-check] {
+  border: 1px solid var(--keel-hairline);
+  border-radius: 14px;
+  background: #f6f6f9;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .keel-flow .swap {
+    animation: none;
+  }
+}
+.keel-answered-none {
+  margin: 0;
+  color: var(--keel-muted);
+  font-size: 14px;
+}
+
+/* Phones: "Keel" in the breadcrumb leads home, so the two-icon rail and the long crumb go. */
+@media (max-width: 700px) {
+  .keel-flow .keel-rail {
+    display: none;
+  }
+  .keel-flow .keel-panel {
+    padding: 24px 16px 40px;
+  }
+  .keel-flow .keel-crumbs li:has(b) {
+    display: none;
+  }
+}
+
+/* Checkpoint: the groups stacked, each under its label. */
+.keel-group {
+  margin-top: 24px;
+}
+.keel-group h2 {
+  margin: 0 0 4px;
+}
+
+/* What the page said, marked the way the report marks it. */
+.keel-found-quote {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.keel-found-quote mark {
+  padding: 2px 4px;
+  border-radius: 4px;
+  background: var(--keel-hl);
+  color: var(--keel-hl-text);
+}
+
+.keel-crumb-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 36px;
+  min-height: 24px;
+}

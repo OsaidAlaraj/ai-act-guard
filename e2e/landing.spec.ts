@@ -17,7 +17,7 @@ test("the front page is one page of sections, with a way to the tool and a way t
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Know which EU AI Act rules reach your AI tool.",
+      name: "Which EU AI Act rules apply to the AI tool you use?",
     }),
   ).toBeVisible();
   const bar = page.getByRole("navigation", { name: "Sections", exact: true });
@@ -30,6 +30,8 @@ test("the front page is one page of sections, with a way to the tool and a way t
     await expect(page.locator(href), href).toHaveCount(1);
   }
   await checked(page);
+  // Nothing claims a time the product has not measured.
+  expect(await page.locator("body").innerText()).not.toMatch(/30 minutes/);
 
   // The sample report is the tool's own PDF.
   const pdf = await page.request.get("/sample-report.pdf");
@@ -41,7 +43,7 @@ test("the front page is one page of sections, with a way to the tool and a way t
   await page.goto("/");
   await page.getByRole("link", { name: "Check your tool" }).first().click();
   await expect(page).toHaveURL(/\/check$/);
-  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Check this tool" })).toBeVisible();
 });
 
 test("the privacy page says it is a draft, and the contact form refuses an empty message", async ({
@@ -70,36 +72,59 @@ test("the front page fits a phone without sideways scrolling, with its menu in r
   await expect(page.getByRole("navigation", { name: "Sections (menu)" })).toBeVisible();
 });
 
-test("the front page moves, and stands still for a visitor who asks for less motion", async ({
+test("the scroll story moves on a wide screen, and shows every finished scene for a visitor who asks for less motion", async ({
   browser,
 }) => {
-  const state = (page: import("@playwright/test").Page) =>
+  const scenes = (page: import("@playwright/test").Page) =>
     page.evaluate(() => ({
-      title: getComputedStyle(document.querySelector(".site-hero-text h1")!).animationName,
-      card: getComputedStyle(document.querySelector(".site-sample")!).animationName,
-      hidden: document.querySelectorAll(".site .rv").length,
+      live: document.querySelector(".kh-story")!.getAttribute("data-live"),
+      // The opacity of each scene as the visitor sees it.
+      opacity: [...document.querySelectorAll(".kh-scene")].map((s) =>
+        Number(getComputedStyle(s).opacity),
+      ),
     }));
-  const moving = await browser.newPage({ reducedMotion: "no-preference" });
+  const moving = await browser.newPage({
+    reducedMotion: "no-preference",
+    viewport: { width: 1440, height: 900 },
+  });
   await moving.goto("/");
-  await moving.waitForSelector(".site .rv");
-  const m = await state(moving);
-  expect([m.title, m.card]).toEqual(["site-rise", "site-slide"]);
-  expect(m.hidden).toBeGreaterThan(5);
-  // Scrolling down, a screen at a time, reveals everything that was waiting.
-  const height = await moving.evaluate(() => document.body.scrollHeight);
-  for (let y = 0; y <= height; y += 500) {
-    await moving.evaluate((top) => window.scrollTo(0, top), y);
-    await moving.waitForTimeout(60);
-  }
-  await moving.waitForFunction(
-    () => document.querySelectorAll(".site .rv:not(.rv-in)").length === 0,
+  await moving.waitForSelector(".kh-story[data-live]");
+  const top = await moving.evaluate(
+    () => document.querySelector(".kh-story")!.getBoundingClientRect().top + scrollY,
   );
+  const span = await moving.evaluate(
+    () => document.querySelector(".kh-story")!.clientHeight - innerHeight,
+  );
+  const at = async (p: number) => {
+    await moving.evaluate((y) => window.scrollTo(0, y), top + span * p);
+    await moving.waitForTimeout(150);
+    return scenes(moving);
+  };
+  // Each stretch of the scroll shows one scene; going back shows the earlier one again.
+  expect((await at(0.15)).opacity.map(Math.round)).toEqual([1, 0, 0]);
+  expect((await at(0.5)).opacity.map(Math.round)).toEqual([0, 1, 0]);
+  expect((await at(0.95)).opacity.map(Math.round)).toEqual([0, 0, 1]);
+  expect((await at(0.15)).opacity.map(Math.round)).toEqual([1, 0, 0]);
+  // Nothing on the page waits to be revealed: no element is hidden by a script before it is seen.
+  expect(await moving.evaluate(() => document.querySelectorAll(".rv").length)).toBe(0);
   await moving.close();
 
-  const still = await browser.newPage({ reducedMotion: "reduce" });
+  const still = await browser.newPage({
+    reducedMotion: "reduce",
+    viewport: { width: 1440, height: 900 },
+  });
   await still.goto("/");
   await still.waitForLoadState("networkidle");
-  expect(await state(still)).toEqual({ title: "none", card: "none", hidden: 0 });
+  const s = await scenes(still);
+  expect(s.live).toBeNull();
+  expect(s.opacity).toEqual([1, 1, 1]);
+  await expect(
+    still.getByRole("heading", { level: 3, name: /Paste a link to the tool/ }),
+  ).toBeVisible();
+  await expect(
+    still.getByRole("heading", { level: 3, name: /rules apply to ScreenWise/ }),
+  ).toBeVisible();
+  await expect(still.getByRole("heading", { level: 3, name: /Four things to do/ })).toBeVisible();
   await still.close();
 });
 
@@ -112,7 +137,7 @@ test("agents can read the site: structured data, a plain-text summary and crawl 
   )["@graph"];
   expect(graph.map((n: { "@type": string }) => n["@type"])).toEqual(["WebApplication", "FAQPage"]);
   // Every question the page shows is in the data (derived from the page, not listed).
-  const shown = await page.locator(".site-qa h3").allInnerTexts();
+  const shown = await page.locator(".kh-qa h3").allInnerTexts();
   expect(shown.length).toBeGreaterThan(3);
   for (const q of shown) expect(JSON.stringify(graph[1])).toContain(q.trim());
   await expect(page.locator("h1")).toHaveCount(1);
@@ -155,19 +180,16 @@ test("the logo leads to the front page from every public page", async ({ page })
   }
 });
 
-test("on a phone the search field stays put from step to step", async ({ page }) => {
+test("on a phone the start screen has the link field first and does not scroll sideways", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/check");
-  const field = page.locator("#entry-field");
-  const top = async () => (await field.boundingBox())!.y;
-  await page.waitForTimeout(2000);
-  const first = await top();
-  await field.fill("Reply bot");
-  await field.press("Enter");
-  await expect(page.getByRole("heading", { name: "Who is checking it?" })).toBeVisible();
-  expect(Math.abs((await top()) - first)).toBeLessThan(2);
-  await field.fill("Northwind");
-  await field.press("Enter");
-  await expect(page.getByRole("heading", { name: /Anything to read/ })).toBeVisible();
-  expect(Math.abs((await top()) - first)).toBeLessThan(2);
+  // The form is replaced once the page script has run; measure after that.
+  await expect(page.getByRole("button", { name: "Check this tool" })).toBeEnabled();
+  const link = page.getByLabel("Link to the tool page");
+  await expect(link).toBeVisible();
+  const tool = page.getByLabel("Tool name");
+  expect((await link.boundingBox())!.y).toBeLessThan((await tool.boundingBox())!.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

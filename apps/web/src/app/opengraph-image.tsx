@@ -15,8 +15,8 @@ export default function PreviewImage() {
         flexDirection: "column",
         justifyContent: "center",
         alignItems: "center",
-        background: "#161513",
-        color: "#f3f3f1",
+        background: "#1e2030",
+        color: "#ffffff",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 36 }}>
@@ -24,13 +24,13 @@ export default function PreviewImage() {
           style={{
             width: 150,
             height: 150,
-            borderRadius: 150,
-            border: "45px solid #ff4f23",
+            borderRadius: 40,
+            background: "#b8481f",
           }}
         />
         <div style={{ fontSize: 170, letterSpacing: -4 }}>Keel</div>
       </div>
-      <div style={{ marginTop: 48, fontSize: 44, color: "#d8d6cf" }}>
+      <div style={{ marginTop: 48, fontSize: 44, color: "#d9d9e2" }}>
         Which EU AI Act rules apply to your AI tool
       </div>
     </div>,

@@ -4,9 +4,9 @@ import { LEGAL_TEST_STEPS, type LegalTestStep } from "@aag/engine";
 import { useEffect, useRef } from "react";
 import { factById, type Flow } from "../lib/flow";
 import { AnswerList } from "./AnswerList";
-import { Tabs } from "./Tabs";
+import { Button } from "./keel/Button";
 
-/** Three tabs fit one line on any screen. A new legal-test step must be placed here. */
+/** All three groups are on screen, so nothing is confirmed unseen. A new legal-test step must be placed here. */
 const SECTION: Record<LegalTestStep, string> = {
   start: "Basics",
   prohibited: "Basics",
@@ -22,22 +22,16 @@ interface Props {
   flow: Flow;
   onChange: (id: string) => void;
   onConfirm: () => void;
-  section: string;
-  onSection: (id: string) => void;
 }
 
-export function CheckPanel({ flow, onChange, onConfirm, section, onSection }: Props) {
+export function CheckPanel({ flow, onChange, onConfirm }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   const names = [...new Set(LEGAL_TEST_STEPS.map((step) => SECTION[step]))];
-  const tabs = names.flatMap((name) => {
+  const groups = names.flatMap((name) => {
     const ids = flow.order.filter((id) => SECTION[factById(id)!.step] === name);
-    if (ids.length === 0) return [];
-    const content = <AnswerList flow={flow} ids={ids} onChange={onChange} />;
-    // An id with a space would split in two inside aria-labelledby.
-    return [{ id: name.replaceAll(" ", "-"), label: name, content }];
+    return ids.length === 0 ? [] : [{ name, ids }];
   });
-  const active = tabs.some((t) => t.id === section) ? section : (tabs[0]?.id ?? "");
   return (
     <section className="sheet swap">
       <div className="sheet-body">
@@ -45,12 +39,17 @@ export function CheckPanel({ flow, onChange, onConfirm, section, onSection }: Pr
           Check your answers
         </h1>
         <p className="help">Your result is built from these. Change any that are wrong.</p>
-        <Tabs label="Sections" tabs={tabs} active={active} onSelect={onSection} />
+        {groups.map(({ name, ids }) => (
+          <section key={name} className="keel-group" aria-label={name}>
+            <h2 className="keel-label">{name}</h2>
+            <AnswerList flow={flow} ids={ids} onChange={onChange} />
+          </section>
+        ))}
       </div>
       <div className="actions">
-        <button type="button" className="primary" onClick={onConfirm}>
+        <Button variant="primary" onClick={onConfirm}>
           Looks right, show my result
-        </button>
+        </Button>
       </div>
     </section>
   );

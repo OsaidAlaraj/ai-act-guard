@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { restore, view } from "../../../../../lib/flow";
 import { currentExpert, database } from "../../../../../server/expert";
-import { LEVEL_LABELS } from "../../../labels";
+import { expertReason, LEVEL_LABELS } from "../../../labels";
 import { Reasoning } from "../../../Reasoning";
 
 export const metadata = { title: "Assessment" };
@@ -74,7 +74,7 @@ export default async function LoggedAssessmentPage({
             <h3>Why it went to an expert</h3>
             <ul>
               {found.reasons.map((reason) => (
-                <li key={reason}>{reason}</li>
+                <li key={reason}>{expertReason(reason)}</li>
               ))}
             </ul>
           </>
