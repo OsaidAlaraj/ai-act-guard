@@ -4,10 +4,8 @@ import type { Fact, Hint } from "@aag/engine";
 import { useEffect, useRef, useState, type ReactNode, useContext } from "react";
 import { Changing } from "./Changing";
 import { adds, answerText } from "../lib/copy";
-import { STEP_NAMES } from "../lib/flow";
 
 interface SheetProps {
-  fact: Fact;
   title: string;
   help?: string | undefined;
   ready: boolean;
@@ -17,7 +15,7 @@ interface SheetProps {
 }
 
 /** The one question: a big sentence, its choices, Back and Continue always in the same place. */
-export function Sheet({ fact, title, help, ready, onSubmit, onBack, children }: SheetProps) {
+export function Sheet({ title, help, ready, onSubmit, onBack, children }: SheetProps) {
   const changing = useContext(Changing);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
@@ -36,7 +34,6 @@ export function Sheet({ fact, title, help, ready, onSubmit, onBack, children }: 
             Changing this answer may bring up a few more questions, if it affects your report.
           </p>
         )}
-        <p className="keel-label section">{STEP_NAMES[fact.step]}</p>
         <fieldset>
           <legend>
             <h1 ref={heading} tabIndex={-1} className="keel-question">
@@ -73,7 +70,6 @@ export function Question({ fact, previous, hint, onAnswer, onBack }: Props) {
   const [value, setValue] = useState(previous ?? "");
   return (
     <Sheet
-      fact={fact}
       title={fact.question}
       help={fact.help}
       ready={!!value}

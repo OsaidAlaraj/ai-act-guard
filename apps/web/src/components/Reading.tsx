@@ -142,7 +142,6 @@ export function Notice({
   return (
     <section className="sheet keel-sheet keel-state swap">
       <div className="sheet-body">
-        <p className="keel-label">{link ? "Your link" : "What you added"}</p>
         {link && <p className="keel-linkecho">{link}</p>}
         <h1 ref={heading} tabIndex={-1} className="keel-question">
           <VerdictMark verdict={unread ? "cannot-tell" : "does-not-apply"} />

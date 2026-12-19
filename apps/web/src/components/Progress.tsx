@@ -36,7 +36,8 @@ export function Progress({ current, answered, total }: Props) {
       <p className="keel-label keel-count">
         {current ? (
           <>
-            Question <strong>{Math.min(answered + 1, total)}</strong> of about {total}
+            Question <strong>{Math.min(answered + 1, total)}</strong> of about {total} ·{" "}
+            {STEP_NAMES[current]}
           </>
         ) : (
           <strong>All answered</strong>

@@ -91,7 +91,6 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
 
   return (
     <div className="keel-entry">
-      <p className="keel-label">Check an AI tool</p>
       <h1 ref={heading} tabIndex={-1} className="keel-headline keel-entry-title">
         Paste a link to the AI tool you use.
       </h1>

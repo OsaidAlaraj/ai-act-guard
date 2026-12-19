@@ -93,3 +93,10 @@ column with Binding or Guidance chip, "Already answered" list with discs, unread
 (2 passed). Four old e2e checks that asserted the old design (fixed-height card, three start
 steps) were rewritten to the new screen's intent. Not run: the full e2e suite, mutation tests and
 reviewer seats (the user asked to skip them for this build).
+
+**Polish pass (impeccable), same day.** Looked at the built app at 1440x900 and 390x844, with a
+real page quote seeded through the saved flow. Fixed: invisible checkboxes on the banned-use card;
+unconfirmed AI suggestions listed under "Already answered"; the result screen's missing "Your
+answers" button (caught by CI, `e2e/expert.spec.ts`); eyebrow labels; progress shown before the
+first question; the older controls on the checkpoint; the phone rail and clipped progress line.
+`pnpm exec playwright test`: 50 passed. `impeccable detect` on the changed files: no findings.
