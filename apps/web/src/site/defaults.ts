@@ -20,12 +20,13 @@ export const HOME_DEFAULTS = {
   },
   hero: {
     show: true,
-    kicker: "EU AI Act, answered per tool",
-    title: "Know which EU AI Act rules reach your AI tool.",
-    text: "Paste a link. Six legal checks and three cross-checked readings give you a verdict per rule with its source, your deadlines, a to-do list and one PDF to forward. You can send your case to an expert, or take the report to a lawyer. Not legal advice.",
-    primary: link("Check your tool", "/check"),
+    title: "Which EU AI Act rules apply to the AI tool you use?",
+    text: "Paste a link to the tool. Answer a few plain questions. Get the rules that apply, the page text that shows why, and a to-do list for your team.",
+    primary: link("Check this tool", "/check"),
     secondary: link("See a sample report", "#sample"),
-    note: "Under 30 minutes. No account needed.",
+    describeLead: "No tool link?",
+    describe: link("Describe it in a few words", "/check"),
+    note: "No account needed. Indicative assessment, not legal advice.",
     image: "",
     sampleLabel: "Sample result · invented company",
     sampleTitle: "Orchard Reply (sample)",
@@ -71,9 +72,8 @@ export const HOME_DEFAULTS = {
   },
   how: {
     show: true,
-    kicker: "How it works",
     title: "From a link to a report you can forward.",
-    text: "One question at a time, never a chat. We only ask what can change a verdict. Most checks take under 30 minutes.",
+    text: "One question at a time, never a chat. We only ask what can change a verdict.",
     steps: [
       {
         title: "Paste a link",
@@ -91,7 +91,6 @@ export const HOME_DEFAULTS = {
   },
   customers: {
     show: true,
-    kicker: "Customers",
     title: "Built for the firms the Act reaches.",
     text: "Your role decides which rules apply to you, so the first check settles it.",
     groups: [
@@ -115,7 +114,6 @@ export const HOME_DEFAULTS = {
   },
   sample: {
     show: true,
-    kicker: "Sample report",
     title: "See a finished report.",
     text: "Every rule with its verdict, reason, source and task, the deadlines that apply, and what would change the answer.",
     button: link("Download the sample PDF", "/sample-report.pdf"),
@@ -123,7 +121,6 @@ export const HOME_DEFAULTS = {
   },
   partners: {
     show: true,
-    kicker: "Partners",
     title: "From report to lawyer.",
     text: "Twelve written rules flag the cases that need an expert. A partner gets the whole file with its sources, and our experts write the answers we test against.",
     cards: [
@@ -144,7 +141,7 @@ export const HOME_DEFAULTS = {
       },
     ],
     button: link("Become a partner", "#contact"),
-    talk: link("Talk to a lawyer", "#contact"),
+    talk: link("Partner with us", "#contact"),
     expert: {
       title: "Are you one of our experts?",
       text: "Sign in to the case queue, reference answers and test cases.",
@@ -153,7 +150,6 @@ export const HOME_DEFAULTS = {
   },
   faq: {
     show: true,
-    kicker: "FAQ",
     title: "Quick answers.",
     items: [
       {
@@ -187,7 +183,6 @@ export const HOME_DEFAULTS = {
   },
   contact: {
     show: true,
-    kicker: "Contact us",
     title: "Talk to us.",
     text: "Ask about a pilot, a partnership or anything else. We reply within two working days.",
     email: "hello@example.test",

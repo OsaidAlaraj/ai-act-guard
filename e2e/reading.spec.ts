@@ -125,14 +125,12 @@ test("another site cannot use the reader", async ({ request }) => {
 async function startWithFile(page: Page, buffer: Buffer) {
   await page.goto("/check");
   await page.getByLabel("Tool name").fill("Northstar Reply");
-  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Company name").fill("Northstar");
-  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "File", exact: true }).click();
   const file = { name: "notes.pdf", mimeType: "application/pdf", buffer };
   await page.getByLabel("Choose a PDF or Word file").setInputFiles(file);
   if (buffer.length > 2_000_000) return;
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Check this tool" }).click();
 }
 
 test("a file that is not a document is explained, and the questions still run", async ({

@@ -4,10 +4,8 @@ import type { Fact, Hint } from "@aag/engine";
 import { useEffect, useRef, useState, type ReactNode, useContext } from "react";
 import { Changing } from "./Changing";
 import { adds, answerText } from "../lib/copy";
-import { STEP_NAMES } from "../lib/flow";
 
 interface SheetProps {
-  fact: Fact;
   title: string;
   help?: string | undefined;
   ready: boolean;
@@ -16,14 +14,14 @@ interface SheetProps {
   children: ReactNode;
 }
 
-/** The one question card: same size every time, its buttons always in the same place. */
-export function Sheet({ fact, title, help, ready, onSubmit, onBack, children }: SheetProps) {
+/** The one question: a big sentence, its choices, Back and Continue always in the same place. */
+export function Sheet({ title, help, ready, onSubmit, onBack, children }: SheetProps) {
   const changing = useContext(Changing);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   return (
     <form
-      className="sheet"
+      className="sheet keel-sheet"
       onSubmit={(event) => {
         event.preventDefault();
         if (ready) onSubmit();
@@ -36,22 +34,21 @@ export function Sheet({ fact, title, help, ready, onSubmit, onBack, children }: 
             Changing this answer may bring up a few more questions, if it affects your report.
           </p>
         )}
-        <p className="section">{STEP_NAMES[fact.step]}</p>
         <fieldset>
           <legend>
-            <h1 ref={heading} tabIndex={-1}>
+            <h1 ref={heading} tabIndex={-1} className="keel-question">
               {title}
             </h1>
           </legend>
           {help && <p className="help">{help}</p>}
-          {children}
+          <div className="keel-options">{children}</div>
         </fieldset>
       </div>
       <div className="actions">
-        <button type="button" className="quiet back" aria-label="Back" onClick={onBack}>
-          <span aria-hidden="true">←</span>
+        <button type="button" className="keel-btn keel-btn--ghost" onClick={onBack}>
+          Back
         </button>
-        <button type="submit" className="primary" disabled={!ready}>
+        <button type="submit" className="keel-btn keel-btn--primary" disabled={!ready}>
           Continue
         </button>
       </div>
@@ -73,22 +70,14 @@ export function Question({ fact, previous, hint, onAnswer, onBack }: Props) {
   const [value, setValue] = useState(previous ?? "");
   return (
     <Sheet
-      fact={fact}
       title={fact.question}
       help={fact.help}
       ready={!!value}
       onSubmit={() => onAnswer(value)}
       onBack={onBack}
     >
-      {hint && (
-        <blockquote className="hint">
-          <p>
-            <strong>Suggested from what you gave us:</strong> “{hint.quote}”
-          </p>
-          {value && value !== hint.value && (
-            <p className="muted">Your text points to another answer. Yours counts.</p>
-          )}
-        </blockquote>
+      {hint && value && value !== hint.value && (
+        <p className="muted keel-differs">Your text points to another answer. Yours counts.</p>
       )}
       {fact.options.map((option) => {
         const text = answerText(fact.id, option);
@@ -101,18 +90,15 @@ export function Question({ fact, previous, hint, onAnswer, onBack }: Props) {
               checked={value === option.value}
               onChange={() => setValue(option.value)}
             />
-            <span>
+            <span className="keel-opt-text">
               <strong>{text.title}</strong>
               {hint?.value === option.value && <em className="suggested"> Suggested</em>}
               {adds(text) && <small>{text.detail}</small>}
             </span>
+            <span className="keel-dot" aria-hidden="true" />
           </label>
         );
       })}
-      <details className="law">
-        <summary>What the law says</summary>
-        <p>{fact.why}</p>
-      </details>
     </Sheet>
   );
 }

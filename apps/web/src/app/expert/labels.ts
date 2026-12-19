@@ -21,11 +21,18 @@ export const LEVEL_LABELS: Readonly<Record<string, string>> = {
   automatic: "No expert needed",
 };
 
-/** The engine writes its reasons to the customer; an expert reads them about the customer. */
+/** The engine writes its reasons to the customer; an expert reads them about the customer
+    (labels.test.ts takes every reason from the engine's own rules). */
 const EXPERT_REASONS: Readonly<Record<string, string>> = {
   "You asked to talk to an expert.": "The customer asked for an expert.",
   "Three automated readings of your material disagreed with each other.":
     "Readings of the customer’s material disagreed.",
+  "You say the Act does not cover the tool because of how it is used. These exclusions are read narrowly, so a lawyer has to check yours.":
+    "The customer says the Act does not cover the tool because of how it is used. These exclusions are read narrowly, so a lawyer has to check this one.",
+  "You provide a general-purpose AI model that may carry systemic risk.":
+    "The customer provides a general-purpose AI model that may carry systemic risk.",
+  "You provide a general-purpose AI model, or may.":
+    "The customer provides a general-purpose AI model, or may.",
   "You could not add more information, so an expert takes the case over.":
     "The customer could not add more information, so an expert takes the case over.",
   "You appear to be the provider of a high-risk system, or may be.":
@@ -34,4 +41,10 @@ const EXPERT_REASONS: Readonly<Record<string, string>> = {
     "The customer’s answers and other material contradict each other, and this is not resolved.",
 };
 
-export const expertReason = (reason: string) => EXPERT_REASONS[reason] ?? reason;
+export const expertReason = (reason: string) =>
+  EXPERT_REASONS[reason] ??
+  // This one goes on to name the questions the readings disagreed on.
+  reason.replace(
+    "The AI read your material three times and got different answers about:",
+    "Readings of the customer’s material disagreed about:",
+  );

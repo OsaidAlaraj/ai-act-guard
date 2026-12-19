@@ -31,8 +31,7 @@
 /* Buttons here are a little shorter than on the customer's pages; links can be buttons too. */
 .expert .primary,
 .expert .secondary,
-.expert .quiet,
-.console-side .quiet {
+.expert .quiet {
   min-height: 40px;
   padding-inline: 18px;
 }
@@ -57,41 +56,8 @@
 .message .quiet {
   color: var(--accent-text);
 }
-.console-side .quiet {
-  border: 1px solid var(--line-strong);
-  background: var(--paper);
-}
-.console-side .quiet:hover {
-  background: var(--bg);
-}
 
 /* Side menu */
-.console-side {
-  gap: 0;
-}
-.console-side .brand {
-  gap: 10px;
-}
-.console-side nav a {
-  min-height: 40px;
-  padding: 8px 12px;
-  border-radius: 12px;
-}
-.console-side nav a:focus-visible {
-  outline-offset: -2px;
-}
-.console-side .count {
-  background: var(--accent-strong);
-  margin: 0;
-}
-.console-side .side-foot p {
-  color: var(--muted);
-  line-height: 1.4;
-}
-.console-main {
-  max-width: 1120px;
-  padding-bottom: 72px;
-}
 
 /* Summary tiles */
 .tiles {
@@ -278,11 +244,7 @@
 }
 
 /* Case rail beside the case */
-.expert-grid {
-  gap: 28px;
-  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
-}
-.queue h2 {
+.queue .queue-head {
   font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
@@ -462,10 +424,6 @@ strong.status.wait {
 .sign-in h1 {
   margin-bottom: 4px;
 }
-.sign-in .lede {
-  margin: 0 0 20px;
-  color: var(--muted);
-}
 .sign-in .error {
   margin: 0 0 12px;
   padding: 10px 14px;
@@ -487,27 +445,9 @@ strong.status.wait {
   margin: 8px 0 20px;
   color: var(--muted);
 }
-.skeleton {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
-}
-.skeleton i {
-  display: block;
-  height: 88px;
-  border-radius: 20px;
-  background: var(--paper);
-}
-.skeleton i:first-child {
-  height: 28px;
-  width: 40%;
-  border-radius: 10px;
-  background: var(--line);
-}
 
 @media (prefers-reduced-motion: no-preference) {
   .tiles a,
-  .console-side nav a,
   .filters a,
   .queue a,
   .rows a,
@@ -519,9 +459,6 @@ strong.status.wait {
   .editor-section > summary::after {
     transition: transform 160ms var(--ease);
   }
-  .skeleton i {
-    animation: console-pulse 1.4s ease-in-out infinite;
-  }
   @keyframes console-pulse {
     50% {
       opacity: 0.55;
@@ -530,39 +467,6 @@ strong.status.wait {
 }
 
 @media (max-width: 800px) {
-  .console-side {
-    padding: 14px 16px 12px;
-  }
-  .console-side .brand {
-    display: inline-flex;
-    margin-right: 10px;
-  }
-  .console-side .side-kind {
-    display: inline;
-    margin: 0 0 10px;
-  }
-  .console-side nav {
-    margin: 0 -16px;
-  }
-  .console-side nav ul {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding: 2px 16px;
-    scrollbar-width: none;
-  }
-  .console-side nav li {
-    flex: none;
-  }
-  .console-side nav a {
-    min-height: 36px;
-    padding: 6px 12px;
-  }
-  .console-side .side-foot {
-    margin-top: 10px;
-  }
-  .console-main {
-    padding-top: 20px;
-  }
   .tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
@@ -583,13 +487,6 @@ strong.status.wait {
   .rows a {
     margin: 0 -10px;
     padding: 12px 10px;
-  }
-  .expert-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .expert-grid > .queue {
-    order: 2;
-    margin-top: 8px;
   }
   .invite-row .primary {
     margin-top: 0;
@@ -640,7 +537,7 @@ strong.status {
 .case-chip {
   padding: 2px 10px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 10px;
   color: var(--ink);
 }
 .case-chip.high {
@@ -670,7 +567,7 @@ strong.status {
   min-height: 36px;
   padding: 0 16px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--paper);
   font-size: 0.9rem;
   list-style: none;
@@ -729,10 +626,6 @@ nav.filters {
   padding: 4px;
   border-radius: 20px;
   background: var(--paper);
-}
-
-.side-foot small {
-  font-size: 0.7rem;
 }
 
 .dropped {
@@ -817,7 +710,7 @@ nav.filters {
   gap: 4px;
   margin-top: 16px;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--paper);
 }
 .tc-tabs button {
@@ -827,7 +720,7 @@ nav.filters {
   min-height: 36px;
   padding: 0 16px 0 8px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: none;
   color: var(--ink);
   font-size: 0.9rem;
@@ -932,7 +825,7 @@ nav.filters {
   margin-right: 12px;
   padding: 8px 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--ink);
   color: var(--paper);
   font: inherit;
@@ -952,7 +845,7 @@ nav.filters {
   gap: 8px;
   min-height: 44px;
   padding: 0 20px;
-  border-radius: 999px;
+  border-radius: 10px;
   text-decoration: none;
 }
 .data-actions svg {
@@ -998,7 +891,7 @@ nav.filters {
   min-height: 30px;
   padding: 0 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--paper);
   font-size: 0.8rem;
 }
@@ -1159,7 +1052,7 @@ nav.filters {
 .data.team .role {
   display: inline-block;
   padding: 3px 12px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--bg);
   font-size: 0.8rem;
 }
@@ -1179,7 +1072,7 @@ nav.filters {
 .data.team .people-actions .quiet {
   min-height: 32px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: 10px;
   font-size: 0.82rem;
   white-space: nowrap;
 }
@@ -1194,7 +1087,7 @@ nav.filters {
 .bulk {
   min-height: 52px;
   padding: 0 22px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--paper);
 }
 .bulk .quiet {
@@ -1244,7 +1137,7 @@ nav.filters {
   min-height: 28px;
   padding: 0 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--paper);
   color: var(--ink);
   font-size: 0.78rem;
@@ -1277,14 +1170,14 @@ nav.filters {
   top: 50%;
   height: 6px;
   margin-top: -3px;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--line);
 }
 .bars .bar {
   position: relative;
   display: block;
   margin: 0;
-  border-radius: 999px;
+  border-radius: 10px;
 }
 
 /* The tick boxes: a true small circle that fills and shows a tick. */
@@ -1339,7 +1232,7 @@ nav.filters {
   min-height: 40px;
   padding: 0 6px 0 14px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 10px;
   background: var(--paper);
   color: var(--ink);
   font: inherit;
@@ -1374,11 +1267,6 @@ nav.filters {
 .queue[data-closed] .queue-toggle i::before {
   translate: -2px 0;
   rotate: 225deg;
-}
-@media (min-width: 801px) {
-  .expert-grid:has(> .queue[data-closed]) {
-    grid-template-columns: 40px minmax(0, 1fr);
-  }
 }
 
 /* On a phone each person is a small block, so nothing hides off the side. */
@@ -1433,69 +1321,7 @@ nav.filters {
     min-width: 0;
   }
 }
-
-.console-side .side-menu {
-  display: none;
-}
 /* On a phone the header is the name and one button; the rest opens under it. */
-@media (max-width: 800px) {
-  .console-side {
-    display: flex;
-    flex-flow: row wrap;
-    align-items: center;
-  }
-  .console-side .side-kind {
-    margin: 0;
-  }
-  .console-side .side-menu {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 40px;
-    margin-left: auto;
-    padding: 0 16px;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    background: var(--paper);
-    color: var(--ink);
-    font: inherit;
-    font-weight: 600;
-  }
-  .console-side nav,
-  .console-side .side-foot {
-    display: none;
-    width: 100%;
-    margin: 0;
-  }
-  .console-side[data-open] nav {
-    display: block;
-    margin-top: 12px;
-  }
-  .console-side[data-open] nav ul {
-    display: grid;
-    gap: 2px;
-    padding: 0;
-    overflow: visible;
-  }
-  .console-side[data-open] nav a {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    min-height: 44px;
-  }
-  .console-side[data-open] .side-foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-    padding-top: 12px;
-    border-top: 1px solid var(--line);
-  }
-  .console-side[data-open] .side-foot small {
-    width: 100%;
-  }
-}
 
 /* Where a row is narrow, the marks always take their own line under the name, the date at its end. */
 .queue .case-top {
@@ -1597,7 +1423,7 @@ nav.filters {
     min-height: 48px;
     padding: 0 22px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 10px;
     background: var(--ink);
     color: var(--paper);
     font: inherit;
@@ -1659,7 +1485,7 @@ nav.filters {
     margin-right: 8px;
     padding: 0 16px;
     border: 1px solid var(--line-strong);
-    border-radius: 999px;
+    border-radius: 10px;
   }
 }
 @media (max-width: 600px) {
@@ -1712,10 +1538,6 @@ nav.filters {
     margin-top: 0;
     align-self: end;
   }
-}
-
-.side-foot small {
-  font-size: 0.75rem;
 }
 .data th a,
 .data td a {

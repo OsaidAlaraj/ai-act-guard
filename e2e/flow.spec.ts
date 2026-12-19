@@ -14,23 +14,18 @@ const pick = (id: string) => FULL_SCENARIOS.find((s) => s.id === id)!;
 const CHATBOT = pick("H7");
 
 const VERDICT = {
-  applies: "● Applies",
-  "does-not-apply": "○ Does not apply",
-  "cannot-tell": "◐ Can’t tell yet",
-} as const;
-const TABS = {
   applies: "Applies",
-  "cannot-tell": "Still open",
-  "does-not-apply": "Does not apply",
-};
+  "does-not-apply": "Doesn’t apply",
+  "cannot-tell": "Can’t tell yet",
+} as const;
 
 test.beforeEach(async ({ page }) => {
   if (!process.env.E2E_NEGATIVE) return;
   // Planted fault: the page misspells a verdict.
   await page.addInitScript(() => {
     new MutationObserver(() => {
-      for (const p of document.querySelectorAll("span.verdict")) {
-        if (p.textContent?.includes("Applies")) p.textContent = "● Applie";
+      for (const p of document.querySelectorAll("span.keel-verdict")) {
+        if (p.textContent?.includes("Applies")) p.textContent = "Applie";
       }
     }).observe(document, { subtree: true, childList: true });
   });
@@ -69,20 +64,26 @@ for (const scenario of [CHATBOT, pick("H1"), pick("H2"), pick("H10"), pick("H11"
     await confirm(page);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Support Assistant");
     const { result } = runFull(scenario.facts);
+    const unfold = page.getByRole("button", { name: "Show these rules" });
+    if (await unfold.count()) await unfold.click();
     for (const verdict of ["applies", "cannot-tell", "does-not-apply"] as const) {
       // Whether the Act covers the tool is a sentence on the result, not a counted rule.
       const count = result.obligations.filter(
         (o) => o.ruleId !== "2-scope" && o.verdict === verdict,
       ).length;
-      await page.getByRole("tab", { name: new RegExp(`^${TABS[verdict]}`) }).click();
-      await expect(page.locator("span.verdict")).toHaveText(Array(count).fill(VERDICT[verdict]));
+      await expect(page.locator(`.keel-rules .keel-verdict[data-verdict="${verdict}"]`)).toHaveText(
+        Array(count).fill(VERDICT[verdict]),
+      );
     }
     await expect(page.getByRole("complementary", { name: "Expert review" })).toHaveCount(
       result.review.level === "automatic" ? 0 : 1,
     );
-    for (const rule of (await page.locator(".duties > li").all()).slice(0, 4)) {
-      await rule.locator("summary").click();
-      await expect(rule.getByRole("link").first()).toHaveAttribute("href", /^https?:/);
+    for (const rule of (await page.locator(".keel-rule").all()).slice(0, 4)) {
+      await rule.click();
+      await expect(page.locator("#rule-evidence").getByRole("link").first()).toHaveAttribute(
+        "href",
+        /^https?:/,
+      );
     }
   });
 }
@@ -91,17 +92,13 @@ test("every screen passes axe and has no banned wording", async ({ page }) => {
   test.setTimeout(90_000); // about fifteen axe passes, each after its entrance
   await page.goto("/check");
   await accessible(page);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await accessible(page);
-  await page.getByLabel("Tool name").fill("Support Assistant");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await accessible(page);
-  await page.getByLabel("Company name").fill("Northstar Support Ltd");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await accessible(page);
   await page.getByRole("button", { name: "Describe", exact: true }).click();
   await accessible(page);
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Check this tool" }).click();
+  await accessible(page);
+  await page.getByLabel("Tool name").fill("Support Assistant");
+  await page.getByLabel("Company name").fill("Northstar Support Ltd");
+  await page.getByRole("button", { name: "Check this tool" }).click();
   await accessible(page);
   await answerOne(page, CHATBOT.facts);
   // The answers popup is on the question screens; the check screen lists them itself.
@@ -143,11 +140,9 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
   await page.goto("/check");
   await page.getByLabel("Tool name").focus();
   await page.keyboard.type("A".repeat(80));
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
   await expect(page.getByLabel("Company name")).toBeFocused();
   await page.keyboard.type("Northstar");
-  await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Product page (optional)")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(sheet(page)).toBeVisible();
   while (!(await check(page).isVisible())) {
@@ -162,7 +157,7 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
   await expect(check(page)).toBeFocused();
   await tabTo(page, "button", "Looks right");
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { name: /^What applies to/ })).toBeFocused();
+  await expect(page.getByRole("heading", { name: /^\d+ of \d+ rules apply to/ })).toBeFocused();
 });
 
 test("going back keeps every answer, and so does the start page", async ({ page }) => {
@@ -172,14 +167,9 @@ test("going back keeps every answer, and so does the start page", async ({ page 
   await expect(title(page)).toHaveText(FACTS[0]!.question);
   await expect(sheet(page).locator(`input[value="${CHATBOT.facts.usesAi}"]`)).toBeChecked();
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByText("Step 3 of 3")).toBeVisible();
-  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Company name")).toHaveValue("Northstar Support Ltd");
-  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Tool name")).toHaveValue("Support Assistant");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Check this tool" }).click();
   await expect(sheet(page).locator(`input[value="${CHATBOT.facts.usesAi}"]`)).toBeChecked();
 });
 
@@ -215,7 +205,7 @@ for (const [width, height] of [
   [1280, 620],
   [390, 800],
 ] as const) {
-  test(`at ${width}x${height} the start page and the question card do not scroll the page`, async ({
+  test(`at ${width}x${height} the start page and the question step never scroll sideways`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -225,18 +215,15 @@ for (const [width, height] of [
         document.documentElement.scrollHeight,
       ]);
     await page.goto("/check");
-    expect(await size()).toEqual([width, height]);
+    // The glass window may be taller than a short screen; it must never be wider.
+    expect((await size())[0]).toBe(width);
     await start(page);
-    const heights = new Set<number>();
     for (let i = 0; i < 5; i += 1) {
       await expect(sheet(page)).toBeVisible();
-      heights.add(Math.round((await sheet(page).boundingBox())!.height));
-      const [wide, tall] = await size();
-      expect(wide).toBe(width);
-      expect(tall!).toBeLessThanOrEqual(height + 4);
+      expect((await size())[0]).toBe(width);
+      await expect(sheet(page).getByRole("button", { name: "Continue" })).toBeVisible();
       await answerOne(page, CHATBOT.facts);
     }
-    expect(heights.size).toBe(1);
   });
 }
 
@@ -245,7 +232,7 @@ test("reduced motion removes travel", async ({ page }) => {
     page.locator(".sheet-body").evaluate((el) => getComputedStyle(el).animationName);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await start(page);
-  expect(await animation()).toBe("slide-in");
+  expect(await animation()).toBe("rise");
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await animation()).toBe("none");
 });
@@ -278,17 +265,16 @@ test("focus follows every screen change", async ({ page }) => {
 
 test("an empty name stops the step, and typing clears the error", async ({ page }) => {
   await page.goto("/check");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Check this tool" }).click();
   const tool = page.getByLabel("Tool name");
   await expect(page.locator("form [role=alert]")).toHaveText(/Enter a tool name\./);
   await expect(tool).toBeFocused();
   await expect(tool).toHaveAttribute("aria-invalid", "true");
   await tool.fill("Support Assistant");
   await expect(tool).not.toHaveAttribute("aria-invalid", "true");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Check this tool" }).click();
   await expect(page.locator("form [role=alert]")).toHaveText(/Enter a company name\./);
-  await expect(page.getByText("Step 2 of 3")).toBeVisible();
+  await expect(page.getByLabel("Company name")).toBeFocused();
 });
 
 test("a narrow screen keeps every section for screen readers", async ({ page }) => {
@@ -304,7 +290,7 @@ test("start cannot send the form before the page is ready", async ({ browser }) 
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/check");
-  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Check this tool" })).toBeDisabled();
   await context.close();
 });
 
@@ -336,6 +322,7 @@ test("the full report opens section by section and downloads as a PDF", async ({
   await start(page);
   await answerAll(page, pick("H1").facts);
   await confirm(page);
+  await page.getByText("Full report, section by section").click();
   const report = page.getByRole("region", { name: "Full report" });
   const rail = report.getByRole("navigation", { name: "Report sections" });
   await expect(rail.getByRole("listitem")).toHaveCount(REPORT_SECTIONS.length);
@@ -355,6 +342,7 @@ test("a credit tool's report names its Annex III point, its ceilings and plain s
   await start(page);
   await answerAll(page, pick("H10").facts);
   await confirm(page);
+  await page.getByText("Full report, section by section").click();
   const report = page.getByRole("region", { name: "Full report" });
   const rail = report.getByRole("navigation", { name: "Report sections" });
   const titleOf = (id: string) => REPORT_SECTIONS.find((s) => s.id === id)!.title;

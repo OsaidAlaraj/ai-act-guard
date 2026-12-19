@@ -114,8 +114,10 @@ export default async function LogPage({
         </li>
       </ul>
 
-      <section className="card" aria-labelledby="days">
-        <h2 id="days">Last 14 days</h2>
+      <details className="card">
+        <summary className="plain">
+          <h2>Last 14 days</h2>
+        </summary>
         <table className="bars">
           <caption className="sr-only">Assessments per day, newest first</caption>
           <tbody>
@@ -133,7 +135,7 @@ export default async function LogPage({
             ))}
           </tbody>
         </table>
-      </section>
+      </details>
 
       <div className="menu-drops">
         <Filter

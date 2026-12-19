@@ -12,7 +12,8 @@ export const CHANGED = "changed";
 export const NOT_REFERENCE: ReadonlySet<string> = new Set([ANSWERED, CONTACT, CHANGED]);
 
 export async function inState(store: ReturnType<typeof caseStore>) {
-  const extra = (await store.recentAnswers(100_000)).filter((a) => NOT_REFERENCE.has(a.part));
+  const written = await store.recentAnswers(100_000);
+  const extra = written.filter((a) => NOT_REFERENCE.has(a.part));
   return (await store.listWithState()).map((c) => {
     const mine = extra.filter((a) => a.caseId === c.id);
     const part = (name: string) => mine.find((a) => a.part === name)?.answer;
@@ -22,6 +23,14 @@ export async function inState(store: ReturnType<typeof caseStore>) {
       parts: c.answers - mine.length,
       changed: part(CHANGED),
       contact: part(CONTACT),
+      /** The experts who wrote on this case, newest first; the customer's own entries are not people here. */
+      authors: [
+        ...new Set(
+          written
+            .filter((a) => a.caseId === c.id && !NOT_REFERENCE.has(a.part))
+            .map((a) => a.author),
+        ),
+      ],
     };
   });
 }

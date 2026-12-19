@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 /**
  * A link to a section of the page it is on. It replaces the history entry instead of adding one,
  * so one press of Back leaves the page however many sections were visited.
@@ -11,7 +13,7 @@ export function SectionLink({
 }: {
   href: string;
   className?: string | undefined;
-  children: string;
+  children: ReactNode;
 }) {
   return (
     <a

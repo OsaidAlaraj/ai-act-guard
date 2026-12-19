@@ -137,6 +137,7 @@ test("an expert writes a test case and the runner can download it", async ({ pag
 test("the menu reaches every expert page, and each page tells the expert where things stand", async ({
   page,
 }) => {
+  test.slow(); // seven pages, each a full load and an axe pass
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
   const menu = page.getByRole("navigation", { name: "Expert area" });
@@ -165,16 +166,24 @@ test("the menu reaches every expert page, and each page tells the expert where t
     .getByRole("navigation", { name: "Show" })
     .getByRole("link", { name: "Answered" })
     .click();
-  await expect(page.getByRole("row", { name: /TalentRank · TalentCo/ })).toContainText("Answered");
+  // A finished case sits under "Answered", its step bar full.
+  await expect(
+    page
+      .getByRole("region", { name: /Answered/ })
+      .getByRole("listitem")
+      .filter({
+        hasText: /TalentRank\s*TalentCo/,
+      }),
+  ).toContainText("Step 5 of 5");
   await page
     .getByRole("navigation", { name: "Show" })
     .getByRole("link", { name: "Waiting" })
     .click();
-  await expect(page.getByText("No cases match")).toBeVisible();
+  await expect(page.getByText("No cases are waiting for you.")).toBeVisible();
 
   // A case opened from the list keeps "Cases" lit in the menu and leads back to the list.
   await page.getByRole("navigation", { name: "Show" }).getByRole("link", { name: "All" }).click();
-  await page.getByRole("link", { name: /TalentRank · TalentCo/ }).click();
+  await page.getByRole("link", { name: /TalentRank\s*TalentCo/ }).click();
   await expect(menu.getByRole("link", { name: /^Cases/ })).toHaveAttribute("aria-current", "page");
   await page
     .getByRole("navigation", { name: "Expert area" })
@@ -196,7 +205,7 @@ test("every finished assessment is logged, and the expert can open it and downlo
   await begin(customer, "Logco", "LogTool");
   await answerAll(customer, quiet.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
-  await expect(customer.getByRole("heading", { name: /What applies to LogTool/ })).toBeVisible();
+  await expect(customer.getByRole("heading", { name: /rules apply to LogTool/ })).toBeVisible();
   await expect(customer.getByText("Sent to an expert", { exact: false })).toHaveCount(0);
 
   // Strangers get nothing from the log or its downloads.
@@ -319,14 +328,18 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
   const menu = page.getByRole("navigation", { name: "Expert area" });
-  await expect(menu.getByRole("link", { name: /^Messages/ })).toContainText("1");
+  // The rail shows icons only, so the count is part of the link's name.
+  await expect(menu.getByRole("link", { name: /^Messages/ })).toHaveAttribute(
+    "aria-label",
+    "Messages, 1 unread",
+  );
   await menu.getByRole("link", { name: /^Messages/ }).click();
   await expect(page.getByText("We would like to be a pilot firm.")).toBeVisible();
   await accessible(page);
   await page.getByRole("button", { name: "Mark as read" }).click();
   await expect(menu.getByRole("link", { name: /^Messages/ })).not.toContainText("1");
   await page.getByRole("button", { name: "Archive" }).click();
-  await expect(page.getByText("Nothing here.")).toBeVisible();
+  await expect(page.getByText(/^No messages here/)).toBeVisible();
   // An archived message offers no "Mark as read", which would move it back to the inbox.
   await page.getByRole("link", { name: "Archived" }).click();
   await expect(page.getByText("We would like to be a pilot firm.")).toBeVisible();
@@ -368,7 +381,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await page.getByRole("button", { name: "Save and publish" }).click();
   await expect(page.getByText("Saved. The page is live.")).toBeVisible();
   await visitor.goto("/");
-  const logo = visitor.locator("img.site-logo").first();
+  const logo = visitor.locator("img.kh-logo").first();
   await expect(logo).toBeVisible();
   const src = (await logo.getAttribute("src"))!;
   const served = await visitor.request.get(src);
@@ -381,9 +394,9 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await page.getByRole("button", { name: "Reset to shipped words" }).click();
   await visitor.goto("/");
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
-    "Know which EU AI Act rules reach your AI tool.",
+    "Which EU AI Act rules apply to the AI tool you use?",
   );
-  await expect(visitor.locator("img.site-logo")).toHaveCount(0);
+  await expect(visitor.locator("img.kh-logo")).toHaveCount(0);
 
   // And the version before that can be brought back, then dropped again.
   page.once("dialog", (d) => void d.accept());
@@ -401,7 +414,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
       await visitor.goto("/");
       return visitor.getByRole("heading", { level: 1 }).innerText();
     })
-    .toBe("Know which EU AI Act rules reach your AI tool.");
+    .toBe("Which EU AI Act rules apply to the AI tool you use?");
 
   // The admin adds a lawyer, who signs up with the one-time code and sees fewer pages.
   await menu.getByRole("link", { name: "Team and system" }).click();
