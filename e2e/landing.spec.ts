@@ -41,7 +41,7 @@ test("the front page is one page of sections, with a way to the tool and a way t
   await page.goto("/");
   await page.getByRole("link", { name: "Check your tool" }).first().click();
   await expect(page).toHaveURL(/\/check$/);
-  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Check this tool" })).toBeVisible();
 });
 
 test("the privacy page says it is a draft, and the contact form refuses an empty message", async ({
@@ -155,19 +155,16 @@ test("the logo leads to the front page from every public page", async ({ page })
   }
 });
 
-test("on a phone the search field stays put from step to step", async ({ page }) => {
+test("on a phone the start screen has the link field first and does not scroll sideways", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/check");
-  const field = page.locator("#entry-field");
-  const top = async () => (await field.boundingBox())!.y;
-  await page.waitForTimeout(2000);
-  const first = await top();
-  await field.fill("Reply bot");
-  await field.press("Enter");
-  await expect(page.getByRole("heading", { name: "Who is checking it?" })).toBeVisible();
-  expect(Math.abs((await top()) - first)).toBeLessThan(2);
-  await field.fill("Northwind");
-  await field.press("Enter");
-  await expect(page.getByRole("heading", { name: /Anything to read/ })).toBeVisible();
-  expect(Math.abs((await top()) - first)).toBeLessThan(2);
+  // The form is replaced once the page script has run; measure after that.
+  await expect(page.getByRole("button", { name: "Check this tool" })).toBeEnabled();
+  const link = page.getByLabel("Link to the tool page");
+  await expect(link).toBeVisible();
+  const tool = page.getByLabel("Tool name");
+  expect((await link.boundingBox())!.y).toBeLessThan((await tool.boundingBox())!.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });

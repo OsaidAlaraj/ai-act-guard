@@ -27,7 +27,6 @@ export function Screening({ previous, hints, ticked, onAnswer, onBack }: Props) 
 
   return (
     <Sheet
-      fact={SCREENING_FACTS[0]!}
       title="Does your tool do any of these?"
       help="The EU bans these uses, with narrow exceptions. Most tools do none of them. Tick only what yours does."
       ready={none || rows.length > 0 || unsure.length > 0}
@@ -48,6 +47,7 @@ export function Screening({ previous, hints, ticked, onAnswer, onBack }: Props) 
         <span>
           <strong>None of these</strong>
         </span>
+        <span className="keel-dot" aria-hidden="true" />
       </label>
       {GROUPS.map((group) => (
         <div className="set" key={group.factId} role="group" aria-label={group.title}>
@@ -91,6 +91,7 @@ export function Screening({ previous, hints, ticked, onAnswer, onBack }: Props) 
                   <strong>{label}</strong>
                   {suggested && <em className="suggested"> Suggested</em>}
                 </span>
+                <span className="keel-dot" aria-hidden="true" />
               </label>
             );
           })}
