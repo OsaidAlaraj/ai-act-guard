@@ -368,7 +368,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await page.getByRole("button", { name: "Save and publish" }).click();
   await expect(page.getByText("Saved. The page is live.")).toBeVisible();
   await visitor.goto("/");
-  const logo = visitor.locator("img.site-logo").first();
+  const logo = visitor.locator("img.kh-logo").first();
   await expect(logo).toBeVisible();
   const src = (await logo.getAttribute("src"))!;
   const served = await visitor.request.get(src);
@@ -381,9 +381,9 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await page.getByRole("button", { name: "Reset to shipped words" }).click();
   await visitor.goto("/");
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
-    "Know which EU AI Act rules reach your AI tool.",
+    "Which EU AI Act rules apply to the AI tool you use?",
   );
-  await expect(visitor.locator("img.site-logo")).toHaveCount(0);
+  await expect(visitor.locator("img.kh-logo")).toHaveCount(0);
 
   // And the version before that can be brought back, then dropped again.
   page.once("dialog", (d) => void d.accept());
@@ -401,7 +401,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
       await visitor.goto("/");
       return visitor.getByRole("heading", { level: 1 }).innerText();
     })
-    .toBe("Know which EU AI Act rules reach your AI tool.");
+    .toBe("Which EU AI Act rules apply to the AI tool you use?");
 
   // The admin adds a lawyer, who signs up with the one-time code and sees fewer pages.
   await menu.getByRole("link", { name: "Team and system" }).click();
