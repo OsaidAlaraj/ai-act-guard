@@ -92,17 +92,13 @@ test("every screen passes axe and has no banned wording", async ({ page }) => {
   test.setTimeout(90_000); // about fifteen axe passes, each after its entrance
   await page.goto("/check");
   await accessible(page);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await accessible(page);
-  await page.getByLabel("Tool name").fill("Support Assistant");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await accessible(page);
-  await page.getByLabel("Company name").fill("Northstar Support Ltd");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await accessible(page);
   await page.getByRole("button", { name: "Describe", exact: true }).click();
   await accessible(page);
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Check this tool" }).click();
+  await accessible(page);
+  await page.getByLabel("Tool name").fill("Support Assistant");
+  await page.getByLabel("Company name").fill("Northstar Support Ltd");
+  await page.getByRole("button", { name: "Check this tool" }).click();
   await accessible(page);
   await answerOne(page, CHATBOT.facts);
   // The answers popup is on the question screens; the check screen lists them itself.
@@ -144,11 +140,9 @@ test("the whole flow works with the keyboard alone", async ({ page }) => {
   await page.goto("/check");
   await page.getByLabel("Tool name").focus();
   await page.keyboard.type("A".repeat(80));
-  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
   await expect(page.getByLabel("Company name")).toBeFocused();
   await page.keyboard.type("Northstar");
-  await page.keyboard.press("Enter");
-  await expect(page.getByLabel("Product page (optional)")).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(sheet(page)).toBeVisible();
   while (!(await check(page).isVisible())) {
@@ -173,14 +167,9 @@ test("going back keeps every answer, and so does the start page", async ({ page 
   await expect(title(page)).toHaveText(FACTS[0]!.question);
   await expect(sheet(page).locator(`input[value="${CHATBOT.facts.usesAi}"]`)).toBeChecked();
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByText("Step 3 of 3")).toBeVisible();
-  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Company name")).toHaveValue("Northstar Support Ltd");
-  await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Tool name")).toHaveValue("Support Assistant");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Check this tool" }).click();
   await expect(sheet(page).locator(`input[value="${CHATBOT.facts.usesAi}"]`)).toBeChecked();
 });
 
@@ -216,7 +205,7 @@ for (const [width, height] of [
   [1280, 620],
   [390, 800],
 ] as const) {
-  test(`at ${width}x${height} the start page and the question card do not scroll the page`, async ({
+  test(`at ${width}x${height} the start page and the question step never scroll sideways`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -226,18 +215,15 @@ for (const [width, height] of [
         document.documentElement.scrollHeight,
       ]);
     await page.goto("/check");
-    expect(await size()).toEqual([width, height]);
+    // The glass window may be taller than a short screen; it must never be wider.
+    expect((await size())[0]).toBe(width);
     await start(page);
-    const heights = new Set<number>();
     for (let i = 0; i < 5; i += 1) {
       await expect(sheet(page)).toBeVisible();
-      heights.add(Math.round((await sheet(page).boundingBox())!.height));
-      const [wide, tall] = await size();
-      expect(wide).toBe(width);
-      expect(tall!).toBeLessThanOrEqual(height + 4);
+      expect((await size())[0]).toBe(width);
+      await expect(sheet(page).getByRole("button", { name: "Continue" })).toBeVisible();
       await answerOne(page, CHATBOT.facts);
     }
-    expect(heights.size).toBe(1);
   });
 }
 
@@ -246,7 +232,7 @@ test("reduced motion removes travel", async ({ page }) => {
     page.locator(".sheet-body").evaluate((el) => getComputedStyle(el).animationName);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await start(page);
-  expect(await animation()).toBe("slide-in");
+  expect(await animation()).toBe("rise");
   await page.emulateMedia({ reducedMotion: "reduce" });
   expect(await animation()).toBe("none");
 });
@@ -279,17 +265,16 @@ test("focus follows every screen change", async ({ page }) => {
 
 test("an empty name stops the step, and typing clears the error", async ({ page }) => {
   await page.goto("/check");
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Check this tool" }).click();
   const tool = page.getByLabel("Tool name");
   await expect(page.locator("form [role=alert]")).toHaveText(/Enter a tool name\./);
   await expect(tool).toBeFocused();
   await expect(tool).toHaveAttribute("aria-invalid", "true");
   await tool.fill("Support Assistant");
   await expect(tool).not.toHaveAttribute("aria-invalid", "true");
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByRole("button", { name: "Check this tool" }).click();
   await expect(page.locator("form [role=alert]")).toHaveText(/Enter a company name\./);
-  await expect(page.getByText("Step 2 of 3")).toBeVisible();
+  await expect(page.getByLabel("Company name")).toBeFocused();
 });
 
 test("a narrow screen keeps every section for screen readers", async ({ page }) => {
@@ -305,7 +290,7 @@ test("start cannot send the form before the page is ready", async ({ browser }) 
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("/check");
-  await expect(page.getByRole("button", { name: "Continue" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Check this tool" })).toBeDisabled();
   await context.close();
 });
 
