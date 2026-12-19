@@ -268,7 +268,10 @@ export function Assessment() {
               <Logo /> <span>Keel</span>
             </Link>
           </p>
-          <div className="tools">{startOver}</div>
+          <div className="tools">
+            <Answers flow={flow} onChange={change} />
+            {startOver}
+          </div>
         </header>
         <main className="wide" data-back={move.back || undefined}>
           <Result
