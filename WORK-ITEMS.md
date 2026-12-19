@@ -26,5 +26,6 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-044-2 | Keel UI redesign 2: report screen on real engine output, evidence block B, gloss | Component | Needs review | design | [T-044-2](tickets/T-044-2-report.md): stacked on T-044; reviewers and negative control not run |
 | T-048 | Keel UI redesign 5: expert sign-in, desk and case page | Component | Needs review | design | [T-048](tickets/T-048-ui-expert.md): no company send exists, so the consequence line says nothing is sent |
 | T-049 | Keel UI redesign: merge the branches, critique, fix and polish every page | Component | Needs review | design | [T-049](tickets/T-049-ui-finish.md): merges PRs #41 to #44; reviewers and negative control not run |
+| T-050 | Home page: menu wrapping, and sample windows limited to what a report shows | Bug | Needs review | design | [T-050](tickets/T-050-ui-home-menu-story.md): no reviewer agents by the owner's choice |
 | — | After the demo (review of 2026-12-17): G3 Gemini billing and company details on the privacy page (the professor decides) | Small change | Not started | after A | none yet |
 | — | Put back, in a new design: "Not legal advice." under the question card, and "How your details are used" on the start page (both removed 2026-12-17) | Small change | Not started | A | none yet |
