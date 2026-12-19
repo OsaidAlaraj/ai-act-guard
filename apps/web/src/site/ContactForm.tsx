@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Logo } from "../components/Logo";
+import { buttonClass } from "../components/keel/Button";
 import type { HomeDoc } from "./defaults";
 
 /** The contact form. What is sent reaches the admin's inbox; it is never shown back as HTML. */
@@ -33,24 +33,23 @@ export function ContactForm({ words }: { words: HomeDoc["contact"] }) {
 
   if (state === "sent") {
     return (
-      <div className="sent-done" role="status">
-        <Logo large />
+      <div className="kh-sent" role="status">
         <h3>Message sent.</h3>
         <p>{words.thanks}</p>
       </div>
     );
   }
   return (
-    <form className="site-form" onSubmit={(e) => void submit(e)}>
-      <label className="site-field">
+    <form className="kh-form" onSubmit={(e) => void submit(e)}>
+      <label className="kh-label">
         {words.nameLabel}
         <input name="name" required maxLength={120} autoComplete="name" />
       </label>
-      <label className="site-field">
+      <label className="kh-label">
         {words.emailLabel}
         <input name="email" type="email" required maxLength={200} autoComplete="email" />
       </label>
-      <label className="site-field">
+      <label className="kh-label">
         {words.kindLabel}
         <select name="kind" defaultValue={words.kinds[0]}>
           {words.kinds.map((kind) => (
@@ -58,7 +57,7 @@ export function ContactForm({ words }: { words: HomeDoc["contact"] }) {
           ))}
         </select>
       </label>
-      <label className="site-field">
+      <label className="kh-label">
         {words.messageLabel}
         <textarea name="message" required maxLength={3000} rows={5} />
       </label>
@@ -67,13 +66,13 @@ export function ContactForm({ words }: { words: HomeDoc["contact"] }) {
         Website
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
-      <p className="muted small">{words.privacy}</p>
+      <p className="kh-muted kh-small">{words.privacy}</p>
       {problem && (
-        <p className="error" role="alert">
+        <p className="kh-error" role="alert">
           {problem}
         </p>
       )}
-      <button type="submit" className="primary" disabled={state === "sending"}>
+      <button type="submit" className={buttonClass("primary")} disabled={state === "sending"}>
         {words.button}
       </button>
     </form>
