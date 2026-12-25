@@ -34,3 +34,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-053 | Fix guidance, indicative size, templates and vendor checklist for every to-do | Component | In progress | B | branch `claude/t-053-fix-guidance-3519ff` (ticket there), on top of T-052; PDF time decision open |
 | — | After the demo (review of 2026-12-17): G3 Gemini billing and company details on the privacy page (the professor decides) | Small change | Not started | after A | none yet |
 | — | Put back, in a new design: "Not legal advice." under the question card, and "How your details are used" on the start page (both removed 2026-12-17) | Small change | Not started | A | none yet |
+| T-046 | Customer accounts and saved-reports dashboard | Component | In progress | A | [T-046](tickets/T-046-customer-accounts.md) |

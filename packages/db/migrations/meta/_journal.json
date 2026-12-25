@@ -29,6 +29,13 @@
       "when": 1797373142552,
       "tag": "0003_concerned_goblin_queen",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798166624721,
+      "tag": "0004_common_devos",
+      "breakpoints": true
     }
   ]
 }

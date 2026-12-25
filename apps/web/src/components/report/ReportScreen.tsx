@@ -11,6 +11,7 @@ import { Tally } from "../keel/Tally";
 import { VerdictDisc } from "../keel/VerdictDisc";
 import { VERDICT_ORDER, VERDICT_WORD } from "../keel/verdict";
 import { Evidence } from "./Evidence";
+import { useSaveReport } from "./SaveReport";
 import {
   LANES,
   SCOPE_WORDS,
@@ -159,6 +160,14 @@ export function ReportScreen({
   const tasks = useMemo(() => tasksOf(flow, result), [flow, result]);
   const [pdf, setPdf] = useState<"idle" | "making" | "failed">("idle");
   const hasOpen = rules.some((o) => o.verdict === "cannot-tell");
+  function startPdf() {
+    setPdf("making");
+    downloadReport(flow).then(
+      () => setPdf("idle"),
+      () => setPdf("failed"),
+    );
+  }
+  const keep = useSaveReport(flow, startPdf);
 
   return (
     <FlowWindow
@@ -172,11 +181,7 @@ export function ReportScreen({
             aria-busy={pdf === "making"}
             disabled={pdf === "making"}
             onClick={() => {
-              setPdf("making");
-              downloadReport(flow).then(
-                () => setPdf("idle"),
-                () => setPdf("failed"),
-              );
+              if (!keep.intercept()) startPdf();
             }}
           >
             Download PDF
@@ -203,6 +208,7 @@ export function ReportScreen({
         <span className="sr-only" role="status">
           {pdf === "making" ? "Making the PDF" : ""}
         </span>
+        {keep.node}
         {above}
         <ShellTabs
           label="Report"
