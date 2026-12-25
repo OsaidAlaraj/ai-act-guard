@@ -1,0 +1,281 @@
+import { crc32, deflateRawSync, deflateSync } from "node:zlib";
+import { describe, expect, it } from "vitest";
+import {
+  checkAttachment,
+  decodeFileName,
+  fileResponse,
+  MAX_ATTACHMENT_BYTES,
+  MAX_UNPACKED_BYTES,
+  readBytesLimited,
+} from "./help-file";
+
+/** A zip holding the named entries, stored without compression. */
+function zip(entries: Record<string, string | Buffer>, deflate = false): Buffer {
+  const locals: Buffer[] = [];
+  const central: Buffer[] = [];
+  let offset = 0;
+  for (const [name, text] of Object.entries(entries)) {
+    const raw = Buffer.from(text);
+    const data = deflate ? deflateRawSync(raw) : raw;
+    const method = deflate ? 8 : 0;
+    const n = Buffer.from(name);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(method, 8);
+    local.writeUInt32LE(crc32(raw), 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(raw.length, 22);
+    local.writeUInt16LE(n.length, 26);
+    const head = Buffer.alloc(46);
+    head.writeUInt32LE(0x02014b50, 0);
+    head.writeUInt16LE(method, 10);
+    head.writeUInt32LE(crc32(raw), 16);
+    head.writeUInt32LE(data.length, 20);
+    head.writeUInt32LE(raw.length, 24);
+    head.writeUInt16LE(n.length, 28);
+    head.writeUInt32LE(offset, 42);
+    locals.push(local, n, data);
+    central.push(head, n);
+    offset += 30 + n.length + data.length;
+  }
+  const dir = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(Object.keys(entries).length, 8);
+  end.writeUInt16LE(Object.keys(entries).length, 10);
+  end.writeUInt32LE(dir.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, dir, end]);
+}
+
+const pdf = (extra = "") =>
+  Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog ${extra}>>\nendobj\n%%EOF`);
+const docx = (extra: Record<string, string> = {}) =>
+  zip({ "[Content_Types].xml": "<Types/>", "word/document.xml": "<w:document/>", ...extra });
+
+const stream = (body: Buffer, dict = "") =>
+  Buffer.concat([
+    Buffer.from(`<< /Length ${body.length} ${dict}>>\nstream\n`),
+    body,
+    Buffer.from("\nendstream\n"),
+  ]);
+const pdfWith = (...parts: Buffer[]) =>
+  Buffer.concat([Buffer.from("%PDF-1.5\n"), ...parts, Buffer.from("%%EOF")]);
+const reason = (bytes: Buffer, name = "a.pdf") => {
+  const out = checkAttachment(bytes, name);
+  return out.ok ? "accepted" : out.reason;
+};
+
+describe("an attachment", () => {
+  it("is a PDF or a Word file, known by its bytes, never by its name", () => {
+    expect(checkAttachment(pdf(), "notice.pdf")).toMatchObject({ ok: true, kind: "pdf" });
+    expect(checkAttachment(docx(), "notice.docx")).toMatchObject({ ok: true, kind: "docx" });
+    expect(checkAttachment(pdf(), "notice.docx")).toMatchObject({ ok: true, name: "notice.pdf" });
+  });
+
+  it("refuses everything else, whatever it is called, and never throws on a damaged zip", () => {
+    expect(reason(Buffer.from("MZ\x90\x00program"))).toBe("wrong-type");
+    expect(reason(Buffer.from("plain text"), "notice.docx")).toBe("wrong-type");
+    expect(reason(zip({ "xl/workbook.xml": "<x/>" }), "sheet.docx")).toBe("wrong-type");
+    expect(reason(Buffer.alloc(0))).toBe("empty");
+    const damaged = docx();
+    expect(reason(damaged.subarray(0, damaged.length - 10), "a.docx")).toBe("wrong-type");
+    expect(
+      reason(Buffer.concat([Buffer.from("PK\x03\x04"), Buffer.alloc(40, 255)]), "a.docx"),
+    ).toBe("wrong-type");
+  });
+
+  it("refuses a PDF that can run something, however the name is written or hidden", () => {
+    for (const marker of [
+      "/JavaScript",
+      "/JS",
+      "/Launch",
+      "/EmbeddedFile",
+      "/AA",
+      "/RichMedia",
+      "/XFA",
+    ]) {
+      expect(reason(pdf(`${marker} (x) `))).toBe("active-content");
+    }
+    // Letters written as #xx hex escapes mean the same name.
+    expect(reason(pdf("/J#61vaScript (x) "))).toBe("active-content");
+    // Inside a compressed stream, where a plain search cannot see it.
+    const hidden = deflateSync(Buffer.from("<< /S /JavaScript /JS (app.alert(1)) >>"));
+    expect(reason(pdfWith(stream(hidden, "/Filter /FlateDecode ")))).toBe("active-content");
+  });
+
+  it("refuses an open-action that is an action, and accepts one that only names the page to open at", () => {
+    expect(reason(pdf("/OpenAction << /S /URI /URI (http://x.test) >> "))).toBe("active-content");
+    expect(reason(pdf("/OpenAction [3 0 R /XYZ null null 0] "))).toBe("accepted");
+  });
+
+  it("accepts a PDF that holds a photo, a scan or a font in the usual filters", () => {
+    const usual = [
+      "DCTDecode",
+      "JPXDecode",
+      "CCITTFaxDecode",
+      "JBIG2Decode",
+      "ASCII85Decode",
+      "ASCIIHexDecode",
+      "RunLengthDecode",
+      "LZWDecode",
+    ];
+    for (const filter of usual) {
+      expect(reason(pdfWith(stream(Buffer.alloc(5_000, 9), `/Filter /${filter} `)))).toBe(
+        "accepted",
+      );
+    }
+  });
+
+  it("does not refuse a harmless PDF because its binary data happens to spell a marker", () => {
+    // Image or font bytes inside a stream are not names in the file.
+    const noise = Buffer.concat([
+      Buffer.from("/JS /Launch /AA /JavaScript"),
+      Buffer.alloc(2_000_000, 7),
+    ]);
+    expect(reason(pdfWith(stream(noise)))).toBe("accepted");
+    const packed = deflateSync(Buffer.from("BT /F1 12 Tf (Hello) Tj ET"));
+    expect(reason(pdfWith(stream(packed, "/Filter /FlateDecode ")))).toBe("accepted");
+  });
+
+  it("refuses a PDF it cannot look inside rather than trusting it", () => {
+    const unknown = pdfWith(stream(Buffer.from("zzzz"), "/Filter /Crypt "));
+    expect(reason(unknown)).toBe("active-content");
+  });
+
+  it("refuses a Word file with macros, embedded objects or an outside template", () => {
+    for (const extra of [
+      { "word/vbaProject.bin": "x" },
+      { "word/embeddings/oleObject1.bin": "x" },
+      { "word/activeX/activeX1.xml": "x" },
+      {
+        "word/_rels/document.xml.rels":
+          '<Relationship Type="x/attachedTemplate" Target="http://x.test/t.dotm" TargetMode="External"/>',
+      },
+    ]) {
+      expect(reason(docx(extra), "a.docx")).toBe("active-content");
+    }
+    expect(
+      reason(
+        docx({
+          "word/_rels/document.xml.rels":
+            '<Relationship Type="x/hyperlink" Target="https://x.test"/>',
+        }),
+        "a.docx",
+      ),
+    ).toBe("accepted");
+  });
+
+  it("is refused above 4 MiB and accepted at exactly 4 MiB (the host's request limit is 4.5 MB)", () => {
+    expect(MAX_ATTACHMENT_BYTES).toBe(4 * 1024 * 1024);
+    const at = (size: number) => Buffer.concat([pdf(), Buffer.alloc(size - pdf().length, 32)]);
+    expect(reason(at(MAX_ATTACHMENT_BYTES), "big.pdf")).toBe("accepted");
+    expect(reason(at(MAX_ATTACHMENT_BYTES + 1), "big.pdf")).toBe("too-large");
+  });
+
+  it("keeps only a plain, safe file name that matches the type", () => {
+    const name = (n: string) => {
+      const out = checkAttachment(pdf(), n);
+      return out.ok ? out.name : "refused";
+    };
+    expect(name("../../etc/passwd.pdf")).toBe("passwd.pdf");
+    expect(name("C:\\Users\\a\\plan.pdf")).toBe("plan.pdf");
+    expect(name("<img src=x onerror=alert(1)>.pdf")).not.toMatch(/[<>"'=]/);
+    expect(name("")).toBe("document.pdf");
+    expect(name(`${"a".repeat(200)}.pdf`).length).toBeLessThanOrEqual(80);
+    // Line breaks, direction overrides and a second extension.
+    expect(name("a\r\nSet-Cookie: x.pdf")).not.toMatch(/[\r\n]/);
+    expect(name("evil\u202Efdp.exe")).not.toMatch(/[\u202A-\u202E\u2066-\u2069]/);
+    expect(name("a.pdf.exe")).toMatch(/\.pdf$/);
+    expect(name("a.pdf.exe")).not.toMatch(/\.exe/);
+  });
+});
+
+describe("a file built to be larger than it looks, or hidden in the places Word and PDF use", () => {
+  it("is refused when it unpacks past one budget for the whole file, in a PDF or a Word file", () => {
+    expect(MAX_UNPACKED_BYTES).toBe(32 * 1024 * 1024);
+    const zeros = deflateSync(Buffer.alloc(1024 * 1024));
+    const many = pdfWith(
+      ...Array.from({ length: 40 }, () => stream(zeros, "/Filter /FlateDecode ")),
+    );
+    expect(many.length).toBeLessThan(MAX_ATTACHMENT_BYTES);
+    expect(reason(many)).toBe("unreadable");
+    const bomb = zip(
+      { "word/document.xml": "<w:document/>", "word/big.xml": "0".repeat(MAX_UNPACKED_BYTES + 1) },
+      true,
+    );
+    expect(bomb.length).toBeLessThan(MAX_ATTACHMENT_BYTES);
+    expect(reason(bomb, "a.docx")).toBe("unreadable");
+  });
+
+  it("is looked into when compressed: a Word template link in a deflated settings file, an object stream", () => {
+    const template =
+      '<Relationship Type="x/attachedTemplate" Target="http://x.test/t.dotm" TargetMode="External"/>';
+    expect(
+      reason(
+        zip(
+          {
+            "[Content_Types].xml": "<Types/>",
+            "word/document.xml": "<w:document/>",
+            "word/_rels/settings.xml.rels": template,
+          },
+          true,
+        ),
+        "a.docx",
+      ),
+    ).toBe("active-content");
+    // An object stream is always opened, even when it names no filter.
+    expect(
+      reason(
+        pdfWith(Buffer.from("<< /Type /ObjStm /N 1 >>\nstream\n<< /S /JavaScript >>\nendstream\n")),
+      ),
+    ).toBe("active-content");
+    expect(reason(pdf("/Encrypt << >> "))).toBe("active-content");
+  });
+});
+
+describe("a file name sent in a header", () => {
+  it("is decoded from percent-encoding, and falls back instead of failing", () => {
+    expect(decodeFileName(encodeURIComponent("通知.pdf"))).toBe("通知.pdf");
+    expect(decodeFileName("%E0%A4%A")).toBe("");
+    expect(decodeFileName(null)).toBe("");
+    expect(decodeFileName("a".repeat(5000)).length).toBeLessThanOrEqual(200);
+    // A name with such characters still becomes a safe stored name.
+    const out = checkAttachment(pdf(), decodeFileName(encodeURIComponent("通知.pdf")));
+    expect(out).toMatchObject({ ok: true, name: expect.stringMatching(/\.pdf$/) });
+  });
+});
+
+describe("reading an upload", () => {
+  const request = (bytes: Uint8Array<ArrayBuffer>) =>
+    new Request("http://x/api/help", { method: "POST", body: bytes });
+
+  it("returns the bytes exactly, and nothing once the limit is passed", async () => {
+    const raw = Uint8Array.from([0x50, 0x4b, 0x03, 0x04, 0xff, 0xfe, 0x80, 0x00]);
+    expect([...(await readBytesLimited(request(raw), 8))!]).toEqual([...raw]);
+    expect(await readBytesLimited(request(raw), 7)).toBeUndefined();
+  });
+});
+
+describe("serving a file", () => {
+  it("is always a download, of the type the bytes proved, that cannot run in the page", () => {
+    const response = fileResponse({ name: "notice.pdf", kind: "pdf", data: pdf() });
+    expect(response.headers.get("content-type")).toBe("application/pdf");
+    expect(response.headers.get("content-disposition")).toMatch(
+      /^attachment; filename="notice\.pdf"/,
+    );
+    expect(response.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(response.headers.get("content-security-policy")).toBe("sandbox");
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    const word = fileResponse({ name: "n.docx", kind: "docx", data: docx() });
+    expect(word.headers.get("content-type")).toBe(
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    );
+  });
+
+  it("does not fail on a stored name with odd characters", () => {
+    expect(() =>
+      fileResponse({ name: "a\u202Eb\r\n.pdf", kind: "pdf", data: pdf() }),
+    ).not.toThrow();
+  });
+});

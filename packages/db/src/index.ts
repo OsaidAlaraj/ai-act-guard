@@ -28,3 +28,12 @@ export {
   MAX_SAVED_PER_CUSTOMER,
   type NewSavedReport,
 } from "./customers";
+export {
+  HELP_LIMITS,
+  HELP_STATUSES,
+  helpStore,
+  type HelpLimits,
+  type HelpStatus,
+  type NewHelpCase,
+  type NewHelpFile,
+} from "./help";
