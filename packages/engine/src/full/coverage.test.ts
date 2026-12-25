@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReport } from "../report";
+import { blockText, buildReport } from "../report";
 import { runFull } from "./assessment";
 import { evaluateFullRules } from "./rules";
 import { FULL_SCENARIOS } from "./scenarios";
@@ -155,7 +155,9 @@ describe("what a breach could cost", () => {
     return report.find((s) => s.id === "penalties")!;
   };
   const lines = (facts: Record<string, string>) =>
-    section(facts).blocks.flatMap((b) => (b.type === "item" ? [b.heading, ...b.lines] : [b.text]));
+    section(facts).blocks.flatMap((b) =>
+      b.type === "item" ? [b.heading, ...b.lines] : [blockText(b)],
+    );
 
   it("names the 15 million ceiling for a high-risk provider", () => {
     const text = lines({ ...BASE, taskType: "material", profiling: "yes" }).join(" ");

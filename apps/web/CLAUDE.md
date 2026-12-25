@@ -13,5 +13,5 @@ rules or escalation logic (engine), model SDK calls (gateway), SQL (db).
   Path only: no metro or transport imagery or words, no chat bubbles, no seals, badges or scores.
 - WCAG 2.2 AA; the decision path renders as an ordered list for screen readers.
 - Text from customer websites, documents and answers is rendered as text, never as HTML.
-- Expert routes require a session; customers have no accounts in the prototype.
+- Expert routes require a session; customers have optional accounts (T-046): own tables and a one-time emailed link, separate from staff sign-in; closed until BREVO_API_KEY is set.
 - Secrets live in `.env.local` (from `.env.example`), never in code.

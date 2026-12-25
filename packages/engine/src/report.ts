@@ -7,6 +7,24 @@ import type { FullAssessmentResult } from "./full/assessment";
 import { evaluateFullRules, type FullObligation, type FullRuleId } from "./full/rules";
 import { LEGAL_TEST_STEPS, type LegalTestStep, type StepVerdict } from "./legal-test";
 import type { Hint } from "./reading";
+import { guidanceForKey, type GuideKey } from "./guidance";
+import type { ChecklistAnswer, ChecklistAnswerMap } from "./ports";
+import {
+  RULE_TEMPLATES,
+  TEMPLATES,
+  fillTemplate,
+  templatesFor,
+  type TemplateId,
+} from "./templates";
+import { tasksFor } from "./tasks";
+import {
+  ANSWER_MEANING,
+  ANSWER_NOTE,
+  checklistItems,
+  parseChecklistAnswers,
+} from "./vendor-checklist";
+
+export { tasksFor };
 
 export const REPORT_SECTIONS = [
   { id: "persona", title: "The company and the tool" },
@@ -18,6 +36,9 @@ export const REPORT_SECTIONS = [
   { id: "penalties", title: "What a breach could cost" },
   { id: "missing", title: "What is missing" },
   { id: "next", title: "Next steps" },
+  { id: "guidance", title: "How to do each step" },
+  { id: "templates", title: "Templates" },
+  { id: "checklist", title: "Vendor checklist" },
   { id: "vendor", title: "Questions for your vendor" },
   { id: "reasoning", title: "How we reached this" },
   { id: "smallprint", title: "Small print" },
@@ -32,9 +53,55 @@ export type Block =
       readonly heading: string;
       readonly lines: readonly string[];
       readonly sources?: readonly string[];
+      /** The guide that explains how to do this step (a next step carries one). */
+      readonly guideKey?: GuideKey;
     }
   /** Text the reader copies and sends. */
-  | { readonly type: "copy"; readonly text: string };
+  | { readonly type: "copy"; readonly text: string }
+  /** How to do one next step (T-053): fixed text from the knowledge base, never from a model. */
+  | {
+      readonly type: "guide";
+      readonly key: GuideKey;
+      readonly title: string;
+      readonly task: string;
+      readonly owner: string;
+      readonly effort: string;
+      /** "Small (indicative estimate)": never hours or money. */
+      readonly sizeLabel: string;
+      readonly steps: readonly GuideLine[];
+      readonly prepare: readonly GuideLine[];
+      readonly askVendor: readonly GuideLine[];
+      readonly noVendorAsk?: string;
+      readonly templates: readonly { readonly id: TemplateId; readonly title: string }[];
+    }
+  /** A fillable text for a to-do, with the company and tool filled in where known. */
+  | {
+      readonly type: "template";
+      readonly id: TemplateId;
+      readonly title: string;
+      readonly use: string;
+      readonly text: string;
+      readonly sources: readonly string[];
+    }
+  /** Questions to a vendor, which the customer answers Full, Partial or None (their own word). */
+  | {
+      readonly type: "checklist";
+      readonly ruleId: FullRuleId;
+      readonly title: string;
+      readonly intro: string;
+      readonly items: readonly {
+        readonly id: string;
+        readonly text: string;
+        readonly source: string;
+        readonly answer?: ChecklistAnswer;
+      }[];
+    };
+
+/** One line of guidance and the provision id it comes from. */
+export interface GuideLine {
+  readonly text: string;
+  readonly source: string;
+}
 
 export interface ReportSection {
   readonly id: SectionId;
@@ -55,6 +122,8 @@ export interface ReportInput {
   /** The day the report is made, as YYYY-MM-DD. */
   readonly date: string;
   readonly ruleTitle: (ruleId: FullRuleId) => string;
+  /** The customer's own checklist answers (item id to answer); anything unknown is dropped. */
+  readonly checklist?: ChecklistAnswerMap;
 }
 
 const VERDICT: Record<StepVerdict, string> = {
@@ -73,241 +142,6 @@ const STEP_TITLE: Record<LegalTestStep, string> = {
   literacy: "AI literacy",
   verdict: "Duties that follow",
 };
-
-/** Who does what, as a concrete task. Typed by rule id, so no rule ships without one. */
-const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, effort: string]>> = {
-  "2-scope": [
-    "Management",
-    "Write down that the AI Act reaches this tool, and keep this report with it.",
-    "under an hour",
-  ],
-  "5-1-a": [
-    "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it. Ask a lawyer whether the prohibition applies.",
-    "days",
-  ],
-  "5-1-b": [
-    "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
-    "days",
-  ],
-  "5-1-ba": [
-    "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
-    "days",
-  ],
-  "5-1-bb": [
-    "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
-    "days",
-  ],
-  "5-1-c": [
-    "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
-    "days",
-  ],
-  "5-1-d": [
-    "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
-    "days",
-  ],
-  "5-1-e": [
-    "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
-    "days",
-  ],
-  "5-1-f": [
-    "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
-    "days",
-  ],
-  "5-1-g": [
-    "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
-    "days",
-  ],
-  "5-1-h": [
-    "Management and a lawyer",
-    "Do not place it on the market, put it into service or use it until a lawyer has checked.",
-    "days",
-  ],
-  "25-1": [
-    "Management and a lawyer",
-    "Decide whether you keep the change that makes you the provider, and record the decision.",
-    "days",
-  ],
-  "6-2": [
-    "Product owner",
-    "Record the tool as high-risk in your list of AI tools, with the intended purpose.",
-    "a day",
-  ],
-  "6-3": [
-    "Product owner and a lawyer",
-    "Check that the tool meets a listed condition and poses no significant risk of harm, and record why.",
-    "days",
-  ],
-  "6-4": ["Product owner", "Write the exception assessment and register the tool.", "days"],
-  "50-1": [
-    "Product and design",
-    "Add a clear “you are talking to AI” notice at first contact.",
-    "a few days",
-  ],
-  "50-2": [
-    "Engineering",
-    "Mark generated content so that it is machine-readable and detectable.",
-    "weeks",
-  ],
-  "50-3": [
-    "Operations",
-    "Add a notice telling people the tool is reading emotions or sorting them.",
-    "a few days",
-  ],
-  "50-4a": ["Communications", "Label deep fake content where people see it.", "a few days"],
-  "50-4b": [
-    "Communications",
-    "Label it, or have it go through human review or editorial control, with a person or organisation holding editorial responsibility.",
-    "a few days",
-  ],
-  Art4: [
-    "HR or team leads",
-    "Take measures to support the AI literacy of staff and others who operate or use the tool for you.",
-    "a few days",
-  ],
-  Art9: [
-    "Engineering and quality",
-    "Set up a risk management file and review it on a schedule.",
-    "weeks",
-  ],
-  Art10: [
-    "Data team",
-    "Govern the data sets so they are relevant and representative, and examine and reduce bias (testing data only, where no model is trained).",
-    "weeks",
-  ],
-  Art11: ["Engineering", "Write the technical documentation.", "weeks"],
-  Art12: ["Engineering", "Build automatic event logging into the tool.", "weeks"],
-  Art13: ["Product", "Write instructions for use for the businesses that run the tool.", "days"],
-  Art14: [
-    "Product and design",
-    "Design the controls a person uses to watch, override and stop the tool.",
-    "weeks",
-  ],
-  Art15: [
-    "Engineering",
-    "Design, build and test for accuracy, robustness and security, and state the accuracy figures.",
-    "weeks",
-  ],
-  Art16: [
-    "Management and quality",
-    "Put in place the quality system and the other provider duties in Article 16.",
-    "months",
-  ],
-  Art26: [
-    "Operations and HR",
-    "Follow the instructions for use; give trained people oversight; check the input data you control; monitor it and report risks and incidents; keep the logs you control for at least six months; if you are the employer, inform workers and their representatives before use at work; if it may present a risk, tell the provider or distributor and the authority and stop using it; tell people who are subject to its decisions.",
-    "weeks",
-  ],
-  Art27: [
-    "Management and data protection",
-    "Assess the impact on fundamental rights before first use, and notify the authority of the result.",
-    "weeks",
-  ],
-  Art86: [
-    "HR",
-    "On request, explain the tool’s role and the main elements of a decision with legal or similarly significant effect that the person sees as harming their health, safety or fundamental rights.",
-    "days",
-  ],
-  Art17: [
-    "Management and quality",
-    "Write down a quality management system: policies and procedures for design, testing, data, risk, monitoring after sale, incident reporting, records and who is accountable.",
-    "months",
-  ],
-  Art18: [
-    "Quality and engineering",
-    "Keep the technical documentation, quality papers and EU declaration for 10 years, and the logs the tool generates for at least six months.",
-    "weeks",
-  ],
-  Art20: [
-    "Quality and management",
-    "Set up how you correct, withdraw or recall the tool, tell distributors and deployers, and answer an authority’s requests for documents and logs.",
-    "weeks",
-  ],
-  "25-4": [
-    "Product owner and a lawyer",
-    "Agree in writing with each supplier of a model, tool, service or component what information, technical access and help you need.",
-    "weeks",
-  ],
-  Art43: [
-    "Product owner and a lawyer",
-    "Put the tool through the assessment procedure, draw up the EU declaration and apply the marking, before it is placed on the market.",
-    "months",
-  ],
-  Art72: [
-    "Engineering and quality",
-    "Set up post-market monitoring and write its plan as part of the technical documentation.",
-    "weeks",
-  ],
-  Art73: [
-    "Management and quality",
-    "Agree who reports a serious incident to the authority, and within what time (15 days; 2 days for a widespread infringement; 10 days if someone died).",
-    "days",
-  ],
-  Art53: [
-    "Engineering and a lawyer",
-    "Keep the model’s technical documentation, give downstream builders the information they need, set a copyright policy, and publish the training-content summary.",
-    "months",
-  ],
-  Art55: [
-    "Engineering, security and a lawyer",
-    "Evaluate the model including adversarial testing, assess and reduce systemic risks, report serious incidents to the AI Office, secure the model, and notify the Commission.",
-    "months",
-  ],
-  Art22: [
-    "Management and a lawyer",
-    "Appoint, by written mandate, an authorised representative in the EU before the tool is made available there.",
-    "weeks",
-  ],
-  Art23: [
-    "Product owner and a lawyer",
-    "Before placing the tool on the EU market, check the provider’s assessment, documentation, marking, written declaration and authorised representative; put your name and address on it and keep the papers for 10 years.",
-    "weeks",
-  ],
-  Art24: [
-    "Operations and a lawyer",
-    "Before making the tool available, check its marking, the written declaration and the instructions for use; set up how you pass on risks and withdraw or recall a tool.",
-    "weeks",
-  ],
-  Art54: [
-    "Management and a lawyer",
-    "Appoint, by written mandate, an authorised representative in the EU before the model is placed on the EU market.",
-    "weeks",
-  ],
-  Art60: [
-    "Product owner and a lawyer",
-    "Before any real-world test: write the testing plan, get the authority’s agreement, register the test, and collect the informed consent of the people tested.",
-    "months",
-  ],
-  "49-1": ["Product owner", "Register yourself and the tool in the EU database.", "a day"],
-  "49-3": ["Operations", "Register your use of the tool in the EU database.", "a day"],
-};
-
-/** A deployer does not document the exception; it asks the provider for it (Article 6(4)). */
-export function tasksFor(ruleId: FullRuleId, role: FullAssessmentResult["role"]) {
-  if (ruleId === "6-3" && role === "deployer") {
-    return [
-      "Operations",
-      "Ask the provider for its documented Article 6(3) assessment.",
-      "under an hour",
-    ] as const;
-  }
-  if (ruleId === "6-3" && role !== "provider") {
-    return [
-      "Product owner",
-      "Find out who the provider is and get their documented Article 6(3) assessment; if that is you, write it.",
-      "under an hour",
-    ] as const;
-  }
-  return TASKS[ruleId];
-}
 
 const factOf = (id: string) => FULL_FACTS.find((f) => f.id === id);
 const questionOf = (id: string) => factOf(id)?.question ?? id;
@@ -484,6 +318,58 @@ function penaltyBlocks(
   ];
 }
 
+/** Every word a block shows, as one string: for checks that read the whole report. */
+export function blockText(block: Block): string {
+  switch (block.type) {
+    case "text":
+    case "copy":
+      return block.text;
+    case "item":
+      return [block.heading, ...block.lines].join(" ");
+    case "guide":
+      return [
+        block.title,
+        block.task,
+        block.owner,
+        block.sizeLabel,
+        ...[...block.steps, ...block.prepare, ...block.askVendor].map((l) => l.text),
+        block.noVendorAsk ?? "",
+        ...block.templates.map((t) => t.title),
+      ].join(" ");
+    case "template":
+      return `${block.title} ${block.use} ${block.text}`;
+    case "checklist":
+      return [block.title, block.intro, ...block.items.map((i) => i.text)].join(" ");
+  }
+}
+
+/** The guide for one next step: steps, what to prepare, vendor asks, size and the templates it offers. */
+export function guideBlock(
+  key: GuideKey,
+  role: FullAssessmentResult["role"],
+  task: string,
+  title: string,
+): Extract<Block, { type: "guide" }> {
+  const g = guidanceForKey(key, role);
+  const ids = key in RULE_TEMPLATES ? templatesFor(key as FullRuleId, role) : [];
+  const lines = (list: readonly (readonly [string, string])[]): GuideLine[] =>
+    list.map(([text, source]) => ({ text, source }));
+  return {
+    type: "guide",
+    key,
+    title,
+    task,
+    owner: g.owner,
+    effort: g.effort,
+    sizeLabel: g.sizeLabel,
+    steps: lines(g.steps),
+    prepare: lines(g.prepare),
+    askVendor: lines(g.askVendor),
+    ...(g.noVendorAsk ? { noVendorAsk: g.noVendorAsk } : {}),
+    templates: ids.map((id) => ({ id, title: TEMPLATES[id].title })),
+  };
+}
+
 const when = (date: string, today: string) =>
   date <= today ? `now (applies since ${date})` : `before ${date}`;
 
@@ -511,6 +397,65 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   const dated = duties
     .filter((o) => o.appliesFrom)
     .sort((a, b) => a.appliesFrom!.localeCompare(b.appliesFrom!));
+
+  // The to-dos, in the order the next steps list them, each with the guide that explains it.
+  const todo: { key: GuideKey; task: string; title: string; ruleId?: FullRuleId }[] = [
+    ...(deferred.length
+      ? [
+          {
+            key: "lawyer-2027" as const,
+            task: "Ask a lawyer whether the 2027 rule covers you",
+            title: "Whether the 2027 rule covers you",
+          },
+        ]
+      : []),
+    ...[...duties]
+      // Banned practices first, then by the date each duty applies from.
+      .sort(
+        (a, b) =>
+          Number(b.step === "prohibited") - Number(a.step === "prohibited") ||
+          (a.appliesFrom ?? "").localeCompare(b.appliesFrom ?? ""),
+      )
+      .map((o) => ({
+        key: o.ruleId,
+        ruleId: o.ruleId,
+        task: tasksFor(o.ruleId, role)[1],
+        title: ruleTitle(o.ruleId),
+      })),
+  ];
+  const dutyOf = (ruleId: FullRuleId) => all.find((o) => o.ruleId === ruleId);
+  // A banned practice that applies or is open comes first, before any notice or procedure.
+  const bannedOpen = all.some((o) => o.step === "prohibited" && o.verdict !== "does-not-apply");
+  const lead: Block[] = bannedOpen
+    ? [
+        text(
+          "Do not use this tool until a lawyer has checked it. A notice or a procedure does not lift a prohibition.",
+        ),
+      ]
+    : result.review.level === "lawyer"
+      ? [text("Have a lawyer check this report before you act on anything below.")]
+      : [];
+  const templateIds = [
+    ...new Set(
+      todo.flatMap((t) => {
+        return t.ruleId ? templatesFor(t.ruleId, role) : [];
+      }),
+    ),
+  ];
+  const customer = parseChecklistAnswers(input.checklist);
+  const listed = all.filter(
+    (o) =>
+      checklistItems(o.ruleId).length > 0 &&
+      // The engine's own signal that there is a vendor to ask, or a duty of yours that rests on one.
+      (o.vendorQuestion || (role === "deployer" && o.verdict === "applies")),
+  );
+  const CHECKLIST_INTRO: Record<StepVerdict, string> = {
+    "does-not-apply":
+      "This duty sits with the provider or another party in the supply chain, such as an importer, not with you as a deployer. Ask so you know what your vendor can show you. Your answers do not change any verdict.",
+    applies: "This duty is yours. These questions cover what you need from your vendor.",
+    "cannot-tell":
+      "We can’t tell yet whether this duty reaches you. These are the questions to put to your vendor if it does.",
+  };
 
   const blocks: Record<SectionId, readonly Block[]> = {
     persona: [
@@ -610,33 +555,68 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
               result.review.fired.map((f) => f.reason),
             ),
           ]),
-      ...(deferred.length
-        ? [
-            item("1. Ask a lawyer whether the 2027 rule covers you", [
+      ...todo.map((t, i) => {
+        if (t.key === "lawyer-2027") {
+          return {
+            ...item(`${i + 1}. ${t.task}`, [
               "Who: Management and a lawyer",
               "By when: now",
               "Rough effort: days",
               `If it does, these duties follow: ${deferred.map((o) => ruleTitle(o.ruleId)).join("; ")}`,
             ]),
-          ]
-        : []),
-      ...[...duties]
-        // Banned practices first, then by the date each duty applies from.
-        .sort(
-          (a, b) =>
-            Number(b.step === "prohibited") - Number(a.step === "prohibited") ||
-            (a.appliesFrom ?? "").localeCompare(b.appliesFrom ?? ""),
-        )
-        .map((o, i) => {
-          const [who, task, effort] = tasksFor(o.ruleId, role);
-          return item(`${i + (deferred.length ? 2 : 1)}. ${task}`, [
+            guideKey: t.key,
+          };
+        }
+        const o = dutyOf(t.ruleId!)!;
+        const [who, , effort] = tasksFor(o.ruleId, role);
+        return {
+          ...item(`${i + 1}. ${t.task}`, [
             `Who: ${who}`,
             `By when: ${o.appliesFrom ? when(o.appliesFrom, date) : "as soon as you can"}`,
             `Rough effort: ${effort}`,
             `Because of: ${ruleTitle(o.ruleId)}`,
-          ]);
-        }),
+          ]),
+          guideKey: t.key,
+        };
+      }),
     ],
+    guidance: todo.length
+      ? [...lead, ...todo.map((t) => guideBlock(t.key, role, t.task, t.title))]
+      : [],
+    templates: templateIds.length
+      ? [
+          ...lead,
+          text(
+            "Each template is a draft to copy and fill in. Filling one in does not show that a duty is met.",
+          ),
+          ...templateIds.map((id): Block => ({
+            type: "template",
+            id,
+            title: TEMPLATES[id].title,
+            use: TEMPLATES[id].use,
+            text: fillTemplate(id, { company: input.company, tool: input.tool }),
+            sources: TEMPLATES[id].provisionIds,
+          })),
+        ]
+      : [],
+    checklist: listed.length
+      ? [
+          ...lead,
+          text(
+            `Answer each question with what you have seen: Full (${ANSWER_MEANING.full}), Partial (${ANSWER_MEANING.partial}) or None (${ANSWER_MEANING.none}). ${ANSWER_NOTE}`,
+          ),
+          ...listed.map((o): Block => ({
+            type: "checklist",
+            ruleId: o.ruleId,
+            title: ruleTitle(o.ruleId),
+            intro: CHECKLIST_INTRO[o.verdict],
+            items: checklistItems(o.ruleId).map((it) => ({
+              ...it,
+              ...(customer[it.id] ? { answer: customer[it.id] } : {}),
+            })),
+          })),
+        ]
+      : [],
     vendor: questions.length
       ? [
           {

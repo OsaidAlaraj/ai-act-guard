@@ -5,10 +5,12 @@ import {
   findBannedWording,
   type Answers,
   type Block,
+  type ChecklistAnswerMap,
   type FullAssessmentResult,
   type FullObligation,
   type FullRuleId,
   type Hint,
+  type StepVerdict,
 } from "@aag/engine";
 import { factById, provision } from "../../lib/flow";
 import { reportSections } from "../../lib/report-input";
@@ -16,10 +18,18 @@ import { sourceLabel } from "../../lib/source-label";
 import type { Flow } from "../../lib/flow";
 import { sentences } from "../../lib/shared";
 import { VERDICT_ORDER } from "../keel/verdict";
+import { LANES, type Lane } from "./lanes";
 
 /** The rules that are counted: whether the Act covers the tool at all is said in a sentence. */
-export const countedRules = (result: FullAssessmentResult): FullObligation[] =>
+export const countedRules = (result: Pick<FullAssessmentResult, "obligations">): FullObligation[] =>
   result.obligations.filter((o) => o.ruleId !== "2-scope");
+
+/** Whether the Act covers the tool at all, said under the headline. */
+export const SCOPE_WORDS: Record<StepVerdict, string> = {
+  applies: "The AI Act covers this tool.",
+  "does-not-apply": "On your answers, the AI Act does not cover this tool.",
+  "cannot-tell": "We can’t tell yet whether the AI Act covers this tool.",
+};
 
 /** "3 of 42 rules apply to Support Assistant." Both numbers are counts of the engine's rules. */
 export function headline(rules: readonly FullObligation[], tool: string): string {
@@ -180,8 +190,7 @@ export function splitGlossed(text: string): readonly (string | Gloss)[] {
   return out;
 }
 
-export type Lane = "Now" | "Next 12 months" | "Later";
-export const LANES: readonly Lane[] = ["Now", "Next 12 months", "Later"];
+export { LANES, type Lane };
 
 export interface Task {
   readonly title: string;
@@ -192,7 +201,15 @@ export interface Task {
   readonly effort: string;
   /** The rule line the step comes from. */
   readonly because: string;
+  /** How to do the step, from fixed text in the engine; every step has one. */
+  readonly guide?: GuideBlock;
+  /** The templates the guide offers, filled with the company and tool. */
+  readonly templates: readonly TemplateBlock[];
 }
+
+export type GuideBlock = Extract<Block, { type: "guide" }>;
+export type TemplateBlock = Extract<Block, { type: "template" }>;
+export type ChecklistBlock = Extract<Block, { type: "checklist" }>;
 
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 
@@ -213,6 +230,14 @@ export function tasksOf(flow: Flow, result: FullAssessmentResult, today = new Da
   const sections = reportSections(flow, result, today.toISOString().slice(0, 10));
   const next = sections.find((s) => s.id === "next");
   if (!next) return [];
+  const guides = new Map(
+    (sections.find((s) => s.id === "guidance")?.blocks ?? [])
+      .filter((b): b is GuideBlock => b.type === "guide")
+      .map((g) => [g.key, g] as const),
+  );
+  const templates = (sections.find((s) => s.id === "templates")?.blocks ?? []).filter(
+    (b): b is TemplateBlock => b.type === "template",
+  );
   // "First: have a lawyer check" is said in its own card, not as a step.
   return next.blocks
     .filter((b): b is Entry => b.type === "item" && /^\d+\./.test(b.heading))
@@ -230,6 +255,29 @@ export function tasksOf(flow: Flow, result: FullAssessmentResult, today = new Da
         who: line("Who:"),
         effort: line("Rough effort:"),
         because: line("Because of:"),
+        ...(step.guideKey && guides.has(step.guideKey)
+          ? { guide: guides.get(step.guideKey)! }
+          : {}),
+        templates: (step.guideKey ? (guides.get(step.guideKey)?.templates ?? []) : []).flatMap(
+          (t) => templates.filter((x) => x.id === t.id),
+        ),
       };
     });
+}
+
+/** The vendor checklist as the screen shows it: a few lines of words, then one list per rule. */
+export function checklistOf(
+  flow: Flow,
+  result: FullAssessmentResult,
+  answers: ChecklistAnswerMap = {},
+  today = new Date(),
+): { readonly notes: readonly string[]; readonly lists: readonly ChecklistBlock[] } {
+  const section = reportSections(flow, result, today.toISOString().slice(0, 10), answers).find(
+    (s) => s.id === "checklist",
+  );
+  const blocks = section?.blocks ?? [];
+  return {
+    notes: blocks.flatMap((b) => (b.type === "text" ? [b.text] : [])),
+    lists: blocks.filter((b): b is ChecklistBlock => b.type === "checklist"),
+  };
 }
