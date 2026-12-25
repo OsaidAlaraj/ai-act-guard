@@ -162,3 +162,55 @@ export const siteImages = pgTable("site_images", {
   createdAt: at("created_at"),
   createdBy: text("created_by").notNull(),
 });
+
+/**
+ * A person who saved a report (not staff: those are `staff` and Better Auth's `user`). Created
+ * from an email; `verifiedAt` is set only when they open the sign-in link we sent to it.
+ */
+export const customers = pgTable("customers", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  createdAt: at("created_at"),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+});
+
+const customerRef = () =>
+  text("customer_id")
+    .notNull()
+    .references(() => customers.id, { onDelete: "cascade" });
+
+/** A one-time sign-in link: only a hash of its token is kept. */
+export const customerLinks = pgTable("customer_links", {
+  tokenHash: text("token_hash").primaryKey(),
+  customerId: customerRef(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+});
+
+/** A signed-in browser: only a hash of the cookie's token is kept. */
+export const customerSessions = pgTable("customer_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  customerId: customerRef(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: at("created_at"),
+});
+
+/** A report a customer saved. `input` is the checked answers; the verdicts are worked out again. */
+export const savedReports = pgTable(
+  "saved_reports",
+  {
+    customerId: customerRef(),
+    /** The check's id (a hash of the input), so saving the same report twice keeps one row. */
+    id: text("id").notNull(),
+    createdAt: at("created_at"),
+    company: text("company").notNull(),
+    tool: text("tool").notNull(),
+    applies: integer("applies").notNull(),
+    cannotTell: integer("cannot_tell").notNull(),
+    doesNotApply: integer("does_not_apply").notNull(),
+    /** The knowledge-base version the verdicts were worked out against. */
+    knowledgeVersion: text("knowledge_version").notNull(),
+    input: text("input").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.customerId, table.id] })],
+);

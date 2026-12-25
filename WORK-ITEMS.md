@@ -28,3 +28,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-049 | Keel UI redesign: merge the branches, critique, fix and polish every page | Component | Needs review | design | [T-049](tickets/T-049-ui-finish.md): merges PRs #41 to #44; reviewers and negative control not run |
 | — | After the demo (review of 2026-12-17): G3 Gemini billing and company details on the privacy page (the professor decides) | Small change | Not started | after A | none yet |
 | — | Put back, in a new design: "Not legal advice." under the question card, and "How your details are used" on the start page (both removed 2026-12-17) | Small change | Not started | A | none yet |
+| T-046 | Customer accounts and saved-reports dashboard | Component | In progress | A | [T-046](tickets/T-046-customer-accounts.md) |

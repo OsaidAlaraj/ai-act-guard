@@ -1,0 +1,204 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { checkId } from "../../lib/check-id";
+import type { Flow } from "../../lib/flow";
+import { Button } from "../keel/Button";
+
+import "../../app/keel-account.css";
+
+interface Status {
+  open: boolean;
+  email: string | null;
+}
+
+type Panel = "none" | "save" | "pdf";
+type Outcome =
+  | { kind: "none" }
+  | { kind: "emailed"; email: string }
+  | { kind: "saved" }
+  | { kind: "failed"; text: string };
+
+const DECLINED = "aag-no-account";
+const read = () => {
+  try {
+    return sessionStorage.getItem(DECLINED) === "1";
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * The offer to keep a report: asked once, after the report is shown, never in front of it. The PDF
+ * asks for an address too, and always offers to go on without one.
+ */
+export function useSaveReport(flow: Flow, download: () => void) {
+  const [status, setStatus] = useState<Status>();
+  const [panel, setPanel] = useState<Panel>("none");
+  const [declined, setDeclined] = useState(false);
+  const [outcome, setOutcome] = useState<Outcome>({ kind: "none" });
+  const [busy, setBusy] = useState(false);
+  const field = useId();
+
+  useEffect(() => {
+    setDeclined(read());
+    const abort = new AbortController();
+    fetch("/api/account/status", { signal: abort.signal })
+      .then((r) => (r.ok ? (r.json() as Promise<Status>) : undefined))
+      .then(setStatus, () => undefined);
+    return () => abort.abort();
+  }, []);
+
+  const open = status?.open === true;
+  const signedIn = open && status?.email != null;
+  /** Whether the Download button should ask for an address first. */
+  const asksFirst = open && !signedIn && outcome.kind === "none" && !declined;
+
+  async function save(email?: string): Promise<boolean> {
+    setBusy(true);
+    try {
+      const response = await fetch("/api/account/save", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...flow, check: checkId(), ...(email ? { email } : {}) }),
+      });
+      const body = (await response.json().catch(() => ({}))) as { emailed?: boolean };
+      if (response.status === 409) {
+        setOutcome({ kind: "failed", text: "Your account is full. Delete a saved report first." });
+        return false;
+      }
+      if (!response.ok) {
+        setOutcome({ kind: "failed", text: "We could not save it. Try again in a moment." });
+        return false;
+      }
+      setOutcome(
+        email && body.emailed
+          ? { kind: "emailed", email }
+          : email
+            ? { kind: "failed", text: "Saved, but we could not send the link. Ask for it again." }
+            : { kind: "saved" },
+      );
+      return true;
+    } catch {
+      setOutcome({ kind: "failed", text: "We could not save it. Try again in a moment." });
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const email = String(new FormData(event.currentTarget).get("email") ?? "").trim();
+    const made = await save(email);
+    setPanel("none");
+    if (panel === "pdf" || made) download();
+  }
+
+  function decline() {
+    setDeclined(true);
+    try {
+      sessionStorage.setItem(DECLINED, "1");
+    } catch {
+      // Storage blocked: the offer comes back on a reload.
+    }
+  }
+
+  const form = (
+    <form className="keel-account-form" onSubmit={submit} aria-label="Your email">
+      <label htmlFor={field}>
+        {panel === "pdf"
+          ? "Your email, so we can keep this report for you"
+          : "Your email, to open your reports later"}
+      </label>
+      <div className="keel-account-row">
+        <input
+          id={field}
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          maxLength={200}
+          placeholder="you@company.eu"
+        />
+        <Button variant="primary" type="submit" disabled={busy} aria-busy={busy}>
+          {panel === "pdf" ? "Save and download" : "Save to my account"}
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setPanel("none");
+            if (panel === "pdf") {
+              decline();
+              download();
+            }
+          }}
+        >
+          {panel === "pdf" ? "Just download" : "Cancel"}
+        </Button>
+      </div>
+      <p className="keel-muted">
+        We use it to send you one sign-in link and to keep your reports. See the{" "}
+        <Link href="/privacy">privacy policy</Link>. You can delete everything from your account.
+      </p>
+    </form>
+  );
+
+  let node: ReactNode = null;
+  if (outcome.kind === "emailed") {
+    node = (
+      <p className="keel-account-card" role="status">
+        Saved. We sent a sign-in link to <b>{outcome.email}</b>. Open it to see your reports.
+      </p>
+    );
+  } else if (outcome.kind === "saved") {
+    node = (
+      <p className="keel-account-card" role="status">
+        Saved to your account. <Link href="/account">See your reports</Link>
+      </p>
+    );
+  } else if (panel !== "none") {
+    node = <div className="keel-account-card">{form}</div>;
+  } else if (open && !declined) {
+    node = (
+      <div className="keel-account-card">
+        {outcome.kind === "failed" && (
+          <p className="error" role="alert">
+            {outcome.text}
+          </p>
+        )}
+        <p>
+          <b>Keep this report?</b>{" "}
+          <span className="keel-muted">
+            {signedIn
+              ? `Save it to the account of ${status?.email}.`
+              : "Save it to an account to find it again, or carry on without one."}
+          </span>
+        </p>
+        <div className="keel-account-row">
+          <Button
+            variant="primary"
+            disabled={busy}
+            onClick={() => (signedIn ? void save() : setPanel("save"))}
+          >
+            {signedIn ? "Save this report" : "Save to my account"}
+          </Button>
+          <Button variant="secondary" onClick={decline}>
+            {signedIn ? "Not now" : "Continue without an account"}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return {
+    node,
+    /** Call from the Download button: true when the form took over and will download itself. */
+    intercept: () => {
+      if (!asksFirst) return false;
+      setPanel("pdf");
+      return true;
+    },
+  };
+}

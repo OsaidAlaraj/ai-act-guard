@@ -1,0 +1,87 @@
+// Accounts: save a report after seeing it, the PDF asks for an address, and the dashboard.
+import { expect, test, type Page } from "@playwright/test";
+import { FULL_SCENARIOS } from "../packages/engine/src/index";
+import { answerAll, begin } from "./answering";
+
+const H1 = FULL_SCENARIOS.find((s) => s.id === "H1")!;
+
+async function toResult(page: Page) {
+  await page.goto("/check");
+  await begin(page);
+  await answerAll(page, H1.facts);
+  await page.getByRole("button", { name: "Looks right, show my result" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/rules apply to/);
+}
+
+test("the report shows first; going on without an account asks nothing more", async ({ page }) => {
+  await toResult(page);
+  const offer = page.getByText("Keep this report?");
+  await expect(offer).toBeVisible();
+  await page.getByRole("button", { name: "Continue without an account" }).click();
+  await expect(offer).toHaveCount(0);
+  // The PDF now downloads at once.
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  expect((await download).suggestedFilename()).toBe("ai-act-report.pdf");
+});
+
+test("the PDF asks for an email and can be had without one", async ({ page }) => {
+  await toResult(page);
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  await expect(page.getByLabel("Your email, so we can keep this report for you")).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Just download" }).click();
+  expect((await download).suggestedFilename()).toBe("ai-act-report.pdf");
+});
+
+test("a saved report appears only after the emailed link is opened, and can be deleted", async ({
+  page,
+}) => {
+  const email = `ada-${Date.now()}@example.test`;
+  await toResult(page);
+  await page.getByRole("button", { name: "Save to my account" }).click();
+  await page.getByLabel("Your email, to open your reports later").fill(email);
+  await page.getByRole("button", { name: "Save to my account" }).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: "We sent a sign-in link" }),
+  ).toBeVisible();
+
+  // Typing an address is not enough: nothing is shown until the link is opened.
+  await page.goto("/account");
+  await expect(page.getByRole("heading", { name: "Your saved reports" })).toBeVisible();
+  await expect(page.getByText("Support Assistant at Northstar Support Ltd")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Send me a link" })).toBeVisible();
+
+  const mail = await page.request.get(`/api/account/test-mail?to=${encodeURIComponent(email)}`);
+  const link = /http:\/\/localhost:3100\/account\/open\?token=\S+/.exec(
+    ((await mail.json()) as { text: string }).text,
+  )![0];
+  await page.goto(link);
+  await page.getByRole("button", { name: "Open my saved reports" }).click();
+  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await expect(page.getByText("Support Assistant at Northstar Support Ltd")).toBeVisible();
+
+  // The link works once.
+  await page.context().clearCookies();
+  await page.goto(link);
+  await page.getByRole("button", { name: "Open my saved reports" }).click();
+  await expect(page.getByText("That link has been used or has run out.")).toBeVisible();
+
+  // Sign in again, open the report, then delete it and the account.
+  await page.request.post("/api/account/sign-in", { data: { email } });
+  const second = await page.request.get(`/api/account/test-mail?to=${encodeURIComponent(email)}`);
+  const again = /http:\/\/localhost:3100\/account\/open\?token=\S+/.exec(
+    ((await second.json()) as { text: string }).text,
+  )![0];
+  await page.goto(again);
+  await page.getByRole("button", { name: "Open my saved reports" }).click();
+  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/rules apply to/);
+
+  await page.goto("/account");
+  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await expect(page.getByText("You have no saved reports yet.")).toBeVisible();
+  await page.getByText("Delete my account", { exact: true }).click();
+  await page.getByRole("button", { name: "Yes, delete my account" }).click();
+  await expect(page.getByText("Your account and its reports are deleted.")).toBeVisible();
+});

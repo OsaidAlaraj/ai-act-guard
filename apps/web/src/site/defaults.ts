@@ -242,19 +242,23 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "What we keep",
-      text: "- Your answers and the result, when a result is shown. We keep a record of it so our experts can check and improve the tool. It holds the company and tool names you typed, the link you gave, your answers and the verdicts.\n- Messages sent through the contact form: your name, email, the kind of organisation and your message.\n- If you ask for an expert from your result: your email address, kept with your case.\n- For our own staff: an email address, a password stored as a hash, and a sign-in session.\n- A short-lived record of how many requests a visitor makes, to stop abuse. It is held in memory and is not linked to your answers.",
+      text: "- Your answers and the result, when a result is shown. We keep a record of it so our experts can check and improve the tool. It holds the company and tool names you typed, the link you gave, your answers and the verdicts.\n- Messages sent through the contact form: your name, email, the kind of organisation and your message.\n- If you ask for an expert from your result: your email address, kept with your case.\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: an email address, a password stored as a hash, and a sign-in session.\n- A short-lived record of how many requests a visitor makes, to stop abuse. It is held in memory and is not linked to your answers.",
     },
     {
       heading: "What we do not do",
-      text: "We do not use advertising or tracking cookies, and we do not sell data. The only cookie is the sign-in cookie for our staff.",
+      text: "We do not use advertising or tracking cookies, and we do not sell data. The only cookies are sign-in cookies: one for our staff, and one for you if you open your saved reports.",
     },
     {
       heading: "AI providers",
       text: "To suggest answers, text from the page, file or description you give us, and your answers, may be sent to Google (Gemini). That text is treated as information to read, never as instructions. During the prototype, please use invented company names and public pages only.",
     },
     {
+      heading: "Sign-in emails",
+      text: "We send the sign-in link through Brevo, an email service based in the European Union. It gets your email address and the link, not your answers. You can delete your account and every saved report from the saved-reports page.",
+    },
+    {
       heading: "How long we keep it",
-      text: "Assessment records are kept while the service runs and the log holds at most 5,000. Contact messages are kept until we delete them. Ask us to remove yours at any time.",
+      text: "Assessment records are kept while the service runs and the log holds at most 5,000. Saved reports and your email stay until you delete them or your account; a sign-in link works once for 30 minutes and a sign-in lasts 30 days. Contact messages are kept until we delete them. Ask us to remove yours at any time.",
     },
     {
       heading: "Where it is kept",
