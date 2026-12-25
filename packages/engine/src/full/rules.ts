@@ -111,12 +111,12 @@ type Classification =
     }
   | {
       readonly kind: "open";
+      readonly points?: readonly string[];
       readonly missing: readonly string[];
       readonly reason?: string;
       readonly route?: undefined;
       readonly section?: undefined;
       readonly point?: undefined;
-      readonly points?: undefined;
       readonly phrase?: undefined;
     };
 
@@ -146,6 +146,27 @@ const AREAS: Readonly<Record<string, { readonly point: string; readonly phrase: 
 const EMPLOYMENT = "recruitment or worker management";
 
 /** Art. 6 read for the listed areas of Annex III, and the product route of Art. 6(1). */
+/**
+ * "Not high-risk" holds only if no answer points to Annex III point 1 (emotion recognition,
+ * biometric sorting). Where one does, only a lawyer can place the tool.
+ */
+function notListed(a: Answers): Classification {
+  const points =
+    a.emotionOrBiometric === "yes" ||
+    a.emotionOrBiometric === "unknown" ||
+    a.p5Emotion === "yes" ||
+    a.p5Emotion === "medical-safety" ||
+    ["sensitive", "remote-id", "several"].includes(a.p5Biometric ?? "");
+  if (!points) return { kind: "not" };
+  return {
+    kind: "open",
+    missing: [],
+    points: ["1"],
+    reason:
+      "We can’t tell yet: your answers say the tool may read emotions or sort people by biometric data. Annex III, point 1 lists emotion recognition, and sorting by sensitive or protected traits. A lawyer has to check whether yours is one of these.",
+  };
+}
+
 function classify(a: Answers): Classification {
   const hiring = ["recruitment", "workforce", "both"].includes(a.hiringUse ?? "");
   const area = a.otherAnnexIII === "area" ? AREAS[a.annexArea ?? ""] : undefined;
@@ -194,12 +215,12 @@ function classify(a: Answers): Classification {
     }
     if (a.productRoute === "none") {
       return a.hiringUse === "no"
-        ? { kind: "not" }
+        ? notListed(a)
         : { kind: "open", missing: unanswered(a, "hiringUse") };
     }
     return { kind: "open", missing: unanswered(a, "productRoute") };
   }
-  if (a.hiringUse === "no" && a.otherAnnexIII === "no") return { kind: "not" };
+  if (a.hiringUse === "no" && a.otherAnnexIII === "no") return notListed(a);
   return { kind: "open", missing: unanswered(a, "hiringUse", "otherAnnexIII") };
 }
 
@@ -246,7 +267,7 @@ function classification(a: Answers): FullOutcome {
     // While the answer is open, name the area being weighed.
     const hiring = ["recruitment", "workforce", "both"].includes(a.hiringUse ?? "");
     const area = a.otherAnnexIII === "area" ? AREAS[a.annexArea ?? ""] : undefined;
-    const points = [...(hiring ? ["4"] : []), ...(area ? [area.point] : [])];
+    const points = [...(c.points ?? []), ...(hiring ? ["4"] : []), ...(area ? [area.point] : [])];
     return { ...open(c.missing, c.reason), ...(points.length ? { cite: citePoints(points) } : {}) };
   }
   if (c.kind === "high" && c.route === "annex-i") {
@@ -779,6 +800,7 @@ const DEFINITIONS: readonly Definition[] = [
       "AIA-AnnexIII",
       "AIA-Art6-1",
       "AIA-Art6-1a-1c",
+      "AIA-Art3-14",
       "AIA-AnnexI",
       "AIA-Art95",
       "EC-GHRD-2026",
