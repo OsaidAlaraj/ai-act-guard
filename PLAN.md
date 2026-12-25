@@ -1,11 +1,13 @@
-# Roadmap
+# Plan (stages)
+
+Status on 2026-12-25 and the full list of done, waiting, not done and ideas: **`ROADMAP.md`** (the master list; this file keeps the stage design only).
 
 Source of truth for scope: `.code-foundations/research/2026-11-14-ai-act-guard.md` (requirements),
 `PRODUCT.md`, and `.code-foundations/research/2026-11-14-design-brief-decision-path.md` (design).
 Each phase ends with an exit audit ticket (`tickets/TEMPLATE-phase-audit.md`); the next phase starts
 only after it closes.
 
-## Stage A — Build (1 month, ~40 h/week)
+## Stage A — Build (1 month, ~40 h/week) — status: built and merged; exit audit dispositions pending (T-014)
 
 Goal: the web app is able to do everything in the requirements, on test data only (D3, D7). No
 accuracy targets.
@@ -21,19 +23,23 @@ Done when (D3): legal knowledge base versioned; both scenarios run link → repo
 D5 section; expert dashboard works; model switch by configuration; test runner records results;
 escalation rulebook v1 in place.
 
-## Stage B — Evaluate (own deadline, to set)
+## Stage B — Evaluate (own deadline, to set) — status: not started; engine and guidance work in progress on branches (T-052, T-053)
 
 ~20 test cases (about 10 per scenario), reference answers by Nimród in the dashboard; run on all
 three models; compare; pick one. Professor signs off the escalation rulebook. Pass criteria
 proposed in D3 (to approve). **Stage B exit audit.**
 
-## Phase 1 — The online tool
+## Phase 1 — The online tool — status: customer accounts built (PR 47, open); the rest not started
 
 Real pilot firms. Move models to the EU routes with zero data retention (D7); move hosting to AWS,
-Azure or GCP in an EU region (D12); customer accounts; Mike's 30-case hiring golden set.
+Azure or GCP in an EU region (D12); customer accounts (built, PR 47); Mike's 30-case hiring golden set.
 **Phase 1 exit audit.**
 
 ## Later
 
 Phase 2 — own engine learning from expert corrections. Phase 3 — the engine inside company
 networks on their documents.
+
+## Where each thing stands
+
+See `ROADMAP.md` sections A to G. Open tickets: `WORK-ITEMS.md`. If this file and `ROADMAP.md` disagree, `ROADMAP.md` wins and this file is fixed.
