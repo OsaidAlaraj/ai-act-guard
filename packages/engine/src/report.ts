@@ -447,7 +447,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   );
   const CHECKLIST_INTRO: Record<StepVerdict, string> = {
     "does-not-apply":
-      "This is the provider’s duty, not yours. Ask so you know what your vendor can show you. Your answers do not change any verdict.",
+      "This duty sits with the provider or another party in the supply chain, such as an importer, not with you as a deployer. Ask so you know what your vendor can show you. Your answers do not change any verdict.",
     applies: "This duty is yours. These questions cover what you need from your vendor.",
     "cannot-tell":
       "We can’t tell yet whether this duty reaches you. These are the questions to put to your vendor if it does.",

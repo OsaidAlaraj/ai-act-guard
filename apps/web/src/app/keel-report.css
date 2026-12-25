@@ -328,6 +328,19 @@
   font: 550 14px/1.3 var(--keel-sans);
   cursor: pointer;
 }
+.keel-guide > summary {
+  list-style: none;
+}
+.keel-guide > summary::-webkit-details-marker {
+  display: none;
+}
+.keel-guide > summary::after {
+  content: "▾";
+  font-size: 0.8em;
+}
+.keel-guide[open] > summary::after {
+  transform: rotate(180deg);
+}
 .keel-size {
   color: var(--keel-muted);
   font-size: 13px;

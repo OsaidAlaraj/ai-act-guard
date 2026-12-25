@@ -168,7 +168,9 @@ const ban = (id: string): GuidanceEntry => ({
       id,
     ],
     [
-      "Ask the lawyer how the Commission’s guidelines on banned practices read for your case; they are guidance, not law.",
+      id === "AIA-Art5-1-ba" || id === "AIA-Art5-1-bb"
+        ? "Ask the lawyer how this ban reads for your case. The Commission’s guidelines in the knowledge base cover it only in a draft addendum, which is guidance, not law."
+        : "Ask the lawyer how the Commission’s guidelines on banned practices read for your case; they are guidance, not law.",
       "EC-GPP-2025",
     ],
     [
@@ -518,8 +520,8 @@ export const GUIDANCE: Readonly<Record<FullRuleId, GuidanceEntry>> = {
       ],
       ["Use the headings of Annex IV as the outline.", "AIA-AnnexIV"],
       [
-        "Small and medium-sized businesses and start-ups may give some elements in a simplified way; ask a lawyer what that covers for you.",
-        "AIA-Art3-14a",
+        "Small and medium-sized businesses and start-ups may give some elements in a simplified way, using the simplified form the Commission sets; ask a lawyer what that covers for you.",
+        "AIA-Art11",
       ],
     ],
     prepare: [
@@ -601,6 +603,10 @@ export const GUIDANCE: Readonly<Record<FullRuleId, GuidanceEntry>> = {
         "AIA-Art14",
       ],
       ["State these measures in the instructions for use.", "AIA-Art14"],
+      [
+        "If the tool is a remote biometric identification system listed in Annex III point 1(a), the Act allows no action or decision on a match unless at least two natural persons with the needed competence have verified and confirmed it, with an exception for law enforcement, migration, border control and asylum where the law finds it disproportionate. Ask a lawyer whether this reaches you.",
+        "AIA-Art14",
+      ],
     ],
     prepare: [
       ["The oversight procedure (see the template, part A).", "AIA-Art14"],
@@ -675,7 +681,7 @@ export const GUIDANCE: Readonly<Record<FullRuleId, GuidanceEntry>> = {
         "AIA-Art17",
       ],
       [
-        "Fit it to the size of your organisation; a microenterprise may use a simplified way, so ask a lawyer.",
+        "Fit it to the size of your organisation. SMEs, including start-ups, may follow some elements in a simplified way if they have no partner or linked enterprises; ask a lawyer whether that covers you.",
         "AIA-Art63",
       ],
     ],
@@ -993,6 +999,10 @@ export const GUIDANCE: Readonly<Record<FullRuleId, GuidanceEntry>> = {
         "Make sure storage and transport do not undo the tool’s keeping to the requirements, and take corrective action, withdraw or recall it if you think it falls short.",
         "AIA-Art24",
       ],
+      [
+        "If the tool presents a risk, immediately tell the provider or importer and the authorities.",
+        "AIA-Art24",
+      ],
     ],
     prepare: [
       ["The provider’s and importer’s papers.", "AIA-Art24"],
@@ -1037,7 +1047,7 @@ export const GUIDANCE: Readonly<Record<FullRuleId, GuidanceEntry>> = {
     steps: [
       ["Write a real-world testing plan before the test begins.", "AIA-Art60"],
       [
-        "Register the test and get the authority’s approval where the Act requires it.",
+        "Submit the plan to the market surveillance authority, and test only when every condition in Article 60(4) is met: they include the authority’s approval (the Act treats silence after 30 days as approval). Ask a lawyer to check each condition.",
         "AIA-Art60",
       ],
       [
@@ -1096,7 +1106,7 @@ export const GUIDANCE: Readonly<Record<FullRuleId, GuidanceEntry>> = {
         "AIA-Art26",
       ],
       [
-        "If you find a serious incident, tell the provider first, then the importer or distributor and the authorities; if you cannot reach the provider, Article 73 applies as it does to a provider.",
+        "If you find a serious incident, immediately tell the provider first, then the importer or distributor and the authorities; if you cannot reach the provider, Article 73 applies as it does to a provider.",
         "AIA-Art73",
       ],
       [
@@ -1170,7 +1180,10 @@ export const GUIDANCE: Readonly<Record<FullRuleId, GuidanceEntry>> = {
         "If you made a data protection impact assessment for the same use, refer to it.",
         "AIA-Art27",
       ],
-      ["Notify the market surveillance authority of the result, as the Act requires.", "AIA-Art27"],
+      [
+        "Notify the market surveillance authority of the result by submitting the filled-out template the Act refers to in Article 27(5), which is a form the AI Office develops. The draft in this report is a working outline, not that form.",
+        "AIA-Art27",
+      ],
     ],
     prepare: [
       ["The assessment template (see the templates).", "AIA-Art27"],

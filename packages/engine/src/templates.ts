@@ -141,6 +141,7 @@ PART A. Provider: how the tool lets a person oversee it
    - Which oversight measures are built into the tool before it is placed on the market: [list]
    - Which measures we identified for the deployer to put in place, and where the instructions for use say so: [list]
    - How the tool lets the person understand its capacities and limits, notice odd behaviour, read its output, override it and stop it: [list]
+   - If the tool is a remote biometric identification system listed in Annex III point 1(a): how it makes sure no action or decision follows a match until at least two natural persons with the needed competence have verified and confirmed it (the Act has an exception for law enforcement, migration, border control and asylum; ask a lawyer): [description]
 
 PART B. Deployer: who watches, and what they can do
 
@@ -307,7 +308,7 @@ Tool: [Tool]. Version: [version]. Owner: [name, role]. Date: [date]. Kept for 10
 8. The written declaration the Act requires: [copy].
 9. The post-market monitoring plan: [link to the monitoring plan].
 
-Small and medium-sized businesses and start-ups may give the elements of Annex IV in a simplified way. Check what that allows with a lawyer first.`,
+Small and medium-sized businesses and start-ups may give the elements of Annex IV in a simplified way, using the simplified form the Commission sets. Check what that allows with a lawyer first.`,
   }),
   "instructions-for-use": t({
     id: "instructions-for-use",
@@ -368,7 +369,7 @@ Deployer: [Company]. Tool: [Tool]. Provider: [name]. Prepared by: [name, role]. 
 7. Data protection: where a data protection impact assessment was done for the same use, we refer to it here: [reference].
 8. Who we notified, and when: [market surveillance authority, date of notification].
 
-Check with a lawyer whether you must do this assessment, and for which uses.`,
+Check with a lawyer whether you must do this assessment, and for which uses. The Act asks for the filled-out template under Article 27(5) (a form the AI Office develops) when you notify: this outline is not that form.`,
   }),
   "vendor-request": t({
     id: "vendor-request",
@@ -426,7 +427,7 @@ Tasks, as the Act sets them out for your case (check the exact list for your too
 4. Cooperate with the authorities on any action they take about the tool.
 5. Handle registration obligations as the Act sets them.
 
-Also: the representative may end the mandate if the provider acts against its duties, and must then tell the authority. A copy of the mandate is given to the authority on request, in an official EU language it names.
+Also: the representative must end the mandate if it considers or has reason to consider that the provider acts contrary to its duties, and must then tell the authority (for a general-purpose AI model, the AI Office). A copy of the mandate is given to the authority on request (for a model, to the AI Office), in an official EU language it names.
 Fee, term and liability: [for the lawyer].`,
   }),
 };
@@ -497,7 +498,7 @@ export const RULE_TEMPLATES: Readonly<Record<FullRuleId, TemplatePlan>> = {
   Art24: { use: ["vendor-request"] },
   Art54: { use: ["representative-mandate"] },
   Art60: {
-    none: "The testing plan is agreed with the authority and the people tested: a lawyer drafts it with you.",
+    none: "The testing plan goes to the market surveillance authority for approval, and the people tested give informed consent: a lawyer drafts it with you.",
   },
   "49-1": {
     none: "A form in the EU database: the information is listed in the provision, there is nothing to draft.",

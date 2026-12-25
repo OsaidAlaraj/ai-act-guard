@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { FULL_RULES, type FullRuleId } from "./full/rules";
 import {
   GUIDANCE,
+  SPECIAL_GUIDANCE,
+  guidanceForKey,
   SIZE_LABEL,
   guidanceFor,
   guidanceGaps,
@@ -141,4 +143,25 @@ describe("variants and determinism", () => {
     for (const { id, role } of allGuidance())
       expect(guidanceFor(id, role), `${id}/${role}`).toEqual(guidanceFor(id, role));
   });
+});
+
+describe("the two steps that belong to no single rule", () => {
+  const KEYS = Object.keys(SPECIAL_GUIDANCE) as (keyof typeof SPECIAL_GUIDANCE)[];
+  it.each(KEYS)(
+    "%s: every line cites a provision that resolves, with clean wording and a size",
+    (key) => {
+      expect(KEYS.length).toBeGreaterThan(0);
+      for (const role of ROLES) {
+        const g = guidanceForKey(key, role);
+        const lines = linesOf(g);
+        expect(lines.length).toBeGreaterThan(0);
+        for (const [text, id] of lines) {
+          expect(KNOWN.has(id), `${key}: ${id}`).toBe(true);
+          expect(findBannedWording(text)).toEqual([]);
+        }
+        expect(g.sizeLabel).toMatch(/indicative estimate/);
+        expect(g.askVendor.length > 0 || g.noVendorAsk).toBeTruthy();
+      }
+    },
+  );
 });

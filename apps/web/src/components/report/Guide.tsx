@@ -43,24 +43,31 @@ function Lines({ lines, ordered }: { lines: readonly GuideLine[]; ordered?: bool
 
 /** Copies `text`; without clipboard access the text beside it can still be selected by hand. */
 export function CopyButton({ text, label }: { text: string; label: string }) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<"idle" | "copied" | "failed">("idle");
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setState("copied");
+      // Back to idle, so a second copy is announced again.
+      setTimeout(() => setState("idle"), 2_000);
+    } catch {
+      setState("failed");
+    }
+  }
   return (
     <>
-      <Button
-        variant="secondary"
-        aria-label={`${label}: copy text`}
-        onClick={() =>
-          void navigator.clipboard?.writeText(text).then(
-            () => setCopied(true),
-            () => {},
-          )
-        }
-      >
-        {copied ? "Copied" : "Copy text"}
+      <Button variant="secondary" onClick={() => void copy()}>
+        {state === "copied" ? "Copied" : "Copy text"}
+        <span className="sr-only"> of {label}</span>
       </Button>
       <span className="sr-only" role="status">
-        {copied ? `${label} copied` : ""}
+        {state === "copied" ? `${label} copied` : ""}
       </span>
+      {state === "failed" && (
+        <span className="keel-muted" role="alert">
+          Could not copy. Select the text above and copy it by hand.
+        </span>
+      )}
     </>
   );
 }

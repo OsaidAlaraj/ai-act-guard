@@ -187,9 +187,9 @@ describe("the vendor checklist in the report", () => {
   it("says in each list whether the duty is the provider's or the customer's, by the verdict", () => {
     const all = FULL_SCENARIOS.flatMap(({ id }) => blocksOf(reportFor(id), "checklist"));
     const lists = all.flatMap((b) => (b.type === "checklist" ? [b] : []));
-    expect(lists.some((b) => b.intro.startsWith("This is the provider’s duty, not yours"))).toBe(
-      true,
-    );
+    expect(
+      lists.some((b) => b.intro.startsWith("This duty sits with the provider or another party")),
+    ).toBe(true);
     expect(lists.some((b) => b.intro.startsWith("This duty is yours"))).toBe(true);
   });
 
