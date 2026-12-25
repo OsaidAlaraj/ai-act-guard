@@ -1,0 +1,81 @@
+/* Help requests: the dialog, the customer's case page and the expert's case page. Existing tokens only. */
+.keel-help-form {
+  display: grid;
+  gap: 8px;
+  max-width: 560px;
+}
+.keel-help-form label {
+  font-weight: 550;
+}
+.keel-help-form select,
+.keel-help-form textarea,
+.keel-help-form input[type="file"] {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid rgba(10, 12, 28, 0.55);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--keel-ink);
+  font: 400 15px/1.4 var(--keel-sans);
+}
+.keel-help-form select:focus-visible,
+.keel-help-form textarea:focus-visible,
+.keel-help-form input:focus-visible {
+  outline: 2px solid var(--keel-accent);
+  outline-offset: 1px;
+}
+.keel-help-terms {
+  margin: 4px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--keel-tint);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.keel-help-call {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.keel-help-status {
+  margin: 12px 0 4px;
+  font: 550 18px/1.3 var(--keel-sans);
+}
+.keel-help-thread {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+.keel-help-msg {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px var(--keel-hairline);
+}
+.keel-help-msg h3 {
+  margin: 0 0 4px;
+  font: 550 13px/1.3 var(--keel-sans);
+}
+.keel-help-msg p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.keel-help-files {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.keel-help-files li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.keel-task [data-slot="get-help"] {
+  margin-top: 8px;
+}

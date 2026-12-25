@@ -37,7 +37,7 @@ export const HELP_COPY = {
   failed: "The request could not be sent. Try again in a moment.",
   fileRefused: "The file was not added. Use a PDF or Word file.",
   fileTooLarge: `The file was not added. It is larger than ${HELP_FILE_MB} MB.`,
-  fileActive: "The file was not added. It contains something that can run, which we do not accept.",
+  fileActive: "The file was not added. It is protected or contains something we do not accept.",
   fileUnreadable: "The file was not added. We could not read it.",
   fileFull: "The file was not added. This request holds as many files as it can.",
   signedOut:
@@ -54,9 +54,9 @@ export const HELP_COPY = {
   sendReply: "Send reply",
   withdraw: "Withdraw this request",
   withdrawNote: "This deletes the request, every message and every file. It cannot be undone.",
-  filesRemoved: `The files on this request were deleted ${HELP_FILE_DAYS} days after it was delivered.`,
+  filesRemoved: `The files on this request are no longer available. Files are kept for ${HELP_FILE_DAYS} days after delivery.`,
   empty: "You have no help requests yet. Open a saved report and choose “Get help” on a to-do.",
 } as const;
 
 /** For the privacy page: what is kept for a help request. Draft, for lawyer review. */
-export const HELP_PRIVACY = `Draft, for lawyer review. If you ask for help on a to-do, we keep your request, a copy of the report as it was when you asked, your messages and any PDF or Word files, in our database in the European Union. You and the signed-in experts on our team can see them; the experts do not see your email address. The copy stays with the request even if you delete the saved report; withdrawing the request deletes it. Files can be opened for ${HELP_FILE_DAYS} days after a request is marked Delivered and are then deleted; files on a request that is not Delivered, and all messages, stay until you withdraw the request or delete your account. Deleting your account deletes your requests, messages and files. When there is a reply we email you a link through Brevo, which gets your email address and that link, not the reply. We do not scan files for viruses. Please do not send real, personal or confidential information during the prototype.`;
+export const HELP_PRIVACY = `Draft, for lawyer review. If you ask for help on a to-do, we keep your request, a copy of the report as it was when you asked, your messages and any PDF or Word files, and our experts' replies and files with the name of the expert's account, in our database in the European Union. You and the signed-in experts on our team can see them. The help request does not show them your email address; they can see it if you gave it to us another way, such as when asking for an expert from your result. The copy stays with the request even if you delete the saved report; withdrawing the request deletes it. You can delete a file you uploaded at any time. Files can no longer be opened ${HELP_FILE_DAYS} days after a request is marked Delivered, and are deleted the next time our system clears old files; files on a request that is not Delivered, and all messages, stay until you withdraw the request or delete your account. Deleting your account deletes your requests, messages and files. When there is a reply we email you a link through Brevo, which gets your email address and that link, not the reply. We do not scan files for viruses. Please do not send real, personal or confidential information during the prototype.`;

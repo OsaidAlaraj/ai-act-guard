@@ -3,6 +3,7 @@
 // here later still shows up. Keys that end in "image" or "logo" hold a picture ("" for none).
 
 import { LINK_MINUTES, SESSION_DAYS } from "../lib/account-constants";
+import { HELP_FILE_DAYS, HELP_PRIVACY } from "../lib/help";
 
 const link = (label: string, href: string) => ({ label, href });
 
@@ -233,7 +234,7 @@ export const HOME_DEFAULTS = {
 
 export const PRIVACY_DEFAULTS = {
   title: "Privacy and policy",
-  updated: "Draft of 15 December 2026",
+  updated: "Draft of 25 December 2026",
   status: "Draft. A lawyer will review this text before the service is opened to real customers.",
   intro:
     "Keel helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
@@ -244,7 +245,7 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "What we keep",
-      text: "- Your answers and the result, when a result is shown. We keep a record of it so our experts can check and improve the tool. It holds the company and tool names you typed, the link you gave, your answers and the verdicts.\n- Messages sent through the contact form: your name, email, the kind of organisation and your message.\n- If you ask for an expert from your result: your email address, kept with your case.\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: an email address, a password stored as a hash, and a sign-in session.\n- A short-lived record of how many requests a visitor makes, to stop abuse. It is held in memory and is not linked to your answers.",
+      text: "- Your answers and the result, when a result is shown. We keep a record of it so our experts can check and improve the tool. It holds the company and tool names you typed, the link you gave, your answers and the verdicts.\n- Messages sent through the contact form: your name, email, the kind of organisation and your message.\n- If you ask for an expert from your result: your email address, kept with your case.\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- If you ask for help on a to-do: your request, a copy of the report as it was, your messages and files, and our experts' replies and files (see “Help requests” below).\n- For our own staff: an email address, a password stored as a hash, and a sign-in session.\n- A short-lived record of how many requests a visitor makes, to stop abuse. It is held in memory and is not linked to your answers.",
     },
     {
       heading: "What we do not do",
@@ -255,12 +256,16 @@ export const PRIVACY_DEFAULTS = {
       text: "To suggest answers, text from the page, file or description you give us, and your answers, may be sent to Google (Gemini). That text is treated as information to read, never as instructions. During the prototype, please use invented company names and public pages only.",
     },
     {
-      heading: "Sign-in emails",
-      text: "We send the sign-in link through Brevo, an email service based in the European Union. It gets your email address and the link, not your answers. You can delete your account and every saved report from the saved-reports page.",
+      heading: "Emails we send",
+      text: "We send the sign-in link, and a notice when an expert replies to a help request, through Brevo, an email service based in the European Union. It gets your email address and the link, not your answers and not the reply. You can delete your account, every saved report and every help request from the saved-reports page.",
     },
     {
       heading: "How long we keep it",
-      text: `Assessment records are kept while the service runs and the log holds at most 5,000. Saved reports and your email stay until you delete them or your account; a sign-in link works once for ${LINK_MINUTES} minutes and a sign-in lasts ${SESSION_DAYS} days. Contact messages are kept until we delete them. Ask us to remove yours at any time.`,
+      text: `Assessment records are kept while the service runs and the log holds at most 5,000. Saved reports and your email stay until you delete them or your account; a sign-in link works once for ${LINK_MINUTES} minutes and a sign-in lasts ${SESSION_DAYS} days. Help requests: messages stay until you withdraw the request or delete your account, and files can no longer be opened ${HELP_FILE_DAYS} days after a request is delivered. Contact messages are kept until we delete them. Ask us to remove yours at any time.`,
+    },
+    {
+      heading: "Help requests",
+      text: HELP_PRIVACY,
     },
     {
       heading: "Where it is kept",
