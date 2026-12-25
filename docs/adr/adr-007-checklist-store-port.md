@@ -21,6 +21,9 @@ percentage or score exists anywhere (PRODUCT.md, D5). Answers from outside (stor
 The screen does not know where answers live. Item ids are `<ruleId>:<n>`: renumbering an item in the checklist table drops the
 saved answer for it, which is the safe failure (the customer is asked again). Later adapters must keep that parse.
 
+A failed `save` rejects (never swallowed): the screen then tells the person the latest answer
+is not kept beyond this page. An adapter that hides a failure would hide that notice; the browser adapter's test covers both ways.
+
 ## Alternatives considered
 
 Put answers in `Flow` and `sessionStorage` directly: no seam for accounts. Store them in the database now: accounts are not

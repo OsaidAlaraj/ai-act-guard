@@ -1,3 +1,4 @@
+import { EXPECTED_ROLES } from "./test-case";
 import { describe, expect, it } from "vitest";
 import { FULL_RULES, type FullRuleId } from "./full/rules";
 import { PROVISIONS_2026_11 } from "./knowledge/aia-2026-11";
@@ -101,7 +102,7 @@ describe("every template", () => {
 });
 
 describe("templates respect the role", () => {
-  const ROLES = ["provider", "deployer", "both", "unknown"] as const;
+  const ROLES = EXPECTED_ROLES; // the producer's list, so a new role is checked too
   it("never offers a provider, or a business that is both, the vendor request", () => {
     let offeredToDeployer = 0;
     for (const id of IDS)

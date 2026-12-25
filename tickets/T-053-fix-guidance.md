@@ -4,7 +4,7 @@
 
 | Started    | Completed |
 | ---------- | --------- |
-| 2026-12-25 |           |
+| 2026-12-25 | open: see Outcome |
 
 ## Goal
 
@@ -208,6 +208,39 @@ Defaults chosen, **open, owner to confirm** (the owner said not to stop):
   from 12 to 27 pages (1.0–1.4 s to 3.7 s). adr-001 says 5 s; it is not edited here. `report-pdf.test.ts` keeps an 8 s ceiling for
   parallel-run noise and names the reason. Options for the owner: accept 5 s as met alone, raise the ADR, or trim the PDF.
 
+## Evidence (green, 2026-12-25)
+
+```
+$ pnpm exec vitest run                      (the pre-commit gate, `pnpm verify`, ran green with the worktree's own hooks path)
+ Test Files  69 passed (69)   Tests  828 passed (828)
+$ pnpm exec stryker run --mutate "packages/engine/src/guidance.ts,packages/engine/src/templates.ts,packages/engine/src/vendor-checklist.ts"
+ All files 93.98 % (121 killed, 4 timeout, 8 survived)  guidance 91.43  templates 93.02  vendor-checklist 96.36   (measured before the review fixes)
+$ pnpm exec playwright test --timeout 240000       (whole suite, free port 3100)
+ 46 passed, 5 failed: flow.spec.ts "entry to result" H7, H1, H2, H10, H11
+```
+
+The 5 e2e failures are the order of questions: the page asks `p5Manipulation, p5Scoring, p5Biometric, p5Emotion, p5Sexual`, the test's
+`runFull(...).questionsAsked` says `p5Biometric … p5Sexual`. This is the base branch's ranked question order (T-052, `clearRankingCaches`),
+which T-053 does not touch; not investigated further, **open for the T-052 owner**. The new T-053 e2e step passed in this run.
+
+Counts and commands: `git diff --stat claude/engine-gaps-d2f836..HEAD`, tests per `pnpm exec vitest run packages/engine apps/web`.
+
+## Reviewer verdicts
+
+| Seat | Verdict |
+| ---- | ------- |
+| ticket-planner, ticket-adversary, fact-checker, legal (ticket) | findings fixed in this ticket (see Decisions and commits) |
+| security-reviewer (frozen diff 7a054c) | APPROVE |
+| design-reviewer | APPROVE |
+| correctness-reviewer | 3 load-bearing: PDF dropped the warning above the guides (fixed), providers offered the vendor request (fixed, `templatesFor`, rule x role test), PDF 5 s limit (open, see Decisions); polish: e2e step timeout (fixed), failed save reverted silently (fixed: the screen now says the answer is unsaved) |
+| legal-claims-reviewer | 9 + 1 findings fixed in dd99730; re-review: 2 more (Art 60 tacit approval only where national law allows; Art 26 line cited to Art 73 instead of Art 26) fixed with pinning tests in the final commit; not re-run after that |
+| a11y-reviewer | 2 findings fixed in dd99730; re-review: APPROVE (two polish notes left: chevron alt text, role on the pre) |
+| patterns-auditor | 1 gap fixed (special guide keys in the derived loops); re-review: role list now from EXPECTED_ROLES and the port's reject-on-failed-save contract written in ports.ts and adr-007 (fixed); a test of the hook's saved/unsaved flip is not written (open, low) |
+
 ## Outcome
 
-Filled at close (see the end of this file).
+Built: fixed guidance for every rule and the two extra steps, 18 draft templates (role-aware), a vendor checklist with the customer's
+own answers (session storage behind `ChecklistStorePort`, unsaved answers said out loud), guidance/templates/checklist in the screen and PDF.
+Not pushed, no PR. **Open for the owner:** size mapping, checklist audience, session-only storage, templates are unreviewed drafts, Art 73
+timings (no Art 3(49) in the KB), the PDF time limit (see Decisions), the T-052 e2e question-order failures.
+

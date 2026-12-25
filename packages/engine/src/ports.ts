@@ -67,6 +67,7 @@ export type ChecklistAnswerMap = Readonly<Record<string, ChecklistAnswer>>;
  * adapter; an account-backed one implements the same port later. `reportKey` names one report.
  */
 export interface ChecklistStorePort {
+  /** `save` must REJECT when the answers could not be kept: the screen shows an unsaved notice on it. */
   load(reportKey: string): Promise<ChecklistAnswerMap>;
   save(reportKey: string, answers: ChecklistAnswerMap): Promise<void>;
 }

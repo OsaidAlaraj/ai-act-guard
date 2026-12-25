@@ -79,11 +79,6 @@ export const EXTRA_SOURCES: readonly { rule: FullRuleId; provision: string; reas
     reason: "People may complain to the market surveillance authority.",
   },
   {
-    rule: "Art26",
-    provision: "AIA-Art73",
-    reason: "Where the provider cannot be reached, Article 73 applies.",
-  },
-  {
     rule: "Art86",
     provision: "AIA-Art85",
     reason: "Names the right to complain that goes with the explanation.",
@@ -1047,7 +1042,7 @@ export const GUIDANCE: Readonly<Record<FullRuleId, GuidanceEntry>> = {
     steps: [
       ["Write a real-world testing plan before the test begins.", "AIA-Art60"],
       [
-        "Submit the plan to the market surveillance authority, and test only when every condition in Article 60(4) is met: they include the authority’s approval (the Act treats silence after 30 days as approval). Ask a lawyer to check each condition.",
+        "Submit the plan to the market surveillance authority, and test only when every condition in Article 60(4) is met: they include the authority’s approval (silence for 30 days counts as approval only where national law provides for tacit approval). Ask a lawyer to check each condition.",
         "AIA-Art60",
       ],
       [
@@ -1107,7 +1102,7 @@ export const GUIDANCE: Readonly<Record<FullRuleId, GuidanceEntry>> = {
       ],
       [
         "If you find a serious incident, immediately tell the provider first, then the importer or distributor and the authorities; if you cannot reach the provider, Article 73 applies as it does to a provider.",
-        "AIA-Art73",
+        "AIA-Art26",
       ],
       [
         "Keep the logs the tool generates, to the extent they are under your control, for at least six months unless other law, in particular data protection law, says otherwise.",

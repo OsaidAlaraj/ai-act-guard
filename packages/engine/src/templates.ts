@@ -3,6 +3,7 @@
 // rewords any of it. Each says what to fill in. They restate what a provision asks for; they do
 // not claim that using them satisfies it, and a lawyer has not reviewed them.
 import type { FullRuleId } from "./full/rules";
+import type { Role } from "./legal-test";
 
 export type TemplateId =
   | "ai-notice"
@@ -441,10 +442,7 @@ export type TemplatePlan = { readonly use: readonly TemplateId[] } | { readonly 
  * The templates offered for a rule to someone in this role. A provider (or a business that is both)
  * is not offered the vendor request: it asks a customer's vendor, and a provider is that vendor.
  */
-export function templatesFor(
-  ruleId: FullRuleId,
-  role: "provider" | "deployer" | "both" | "unknown",
-): readonly TemplateId[] {
+export function templatesFor(ruleId: FullRuleId, role: Role | "unknown"): readonly TemplateId[] {
   const plan = RULE_TEMPLATES[ruleId];
   if (!("use" in plan)) return [];
   return role === "provider" || role === "both"

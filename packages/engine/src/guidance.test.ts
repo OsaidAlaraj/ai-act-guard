@@ -165,3 +165,18 @@ describe("the two steps that belong to no single rule", () => {
     },
   );
 });
+
+describe("two lines the legal re-review pinned", () => {
+  it("Art60: silence counts as approval only where national law says so", () => {
+    const text = guidanceFor("Art60", "provider")
+      .steps.map(([t]) => t)
+      .join(" ");
+    expect(text).toMatch(/only where national law provides for tacit approval/);
+  });
+  it("Art26: the duty to tell the provider first is cited to Article 26", () => {
+    const line = guidanceFor("Art26", "deployer").steps.find(([t]) =>
+      /immediately tell the provider first/.test(t),
+    );
+    expect(line?.[1]).toBe("AIA-Art26");
+  });
+});
