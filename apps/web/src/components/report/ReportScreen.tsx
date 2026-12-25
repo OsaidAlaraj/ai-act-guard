@@ -157,6 +157,7 @@ export function ReportScreen({
   below,
   checklist = {},
   onChecklist = () => undefined,
+  unsaved = false,
 }: {
   flow: Flow;
   result: FullAssessmentResult;
@@ -171,6 +172,8 @@ export function ReportScreen({
   /** The customer's own vendor-checklist answers, kept by the caller (session or account). */
   checklist?: ChecklistAnswerMap;
   onChecklist?: (id: string, answer: ChecklistAnswer | undefined) => void;
+  /** True when the last save of an answer failed. */
+  unsaved?: boolean;
 }) {
   const rules = useMemo(() => countedRules(result), [result]);
   const scope = result.obligations.find((o) => o.ruleId === "2-scope")!.verdict;
@@ -284,6 +287,7 @@ export function ReportScreen({
                           lists={vendor.lists}
                           answers={checklist}
                           onAnswer={onChecklist}
+                          unsaved={unsaved}
                         />
                       </div>
                     ),

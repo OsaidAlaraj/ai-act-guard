@@ -204,6 +204,10 @@ Defaults chosen, **open, owner to confirm** (the owner said not to stop):
   from the report.
 - **No AskUserQuestion:** the owner prescribed the approach and said not to stop.
 
+- **PDF time (open, owner to decide).** The new sections took H1 from 7 to 17 pages (0.5–0.8 s to 1.7–2.5 s alone) and H3
+  from 12 to 27 pages (1.0–1.4 s to 3.7 s). adr-001 says 5 s; it is not edited here. `report-pdf.test.ts` keeps an 8 s ceiling for
+  parallel-run noise and names the reason. Options for the owner: accept 5 s as met alone, raise the ADR, or trim the PDF.
+
 ## Outcome
 
 Filled at close (see the end of this file).

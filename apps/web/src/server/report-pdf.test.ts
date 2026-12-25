@@ -37,8 +37,9 @@ describe("the report PDF", () => {
     const started = Date.now();
     const response = await post(flow);
     const data = new Uint8Array(await response.arrayBuffer());
-    // 1.7 to 2.5 s alone for 17 pages (T-053 added guidance, templates, checklist); the rest is
-    // headroom for a busy test run, not for a slow PDF.
+    // adr-001 sets 5 s. Measured alone (T-053, 2026-12-25): H1 1.7 to 2.5 s for 17 pages, H3 3.7 s for
+    // 27 pages; a busy parallel run adds a few seconds. 8 s is a ceiling for that noise, not a new
+    // limit: whether the ADR's 5 s stands is the owner's decision (ticket T-053, Decisions).
     expect(Date.now() - started).toBeLessThan(8_000);
     expect(response.headers.get("content-type")).toBe("application/pdf");
     const { text, totalPages } = await extractText(await getDocumentProxy(data));

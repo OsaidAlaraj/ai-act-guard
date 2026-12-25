@@ -9,7 +9,13 @@ import { LEGAL_TEST_STEPS, type LegalTestStep, type StepVerdict } from "./legal-
 import type { Hint } from "./reading";
 import { guidanceForKey, type GuideKey } from "./guidance";
 import type { ChecklistAnswer, ChecklistAnswerMap } from "./ports";
-import { RULE_TEMPLATES, TEMPLATES, fillTemplate, type TemplateId } from "./templates";
+import {
+  RULE_TEMPLATES,
+  TEMPLATES,
+  fillTemplate,
+  templatesFor,
+  type TemplateId,
+} from "./templates";
 import { tasksFor } from "./tasks";
 import {
   ANSWER_MEANING,
@@ -345,8 +351,7 @@ export function guideBlock(
   title: string,
 ): Extract<Block, { type: "guide" }> {
   const g = guidanceForKey(key, role);
-  const plan = key in RULE_TEMPLATES ? RULE_TEMPLATES[key as FullRuleId] : undefined;
-  const ids = plan && "use" in plan ? plan.use : [];
+  const ids = key in RULE_TEMPLATES ? templatesFor(key as FullRuleId, role) : [];
   const lines = (list: readonly (readonly [string, string])[]): GuideLine[] =>
     list.map(([text, source]) => ({ text, source }));
   return {
@@ -433,8 +438,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   const templateIds = [
     ...new Set(
       todo.flatMap((t) => {
-        const plan = t.ruleId ? RULE_TEMPLATES[t.ruleId] : undefined;
-        return plan && "use" in plan ? plan.use : [];
+        return t.ruleId ? templatesFor(t.ruleId, role) : [];
       }),
     ),
   ];

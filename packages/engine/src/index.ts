@@ -128,6 +128,7 @@ export {
   type Template,
   type TemplateId,
   type TemplatePlan,
+  templatesFor,
 } from "./templates";
 export {
   ANSWER_LABEL,

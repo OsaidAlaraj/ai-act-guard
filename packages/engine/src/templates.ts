@@ -437,6 +437,21 @@ const NONE_PROHIBITED =
 
 export type TemplatePlan = { readonly use: readonly TemplateId[] } | { readonly none: string };
 
+/**
+ * The templates offered for a rule to someone in this role. A provider (or a business that is both)
+ * is not offered the vendor request: it asks a customer's vendor, and a provider is that vendor.
+ */
+export function templatesFor(
+  ruleId: FullRuleId,
+  role: "provider" | "deployer" | "both" | "unknown",
+): readonly TemplateId[] {
+  const plan = RULE_TEMPLATES[ruleId];
+  if (!("use" in plan)) return [];
+  return role === "provider" || role === "both"
+    ? plan.use.filter((id) => id !== "vendor-request")
+    : plan.use;
+}
+
 /** One entry for every rule: templates to offer, or the reason none helps. A new rule must add one. */
 export const RULE_TEMPLATES: Readonly<Record<FullRuleId, TemplatePlan>> = {
   "2-scope": { none: "A finding about the tool, not a to-do: nothing to fill in." },

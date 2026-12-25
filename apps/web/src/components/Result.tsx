@@ -111,7 +111,7 @@ export function Result({ flow, result, check, onChange, onAskExpert, actions }: 
     onAskExpert();
     return true;
   };
-  const [checklist, onChecklist] = useChecklist(check);
+  const [checklist, onChecklist, saved] = useChecklist(check);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   // Whether the Act covers the tool is said in words; it is not one more rule to count.
@@ -171,6 +171,7 @@ export function Result({ flow, result, check, onChange, onAskExpert, actions }: 
       heading={heading}
       checklist={checklist}
       onChecklist={onChecklist}
+      unsaved={!saved}
       actions={actions}
       above={<Blocked flow={flow} onChange={onChange} />}
       below={

@@ -5,7 +5,7 @@ import { FULL_SCENARIOS } from "./full/scenarios";
 import { PROVISIONS_2026_11 } from "./knowledge/aia-2026-11";
 import { findBannedWording } from "./legal-test";
 import { REPORT_SECTIONS, blockText, buildReport, type Block, type ReportInput } from "./report";
-import { RULE_TEMPLATES } from "./templates";
+import { RULE_TEMPLATES, templatesFor } from "./templates";
 import { checklistItems } from "./vendor-checklist";
 
 const KNOWN = new Set(PROVISIONS_2026_11.map((p) => p.id));
@@ -102,28 +102,19 @@ describe("the report carries guidance, templates and the vendor checklist", () =
   });
 
   it("offers each template a duty maps to, once, and none for a rule with an exclusion", () => {
-    for (const { id } of FULL_SCENARIOS) {
+    for (const { id, facts } of FULL_SCENARIOS) {
       const report = reportFor(id);
+      const role = runFull(complete(facts)).result.role;
       const guides = guidesOf(report);
-      const wanted = new Set(
-        guides.flatMap((g) => {
-          const plan =
-            g.key in RULE_TEMPLATES
-              ? RULE_TEMPLATES[g.key as keyof typeof RULE_TEMPLATES]
-              : undefined;
-          return plan && "use" in plan ? plan.use : [];
-        }),
-      );
+      const offered = (key: string) =>
+        key in RULE_TEMPLATES ? templatesFor(key as keyof typeof RULE_TEMPLATES, role) : [];
+      const wanted = new Set(guides.flatMap((g) => offered(g.key)));
       const given = blocksOf(report, "templates").flatMap((b) =>
         b.type === "template" ? [b.id] : [],
       );
       expect([...given].sort(), id).toEqual([...wanted].sort());
       for (const g of guides) {
-        const plan =
-          g.key in RULE_TEMPLATES
-            ? RULE_TEMPLATES[g.key as keyof typeof RULE_TEMPLATES]
-            : undefined;
-        const expected = plan && "use" in plan ? [...plan.use].sort() : [];
+        const expected = [...offered(g.key)].sort();
         expect(g.templates.map((t) => t.id).sort(), `${id}/${g.key}`).toEqual(expected);
       }
     }

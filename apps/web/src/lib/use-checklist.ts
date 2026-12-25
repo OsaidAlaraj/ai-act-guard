@@ -11,6 +11,8 @@ import { browserChecklistStore } from "./checklist-store";
 export function useChecklist(check: string) {
   const [answers, setAnswers] = useState<ChecklistAnswerMap>({});
   const latest = useRef(answers);
+  /** False once a save has failed: the answers then last only until the page is reloaded. */
+  const [saved, setSaved] = useState(true);
   useEffect(() => {
     let live = true;
     void browserChecklistStore.load(check).then((saved) => {
@@ -30,9 +32,12 @@ export function useChecklist(check: string) {
       ) as ChecklistAnswerMap;
       latest.current = next;
       setAnswers(next);
-      void browserChecklistStore.save(check, next);
+      browserChecklistStore.save(check, next).then(
+        () => setSaved(true),
+        () => setSaved(false),
+      );
     },
     [check],
   );
-  return [answers, answer] as const;
+  return [answers, answer, saved] as const;
 }

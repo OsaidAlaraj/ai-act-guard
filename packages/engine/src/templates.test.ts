@@ -4,6 +4,7 @@ import { PROVISIONS_2026_11 } from "./knowledge/aia-2026-11";
 import { findBannedWording } from "./legal-test";
 import {
   RULE_TEMPLATES,
+  templatesFor,
   TEMPLATES,
   fillTemplate,
   templateGaps,
@@ -96,5 +97,21 @@ describe("every template", () => {
   it("puts a company name in as text: a name that looks like a placeholder or markup is not interpreted", () => {
     const body = fillTemplate("ai-notice", { company: "[Tool] <b>x</b> $&", tool: "T" });
     expect(body).toContain("[Tool] <b>x</b> $&");
+  });
+});
+
+describe("templates respect the role", () => {
+  const ROLES = ["provider", "deployer", "both", "unknown"] as const;
+  it("never offers a provider, or a business that is both, the vendor request", () => {
+    let offeredToDeployer = 0;
+    for (const id of IDS)
+      for (const role of ROLES) {
+        const ids = templatesFor(id, role);
+        if (role === "provider" || role === "both")
+          expect(ids, `${id}/${role}`).not.toContain("vendor-request");
+        if (role === "deployer" && ids.includes("vendor-request")) offeredToDeployer += 1;
+      }
+    // Positive control: the deployer does get it, so the check above can fail.
+    expect(offeredToDeployer).toBeGreaterThan(0);
   });
 });

@@ -93,6 +93,25 @@ describe("vendor checklist on screen", () => {
     expect(findBannedWording(words)).toEqual([]);
   });
 
+  it("says out loud when an answer could not be saved, and nothing when it could", () => {
+    const { flow, result } = build(0);
+    const view = checklistOf(flow, result);
+    const render = (unsaved: boolean) =>
+      text(
+        renderToStaticMarkup(
+          <ChecklistView
+            notes={[]}
+            lists={view.lists}
+            answers={{}}
+            onAnswer={() => undefined}
+            unsaved={unsaved}
+          />,
+        ),
+      );
+    expect(render(true)).toContain("could not be saved in this browser");
+    expect(render(false)).not.toContain("could not be saved");
+  });
+
   it("says so when no vendor question comes up", () => {
     const markup = renderToStaticMarkup(
       <ChecklistView notes={[]} lists={[]} answers={{}} onAnswer={() => undefined} />,

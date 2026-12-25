@@ -35,11 +35,11 @@ export function createBrowserChecklistStore(
     },
     async save(reportKey, answers) {
       held.set(reportKey, answers);
-      try {
-        get()?.setItem(PREFIX + reportKey, JSON.stringify(answers));
-      } catch {
-        // Storage blocked: the answers last as long as the page.
-      }
+      // The answers last as long as the page either way; a failed write is said, not hidden, so
+      // the screen can tell the person they will be gone after a reload.
+      const storage = get();
+      if (!storage) throw new Error("No browser storage to keep the answers in");
+      storage.setItem(PREFIX + reportKey, JSON.stringify(answers));
     },
   };
 }

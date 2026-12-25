@@ -39,7 +39,12 @@ describe("the browser-session checklist store", () => {
 
   it("still works for the page when storage is blocked", async () => {
     const store = createBrowserChecklistStore(fakeStorage({}, true));
-    await expect(store.save("a", { "Art9:1": "full" })).resolves.toBeUndefined();
+    // The write fails out loud, and the page still holds the answer until it reloads.
+    await expect(store.save("a", { "Art9:1": "full" })).rejects.toThrow();
     expect(await store.load("a")).toEqual({ "Art9:1": "full" });
+    // A later write that works is saved again: nothing stays stuck as unsaved.
+    const ok = fakeStorage();
+    await createBrowserChecklistStore(ok).save("a", { "Art9:1": "none" });
+    expect(await createBrowserChecklistStore(ok).load("a")).toEqual({ "Art9:1": "none" });
   });
 });

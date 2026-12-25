@@ -177,17 +177,25 @@ export function ChecklistView({
   lists,
   answers,
   onAnswer,
+  unsaved = false,
 }: {
   notes: readonly string[];
   lists: readonly ChecklistBlock[];
   answers: ChecklistAnswerMap;
   onAnswer: (id: string, value: ChecklistAnswer | undefined) => void;
+  /** The last save failed: say so, so a reload is not a surprise. */
+  unsaved?: boolean;
 }) {
   if (lists.length === 0) {
     return <p className="keel-muted">No vendor questions come up on these answers.</p>;
   }
   return (
     <div className="keel-checklist">
+      <p className="keel-muted" role="status">
+        {unsaved
+          ? "Your latest answer could not be saved in this browser. It stays until you reload this page, then it is lost."
+          : ""}
+      </p>
       {notes.map((n) => (
         <p key={n} className="keel-muted">
           {n}

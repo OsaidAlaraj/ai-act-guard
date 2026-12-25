@@ -44,6 +44,7 @@ test("one open answer is named, and changing it returns to the result", async ({
 test("each to-do explains how to do it, and the vendor checklist keeps answers over a reload", async ({
   page,
 }) => {
+  test.setTimeout(180_000); // answers 16 questions, then two axe scans and a reload
   await page.goto("/check");
   await begin(page);
   await answerAll(page, H1.facts);
