@@ -11,6 +11,7 @@ const report = (id: string): NewSavedReport => ({
   doesNotApply: 38,
   knowledgeVersion: "2026-11",
   input: "{}",
+  ruleSnapshot: "",
 });
 const later = (ms: number) => new Date(Date.now() + ms);
 
@@ -90,5 +91,14 @@ describe("customerStore", () => {
     expect(await store.useLink("old")).toBeUndefined();
     expect(await store.useLink("with-report")).toBeUndefined();
     expect(await store.reports(c.id)).toHaveLength(1);
+  });
+
+  it("keeps the snapshot and replaces it when the same check is saved again", async () => {
+    const store = customerStore(await openLocalDb());
+    const c = (await store.upsert("c1", "a@example.test"))!;
+    await store.saveReport(c.id, { ...report("r1"), ruleSnapshot: '{"version":"2026.09"}' });
+    expect((await store.report(c.id, "r1"))?.ruleSnapshot).toBe('{"version":"2026.09"}');
+    await store.saveReport(c.id, { ...report("r1"), ruleSnapshot: '{"version":"2026.11"}' });
+    expect((await store.report(c.id, "r1"))?.ruleSnapshot).toBe('{"version":"2026.11"}');
   });
 });

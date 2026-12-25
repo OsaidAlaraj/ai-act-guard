@@ -22,6 +22,8 @@ export default defineConfig({
       BETTER_AUTH_URL: "http://localhost:3100",
       AAG_EXPERT_INVITE_CODE: "test-invite-code",
       AAG_EXPERT_EMAILS: "expert@example.test",
+      // Never Neon from a test: an inherited URL would open the real database.
+      DATABASE_URL: "",
       AAG_DB_DIR: `.data/e2e-${Date.now()}`,
       // Accounts: mail stays in memory (read at /api/account/test-mail) and links point here.
       AAG_MAIL_TEST: "1",

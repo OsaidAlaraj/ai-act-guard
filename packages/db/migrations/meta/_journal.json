@@ -36,6 +36,13 @@
       "when": 1798166624721,
       "tag": "0004_common_devos",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798171852962,
+      "tag": "0005_track_snapshot",
+      "breakpoints": true
     }
   ]
 }

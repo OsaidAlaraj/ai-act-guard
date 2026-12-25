@@ -52,6 +52,15 @@ export {
   type ReviewLevel,
 } from "./escalation";
 export { EXTRACTION_RUNS, compareExtractions, type ExtractionComparison } from "./extraction";
+export {
+  changesSince,
+  parseSnapshot,
+  snapshotOf,
+  type Lookup,
+  type RuleChange,
+  type Snapshot,
+  type SourceChange,
+} from "./changes";
 export { FULL_FACTS } from "./full/facts";
 export {
   FULL_RULES,

@@ -29,3 +29,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | — | After the demo (review of 2026-12-17): G3 Gemini billing and company details on the privacy page (the professor decides) | Small change | Not started | after A | none yet |
 | — | Put back, in a new design: "Not legal advice." under the question card, and "How your details are used" on the start page (both removed 2026-12-17) | Small change | Not started | A | none yet |
 | T-046 | Customer accounts and saved-reports dashboard | Component | In progress | A | [T-046](tickets/T-046-customer-accounts.md) |
+| T-051 | Track: tell a customer which saved reports the law has changed | Component | Code complete — pending user review | A | [T-051](tickets/T-051-track-law-changes.md): stacked on T-046 (PR 47); the brief's "T-048" |

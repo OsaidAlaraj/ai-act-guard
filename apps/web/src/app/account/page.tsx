@@ -4,6 +4,7 @@ import { FlowWindow } from "../../components/FlowWindow";
 import { currentCustomer } from "../../server/account";
 import { database } from "../../server/expert";
 import { mailMode } from "../../server/mail";
+import { pageLine, trackingOf, type Tracking } from "../../server/tracking";
 import { SavedActions } from "./SavedActions";
 import { SignInForm } from "./SignInForm";
 
@@ -12,6 +13,34 @@ import "../keel-account.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your saved reports", robots: { index: false } };
+
+/** What the law content has done to one saved report: a notice, a quiet line, or a way to compare. */
+function TrackNotice({ track }: { track: Tracking }) {
+  if (track.status === "same") return <p className="keel-track-line">{track.line}</p>;
+  if (track.status === "untracked") return <p className="keel-track-line">{track.line}</p>;
+  return (
+    <section className="keel-track" aria-label="Changes since you saved this">
+      <h3>Our legal content changed since you saved this</h3>
+      <p>{track.headline}</p>
+      {track.rules.length > 0 && (
+        <ul>
+          {track.rules.map((r) => (
+            <li key={r.ruleId}>{r.line}</li>
+          ))}
+        </ul>
+      )}
+      {track.sources.length > 0 && (
+        <ul>
+          {track.sources.map((x) => (
+            <li key={x.id}>{x.line}</li>
+          ))}
+        </ul>
+      )}
+      {track.lawyerLine && <p>{track.lawyerLine}</p>}
+      <p className="keel-track-note">Not legal advice. Check again to see today’s result.</p>
+    </section>
+  );
+}
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -24,6 +53,9 @@ export default async function AccountPage({
   const closed = mailMode() === "closed";
   const customer = closed ? undefined : await currentCustomer();
   const reports = customer ? await customerStore(await database()).reports(customer.id) : [];
+  // What each report rests on, against today's legal content (T-051). Pure and quick: no reopening.
+  const tracked: Tracking[] = reports.map((r) => trackingOf(r));
+  const summary = pageLine(tracked);
 
   return (
     <FlowWindow where="Your reports">
@@ -55,39 +87,47 @@ export default async function AccountPage({
                 You have no saved reports yet. Finish a check, then choose “Save to my account”.
               </p>
             ) : (
-              <ul className="keel-saved-list">
-                {reports.map((r) => (
-                  <li key={r.id} className="keel-saved-item">
-                    <div>
-                      <h2>
-                        {r.tool}
-                        {r.company ? ` at ${r.company}` : ""}
-                      </h2>
-                      <p>
-                        {day(r.createdAt)} · {r.applies} {COUNT_WORD.applies} · {r.cannotTell}{" "}
-                        {COUNT_WORD["cannot-tell"]} · {r.doesNotApply}{" "}
-                        {COUNT_WORD["does-not-apply"]}
-                      </p>
-                    </div>
-                    <div className="keel-saved-actions">
-                      <SavedActions
-                        input={r.input}
-                        name={`${r.tool}${r.company ? ` at ${r.company}` : ""}`}
-                      />
-                      <form action="/api/account/delete-report" method="post">
-                        <input type="hidden" name="id" value={r.id} />
-                        <button
-                          type="submit"
-                          className="keel-btn keel-btn--secondary"
-                          aria-label={`Delete ${r.tool}`}
-                        >
-                          Delete
-                        </button>
-                      </form>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <>
+                {summary && <p className="keel-track-summary">{summary}</p>}
+                <ul className="keel-saved-list">
+                  {reports.map((r, i) => {
+                    const track = tracked[i]!;
+                    return (
+                      <li key={r.id} className="keel-saved-item">
+                        <div>
+                          <h2>
+                            {r.tool}
+                            {r.company ? ` at ${r.company}` : ""}
+                          </h2>
+                          <p>
+                            {day(r.createdAt)} · {r.applies} {COUNT_WORD.applies} · {r.cannotTell}{" "}
+                            {COUNT_WORD["cannot-tell"]} · {r.doesNotApply}{" "}
+                            {COUNT_WORD["does-not-apply"]}
+                          </p>
+                        </div>
+                        <div className="keel-saved-actions">
+                          <SavedActions
+                            input={r.input}
+                            name={`${r.tool}${r.company ? ` at ${r.company}` : ""}`}
+                            again={track.status !== "same"}
+                          />
+                          <form action="/api/account/delete-report" method="post">
+                            <input type="hidden" name="id" value={r.id} />
+                            <button
+                              type="submit"
+                              className="keel-btn keel-btn--secondary"
+                              aria-label={`Delete ${r.tool}`}
+                            >
+                              Delete
+                            </button>
+                          </form>
+                        </div>
+                        <TrackNotice track={track} />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
             )}
             <div className="keel-saved-foot">
               <form action="/api/account/sign-out" method="post">

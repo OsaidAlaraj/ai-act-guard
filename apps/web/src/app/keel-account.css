@@ -114,3 +114,41 @@
 .keel-account-live:focus {
   outline: none;
 }
+
+/* Track: what a change to our legal content did to a saved report. Words and a rule, never a score. */
+.keel-track-summary {
+  margin: 16px 0 0;
+  font-weight: 550;
+}
+.keel-saved-item .keel-track-line {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 13px;
+}
+.keel-track {
+  flex-basis: 100%;
+  margin-top: 2px;
+  padding-top: 12px;
+  border-top: 1px solid var(--keel-hairline);
+}
+.keel-track h3 {
+  margin: 0 0 4px;
+  font: 550 14px/1.3 var(--keel-sans);
+}
+.keel-saved-item .keel-track p {
+  margin: 0 0 8px;
+  color: var(--keel-ink);
+  font-size: 14px;
+}
+.keel-saved-item .keel-track .keel-track-note {
+  color: var(--keel-muted);
+  font-size: 13px;
+}
+.keel-track ul {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding-left: 18px;
+  max-width: 68ch;
+  font-size: 14px;
+}

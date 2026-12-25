@@ -216,6 +216,8 @@ export const savedReports = pgTable(
     /** The knowledge-base version the verdicts were worked out against. */
     knowledgeVersion: text("knowledge_version").notNull(),
     input: text("input").notNull(),
+    /** What the verdicts and cited provisions were when saved (JSON); empty when saved before tracking. */
+    ruleSnapshot: text("rule_snapshot").notNull().default(""),
   },
   (table) => [primaryKey({ columns: [table.customerId, table.id] })],
 );

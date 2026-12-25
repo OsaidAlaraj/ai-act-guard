@@ -1,4 +1,4 @@
-import { FULL_SCENARIOS, LEGAL_CONTENT_VERSION, runFull } from "@aag/engine";
+import { FULL_SCENARIOS, LEGAL_CONTENT_VERSION, parseSnapshot, runFull } from "@aag/engine";
 import { describe, expect, it } from "vitest";
 import { countedRules, headline } from "../components/report/model";
 import { restore } from "../lib/flow";
@@ -31,5 +31,13 @@ describe("savedReportFrom", () => {
     expect(savedReportFrom(finished())!.id).toBe(savedReportFrom(finished())!.id);
     expect(savedReportFrom(finished({ order: [], answers: {} }))).toBeUndefined();
     expect(savedReportFrom("not json")).toBeUndefined();
+  });
+
+  it("records a snapshot of every counted rule", () => {
+    const report = savedReportFrom(finished())!;
+    const snapshot = parseSnapshot(report.ruleSnapshot ?? "")!;
+    const counted = countedRules(runFull(facts).result);
+    expect(Object.keys(snapshot.rules).sort()).toEqual(counted.map((o) => o.ruleId).sort());
+    expect(snapshot.version).toBe(LEGAL_CONTENT_VERSION);
   });
 });
