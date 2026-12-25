@@ -54,7 +54,8 @@ function AskForm({ label, onAsk }: { label: string; onAsk: AskProps["onAskExpert
       />
       <p className="muted">
         This sends your email, answers, company and tool name, page address and quoted words to an
-        expert, and they are stored.
+        expert, and they are stored. Talking to an expert or a lawyer is paid. You get the price
+        first, and nothing is charged until you agree.
       </p>
       <button type="submit" className="primary" disabled={state === "sending"}>
         {label}

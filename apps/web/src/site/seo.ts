@@ -63,6 +63,7 @@ export function llmsText(doc: HomeDoc, base?: string): string {
     `- [Check your tool](${at(base, doc.hero.primary.href)}): the question flow, no account needed`,
     `- [Sample report](${at(base, doc.sample.button.href)}): a finished report on an invented company`,
     `- [Privacy and policy](${at(base, "/privacy")}): what we keep and why`,
+    `- [Terms of use](${at(base, "/terms")}): what the service does and does not do`,
     "",
     "## Questions",
     ...doc.faq.items.map((item) => `- ${item.question} ${item.answer}`),
