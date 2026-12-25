@@ -196,3 +196,17 @@ control (must be false): false
 ## Outcome
 
 Filled at close.
+
+## E2E order fix (found by the T-053 session)
+
+`e2e/flow.spec.ts` "entry to result" failed for H7, H1, H2, H10, H11 on this branch (5 failed, 19 passed:
+`pnpm exec playwright test e2e/flow.spec.ts --timeout 240000`). Cause: the page answers the five
+banned-use questions on one screen, and the helper listed them in catalogue order, while the ranked engine
+now asks `p5Biometric` first. A probe of `runFull(H7).questionsAsked` (p5 ids only) printed
+`p5Manipulation,p5Scoring,p5Biometric,p5Emotion,p5Sexual` on the main checkout (c806fd3) and
+`p5Biometric,p5Manipulation,p5Scoring,p5Sexual,p5Emotion` here. The page and the engine are the same
+producer (`nextFullStep`); only the test's expectation drifted. Fix: `byScreen()` in `e2e/answering.ts`
+groups consecutive questions by the web app's own `screenOf`, and the comparison is per screen; a new
+test per scenario in `FULL_SCENARIOS` (derived) drives the page and compares its screen order with
+`questionsAsked`. A swapped order of two non-screen questions still fails (probe: `false`).
+After: `pnpm exec playwright test --timeout 240000` → 65 passed. Evidence: novel — driven via the commands above.
