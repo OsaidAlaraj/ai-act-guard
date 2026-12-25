@@ -93,7 +93,25 @@ function openActionActive(text: string): boolean {
     }
     // What it was too long to look past is not looked past: refused.
     if (i >= stop) return true;
-    if (text.startsWith("<<", i) || /^\d+\s+\d+\s+R/.test(text.slice(i, i + 40))) return true;
+    let target = i;
+    const reference = /^(\d+)\s+(\d+)\s+R/.exec(text.slice(i, i + 40));
+    if (reference) {
+      // Follow the reference to the object it names; an array there is a plain destination.
+      const header = new RegExp(`(?<![0-9])${reference[1]}\\s+${reference[2]}\\s+obj\\s*`).exec(
+        text,
+      );
+      if (!header) return true;
+      target = header.index + header[0].length;
+    }
+    if (text[target] === "[") continue;
+    // An action that only moves inside the document is not one that runs anything.
+    if (
+      text.startsWith("<<", target) &&
+      /^<<[^>]{0,300}\/S\s*\/GoTo(?![A-Za-z])/.test(text.slice(target, target + 400)) &&
+      !/\/Next/.test(text.slice(target, target + 400))
+    )
+      continue;
+    return true;
   }
   return false;
 }
@@ -112,6 +130,43 @@ function textLike(bytes: Uint8Array): boolean {
   return printable / bytes.length >= 0.9;
 }
 
+/** ASCII85 text to bytes; nothing once the output would pass the limit. */
+function ascii85(data: Uint8Array, limit: number): Buffer {
+  const text = Buffer.from(data).toString("latin1").replace(/\s+/g, "");
+  const end = text.indexOf("~>");
+  const body = (end < 0 ? text : text.slice(0, end)).replace(/^<~/, "");
+  const out: number[] = [];
+  let group: number[] = [];
+  const flush = (size: number) => {
+    let value = 0;
+    for (let i = 0; i < 5; i += 1) value = value * 85 + ((group[i] ?? 84) as number);
+    for (let i = 0; i < size; i += 1) out.push((value / 256 ** (3 - i)) & 0xff);
+    group = [];
+  };
+  for (const char of body) {
+    if (out.length > limit) throw new Refusal("unreadable");
+    if (char === "z" && group.length === 0) out.push(0, 0, 0, 0);
+    else {
+      const digit = char.charCodeAt(0) - 33;
+      if (digit < 0 || digit > 84) throw new Refusal("unreadable");
+      group.push(digit);
+      if (group.length === 5) flush(4);
+    }
+  }
+  if (group.length === 1) throw new Refusal("unreadable");
+  if (group.length > 1) flush(group.length - 1);
+  return Buffer.from(out);
+}
+
+/** Hexadecimal text to bytes. */
+function asciiHex(data: Uint8Array): Buffer {
+  const text = Buffer.from(data).toString("latin1");
+  const end = text.indexOf(">");
+  const hex = (end < 0 ? text : text.slice(0, end)).replace(/\s+/g, "");
+  if (/[^0-9a-fA-F]/.test(hex)) throw new Refusal("unreadable");
+  return Buffer.from(hex.length % 2 ? hex + "0" : hex, "hex");
+}
+
 function checkPdf(file: Buffer): void {
   const text = file.toString("latin1");
   // What is searched for names we refuse: all text outside streams (dictionaries included), the
@@ -126,8 +181,10 @@ function checkPdf(file: Buffer): void {
     // line, text in between) is a stream this check cannot classify, so the file is refused.
     if (!/>>\s*$/.test(text.slice(Math.max(0, found.index - 64), found.index)))
       throw new Refusal("unreadable");
-    const lineStart = text.lastIndexOf("\n", found.index - 1) + 1;
-    if (text.slice(lineStart, found.index).includes("%")) throw new Refusal("unreadable");
+    // The line of the keyword: looked for nearby only, so a file with no line ends stays fast.
+    const near = text.slice(Math.max(0, found.index - 4_096), found.index);
+    const lineStart = Math.max(near.lastIndexOf("\n"), near.lastIndexOf("\r")) + 1;
+    if (near.slice(lineStart).includes("%")) throw new Refusal("unreadable");
     // Everything since the last real stream ended holds this stream's dictionary, whatever
     // strings or look-alike keywords it contains; it is read whole, once.
     const region = unescapeNames(text.slice(at, found.index));
@@ -140,11 +197,14 @@ function checkPdf(file: Buffer): void {
     for (const mention of region.matchAll(/\/Filter/g)) {
       // Anything but a plain name or a plain array of names (an indirect reference, a comment
       // inside) cannot be read, so it is refused.
-      const written = /^\/Filter\s*(\[[^\]%]*\]|\/[A-Za-z0-9]+)(?![A-Za-z0-9%])/.exec(
+      const written = /^\/Filter\s*(\[[^\]%]*\]|\/[A-Za-z0-9._-]+)(?![A-Za-z0-9%])/.exec(
         region.slice(mention.index, mention.index + 400),
       );
       if (!written) throw new Refusal("active-content");
-      filters = [...filters, ...[...written[1]!.matchAll(/\/([A-Za-z0-9]+)/g)].map((m) => m[1]!)];
+      const names = [...written[1]!.matchAll(/\/([A-Za-z0-9._-]+)/g)].map((m) => m[1]!);
+      // A signature handler (`/Adobe.PPKLite`) is a name with a dot: no stream filter has one.
+      if (names.some((n) => n.includes("."))) continue;
+      filters = [...filters, ...names];
     }
     if (filters.some((f) => !FLATE.has(f) && !PLAIN_FILTERS.has(f)))
       throw new Refusal("active-content");
@@ -154,18 +214,24 @@ function checkPdf(file: Buffer): void {
       const plain = filters.length === 0 || (filters.length === 1 && FLATE.has(filters[0]!));
       if (!plain || /\/DecodeParms|\/Predictor/.test(region)) throw new Refusal("active-content");
     }
-    let body: Buffer | undefined = file.subarray(start, end);
-    if (filters.some((f) => FLATE.has(f))) {
-      // Flate with anything else beside it cannot be read here.
-      if (filters.length !== 1) throw new Refusal("active-content");
-      try {
-        body = inflateSync(body, { maxOutputLength: Math.max(budget, 1) });
-        budget -= body.length;
-      } catch {
-        throw new Refusal("unreadable");
-      }
-    } else if (filters.length > 0) {
-      body = undefined; // an image or a scan in its own encoding
+    // The filters are undone in order; an image or scan encoding ends it (nothing to read there).
+    // A stream with nothing in it (or only its line end) has nothing to read.
+    let body: Buffer | undefined = /^[\r\n]{0,2}$/.test(text.slice(start, end))
+      ? undefined
+      : file.subarray(start, end);
+    for (const filter of filters) {
+      if (!body) break;
+      if (FLATE.has(filter)) {
+        try {
+          body = inflateSync(body, { maxOutputLength: Math.max(budget, 1) });
+        } catch {
+          throw new Refusal("unreadable");
+        }
+      } else if (filter === "ASCII85Decode" || filter === "A85") body = ascii85(body, budget);
+      else if (filter === "ASCIIHexDecode" || filter === "AHx") body = asciiHex(body);
+      else body = undefined;
+      if (body) budget -= body.length;
+      if (budget < 0) throw new Refusal("unreadable");
     }
     if (body && (objects || textLike(body))) scanned.push(body.toString("latin1"));
     at = end;

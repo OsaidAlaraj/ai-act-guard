@@ -40,6 +40,10 @@ export function helpRequestFrom(body: string): HelpRequest | undefined {
   const note = typeof data.note === "string" ? data.note.trim() : "";
   if (note.length > NOTE_LIMIT || note.includes("\u0000")) return undefined;
   if (data.documentType === HELP_OTHER && !note) return undefined;
+  // A NUL cannot be stored in text: a report carrying one is not a request.
+  if ([report.id, report.company, report.tool, report.input].some((v) => v.includes("\u0000"))) {
+    return undefined;
+  }
   return {
     reportId: report.id,
     company: report.company,

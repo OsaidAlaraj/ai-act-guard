@@ -48,6 +48,26 @@ function zip(entries: Record<string, string | Buffer>, deflate = false): Buffer 
   return Buffer.concat([...locals, dir, end]);
 }
 
+const a85 = (data: Buffer) => {
+  let out = "";
+  for (let i = 0; i < data.length; i += 4) {
+    const chunk = data.subarray(i, i + 4);
+    let value = 0;
+    for (let k = 0; k < 4; k += 1) value = value * 256 + (chunk[k] ?? 0);
+    if (chunk.length === 4 && value === 0) {
+      out += "z";
+      continue;
+    }
+    let group = "";
+    for (let k = 0; k < 5; k += 1) {
+      group = String.fromCharCode((value % 85) + 33) + group;
+      value = Math.floor(value / 85);
+    }
+    out += group.slice(0, chunk.length + 1);
+  }
+  return Buffer.from(`${out}~>`);
+};
+
 const pdf = (extra = "") =>
   Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog ${extra}>>\nendobj\n%%EOF`);
 const docx = (extra: Record<string, string> = {}) =>
@@ -344,13 +364,7 @@ describe("harmless files are not refused, and the neighbours that hide something
       expect(reason(pdfWith(stream(packed, "/Filter /FlateDecode "))), `flate ${seed}`).toBe(
         "accepted",
       );
-      const text = Buffer.from(
-        pixels
-          .subarray(0, 50_000)
-          .toString("base64")
-          .replace(/\+/g, "/")
-          .replace(/(.{60})/g, "$1\n") + "/JS /AA /Launch",
-      );
+      const text = a85(pixels.subarray(0, 50_000));
       expect(reason(pdfWith(stream(text, "/Filter /ASCII85Decode "))), `a85 ${seed}`).toBe(
         "accepted",
       );
@@ -490,5 +504,58 @@ describe("what a second security review got through (third round)", () => {
     const types =
       '<Types><Override ContentType="application/vnd.ms-word.document.macro&#69;nabled.main+xml"/></Types>';
     expect(reason(docx({ "[Content_Types].xml": types }), "a.docx")).toBe("active-content");
+  });
+});
+
+describe("ordinary files from ordinary tools are not refused (third correctness review)", () => {
+  it("reads ASCII85 then Flate, as a common generator writes it, and refuses what it holds", () => {
+    const fine = a85(deflateSync(Buffer.from("BT /F1 12 Tf (Hello) Tj ET")));
+    expect(reason(pdfWith(stream(fine, "/Filter [/ASCII85Decode /FlateDecode] ")))).toBe(
+      "accepted",
+    );
+    const bad = a85(deflateSync(Buffer.from("<< /S /JavaScript /JS (x) >>")));
+    expect(reason(pdfWith(stream(bad, "/Filter [/ASCII85Decode /FlateDecode] ")))).toBe(
+      "active-content",
+    );
+    const hex = Buffer.from(deflateSync(Buffer.from("<< /S /Launch >>")).toString("hex") + ">");
+    expect(reason(pdfWith(stream(hex, "/Filter [/ASCIIHexDecode /FlateDecode] ")))).toBe(
+      "active-content",
+    );
+    // Damaged encodings are refused as unreadable, not trusted.
+    expect(reason(pdfWith(stream(Buffer.from("{{{"), "/Filter /ASCII85Decode ")))).toBe(
+      "unreadable",
+    );
+  });
+
+  it("is not stopped by a signature's filter name, a CR-only file with a percent sign, or an empty stream", () => {
+    const signed = pdfWith(
+      Buffer.from("<< /Type /Sig /Filter /Adobe.PPKLite /SubFilter /adbe.pkcs7.detached >>\n"),
+      stream(deflateSync(Buffer.from("BT ET")), "/Filter /FlateDecode "),
+    );
+    expect(reason(signed)).toBe("accepted");
+    const cr = Buffer.from(
+      "%PDF-1.4\r1 0 obj\r<< /A (a%20b) >>\rendobj\r2 0 obj\r<< /Length 0 >>\rstream\r\rendstream\rendobj\r%%EOF",
+    );
+    expect(reason(cr)).toBe("accepted");
+    expect(reason(pdfWith(stream(Buffer.alloc(0), "/Filter /FlateDecode ")))).toBe("accepted");
+  });
+
+  it("accepts an open-action that only goes to a place in the document, and refuses one that does more", () => {
+    const catalog = (open: string, extra = "") =>
+      Buffer.from(
+        `%PDF-1.4\n1 0 obj\n<< /Type /Catalog /OpenAction ${open} >>\nendobj\n${extra}%%EOF`,
+      );
+    expect(reason(catalog("<< /S /GoTo /D [3 0 R /Fit] >>"))).toBe("accepted");
+    expect(reason(catalog("7 0 R", "7 0 obj\n[3 0 R /Fit]\nendobj\n"))).toBe("accepted");
+    expect(reason(catalog("7 0 R", "7 0 obj\n<< /S /GoTo /D [3 0 R /Fit] >>\nendobj\n"))).toBe(
+      "accepted",
+    );
+    expect(reason(catalog("<< /S /GoTo /D [3 0 R /Fit] /Next << /S /Launch >> >>"))).toBe(
+      "active-content",
+    );
+    expect(reason(catalog("7 0 R", "7 0 obj\n<< /S /URI /URI (http://x.test) >>\nendobj\n"))).toBe(
+      "active-content",
+    );
+    expect(reason(catalog("9 0 R"))).toBe("active-content"); // points at nothing we can see
   });
 });

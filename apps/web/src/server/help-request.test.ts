@@ -141,3 +141,14 @@ describe("a body that is not a request (correctness review)", () => {
     expect(helpRequestFrom('"x"')).toBeUndefined();
   });
 });
+
+describe("a report carrying a NUL character (third review)", () => {
+  it("is not a request, whichever field holds it", { timeout: 90_000 }, () => {
+    const first = titles()[0]!;
+    for (const field of ["company", "tool"] as const) {
+      const report = JSON.stringify({ ...JSON.parse(saved), [field]: "Nor\u0000th" });
+      const body = JSON.stringify({ report, documentType: first, note: "" });
+      expect(helpRequestFrom(body), field).toBeUndefined();
+    }
+  });
+});
