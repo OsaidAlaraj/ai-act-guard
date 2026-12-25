@@ -31,7 +31,7 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | T-050 | Home page: menu wrapping, and sample windows limited to what a report shows | Bug | Needs review | design | [T-050](tickets/T-050-ui-home-menu-story.md): no reviewer agents by the owner's choice |
 | T-051 | Track: tell a customer which saved reports the law has changed | Component | Code complete — pending user review | A | branch `claude/t-048-track-law-changes-aae02d` (ticket there), stacked on PR 47; email notice left |
 | T-052 | Engine gaps: five new rules, 39 provisions, derived coverage test, question order | Component | In progress | B | [T-052](tickets/T-052-engine-gaps.md): branch claude/engine-gaps-d2f836; no PR until the owner says Publish |
-| T-053 | Fix guidance, indicative size, templates and vendor checklist for every to-do | Component | In progress | B | branch `claude/t-053-fix-guidance-3519ff` (ticket there), on top of T-052; PDF time decision open |
+| T-053 | Fix guidance, indicative size, templates and vendor checklist for every to-do | Component | In progress | B | [T-053](tickets/T-053-fix-guidance.md): branch claude/t-053-fix-guidance-3519ff, on top of T-052; no PR until the owner says Publish |
 | — | After the demo (review of 2026-12-17): G3 Gemini billing and company details on the privacy page (the professor decides) | Small change | Not started | after A | none yet |
 | — | Put back, in a new design: "Not legal advice." under the question card, and "How your details are used" on the start page (both removed 2026-12-17) | Small change | Not started | A | none yet |
 | T-046 | Customer accounts and saved-reports dashboard | Component | In progress | A | [T-046](tickets/T-046-customer-accounts.md) |

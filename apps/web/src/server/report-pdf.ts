@@ -1,6 +1,6 @@
 // The report as a PDF: the same sections as on screen, laid out for paper.
-import type { Block, ReportSection } from "@aag/engine";
-import { PROVISIONS_2026_11 } from "@aag/engine";
+import type { Block, GuideLine, ReportSection } from "@aag/engine";
+import { ANSWER_LABEL, ANSWER_MEANING, PROVISIONS_2026_11 } from "@aag/engine";
 import {
   Rect,
   Document,
@@ -168,7 +168,13 @@ function sources(ids: readonly string[]): ReactNode {
   );
 }
 
+/** "Article 50(1)" for a provision id, the way the screen names a source. */
+const cite = (id: string) => sourceLabel(PROVISIONS_2026_11.find((p) => p.id === id)?.title ?? id);
+
 type Item = Extract<Block, { type: "item" }>;
+type Guide = Extract<Block, { type: "guide" }>;
+type Template = Extract<Block, { type: "template" }>;
+type Checklist = Extract<Block, { type: "checklist" }>;
 const items = (blocks: readonly Block[] | undefined): Item[] =>
   (blocks ?? []).filter((b): b is Item => b.type === "item");
 const texts = (blocks: readonly Block[] | undefined): string[] =>
@@ -479,6 +485,113 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
     ];
   };
 
+  const kind = <T extends Block["type"]>(id: string, type: T) =>
+    (by(id)?.blocks ?? []).filter((b): b is Extract<Block, { type: T }> => b.type === type);
+  const lines = (label: string, list: readonly GuideLine[], numbered = false) => [
+    h(Text, { key: `${label}k`, style: [styles.rowTitle, { marginTop: 6 }] }, label),
+    ...list.map((l, i) =>
+      h(
+        Text,
+        { key: `${label}${i}`, style: styles.rowText },
+        `${numbered ? `${i + 1}. ` : "• "}${l.text} [${cite(l.source)}]`,
+      ),
+    ),
+  ];
+  const guide = (g: Guide, i: number) =>
+    h(
+      View,
+      { key: `g${i}`, style: styles.row },
+      h(
+        View,
+        { style: styles.rowMain },
+        h(Text, { style: styles.rowTitle, minPresenceAhead: 60 }, g.title),
+        h(Text, { style: styles.rowText }, `Who: ${g.owner} · ${g.sizeLabel}`),
+        ...lines("Steps", g.steps, true),
+        ...lines("What to prepare", g.prepare),
+        ...(g.askVendor.length
+          ? lines("What to ask your vendor", g.askVendor)
+          : [
+              h(
+                Text,
+                { key: "nv", style: [styles.rowTitle, { marginTop: 6 }] },
+                "What to ask your vendor",
+              ),
+              h(Text, { key: "nvt", style: styles.rowText }, g.noVendorAsk ?? ""),
+            ]),
+        g.templates.length
+          ? h(
+              Text,
+              { style: [styles.rowText, { marginTop: 6 }] },
+              `Templates: ${g.templates.map((t) => t.title).join("; ")} (the texts follow under “${titleOf("templates")}”)`,
+            )
+          : null,
+      ),
+    );
+  const template = (t: Template, i: number) =>
+    h(
+      View,
+      { key: `t${i}`, style: { marginBottom: 12 } },
+      h(Text, { style: styles.rowTitle, minPresenceAhead: 60 }, t.title),
+      h(Text, { style: styles.rowText }, t.use),
+      h(
+        View,
+        { style: [styles.copy, { marginTop: 4 }] },
+        h(Text, { style: styles.letter }, t.text),
+      ),
+      sources(t.sources),
+    );
+  const checklist = (c: Checklist, i: number) =>
+    h(
+      View,
+      { key: `c${i}`, style: { marginBottom: 10 } },
+      h(Text, { style: styles.rowTitle, minPresenceAhead: 60 }, c.title),
+      h(Text, { style: styles.rowText }, c.intro),
+      ...c.items.map((it) =>
+        h(
+          View,
+          { key: it.id, style: styles.row, wrap: false },
+          h(
+            View,
+            { style: styles.rowMain },
+            h(Text, { style: styles.line }, `${it.text} [${cite(it.source)}]`),
+            h(
+              Text,
+              { style: [styles.rowText, { fontWeight: 600, color: INK }] },
+              it.answer
+                ? `Your answer: ${ANSWER_LABEL[it.answer]} (${ANSWER_MEANING[it.answer]})`
+                : "Not answered",
+            ),
+          ),
+        ),
+      ),
+    );
+  const orNothing = (id: string, kicker: string, nodes: ReactNode[]) => [
+    title(titleOf(id), kicker),
+    ...(nodes.length
+      ? nodes
+      : [h(Text, { key: `${id}-none`, style: styles.rowText }, "Nothing to list here.")]),
+  ];
+  const guidePages = [
+    ...orNothing("guidance", "HOW TO DO EACH STEP", [
+      ...texts(by("guidance")?.blocks)
+        .filter((t) => t !== "Nothing to list here.")
+        .map((t, i) => h(Text, { key: `gn${i}`, style: [styles.rowText, { marginBottom: 6 }] }, t)),
+      ...kind("guidance", "guide").map(guide),
+    ]),
+    ...orNothing("templates", "DRAFTS TO COPY AND FILL IN", [
+      ...texts(by("templates")?.blocks)
+        .filter((t) => t !== "Nothing to list here.")
+        .map((t, i) => h(Text, { key: `tn${i}`, style: [styles.rowText, { marginBottom: 6 }] }, t)),
+      ...kind("templates", "template").map(template),
+    ]),
+    ...orNothing("checklist", "WHAT YOUR VENDOR CAN SHOW YOU", [
+      ...texts(by("checklist")?.blocks)
+        .filter((t) => t !== "Nothing to list here.")
+        .map((t, i) => h(Text, { key: `cn${i}`, style: [styles.rowText, { marginBottom: 6 }] }, t)),
+      ...kind("checklist", "checklist").map(checklist),
+    ]),
+  ];
+
   const vendor = by("vendor")?.blocks.find((b) => b.type === "copy");
   const steps = items(by("reasoning")?.blocks);
   const smallprint = texts(by("smallprint")?.blocks);
@@ -542,6 +655,7 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
     { size: "A4", style: styles.page },
     ...summary,
     ...verdictPage,
+    ...guidePages,
     ...rest,
     footer(true),
   );

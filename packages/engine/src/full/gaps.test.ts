@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { PROVISIONS_2026_11 } from "../knowledge/aia-2026-11";
 import { findBannedWording } from "../legal-test";
-import { buildReport, tasksFor } from "../report";
+import { blockText, buildReport, tasksFor } from "../report";
 import { clearRankingCaches, runFull } from "./assessment";
 import { FULL_FACTS } from "./facts";
 import { FULL_RULES, evaluateFullRules } from "./rules";
@@ -236,7 +236,7 @@ describe("every rule: plain words, source, and date", () => {
           if (block.type === "item") {
             texts.add(block.heading);
             for (const line of block.lines) texts.add(line);
-          } else texts.add(block.text);
+          } else texts.add(blockText(block));
         }
       }
     }

@@ -5,6 +5,7 @@ import {
   findBannedWording,
   type Answers,
   type Block,
+  type ChecklistAnswerMap,
   type FullAssessmentResult,
   type FullObligation,
   type FullRuleId,
@@ -200,7 +201,15 @@ export interface Task {
   readonly effort: string;
   /** The rule line the step comes from. */
   readonly because: string;
+  /** How to do the step, from fixed text in the engine; every step has one. */
+  readonly guide?: GuideBlock;
+  /** The templates the guide offers, filled with the company and tool. */
+  readonly templates: readonly TemplateBlock[];
 }
+
+export type GuideBlock = Extract<Block, { type: "guide" }>;
+export type TemplateBlock = Extract<Block, { type: "template" }>;
+export type ChecklistBlock = Extract<Block, { type: "checklist" }>;
 
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
 
@@ -221,6 +230,14 @@ export function tasksOf(flow: Flow, result: FullAssessmentResult, today = new Da
   const sections = reportSections(flow, result, today.toISOString().slice(0, 10));
   const next = sections.find((s) => s.id === "next");
   if (!next) return [];
+  const guides = new Map(
+    (sections.find((s) => s.id === "guidance")?.blocks ?? [])
+      .filter((b): b is GuideBlock => b.type === "guide")
+      .map((g) => [g.key, g] as const),
+  );
+  const templates = (sections.find((s) => s.id === "templates")?.blocks ?? []).filter(
+    (b): b is TemplateBlock => b.type === "template",
+  );
   // "First: have a lawyer check" is said in its own card, not as a step.
   return next.blocks
     .filter((b): b is Entry => b.type === "item" && /^\d+\./.test(b.heading))
@@ -238,6 +255,29 @@ export function tasksOf(flow: Flow, result: FullAssessmentResult, today = new Da
         who: line("Who:"),
         effort: line("Rough effort:"),
         because: line("Because of:"),
+        ...(step.guideKey && guides.has(step.guideKey)
+          ? { guide: guides.get(step.guideKey)! }
+          : {}),
+        templates: (step.guideKey ? (guides.get(step.guideKey)?.templates ?? []) : []).flatMap(
+          (t) => templates.filter((x) => x.id === t.id),
+        ),
       };
     });
+}
+
+/** The vendor checklist as the screen shows it: a few lines of words, then one list per rule. */
+export function checklistOf(
+  flow: Flow,
+  result: FullAssessmentResult,
+  answers: ChecklistAnswerMap = {},
+  today = new Date(),
+): { readonly notes: readonly string[]; readonly lists: readonly ChecklistBlock[] } {
+  const section = reportSections(flow, result, today.toISOString().slice(0, 10), answers).find(
+    (s) => s.id === "checklist",
+  );
+  const blocks = section?.blocks ?? [];
+  return {
+    notes: blocks.flatMap((b) => (b.type === "text" ? [b.text] : [])),
+    lists: blocks.filter((b): b is ChecklistBlock => b.type === "checklist"),
+  };
 }
