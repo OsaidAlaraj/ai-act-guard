@@ -38,11 +38,11 @@ Counts (command: `gh pr list --repo OsaidAlaraj/ai-act-guard --state merged --li
 
 | What                                                       | Where                                  | Status                              | Owner     | Source                          |
 | ---------------------------------------------------------- | -------------------------------------- | ----------------------------------- | --------- | ------------------------------- |
-| Customer accounts, saved reports (sign-in by email link)   | PR 47, branch `t-046-accounts`         | Open; accounts stay closed on the live site until mail is set up | user | T-046 |
-| Home menu no longer wraps; sample windows match the report | PR 46, branch `t-050-home-menu-story`  | Open, needs Publish                 | user      | T-050                           |
-| Tell a customer which saved reports the law changed        | branch `claude/t-048-track-law-changes-aae02d` | Code complete, stacked on PR 47 | user      | T-051, adr-007 (snapshot)       |
-| Engine gaps: 5 new rules, 39 provisions, KB 2026.12        | branch `claude/engine-gaps-d2f836`     | In progress, no PR until Publish    | user      | T-052, engine-gap-research      |
-| Fix guidance, size, 18 templates, vendor checklist         | branch `claude/t-053-fix-guidance-3519ff` | Built on top of T-052, no PR     | user      | T-053, adr-007 (checklist port) |
+| Customer accounts, saved reports (sign-in by email link)   | PR 47, branch `t-046-accounts`         | Merged ([PR 48](https://github.com/OsaidAlaraj/ai-act-guard/pull/48)); accounts stay closed on the live site until mail is set up | user | T-046 |
+| Home menu no longer wraps; sample windows match the report | PR 46, branch `t-050-home-menu-story`  | Merged ([PR 48](https://github.com/OsaidAlaraj/ai-act-guard/pull/48))                | user      | T-050                           |
+| Tell a customer which saved reports the law changed        | branch `claude/t-048-track-law-changes-aae02d` | Merged ([PR 48](https://github.com/OsaidAlaraj/ai-act-guard/pull/48))                  | user      | T-051, adr-007 (snapshot)       |
+| Engine gaps: 5 new rules, 39 provisions, KB 2026.12        | branch `claude/engine-gaps-d2f836`     | Merged ([PR 48](https://github.com/OsaidAlaraj/ai-act-guard/pull/48))                  | user      | T-052, engine-gap-research      |
+| Fix guidance, size, 18 templates, vendor checklist         | branch `claude/t-053-fix-guidance-3519ff` | Merged ([PR 48](https://github.com/OsaidAlaraj/ai-act-guard/pull/48))                   | user      | T-053, adr-007 (checklist port) |
 | Help case: customer and expert messages and files          | branch `claude/t-047-help-case-f3013e` | In progress, cut from PR 47, rebase after it merges | user | T-047 |
 | AI-lawyer rounds: stress test with a local model (not a lawyer) | branch `claude/t-044-ai-lawyer-rounds-6876e1` | Docs and a small tool, no PR | user    | `docs/ai-lawyer-rounds.md`      |
 | New brand samples                                          | branches `claude/new-brand-uiux-898ab4`, `claude/brand-identity-2-0c9ae5`, `claude/brand-identity-35a68a`, `claude/t053-uiux-3e8857` | Samples for the professor, nothing live | user | `docs/brand/requirements.md` |
@@ -79,7 +79,7 @@ Merge order that avoids conflicts: PR 47, then T-051 and T-047; T-052 before T-0
 | T-047 O6 files stored in the database; O8 no email to expert; O9 idle cases never expire; O10 no payment | Defaults, to confirm | user | T-047 table                |
 | Attachment checker is a deny-list, not a real virus scanner (O7); no screen may say "safe"   | Known limit         | assistant | T-047 O7                        |
 | EU object storage for files before real customers                                            | Not started         | assistant | T-047 O6                        |
-| Neon migrations 0004 and 0005 run on deploy by the owner                                     | Waiting on Publish  | user      | T-046, T-051                    |
+| Neon migrations 0004 and 0005 run on deploy by the owner                                     | Published; owner runs on Neon | user      | T-046, T-051                    |
 | Trusted address header set at deploy                                                         | Not set             | user      | T-009, T-012                    |
 | Paid models not run; model cost not measured; Mistral needs an API plan                      | Not done            | user      | T-008, T-012, T-013             |
 | Reference answers for test cases (expert)                                                    | Not done            | lawyer    | T-013                           |
