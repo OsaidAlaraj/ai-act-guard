@@ -9,7 +9,7 @@ how-it-works page.
 
 | Started    | Completed |
 | ---------- | --------- |
-| 2026-12-25 |           |
+| 2026-12-25 | 2026-12-25 |
 
 ## Goal
 
@@ -76,11 +76,11 @@ Every bullet is `proven — matches` the file named in it; the 43/93/78 counts a
 Decisions (see Decisions): Choices A snapshot, B compare, C screen, D email out (letters, so they are not confused with requirement decisions D1–D15).
 
 - **engine** `packages/engine/src/changes.ts` (new, exported from `index.ts`), pure, no `node:crypto`:
-  `provisionFingerprint(p)` (a 53-bit hash of `[text, appliesFrom, binding]`),
+  a private `hash(text)` (cyrb53; a source's date and binding flag are compared as stored values, so a change names which of wording, date or binding moved),
   `snapshotOf(obligations, lookup = PROVISIONS_2026_11, version = LEGAL_CONTENT_VERSION, nameOf?)` →
   `{ version, rules: {id: {verdict, cites[]}}, sources: {id: {fp, from}} }`, and
   `changesSince(snapshot, answers, lookup = PROVISIONS_2026_11)` → `{ rules: RuleChange[], sources:
-  SourceChange[] }` where `RuleChange = {ruleId, kind: verdict|source|date|new|gone, from?, to?, fromDate?, toDate?}` and
+  SourceChange[] }` where `RuleChange = {ruleId, kind: verdict|source|cites|date|new|gone, from?, to?, fromDate?, toDate?}` and
   `SourceChange = {id, title, kinds: (wording|date|binding|gone)[], fromDate?, toDate?, ruleIds}`. Scope row `2-scope` is
   left out the way the report leaves it out (bounded, reasoned exclusion: it is not one of the counted
   rules). The hash is the public-domain cyrb53 (two 32-bit multiply-xor lanes, 53 bits out), chosen because it is pure and
@@ -120,8 +120,9 @@ Decisions (see Decisions): Choices A snapshot, B compare, C screen, D email out 
   `apps/web/src/app/api/account/save/route.ts`, `sign-in` route, tests (enumerated with grep at
   Phase 3 per `.claude/rules/symbol-deletion.md`; nothing is deleted or renamed).
 - **Irreversible sink** → (1) the migration on Neon runs only on deploy (adds a column; named for the
-  owner); tests use PGlite via `createTestDb()` and `playwright.config.ts` gets `DATABASE_URL: ""` so
-  the e2e server can never open Neon (guard; the existing `packages/db` tests already refuse a
+  owner); tests use PGlite via `createTestDb()` and `playwright.config.ts` refuses to start when `DATABASE_URL` is set (a blank `DATABASE_URL` env
+  entry made the T-046 spec "the PDF asks for an email" fail twice on this tree and pass without it, so the guard is a throw)
+  so the e2e server can never open Neon (guard; the existing `packages/db` tests already refuse a
   `DATABASE_URL`). (2) The e2e spec sends sign-in mail in `test` mode only (kept in memory, read at
   `/api/account/test-mail`; `mailMode()` is `closed` on Vercel); at most 3 mails per run. (3) The e2e
   seeding route `/api/account/test-seed` (backdates the signed-in customer's snapshot) answers only
@@ -209,6 +210,34 @@ lawyer line and "Not legal advice."
 E6, notes: the build also made `scripts/verify-hooks-live` pass only after this worktree's
 `core.hooksPath` was set to its own `scripts/hooks` (it pointed at the main checkout).
 
+## Phase 6 reviews on eb47d70
+
+- security-reviewer: APPROVE (test-seed 404 before session and body; snapshot parse hardened; React text only).
+- a11y-reviewer: APPROVE; polish taken: the notice region is named by its report (`aria-labelledby`).
+- design-reviewer: APPROVE.
+- legal-claims-reviewer: 3 load-bearing taken: binding/guidance label now shows (default lookup, test
+  without one); lawyer line from the flow's own review context (`reviewLevelOf`, held equal to the
+  report's view by a test, 22 cases); "nothing changed" now says what is compared ("none of the rules,
+  dates or articles it rests on has changed"); polish: "a compliance expert" for that level.
+- patterns-auditor: gaps taken: ADR-007 written; the test-seed 404 direction is tested
+  (`route.test.ts`); the `rule_snapshot` column has a schema test; the plan text matches the code.
+- correctness-reviewer: 5 findings; 1–3 are the legal ones above (fixed), 4 fixed (a pending link without a
+  snapshot no longer leaves an old snapshot beside new answers: `customers.ts` upsert writes `""`; test
+  "drops the old snapshot when the same check is saved again without one"), 5 fixed (route test).
+
+E8, runtime after the review fixes: `pnpm exec playwright test e2e/account-track.spec.ts --repeat-each 2` →
+`4 passed (2.2m)`; `e2e/account.spec.ts` (T-046) passes alone. Honest note: one combined run of
+account.spec.ts + account-track.spec.ts on one server showed a single failure of the track spec at
+the "Save this report" step (the report page had not shown its save offer within 30 s); it did not
+repeat in four further runs, and one earlier T-046 failure ("the PDF asks for an email") traced to a
+blank `DATABASE_URL` in the harness env, which is now not set. Cause of the single failure not found.
+
+E7, test strength (`pnpm exec stryker run --mutate "packages/engine/src/changes.ts" --concurrency 4`):
+first run 76.57 %; after adding the parseSnapshot refusal table and the cites/binding/rule-list
+tests: `changes.ts | 92.89 | 221 killed | 1 timeout | 17 survived`. The survivors are equivalent or
+cosmetic (hash internals, `toEqual` ignoring undefined fields, a `catch` that returns the same
+value): none changes a result the customer sees.
+
 ## Review findings taken (legal-claims-reviewer, 2026-12-25)
 
 Headline says "our legal content", not "the law" (our own fixes move content inside a version); a
@@ -270,4 +299,4 @@ adversary: 9,460 bytes for H1 with this shape (E2's 6,956 was without fingerprin
 
 ## Outcome
 
-Filled at close.
+Before: a saved report said which legal-content version it was made with and nothing more; a customer never learned the content had moved. After: `/account` names, per saved report, the rules whose answer changed, the articles whose wording or date changed and how many rules rest on them, says when a report cannot be compared, and "Check again" clears it. Evidence E1–E7. Not done: email notice (choice D); Neon migration 0005 for the owner on deploy; rebase after PR 47 merges.

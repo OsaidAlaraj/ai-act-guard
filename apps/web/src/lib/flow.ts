@@ -14,6 +14,7 @@ import {
   type Hint,
   type LegalTestStep,
   type ReviewContext,
+  type ReviewLevel,
 } from "@aag/engine";
 import { screenOf, toTicks } from "./screening";
 
@@ -266,6 +267,33 @@ export function restore(saved: string | null): Flow {
     };
   } catch {
     return EMPTY_FLOW;
+  }
+}
+
+/**
+ * Who should look at a finished saved check, without replaying every answer the way `restore` does
+ * (about 250 ms a report). Same context as the report's own view; a test holds the two equal.
+ */
+export function reviewLevelOf(saved: string): ReviewLevel | undefined {
+  try {
+    const data = JSON.parse(saved) as Partial<Flow>;
+    const answers = Object.fromEntries(
+      Object.entries(data.answers ?? {}).filter(
+        ([id, value]) => typeof value === "string" && factById(id),
+      ),
+    ) as Answers;
+    const flow: Flow = {
+      ...EMPTY_FLOW,
+      answers,
+      hints: (data.hints ?? []).filter(isHint),
+      disagreed: knownFacts(data.disagreed),
+      ticked: (Array.isArray(data.ticked) ? data.ticked : []).filter((r) => typeof r === "string"),
+      expertRequested: data.expertRequested === true,
+    };
+    const step = nextFullStep(answers, contextOf(flow));
+    return step.kind === "result" ? step.result.review.level : undefined;
+  } catch {
+    return undefined;
   }
 }
 

@@ -11,7 +11,7 @@ import {
   type SourceChange,
 } from "@aag/engine";
 import { VERDICT_WORD } from "../components/keel/verdict";
-import { factById, ruleTitle } from "../lib/flow";
+import { factById, provision, reviewLevelOf, ruleTitle } from "../lib/flow";
 import { sourceLabel } from "../lib/source-label";
 import type { FullRuleId } from "@aag/engine";
 
@@ -108,9 +108,9 @@ function ruleLine(c: RuleChange): RuleLine {
   }
 }
 
-function sourceLine(c: SourceChange, lookup: Lookup | undefined): SourceLine {
+function sourceLine(c: SourceChange, lookup: Lookup): SourceLine {
   const label = sourceLabel(c.title);
-  const kind = lookup?.(c.id);
+  const kind = lookup(c.id);
   const status = kind ? (kind.binding ? "binding text" : "guidance") : undefined;
   const parts: string[] = [];
   if (c.kinds.includes("gone")) parts.push("no longer in our legal content");
@@ -134,21 +134,28 @@ function sourceLine(c: SourceChange, lookup: Lookup | undefined): SourceLine {
   };
 }
 
+/** Who should look, from the same view the report uses (it keeps the saved flow's context). */
+function reviewLine(input: string): { lawyerLine?: string } {
+  const level = reviewLevelOf(input);
+  if (level === undefined || level === "automatic") return {};
+  const who = level === "lawyer" ? "a lawyer" : "a compliance expert";
+  return { lawyerLine: `Our review rules suggest ${who} should look at this report.` };
+}
+
 /** Where a saved report stands against today's legal content. */
-export function trackingOf(row: TrackedRow, lookup?: Lookup): Tracking {
+export function trackingOf(row: TrackedRow, lookup: Lookup = provision): Tracking {
   const snapshot = parseSnapshot(row.ruleSnapshot ?? "");
   if (!snapshot) return { status: "untracked", line: UNTRACKED };
   const answers = answersOf(row.input);
   // A finished check has every answer, so one step gives its result; a question means it cannot be read.
   const step = answers ? nextFullStep(answers) : undefined;
   if (!answers || step?.kind !== "result") return { status: "untracked", line: CANNOT_COMPARE };
-  const review = step.result.review.level;
 
   const found = changesSince(snapshot, answers, lookup);
   if (found.rules.length === 0 && found.sources.length === 0) {
     return {
       status: "same",
-      line: `Checked against ${LEGAL_CONTENT_VERSION}: nothing changed for this report.`,
+      line: `Checked against ${LEGAL_CONTENT_VERSION}: none of the rules, dates or articles it rests on has changed.`,
     };
   }
   const was = row.knowledgeVersion;
@@ -161,9 +168,7 @@ export function trackingOf(row: TrackedRow, lookup?: Lookup): Tracking {
     // A rule that only rests on a changed article is counted under that article, not listed again.
     rules: found.rules.filter((c) => c.kind !== "source").map(ruleLine),
     sources: found.sources.map((s) => sourceLine(s, lookup)),
-    ...(review !== "automatic"
-      ? { lawyerLine: "Our review rules suggest a lawyer should look at this report." }
-      : {}),
+    ...reviewLine(row.input),
   };
 }
 

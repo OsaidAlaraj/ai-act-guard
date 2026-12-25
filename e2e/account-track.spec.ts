@@ -29,7 +29,9 @@ test("an unchanged report shows no notice; an older one does, and checking again
   page,
 }) => {
   await signInWithSavedReport(page, `ada-${Date.now()}@example.test`);
-  await expect(page.getByText(/nothing changed for this report/)).toBeVisible();
+  await expect(
+    page.getByText(/none of the rules, dates or articles it rests on has changed/),
+  ).toBeVisible();
   await expect(page.getByText("Our legal content changed since you saved this")).toHaveCount(0);
 
   // Test mode only: make this customer's report look as if it was saved against 2026.09.
@@ -47,7 +49,9 @@ test("an unchanged report shows no notice; an older one does, and checking again
   await expect(page.getByText(/Saved to your account/)).toBeVisible();
   await page.goto("/account");
   await expect(page.getByText("Our legal content changed since you saved this")).toHaveCount(0);
-  await expect(page.getByText(/nothing changed for this report/)).toBeVisible();
+  await expect(
+    page.getByText(/none of the rules, dates or articles it rests on has changed/),
+  ).toBeVisible();
 });
 
 test("another customer sees nothing of it, and the seeding route is closed to a stranger", async ({

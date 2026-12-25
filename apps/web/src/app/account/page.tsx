@@ -15,12 +15,12 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Your saved reports", robots: { index: false } };
 
 /** What the law content has done to one saved report: a notice, a quiet line, or a way to compare. */
-function TrackNotice({ track }: { track: Tracking }) {
+function TrackNotice({ track, id }: { track: Tracking; id: string }) {
   if (track.status === "same") return <p className="keel-track-line">{track.line}</p>;
   if (track.status === "untracked") return <p className="keel-track-line">{track.line}</p>;
   return (
-    <section className="keel-track" aria-label="Changes since you saved this">
-      <h3>Our legal content changed since you saved this</h3>
+    <section className="keel-track" aria-labelledby={`track-${id}`}>
+      <h3 id={`track-${id}`}>Our legal content changed since you saved this</h3>
       <p>{track.headline}</p>
       {track.rules.length > 0 && (
         <ul>
@@ -122,7 +122,7 @@ export default async function AccountPage({
                             </button>
                           </form>
                         </div>
-                        <TrackNotice track={track} />
+                        <TrackNotice track={track} id={r.id} />
                       </li>
                     );
                   })}

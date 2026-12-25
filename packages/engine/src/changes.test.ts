@@ -131,6 +131,13 @@ describe("changesSince", () => {
   });
 });
 
+const runs = new Map<string, ReturnType<typeof evaluateFullRules>>();
+const runOf = (id: string) => {
+  if (!runs.has(id))
+    runs.set(id, evaluateFullRules(FULL_SCENARIOS.find((s) => s.id === id)!.facts));
+  return runs.get(id)!;
+};
+
 describe("every cited provision, changed, flags a rule", () => {
   // The set comes from the engine: every provision any scenario's result cites.
   const cases = FULL_SCENARIOS.flatMap((s) => {
@@ -153,18 +160,23 @@ describe("every cited provision, changed, flags a rule", () => {
       }),
     ],
     ["binding", (p: Provision) => ({ binding: !p.binding })],
-  ])("a changed %s is flagged", (_name, change) => {
-    for (const { scenario, snap, id } of cases) {
-      const found = changesSince(snap, scenario.facts, withChange(id, change(real(id)!)));
-      expect(
-        found.sources.map((s) => s.id),
-        `${scenario.id} ${id}`,
-      ).toContain(id);
-      const citers = evaluateFullRules(scenario.facts).filter((o) => o.citations.includes(id));
-      if (citers.some((o) => o.ruleId !== "2-scope"))
-        expect(found.rules.length, `${scenario.id} ${id}`).toBeGreaterThan(0);
-    }
-  });
+  ])(
+    "a changed %s is flagged",
+    (_name, change) => {
+      for (const { scenario, snap, id } of cases) {
+        const found = changesSince(snap, scenario.facts, withChange(id, change(real(id)!)));
+        expect(
+          found.sources.map((s) => s.id),
+          `${scenario.id} ${id}`,
+        ).toContain(id);
+        const citers = runOf(scenario.id).filter((o) => o.citations.includes(id));
+        if (citers.some((o) => o.ruleId !== "2-scope"))
+          expect(found.rules.length, `${scenario.id} ${id}`).toBeGreaterThan(0);
+      }
+      // Every cited provision of every scenario: slow only while mutation testing instruments it.
+    },
+    120_000,
+  );
 });
 
 describe("parseSnapshot", () => {
@@ -179,5 +191,118 @@ describe("parseSnapshot", () => {
       '{"version":"x","rules":[],"sources":{}}',
     ])
       expect(parseSnapshot(bad)).toBeUndefined();
+  });
+});
+
+describe("parseSnapshot, each refusal on its own", () => {
+  const good = {
+    version: "2026.11",
+    rules: { a: { verdict: "applies", name: "A", appliesFrom: "2027-01-01", cites: ["x"] } },
+    sources: { x: { fp: "f", title: "T", from: "2027-01-01", binding: true } },
+  };
+  const edit = (change: (s: typeof good) => void) => {
+    const copy = JSON.parse(JSON.stringify(good)) as typeof good;
+    change(copy);
+    return JSON.stringify(copy);
+  };
+  it("keeps every optional field it is given", () => {
+    expect(parseSnapshot(JSON.stringify(good))).toEqual(good);
+  });
+  it.each([
+    ["null", "null"],
+    ["an array", "[]"],
+    ["a number version", edit((s) => ((s as { version: unknown }).version = 1))],
+    ["a version of 2000 characters", edit((s) => (s.version = "v".repeat(2_000)))],
+    ["a bad verdict", edit((s) => ((s.rules.a as { verdict: string }).verdict = "yes"))],
+    ["a null rule", edit((s) => ((s.rules as Record<string, unknown>).a = null))],
+    ["cites that are not a list", edit((s) => ((s.rules.a as { cites: unknown }).cites = "x"))],
+    [
+      "a cite that is not text",
+      edit((s) => ((s.rules.a as { cites: unknown[] }).cites = ["x", 1])),
+    ],
+    ["a name that is not text", edit((s) => ((s.rules.a as { name: unknown }).name = 5))],
+    [
+      "a rule date that is not text",
+      edit((s) => ((s.rules.a as { appliesFrom: unknown }).appliesFrom = 5)),
+    ],
+    ["a source with no fingerprint", edit((s) => delete (s.sources.x as { fp?: string }).fp)],
+    ["a source with no title", edit((s) => delete (s.sources.x as { title?: string }).title)],
+    [
+      "a binding that is not a boolean",
+      edit((s) => ((s.sources.x as { binding: unknown }).binding = "yes")),
+    ],
+    ["a source date that is not text", edit((s) => ((s.sources.x as { from: unknown }).from = 5))],
+    ["a null source", edit((s) => ((s.sources as Record<string, unknown>).x = null))],
+    ["text of 2000 characters", edit((s) => (s.sources.x.title = "t".repeat(2_000)))],
+    [
+      "a __proto__ rule",
+      '{"version":"v","rules":{"__proto__":{"verdict":"applies","cites":[]}},"sources":{}}',
+    ],
+    [
+      "a __proto__ source",
+      '{"version":"v","rules":{},"sources":{"__proto__":{"fp":"f","title":"t","binding":true}}}',
+    ],
+    ["200,001 characters", JSON.stringify({ ...good, pad: "p".repeat(200_000) })],
+  ])("refuses %s", (_name, json) => {
+    expect(parseSnapshot(json)).toBeUndefined();
+  });
+  it("accepts text of 1999 characters and drops nothing else", () => {
+    const json = edit((s) => (s.sources.x.title = "t".repeat(1_999)));
+    expect(parseSnapshot(json)?.sources.x?.title).toHaveLength(1_999);
+  });
+});
+
+describe("what changesSince says about rules and sources", () => {
+  it("compares cites as sets of the same size, not just by length", () => {
+    const snap = taken();
+    const [id, rule] = Object.entries(snap.rules).find(([, r]) => r.cites.length > 1)!;
+    const swapped: Snapshot = {
+      ...snap,
+      rules: { ...snap.rules, [id]: { ...rule, cites: [...rule.cites.slice(1), "AIA-Elsewhere"] } },
+    };
+    expect(changesSince(swapped, H1, real).rules).toEqual([
+      expect.objectContaining({ ruleId: id, kind: "cites" }),
+    ]);
+    const reordered: Snapshot = {
+      ...snap,
+      rules: { ...snap.rules, [id]: { ...rule, cites: [...rule.cites].reverse() } },
+    };
+    expect(changesSince(reordered, H1, real)).toEqual({ rules: [], sources: [] });
+  });
+
+  it("names a binding change, and lists only the rules that cite the article", () => {
+    const snap = taken();
+    const id = Object.keys(snap.sources).find((x) => x !== "AIA-Art2")!;
+    const found = changesSince(snap, H1, withChange(id, { binding: !real(id)!.binding }));
+    expect(found.sources).toEqual([expect.objectContaining({ id, kinds: ["binding"] })]);
+    const expected = Object.entries(snap.rules)
+      .filter(([, r]) => r.cites.includes(id))
+      .map(([ruleId]) => ruleId);
+    const scope = evaluateFullRules(H1).some(
+      (o) => o.ruleId === "2-scope" && o.citations.includes(id),
+    );
+    expect([...found.sources[0]!.ruleIds].sort()).toEqual(
+      [...expected, ...(scope ? ["2-scope"] : [])].sort(),
+    );
+  });
+
+  it("gives no dates for a change of wording alone, and no date from a gone article", () => {
+    const snap = taken();
+    const id = Object.keys(snap.sources).find((x) => real(x)?.appliesFrom)!;
+    const words = changesSince(snap, H1, withChange(id, { text: "other" })).sources[0]!;
+    expect(words.fromDate).toBeUndefined();
+    expect(words.toDate).toBeUndefined();
+    const gone = changesSince(snap, H1, (x) => (x === id ? undefined : real(x))).sources[0]!;
+    expect(gone.toDate).toBeUndefined();
+  });
+
+  it("keeps only what it can look up when taking a snapshot", () => {
+    const snap = snapshotOf(
+      evaluateFullRules(H1),
+      (x) => (x === "AIA-Art3-1" ? undefined : real(x)),
+      "v",
+    );
+    expect(Object.keys(snap.sources)).not.toContain("AIA-Art3-1");
+    expect(Object.keys(snap.sources).length).toBeGreaterThan(10);
   });
 });

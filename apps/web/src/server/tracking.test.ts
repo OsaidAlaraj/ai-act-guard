@@ -9,6 +9,7 @@ import {
 } from "@aag/engine";
 import { describe, expect, it } from "vitest";
 import { VERDICT_WORD } from "../components/keel/verdict";
+import { restore, reviewLevelOf, view } from "../lib/flow";
 import { savedReportFrom } from "./saved-report";
 import { trackingOf } from "./tracking";
 
@@ -61,7 +62,7 @@ describe("trackingOf", () => {
     const t = trackingOf(saved(), real);
     expect(t.status).toBe("same");
     expect(t.status === "same" && t.line).toBe(
-      `Checked against ${LEGAL_CONTENT_VERSION}: nothing changed for this report.`,
+      `Checked against ${LEGAL_CONTENT_VERSION}: none of the rules, dates or articles it rests on has changed.`,
     );
   });
 
@@ -72,6 +73,16 @@ describe("trackingOf", () => {
         expect(trackingOf({ ...old, ruleSnapshot, knowledgeVersion: version }, real).status).toBe(
           "untracked",
         );
+  });
+
+  it("labels a changed article as binding text or guidance without a lookup passed in", () => {
+    const report = saved();
+    const snap = parseSnapshot(report.ruleSnapshot!)!;
+    const [id, was] = Object.entries(snap.sources)[0]!;
+    const edited = { ...snap, sources: { ...snap.sources, [id]: { ...was, fp: "old" } } };
+    const t = trackingOf({ ...report, ruleSnapshot: JSON.stringify(edited) });
+    if (t.status !== "affected") throw new Error("expected affected");
+    expect(t.sources[0]!.line).toMatch(/\((binding text|guidance)\)/);
   });
 
   it("names a moved date in words, and the rules it touches", () => {
@@ -100,6 +111,28 @@ describe("trackingOf", () => {
       expect.objectContaining({ from: VERDICT_WORD["does-not-apply"], to: VERDICT_WORD.applies }),
     ]);
   });
+
+  it("reads the review level as the report's own view does, with and without an expert asked for", () => {
+    // One scenario per review level the engine produces (restore is slow, so not all of them).
+    const levelOf = (facts: typeof scenario.facts) => runFull(facts).result.review.level;
+    const onePerLevel = [...new Map(FULL_SCENARIOS.map((x) => [levelOf(x.facts), x])).values()];
+    expect(onePerLevel.length).toBeGreaterThan(1);
+    for (const s of onePerLevel) {
+      for (const expertRequested of [false, true]) {
+        const input = JSON.stringify({
+          started: true,
+          order: runFull(s.facts).questionsAsked,
+          answers: s.facts,
+          expertRequested,
+        });
+        const shown = view({ ...restore(input), confirmed: true, reading: false });
+        expect(shown.kind).toBe("result");
+        expect(reviewLevelOf(input), `${s.id} ${expertRequested}`).toBe(
+          shown.kind === "result" ? shown.result.review.level : undefined,
+        );
+      }
+    }
+  }, 120_000);
 
   it("adds a lawyer line only when the current review level is not automatic", () => {
     const flip = (facts: typeof scenario.facts) => {
@@ -144,5 +177,5 @@ describe("trackingOf", () => {
       }
     }
     expect(done.size).toBeGreaterThan(40);
-  });
+  }, 120_000);
 });

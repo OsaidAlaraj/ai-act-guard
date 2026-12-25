@@ -101,4 +101,23 @@ describe("customerStore", () => {
     await store.saveReport(c.id, { ...report("r1"), ruleSnapshot: '{"version":"2026.11"}' });
     expect((await store.report(c.id, "r1"))?.ruleSnapshot).toBe('{"version":"2026.11"}');
   });
+
+  it("drops the old snapshot when the same check is saved again without one", async () => {
+    const store = customerStore(await openLocalDb());
+    const c = (await store.upsert("c1", "a@example.test"))!;
+    await store.saveReport(c.id, { ...report("r1"), ruleSnapshot: '{"version":"2026.11"}' });
+    const { ruleSnapshot: _none, ...older } = report("r1");
+    await store.saveReport(c.id, older);
+    expect((await store.report(c.id, "r1"))?.ruleSnapshot).toBe("");
+  });
+
+  it("migrates saved_reports with the snapshot column, empty for older rows", async () => {
+    const db = await openLocalDb();
+    const found = await db.execute(
+      "select column_name, column_default, is_nullable from information_schema.columns where table_name = 'saved_reports' and column_name = 'rule_snapshot'",
+    );
+    expect(found.rows).toEqual([
+      { column_name: "rule_snapshot", column_default: "''::text", is_nullable: "NO" },
+    ]);
+  });
 });
