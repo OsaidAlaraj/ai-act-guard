@@ -119,7 +119,8 @@ were not run (memory); its critique questions were applied by hand on the screen
 
 - `pnpm verify` was not run as one command (hooks-path check in a worktree): its steps were run
   one by one as shown above; the commit uses the worktree's own hooksPath, see below.
-- Migration `0005_short_komodo.sql` is generated, never run on Neon. The to-do tracker session also
+- Merged into branch `all-features`: migration renumbered to `0007_yellow_spencer_smythe.sql` (identical SQL: CREATE TABLE `customer_tools`, ADD COLUMN `saved_reports.tool_id`, two foreign keys, one index; additive only), never run on Neon. Ticket number T-054 is also used by `T-054-notices-terms`.
+- Earlier note: migration `0005_short_komodo.sql` was generated, never run on Neon. The to-do tracker session also
   takes `0005`: renumber one at merge (file, `meta/_journal.json` entry, `meta/0005_snapshot.json`).
 - The 25-tool cap is checked by count then insert, so two simultaneous adds can pass it by one.
 - A report saved before this feature, or saved by a typed address (waits in the sign-in link), has

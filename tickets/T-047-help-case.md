@@ -303,3 +303,8 @@ checker, customer and expert routes, "Get help" dialog on a to-do, `/account` li
 expert console list and case page with status buttons, draft terms and privacy wording. Gates and
 counts are under Evidence. Open: O1 to O12, a clean re-review, mutation score of help-file.ts,
 impeccable pass, the race test on a real PostgreSQL, rebase after PR 47, T-053 slot merge.
+
+
+## Merged into all-features
+
+Migration renumbered to `0006_complete_titania.sql` (SQL identical to the old `0005_tidy_salo.sql`): three CREATE TABLE and three ADD CONSTRAINT foreign keys, additive only. Not run on Neon. Not published; waiting for the layout decision. Known limit O7 (attachment checker is a deny-list) stays a follow-up.

@@ -43,9 +43,13 @@ Counts (command: `gh pr list --repo OsaidAlaraj/ai-act-guard --state merged --li
 | Tell a customer which saved reports the law changed        | branch `claude/t-048-track-law-changes-aae02d` | Merged ([PR 48](https://github.com/OsaidAlaraj/ai-act-guard/pull/48))                  | user      | T-051, adr-007 (snapshot)       |
 | Engine gaps: 5 new rules, 39 provisions, KB 2026.12        | branch `claude/engine-gaps-d2f836`     | Merged ([PR 48](https://github.com/OsaidAlaraj/ai-act-guard/pull/48))                  | user      | T-052, engine-gap-research      |
 | Fix guidance, size, 18 templates, vendor checklist         | branch `claude/t-053-fix-guidance-3519ff` | Merged ([PR 48](https://github.com/OsaidAlaraj/ai-act-guard/pull/48))                   | user      | T-053, adr-007 (checklist port) |
-| Help case: customer and expert messages and files          | branch `claude/t-047-help-case-f3013e` | In progress, cut from PR 47, rebase after it merges | user | T-047 |
+| Help case: customer and expert messages and files          | branch `all-features` (from `claude/t-047-help-case-f3013e`) | Done on the branch, not published, waiting for the layout decision; migration 0006 not run on Neon | user | T-047 |
+| Company tools list: several AI tools per account           | branch `all-features` (from `claude/tools-inventory-9a29d0`) | Done on the branch, not published, waiting for the layout decision; migration 0007 not run on Neon | user | T-054 (tools list; the notices ticket has the same number) |
+| To-do tracker: owner, due date, status, note per to-do     | branch `all-features` (from `claude/todo-tracker-cdd017`) | Done on the branch, not published, waiting for the layout decision; migration 0008 not run on Neon | user | T-055 |
 | AI-lawyer rounds: stress test with a local model (not a lawyer) | branch `claude/t-044-ai-lawyer-rounds-6876e1` | Docs and a small tool, no PR | user    | `docs/ai-lawyer-rounds.md`      |
 | New brand samples                                          | branches `claude/new-brand-uiux-898ab4`, `claude/brand-identity-2-0c9ae5`, `claude/brand-identity-35a68a`, `claude/t053-uiux-3e8857` | Samples for the professor, nothing live | user | `docs/brand/requirements.md` |
+
+`all-features` holds main plus T-047, T-054 (tools list) and T-055, tested together, with their migrations renumbered 0006, 0007 and 0008 (all additive: new tables and one new nullable column). Nothing from it is published and none of the three migrations has run on Neon; run them in that order when the layout is decided.
 
 Merge order that avoids conflicts: PR 47, then T-051 and T-047; T-052 before T-053. Two ADRs on two branches both took the number 007 (snapshot, checklist port): renumber one when the second merges.
 
@@ -55,7 +59,7 @@ Merge order that avoids conflicts: PR 47, then T-051 and T-047; T-052 before T-0
 | ------------------------------------------------- | ---------------------------- | --------- | --------------------- |
 | T-052 engine gaps: lawyer review of new rules     | Built, review pending        | lawyer    | T-052                 |
 | T-053 fix guidance: owner decisions (below, D)    | Built with defaults          | user      | T-053                 |
-| T-047 help case: owner decisions O1 to O12        | Built with defaults          | user      | T-047                 |
+| T-047 help case: owner decisions O1 to O12        | Built with defaults, on `all-features` | user | T-047            |
 | Brand identity: three whole-page samples          | Collecting requirements      | assistant | `docs/brand/requirements.md` |
 | This docs sweep                                   | Done when committed          | assistant | this file             |
 
@@ -79,7 +83,7 @@ Merge order that avoids conflicts: PR 47, then T-051 and T-047; T-052 before T-0
 | T-047 O6 files stored in the database; O8 no email to expert; O9 idle cases never expire; O10 no payment | Defaults, to confirm | user | T-047 table                |
 | Attachment checker is a deny-list, not a real virus scanner (O7); no screen may say "safe"   | Known limit         | assistant | T-047 O7                        |
 | EU object storage for files before real customers                                            | Not started         | assistant | T-047 O6                        |
-| Neon migrations 0004 and 0005 run on deploy by the owner                                     | Published; owner runs on Neon | user      | T-046, T-051                    |
+| Neon migrations 0004 and 0005 run on deploy by the owner (0006 to 0008 on `all-features` not run)                                     | Published; owner runs on Neon | user      | T-046, T-051                    |
 | Trusted address header set at deploy                                                         | Not set             | user      | T-009, T-012                    |
 | Paid models not run; model cost not measured; Mistral needs an API plan                      | Not done            | user      | T-008, T-012, T-013             |
 | Reference answers for test cases (expert)                                                    | Not done            | lawyer    | T-013                           |
@@ -105,7 +109,7 @@ Rows 1 to 18 are the gap table in `docs/research/launch-gap-analysis.md`.
 | 7   | To-do owner, due date and notes                               | assistant | gap row 7                   |
 | 8   | Team and roles, read-only access for a lawyer or auditor      | user      | gap row 8                   |
 | 9   | Change monitoring (T-051 built; email alerts not)             | assistant | gap row 9                   |
-| 10  | Expert on call (T-047 built, not merged)                      | assistant | gap row 10                  |
+| 10  | Expert on call (T-047 done on `all-features`, not published)                      | assistant | gap row 10                  |
 | 11  | Review a document against your own standards, before/after redline | assistant | gap row 11             |
 | 12  | Calendar export of the deadline timeline, reminders           | assistant | gap row 12                  |
 | 13  | Sector pages, one per Annex III area                          | assistant, lawyer | gap row 13          |
@@ -116,7 +120,7 @@ Rows 1 to 18 are the gap table in `docs/research/launch-gap-analysis.md`.
 | 18  | German and French UI (rules say English only for now)         | user      | gap row 18                  |
 | 19  | "How it works" page, 8 steps                                  | assistant | `docs/brand/requirements.md` |
 | 20  | Resources and blog: cards, filters, admin-edited, 5 first items with Mike | user, lawyer | `docs/brand/requirements.md` |
-| 21  | "Get help" on a to-do (T-047 built, not merged)               | assistant | `docs/brand/requirements.md` |
+| 21  | "Get help" on a to-do (T-047 done on `all-features`, not published)               | assistant | `docs/brand/requirements.md` |
 | 22  | Smarter reader: privacy page, terms, model card, vendor security page | assistant | gap analysis, engine item 4 |
 | 23  | Reader for pages built in the browser (design note, measured 0 of 23 would change) | assistant | `docs/reader-headless-rendering.md` |
 | 24  | Smarter questions: rank by how many open rules each settles   | assistant | gap analysis, engine item 3 |

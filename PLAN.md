@@ -32,7 +32,7 @@ proposed in D3 (to approve). **Stage B exit audit.**
 ## Phase 1 — The online tool — status: customer accounts built (PR 47, open); the rest not started
 
 Real pilot firms. Move models to the EU routes with zero data retention (D7); move hosting to AWS,
-Azure or GCP in an EU region (D12); customer accounts (built, PR 47); Mike's 30-case hiring golden set.
+Azure or GCP in an EU region (D12); customer accounts (built, merged); help case (T-047), company tools list (T-054) and to-do tracker (T-055) are done on branch `all-features`, not published, waiting for the layout decision, migrations 0006 to 0008 not run on Neon; Mike's 30-case hiring golden set.
 **Phase 1 exit audit.**
 
 ## Later

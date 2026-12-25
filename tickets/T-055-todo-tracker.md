@@ -92,3 +92,8 @@ Gate: `pnpm verify` stops in a worktree at `verify-hooks-live` (git would run th
 ## Outcome
 
 Before: a saved report could only be opened, downloaded or deleted. After: each saved report has a To-do tracker page where every step of its to-do list takes an owner, a due date, a status and a note; late steps say "Overdue since <day>"; another account gets 404 and no session gets 401. Migration `0005_report_todos.sql` is new and not run anywhere but PGlite tests. Left: evidence attachments (out of scope); notes for a step whose title changes in a later legal-content version are kept but not shown; lateness counts from the UTC day.
+
+
+## Merged into all-features
+
+Migration renumbered to `0008_awesome_pet_avengers.sql` (SQL identical to the old `0005_report_todos.sql`): one CREATE TABLE and one foreign key to `saved_reports`, additive only. Not run on Neon. Not published; waiting for the layout decision.
