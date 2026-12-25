@@ -12,8 +12,8 @@ const MAX_BODY = 45_000;
 
 /**
  * Saves a finished report. A signed-in customer saves to their own account. Anyone else gives an
- * address: the report is kept for it and a sign-in link is sent there; nothing is shown until
- * the link is opened, so a typed address gives no one access to it.
+ * address: a sign-in link is sent there with the report in it; the report joins the account only
+ * when the link is opened, so a typed address gives no one access to anything.
  */
 export async function POST(request: Request) {
   const json = request.headers.get("content-type")?.startsWith("application/json");
@@ -30,17 +30,22 @@ export async function POST(request: Request) {
     if (!(await store.saveReport(signedIn.id, report))) {
       return Response.json({ saved: false, reason: "full" }, { status: 409 });
     }
-    return Response.json({ saved: true, emailed: false });
+    return Response.json({ saved: true, emailed: false, signedIn: true });
   }
 
-  const email = emailOf((JSON.parse(body) as { email?: unknown }).email);
+  let sent: unknown;
+  try {
+    sent = (JSON.parse(body) as { email?: unknown }).email;
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  const email = emailOf(sent);
   if (!email) return new Response(null, { status: 400 });
   if (!mayMail(request, email)) return new Response(null, { status: 429 });
   const customer = await store.upsert(randomUUID(), email);
   if (!customer) return Response.json({ saved: false }, { status: 503 });
-  if (!(await store.saveReport(customer.id, report))) {
-    return Response.json({ saved: false, reason: "full" }, { status: 409 });
-  }
-  // The same answer whether the address is new or known.
-  return Response.json({ saved: true, emailed: await sendLink(customer.id, email) });
+  // Nothing is put into the account yet: the report waits in the link and joins it when the
+  // link is opened, so a typed address cannot add to, or fill, someone else's account. The
+  // answer is the same whether the address is new or known.
+  return Response.json({ saved: true, emailed: await sendLink(customer.id, email, report) });
 }

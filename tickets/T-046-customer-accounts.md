@@ -18,7 +18,7 @@ shown) until a mail key is set.
 
 - **C1** — The report is shown first; saving is offered under it and "Continue without an account" hides the offer and downloads the PDF without asking · oracle: `e2e/account.spec.ts` test 1.
 - **C2** — The PDF button asks for an email and "Just download" downloads without one · oracle: `e2e/account.spec.ts` test 2.
-- **C3** — A typed address gives no access: nothing is listed until the emailed link is opened; the link works once · oracle: `e2e/account.spec.ts` test 3, `packages/db/src/customers.test.ts` "opens an account only through an unused, unexpired link, once" and "gives a session only to an address that opened its link".
+- **C3** — A typed address gives no access and cannot add to an account: nothing is listed or filed until the emailed link is opened; the link works once · oracle: `e2e/account.spec.ts` test 3, `packages/db/src/customers.test.ts` "opens an account only through an unused, unexpired link, once" and "gives a session only to an address that opened its link".
 - **C4** — A customer sees only their own reports; delete report and delete account remove the data · oracle: `packages/db/src/customers.test.ts`, `e2e/account.spec.ts` test 3.
 - **C5** — Saved counts equal the report's own headline (not the engine's 43 including the scope row) · oracle: `apps/web/src/server/saved-report.test.ts` (red: expected 43 to be 42).
 - **C6** — Mail: closed without a key; Brevo call carries the key only in a header; test mail is readable only in test mode · oracle: `apps/web/src/server/mail.test.ts`.
@@ -53,5 +53,11 @@ reviewer verdicts recorded below.
 
 - Real Brevo account, key and verified sender: the owner creates them and pastes the key in `.env.local` and in Vercel.
 - Privacy text is a draft; real customer emails need the lawyer's look (prototype rule: invented data only).
-- Re-opening a saved report starts a new check id, so the assessment log may count it again.
+- A report saved with an address waits in its sign-in link: if the link runs out unused, the report is gone and the customer finishes the check again.
+- The privacy text says Brevo is an EU service and gets no answers: the owner checks Brevo's data-processing terms before launch.
+- Mail limits live in memory (per process): 3 per inbox and 20 per caller an hour, 250 a day for the site; accounts stay closed on the live site until a key, a sender, a real `AAG_SITE_URL` and `AAG_TRUSTED_IP_HEADER` are all set.
 - On a 375 px screen the report's top bar cuts off "Download PDF" (existing, not part of this ticket).
+
+## Review findings fixed
+
+Security: a typed address could plant reports in a verified account (now pending in the link); test mail reachable in production (now refused on Vercel or with a public link); mail-bomb and plus-address limits; timing leak on sign-in (`after()`); unbounded form bodies. Correctness: delete-account with an ended session; reopening started a new check id; decline hid saving for every check; stale "Saved" after a changed answer. Accessibility and design: field border contrast, focus after each step, named list buttons, durations from one constant.

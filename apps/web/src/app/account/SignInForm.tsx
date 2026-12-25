@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
+import { LINK_MINUTES } from "../../lib/account-constants";
 import { Button } from "../../components/keel/Button";
 
 /** Asks for an address and says the same thing whether or not it has an account. */
@@ -21,8 +22,8 @@ export function SignInForm() {
   if (state === "sent") {
     return (
       <p className="keel-account-card" role="status">
-        If that address has saved reports, a sign-in link is on its way. It works once, for 30
-        minutes.
+        If that address has saved reports, a sign-in link is on its way. It works once, for{" "}
+        {LINK_MINUTES} minutes.
       </p>
     );
   }

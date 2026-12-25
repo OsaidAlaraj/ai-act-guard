@@ -70,10 +70,17 @@ export default async function AccountPage({
                       </p>
                     </div>
                     <div className="keel-saved-actions">
-                      <SavedActions input={r.input} />
+                      <SavedActions
+                        input={r.input}
+                        name={`${r.tool}${r.company ? ` at ${r.company}` : ""}`}
+                      />
                       <form action="/api/account/delete-report" method="post">
                         <input type="hidden" name="id" value={r.id} />
-                        <button type="submit" className="keel-btn keel-btn--secondary">
+                        <button
+                          type="submit"
+                          className="keel-btn keel-btn--secondary"
+                          aria-label={`Delete ${r.tool}`}
+                        >
                           Delete
                         </button>
                       </form>

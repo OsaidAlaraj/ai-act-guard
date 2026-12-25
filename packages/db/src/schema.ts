@@ -185,6 +185,11 @@ export const customerLinks = pgTable("customer_links", {
   customerId: customerRef(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
   usedAt: timestamp("used_at", { withTimezone: true }),
+  /**
+   * A report saved with this address before it was proven: it joins the account only when this
+   * link is opened, so a typed address cannot put anything into someone else's account.
+   */
+  pendingReport: jsonb("pending_report").$type<Record<string, unknown>>(),
 });
 
 /** A signed-in browser: only a hash of the cookie's token is kept. */
@@ -200,7 +205,7 @@ export const savedReports = pgTable(
   "saved_reports",
   {
     customerId: customerRef(),
-    /** The check's id (a hash of the input), so saving the same report twice keeps one row. */
+    /** The check's id (the browser's random one), so saving the same check twice keeps one row. */
     id: text("id").notNull(),
     createdAt: at("created_at"),
     company: text("company").notNull(),

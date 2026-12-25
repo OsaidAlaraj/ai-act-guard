@@ -11,6 +11,27 @@ describe("mail", () => {
     expect(mailMode({ AAG_MAIL_TEST: "1" })).toBe("test");
   });
 
+  it("never shows mail to visitors on Vercel or with a public link", () => {
+    expect(mailMode({ AAG_MAIL_TEST: "1", VERCEL: "1" })).toBe("closed");
+    expect(mailMode({ AAG_MAIL_TEST: "1", AAG_SITE_URL: "https://keel-eu.vercel.app" })).toBe(
+      "closed",
+    );
+    expect(mailMode({ AAG_MAIL_TEST: "1", AAG_SITE_URL: "http://localhost:3100" })).toBe("test");
+  });
+
+  it("stays closed on the live site without the visitor header or a real link address", () => {
+    const live = {
+      NODE_ENV: "production",
+      BREVO_API_KEY: "k",
+      BREVO_SENDER_EMAIL: "a@b.test",
+      AAG_SITE_URL: "https://keel.example",
+      AAG_TRUSTED_IP_HEADER: "x-real-ip",
+    };
+    expect(mailMode(live)).toBe("brevo");
+    expect(mailMode({ ...live, AAG_TRUSTED_IP_HEADER: "" })).toBe("closed");
+    expect(mailMode({ ...live, AAG_SITE_URL: "" })).toBe("closed");
+  });
+
   it("keeps a test mail in memory and shows it only in test mode", async () => {
     const env = { AAG_MAIL_TEST: "1" };
     expect(await sendMail(mail, env)).toBe(true);

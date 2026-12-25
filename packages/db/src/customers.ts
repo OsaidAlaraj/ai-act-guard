@@ -55,10 +55,20 @@ export function customerStore(db: Db) {
         });
       return true;
     },
-    async addLink(customerId: string, tokenHash: string, expiresAt: Date) {
-      await db.insert(customerLinks).values({ tokenHash, customerId, expiresAt });
+    async addLink(
+      customerId: string,
+      tokenHash: string,
+      expiresAt: Date,
+      pendingReport?: NewSavedReport,
+    ) {
+      await db.insert(customerLinks).values({
+        tokenHash,
+        customerId,
+        expiresAt,
+        pendingReport: pendingReport ?? null,
+      });
     },
-    /** Uses the link up and marks the address verified. Nothing when it is unknown, used or old. */
+    /** Uses the link up, marks the address verified and files its pending report. Nothing when it is unknown, used or old. */
     async useLink(tokenHash: string, now = new Date()) {
       const used = await db
         .update(customerLinks)
@@ -70,10 +80,16 @@ export function customerStore(db: Db) {
             gt(customerLinks.expiresAt, now),
           ),
         )
-        .returning({ customerId: customerLinks.customerId });
+        .returning({
+          customerId: customerLinks.customerId,
+          pendingReport: customerLinks.pendingReport,
+        });
       const customerId = used[0]?.customerId;
       if (!customerId) return undefined;
       await db.update(customers).set({ verifiedAt: now }).where(eq(customers.id, customerId));
+      // Proven now: the report saved with this address joins the account.
+      const pending = used[0]?.pendingReport as NewSavedReport | null | undefined;
+      if (pending) await this.saveReport(customerId, pending);
       return customerId;
     },
     async startSession(customerId: string, tokenHash: string, expiresAt: Date) {

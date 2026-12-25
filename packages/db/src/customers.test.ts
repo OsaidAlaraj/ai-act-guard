@@ -76,4 +76,19 @@ describe("customerStore", () => {
     expect(await store.reports(b.id)).toHaveLength(0);
     expect(await store.upsert("b2", "b@example.test")).toMatchObject({ verifiedAt: null });
   });
+
+  it("files a report saved with an address only when that address's link is opened", async () => {
+    const store = customerStore(await openLocalDb());
+    const c = (await store.upsert("c1", "a@example.test"))!;
+    await store.addLink(c.id, "with-report", later(60_000), report("pending"));
+    // Before the link is opened the account holds nothing, so nothing can be planted in it.
+    expect(await store.reports(c.id)).toHaveLength(0);
+    expect(await store.useLink("with-report")).toBe(c.id);
+    expect((await store.reports(c.id)).map((r) => r.id)).toEqual(["pending"]);
+    // A link that is old, used or unknown files nothing.
+    await store.addLink(c.id, "old", later(-1_000), report("late"));
+    expect(await store.useLink("old")).toBeUndefined();
+    expect(await store.useLink("with-report")).toBeUndefined();
+    expect(await store.reports(c.id)).toHaveLength(1);
+  });
 });

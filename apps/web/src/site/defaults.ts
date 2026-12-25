@@ -2,6 +2,8 @@
 // (apps/web/src/app/expert/(console)/website); what they save is laid over these, so a field added
 // here later still shows up. Keys that end in "image" or "logo" hold a picture ("" for none).
 
+import { LINK_MINUTES, SESSION_DAYS } from "../lib/account-constants";
+
 const link = (label: string, href: string) => ({ label, href });
 
 export const HOME_DEFAULTS = {
@@ -258,7 +260,7 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "How long we keep it",
-      text: "Assessment records are kept while the service runs and the log holds at most 5,000. Saved reports and your email stay until you delete them or your account; a sign-in link works once for 30 minutes and a sign-in lasts 30 days. Contact messages are kept until we delete them. Ask us to remove yours at any time.",
+      text: `Assessment records are kept while the service runs and the log holds at most 5,000. Saved reports and your email stay until you delete them or your account; a sign-in link works once for ${LINK_MINUTES} minutes and a sign-in lasts ${SESSION_DAYS} days. Contact messages are kept until we delete them. Ask us to remove yours at any time.`,
     },
     {
       heading: "Where it is kept",

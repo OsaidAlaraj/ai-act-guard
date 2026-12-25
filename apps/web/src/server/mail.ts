@@ -1,5 +1,6 @@
 // Sends the sign-in email. Brevo (EU) when a key and a verified sender are set; a test mode keeps
 // the mail in memory for the e2e run; otherwise accounts stay closed.
+import { siteUrl } from "./account-tokens";
 
 export interface Mail {
   to: string;
@@ -9,9 +10,20 @@ export interface Mail {
 
 export type MailMode = "brevo" | "test" | "closed";
 
+const loopback = (url: string) => /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(url);
+
+/**
+ * Brevo needs a key and a sender, and on the live site a real address for links and the header
+ * that tells visitors apart. Test mode, which shows mails to anyone who asks, only ever runs
+ * off Vercel and with links pointing at this machine.
+ */
 export function mailMode(env: Record<string, string | undefined> = process.env): MailMode {
-  if (env.BREVO_API_KEY && env.BREVO_SENDER_EMAIL) return "brevo";
-  return env.AAG_MAIL_TEST === "1" ? "test" : "closed";
+  const live = env.NODE_ENV === "production";
+  if (env.BREVO_API_KEY && env.BREVO_SENDER_EMAIL) {
+    const ready = !live || (env.AAG_TRUSTED_IP_HEADER && !loopback(siteUrl(env)));
+    return ready ? "brevo" : "closed";
+  }
+  return env.AAG_MAIL_TEST === "1" && !env.VERCEL && loopback(siteUrl(env)) ? "test" : "closed";
 }
 
 const globals = globalThis as { aagTestMail?: Map<string, Mail> };

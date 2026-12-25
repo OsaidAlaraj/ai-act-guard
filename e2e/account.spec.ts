@@ -75,11 +75,11 @@ test("a saved report appears only after the emailed link is opened, and can be d
   )![0];
   await page.goto(again);
   await page.getByRole("button", { name: "Open my saved reports" }).click();
-  await page.getByRole("button", { name: "Open", exact: true }).click();
+  await page.getByRole("button", { name: /^Open Support Assistant/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/rules apply to/);
 
   await page.goto("/account");
-  await page.getByRole("button", { name: "Delete", exact: true }).click();
+  await page.getByRole("button", { name: /^Delete Support Assistant/ }).click();
   await expect(page.getByText("You have no saved reports yet.")).toBeVisible();
   await page.getByText("Delete my account", { exact: true }).click();
   await page.getByRole("button", { name: "Yes, delete my account" }).click();

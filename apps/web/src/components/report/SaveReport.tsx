@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { checkId } from "../../lib/check-id";
 import type { Flow } from "../../lib/flow";
 import { Button } from "../keel/Button";
@@ -21,9 +21,10 @@ type Outcome =
   | { kind: "failed"; text: string };
 
 const DECLINED = "aag-no-account";
+/** Said no for this check only: a new check is offered saving again. */
 const read = () => {
   try {
-    return sessionStorage.getItem(DECLINED) === "1";
+    return sessionStorage.getItem(DECLINED) === checkId();
   } catch {
     return false;
   }
@@ -40,15 +41,33 @@ export function useSaveReport(flow: Flow, download: () => void) {
   const [outcome, setOutcome] = useState<Outcome>({ kind: "none" });
   const [busy, setBusy] = useState(false);
   const field = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const first = useRef(true);
+
+  // A changed answer is a different report: what was said about the last one no longer holds.
+  useEffect(() => {
+    setOutcome({ kind: "none" });
+    setDeclined(read());
+  }, [flow]);
 
   useEffect(() => {
-    setDeclined(read());
     const abort = new AbortController();
     fetch("/api/account/status", { signal: abort.signal })
       .then((r) => (r.ok ? (r.json() as Promise<Status>) : undefined))
       .then(setStatus, () => undefined);
     return () => abort.abort();
   }, []);
+
+  // Each step replaces the last, so focus follows: the field when the form opens, the message or
+  // the card otherwise. Without this, keyboard focus falls back to the top of the page.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (panel !== "none") document.getElementById(field)?.focus();
+    else box.current?.focus();
+  }, [panel, outcome.kind, declined, field]);
 
   const open = status?.open === true;
   const signedIn = open && status?.email != null;
@@ -63,7 +82,10 @@ export function useSaveReport(flow: Flow, download: () => void) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ...flow, check: checkId(), ...(email ? { email } : {}) }),
       });
-      const body = (await response.json().catch(() => ({}))) as { emailed?: boolean };
+      const body = (await response.json().catch(() => ({}))) as {
+        emailed?: boolean;
+        signedIn?: boolean;
+      };
       if (response.status === 409) {
         setOutcome({ kind: "failed", text: "Your account is full. Delete a saved report first." });
         return false;
@@ -73,11 +95,13 @@ export function useSaveReport(flow: Flow, download: () => void) {
         return false;
       }
       setOutcome(
-        email && body.emailed
-          ? { kind: "emailed", email }
-          : email
-            ? { kind: "failed", text: "Saved, but we could not send the link. Ask for it again." }
-            : { kind: "saved" },
+        body.signedIn
+          ? { kind: "saved" }
+          : email && body.emailed
+            ? { kind: "emailed", email }
+            : email
+              ? { kind: "failed", text: "We could not send the link. Try again in a moment." }
+              : { kind: "saved" },
       );
       return true;
     } catch {
@@ -90,16 +114,17 @@ export function useSaveReport(flow: Flow, download: () => void) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (busy) return;
     const email = String(new FormData(event.currentTarget).get("email") ?? "").trim();
-    const made = await save(email);
+    await save(email);
     setPanel("none");
-    if (panel === "pdf" || made) download();
+    if (panel === "pdf") download();
   }
 
   function decline() {
     setDeclined(true);
     try {
-      sessionStorage.setItem(DECLINED, "1");
+      sessionStorage.setItem(DECLINED, checkId());
     } catch {
       // Storage blocked: the offer comes back on a reload.
     }
@@ -122,7 +147,7 @@ export function useSaveReport(flow: Flow, download: () => void) {
           maxLength={200}
           placeholder="you@company.eu"
         />
-        <Button variant="primary" type="submit" disabled={busy} aria-busy={busy}>
+        <Button variant="primary" type="submit" aria-disabled={busy} aria-busy={busy}>
           {panel === "pdf" ? "Save and download" : "Save to my account"}
         </Button>
         <Button
@@ -149,7 +174,8 @@ export function useSaveReport(flow: Flow, download: () => void) {
   if (outcome.kind === "emailed") {
     node = (
       <p className="keel-account-card" role="status">
-        Saved. We sent a sign-in link to <b>{outcome.email}</b>. Open it to see your reports.
+        We sent a sign-in link to <b>{outcome.email}</b>. Open it to save this report and see your
+        reports.
       </p>
     );
   } else if (outcome.kind === "saved") {
@@ -179,8 +205,12 @@ export function useSaveReport(flow: Flow, download: () => void) {
         <div className="keel-account-row">
           <Button
             variant="primary"
-            disabled={busy}
-            onClick={() => (signedIn ? void save() : setPanel("save"))}
+            aria-disabled={busy}
+            onClick={() => {
+              if (busy) return;
+              if (signedIn) void save();
+              else setPanel("save");
+            }}
           >
             {signedIn ? "Save this report" : "Save to my account"}
           </Button>
@@ -193,7 +223,12 @@ export function useSaveReport(flow: Flow, download: () => void) {
   }
 
   return {
-    node,
+    // Always mounted, so a message that appears is announced.
+    node: (
+      <div ref={box} tabIndex={-1} aria-live="polite" className="keel-account-live">
+        {node}
+      </div>
+    ),
     /** Call from the Download button: true when the form took over and will download itself. */
     intercept: () => {
       if (!asksFirst) return false;

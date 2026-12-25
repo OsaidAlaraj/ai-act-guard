@@ -26,6 +26,13 @@ export function savedReportFrom(saved: string): NewSavedReport | undefined {
     doesNotApply: count("does-not-apply"),
     knowledgeVersion: LEGAL_CONTENT_VERSION,
     // The same form the browser keeps, so opening it again shows the same result.
-    input: JSON.stringify({ ...flow, started: true, confirmed: true, reading: false }),
+    // With the check's id, so opening it again continues the same case and the same row.
+    input: JSON.stringify({
+      ...flow,
+      started: true,
+      confirmed: true,
+      reading: false,
+      check: checkId(saved),
+    }),
   };
 }

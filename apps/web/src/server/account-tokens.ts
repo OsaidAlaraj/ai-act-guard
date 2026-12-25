@@ -1,11 +1,11 @@
 // Tokens for sign-in links and sessions. Only hashes are stored.
 import { createHash, randomBytes } from "node:crypto";
+import { LINK_MINUTES, SESSION_DAYS } from "../lib/account-constants";
 
 export const newToken = () => randomBytes(32).toString("base64url");
 export const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export const LINK_MINUTES = 30;
-export const SESSION_DAYS = 30;
+export { LINK_MINUTES, SESSION_DAYS };
 export const COOKIE = "keel_account";
 
 export const EMAIL = /^[^\s@]{1,100}@[^\s@]{1,100}\.[^\s@]{2,}$/;

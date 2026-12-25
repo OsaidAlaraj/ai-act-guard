@@ -1,5 +1,5 @@
 {
-  "id": "ba2c2c28-c91f-4f86-b21c-9bb56c453a22",
+  "id": "45c3c4a9-0cea-414a-9f49-60c94065784c",
   "prevId": "5bbd1771-3ba8-4757-8278-99412f41379d",
   "version": "7",
   "dialect": "postgresql",
@@ -316,6 +316,12 @@
         "used_at": {
           "name": "used_at",
           "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "pending_report": {
+          "name": "pending_report",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         }

@@ -2,7 +2,8 @@ CREATE TABLE "customer_links" (
 	"token_hash" text PRIMARY KEY NOT NULL,
 	"customer_id" text NOT NULL,
 	"expires_at" timestamp with time zone NOT NULL,
-	"used_at" timestamp with time zone
+	"used_at" timestamp with time zone,
+	"pending_report" jsonb
 );
 --> statement-breakpoint
 CREATE TABLE "customer_sessions" (
