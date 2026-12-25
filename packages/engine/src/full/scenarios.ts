@@ -4,6 +4,7 @@
 import type { ReviewLevel } from "../escalation";
 import type { Answers } from "../facts";
 import type { Role } from "../legal-test";
+import { FULL_FACTS } from "./facts";
 import type { FullRuleId } from "./rules";
 
 export interface FullScenario {
@@ -55,7 +56,7 @@ const MORE_PROVIDER_DUTIES: readonly FullRuleId[] = [
   "Art73",
 ];
 
-export const FULL_SCENARIOS: readonly FullScenario[] = [
+const SCRIPTED: readonly FullScenario[] = [
   {
     id: "H1",
     title: "Private firm using a CV screener",
@@ -72,6 +73,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       publicSector: "no",
       onMarketHighRisk: "no",
       sectorOrCountries: "no",
+      supplyRole: "no",
     },
     role: "deployer",
     applies: ["2-scope", "6-2", "Art4", "Art26", "Art86"],
@@ -95,6 +97,8 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       publicCustomers: "no",
       thirdPartyParts: "no",
       sectorOrCountries: "no",
+      providerBase: "eu",
+      realWorldTest: "no",
     },
     role: "provider",
     applies: ["2-scope", "6-2", "Art4"],
@@ -121,6 +125,9 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       companySize: "large",
       trainsModels: "no",
       sectorOrCountries: "no",
+      providerBase: "eu",
+      supplyRole: "no",
+      realWorldTest: "no",
     },
     role: "both",
     applies: [
@@ -178,6 +185,8 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       companySize: "large",
       trainsModels: "yes",
       sectorOrCountries: "no",
+      providerBase: "eu",
+      realWorldTest: "no",
     },
     role: "provider",
     applies: ["2-scope", "6-2", "Art4", ...PROVIDER_DUTIES, ...MORE_PROVIDER_DUTIES, "49-1"],
@@ -203,7 +212,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
     },
     role: "deployer",
     applies: ["2-scope", "Art4"],
-    cannotTell: ["6-2", "6-3", "Art26", "Art86"],
+    cannotTell: ["6-2", "6-3", "Art26", "Art86", "Art23", "Art24"],
     review: "lawyer",
   },
   {
@@ -243,6 +252,7 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       publicSector: "no",
       onMarketHighRisk: "no",
       sectorOrCountries: "no",
+      supplyRole: "no",
     },
     role: "deployer",
     applies: ["2-scope", "5-1-f", "6-2", "50-3", "Art4", "Art26", "Art86"],
@@ -266,7 +276,6 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       ...NO_PROHIBITED,
       role: "provider",
       gpaiModel: "no",
-      hiringUse: "no",
       otherAnnexIII: "area",
       annexArea: "credit",
       taskType: "material",
@@ -279,6 +288,8 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       companySize: "large",
       trainsModels: "no",
       sectorOrCountries: "no",
+      providerBase: "eu",
+      realWorldTest: "no",
     },
     role: "provider",
     applies: [
@@ -310,10 +321,124 @@ export const FULL_SCENARIOS: readonly FullScenario[] = [
       onMarketBeforeAug2026: "no",
       emotionOrBiometric: "no",
       sectorOrCountries: "no",
+      providerBase: "eu",
     },
     role: "provider",
     applies: ["2-scope", "50-1", "50-2", "Art4", "Art53", "Art55"],
     cannotTell: [],
     review: "lawyer",
   },
+  {
+    id: "H12",
+    title: "Non-EU start-up testing a candidate ranker with real applicants",
+    facts: {
+      ...START,
+      ...NO_PROHIBITED,
+      role: "provider",
+      gpaiModel: "no",
+      hiringUse: "recruitment",
+      otherAnnexIII: "no",
+      taskType: "material",
+      ...STAFF_SELECTS,
+      emotionOrBiometric: "no",
+      onMarketHighRisk: "no",
+      providerBase: "outside",
+      realWorldTest: "yes",
+      thirdPartyParts: "no",
+      companySize: "sme",
+      trainsModels: "yes",
+      sectorOrCountries: "no",
+    },
+    role: "provider",
+    applies: [
+      "2-scope",
+      "6-2",
+      "Art4",
+      ...PROVIDER_DUTIES,
+      ...MORE_PROVIDER_DUTIES,
+      "49-1",
+      "Art22",
+      "Art60",
+    ],
+    cannotTell: [],
+    review: "lawyer",
+  },
+  {
+    id: "H13",
+    title: "Firm that brings a US candidate screener into the EU",
+    facts: {
+      ...START,
+      ...NO_PROHIBITED,
+      role: "deployer",
+      hiringUse: "recruitment",
+      otherAnnexIII: "no",
+      changedTool: "no",
+      taskType: "material",
+      interaction: "staff-direct",
+      ...NO_DEPLOYER_TRANSPARENCY,
+      publicSector: "no",
+      onMarketHighRisk: "no",
+      supplyRole: "importer",
+      sectorOrCountries: "no",
+    },
+    role: "deployer",
+    applies: ["2-scope", "6-2", "Art4", "Art26", "Art86", "Art23"],
+    cannotTell: [],
+    review: "lawyer",
+  },
+  {
+    id: "H14",
+    title: "Reseller of a candidate screener made by an EU vendor",
+    facts: {
+      ...START,
+      ...NO_PROHIBITED,
+      role: "deployer",
+      hiringUse: "recruitment",
+      otherAnnexIII: "no",
+      changedTool: "no",
+      taskType: "material",
+      interaction: "staff-direct",
+      ...NO_DEPLOYER_TRANSPARENCY,
+      publicSector: "no",
+      onMarketHighRisk: "no",
+      supplyRole: "distributor",
+      sectorOrCountries: "no",
+    },
+    role: "deployer",
+    applies: ["2-scope", "6-2", "Art4", "Art26", "Art86", "Art24"],
+    cannotTell: [],
+    review: "lawyer",
+  },
+  {
+    id: "H15",
+    title: "Provider outside the EU of a general-purpose model without systemic risk",
+    facts: {
+      ...START,
+      ...NO_PROHIBITED,
+      role: "provider",
+      gpaiModel: "yes",
+      systemicRisk: "no",
+      hiringUse: "no",
+      otherAnnexIII: "no",
+      interaction: "public-direct",
+      writesOwnText: "generates",
+      onMarketBeforeAug2026: "no",
+      emotionOrBiometric: "no",
+      providerBase: "outside",
+      sectorOrCountries: "no",
+    },
+    role: "provider",
+    applies: ["2-scope", "50-1", "50-2", "Art4", "Art53", "Art54"],
+    cannotTell: [],
+    review: "compliance-expert",
+  },
 ];
+
+/** A scripted customer's answers, keyed in catalogue order (the order of the reasoning memo). */
+const inCatalogueOrder = (facts: Answers): Answers =>
+  Object.fromEntries(FULL_FACTS.filter((f) => f.id in facts).map((f) => [f.id, facts[f.id]!]));
+
+export const FULL_SCENARIOS: readonly FullScenario[] = SCRIPTED.map((s) => ({
+  ...s,
+  facts: inCatalogueOrder(s.facts),
+}));

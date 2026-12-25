@@ -94,7 +94,8 @@ describe("C1: citations and steps", () => {
 describe("C2: hiring scenarios per role", () => {
   it.each(FULL_SCENARIOS)("$id: $title", (scenario) => {
     const { result, questionsAsked } = runFull(scenario.facts);
-    expect(questionsAsked).toEqual(Object.keys(scenario.facts));
+    // The scripted answers are exactly the questions the engine asks; their order is the engine's.
+    expect([...questionsAsked].sort()).toEqual(Object.keys(scenario.facts).sort());
     expect(result.role).toBe(scenario.role);
     const applying = result.obligations.filter((o) => o.verdict === "applies").map((o) => o.ruleId);
     const open = result.obligations.filter((o) => o.verdict === "cannot-tell").map((o) => o.ruleId);
@@ -160,8 +161,9 @@ describe("C5: provider questions, confidence, memo, wording", () => {
     for (const text of new Set(texts)) expect(findBannedWording(text), text).toEqual([]);
   });
 
-  it("offers 'I don't know' on every question and asks only facts in catalogue order", () => {
-    const order = FULL_FACTS.map((f) => f.id);
+  it("offers 'I don't know' on every question and asks the legal test's steps in order", () => {
+    const order = FULL_FACTS.map((f) => LEGAL_TEST_STEPS.indexOf(f.step));
+    const stepOf = new Map(FULL_FACTS.map((f, i) => [f.id, order[i]!]));
     for (const fact of FULL_FACTS)
       expect(
         fact.options.map((o) => o.value),
@@ -171,7 +173,7 @@ describe("C5: provider questions, confidence, memo, wording", () => {
       const asked: number[] = [];
       const answers: Record<string, string> = {};
       for (let step = nextFullStep(answers); step.kind === "question";) {
-        asked.push(order.indexOf(step.fact.id));
+        asked.push(stepOf.get(step.fact.id)!);
         answers[step.fact.id] = sample[step.fact.id] ?? "unknown";
         step = nextFullStep(answers);
       }

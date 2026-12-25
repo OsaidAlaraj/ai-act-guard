@@ -33,6 +33,8 @@ export const HEADLINES: Readonly<Record<string, string>> = {
   "scopeExclusion.prerelease": "Still in testing, not yet in use",
   "scopeExclusion.personal": "A private person, personal use",
   "scopeExclusion.opensource": "Free and open-source licence",
+  "supplyRole.importer": "We bring it in from outside the EU",
+  "supplyRole.distributor": "We resell or supply it",
   "productSection.a": "Section A: toys, lifts, devices",
   "productSection.b": "Section B: vehicles, aviation, rail",
   "companySize.sme": "Small or medium-sized (SME)",

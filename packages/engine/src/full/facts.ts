@@ -316,6 +316,37 @@ export const FULL_FACTS: readonly Fact[] = [
     options: yesNo,
   },
   {
+    id: "providerBase",
+    step: "verdict",
+    question: "Is your company established in the EU?",
+    help: "Established means a registered office or a branch in an EU country.",
+    why: "A provider established outside the EU must appoint an authorised representative in the EU before making a high-risk tool or a general-purpose AI model available there (Articles 22 and 54).",
+    options: options(["eu", "Yes, in an EU country"], ["outside", "No, outside the EU"]),
+  },
+  {
+    id: "supplyRole",
+    step: "verdict",
+    question: "Do you also bring this tool into the EU, or pass on a tool someone else made?",
+    help: "An importer is established in the EU and places on the EU market a tool that carries the name or brand of a company outside the EU. A distributor supplies a tool in the EU without being its maker or importer.",
+    why: "Importers and distributors of high-risk tools have their own duties, apart from the provider and the deployer (Articles 23 and 24).",
+    options: options(
+      ["importer", "Yes, we bring it into the EU from a maker outside the EU"],
+      [
+        "distributor",
+        "Yes, we resell or supply it in the EU, and we are neither its maker nor its importer",
+      ],
+      ["no", "No, neither"],
+    ),
+  },
+  {
+    id: "realWorldTest",
+    step: "verdict",
+    question: "Do you test the tool on real people or in real settings before it is on the market?",
+    help: "For example a trial with real job applicants or customers outside a lab. Testing inside a regulatory sandbox run by an authority is a different route.",
+    why: "Testing a high-risk tool in real-world conditions before it is sold is allowed only under a plan the authority has agreed to, with the consent of the people tested (Articles 60 and 61).",
+    options: yesNo,
+  },
+  {
     id: "thirdPartyParts",
     step: "verdict",
     question:

@@ -47,23 +47,44 @@ export type NextFullStep =
   | { readonly kind: "question"; readonly fact: Fact }
   | { readonly kind: "result"; readonly result: FullAssessmentResult };
 
+/** The same answers however their keys are ordered: the key the two caches below share. */
+const sameAnswers = (answers: Answers): string =>
+  JSON.stringify(Object.entries(answers).sort(([x], [y]) => (x < y ? -1 : 1)));
+
+const RULES_CACHE = new Map<string, readonly FullObligation[]>();
+
+/** evaluateFullRules, remembered: ranking asks about the same answer sets many times over. */
+function rulesFor(answers: Answers): readonly FullObligation[] {
+  const key = sameAnswers(answers);
+  const hit = RULES_CACHE.get(key);
+  if (hit) return hit;
+  const fresh = evaluateFullRules(answers);
+  if (RULES_CACHE.size > 20000) RULES_CACHE.clear();
+  RULES_CACHE.set(key, fresh);
+  return fresh;
+}
+
+const KEYS_CACHE = new Map<string, string>();
+
 function outcomeKey(answers: Answers, without: readonly string[] = []): string {
-  const obligations = evaluateFullRules(answers);
+  const memo = without.length === 0;
+  const cacheKey = memo ? sameAnswers(answers) : "";
+  const seen = memo ? KEYS_CACHE.get(cacheKey) : undefined;
+  if (seen !== undefined) return seen;
+  const obligations = rulesFor(answers);
   const input = { answers, findings: obligations, context: {} };
-  return JSON.stringify([
+  const key = JSON.stringify([
     resultKey(obligations),
     obligations.map((o) => o.variant ?? null),
     ESCALATION_RULES.filter((r) => r.askable && !without.includes(r.id) && r.fires(input)).map(
       (r) => r.id,
     ),
   ]);
-}
-
-function isRelevant(answers: Answers, fact: Fact): boolean {
-  const keys = new Set(
-    fact.options.map((option) => outcomeKey({ ...answers, [fact.id]: option.value })),
-  );
-  return keys.size >= 2;
+  if (memo) {
+    if (KEYS_CACHE.size > 20000) KEYS_CACHE.clear();
+    KEYS_CACHE.set(cacheKey, key);
+  }
+  return key;
 }
 
 /**
@@ -112,12 +133,100 @@ function memo(answers: Answers, obligations: readonly FullObligation[], review: 
   };
 }
 
+/** One question the engine could ask next, with the open rules it could settle. */
+export interface RankedQuestion {
+  readonly fact: Fact;
+  /** The rules that are "can't tell yet" now and that some answer to this question would settle. */
+  readonly settles: readonly FullRuleId[];
+  /** Over all its answers, how many (rule, answer) pairs it settles: the tie-break. */
+  readonly spread: number;
+}
+
+/**
+ * The questions worth asking now, best first (T-052). They come from the earliest step of the legal
+ * test that still has one, so the flow keeps its fixed order of steps (D13.1). Within that step the
+ * question that could settle the most open rules goes first; ties keep the catalogue order, so the
+ * same answers always give the same next question. A question is worth asking when an answer to it
+ * changes a verdict, a reason or an escalation, or it fills in the to-do (J12).
+ */
+/** How many combined answers to the other open questions are tried before falling back to one at a time. */
+const COMBINATION_LIMIT = 81;
+
+/**
+ * Does `fact` stay worth asking whatever the others are answered? Every combination of their
+ * answers is tried while there are few enough; past that, each answer on its own.
+ */
+function staysWorthAsking(
+  fact: Fact,
+  others: readonly Fact[],
+  answers: Answers,
+  worthAsking: (given: Answers, fact: Fact) => boolean,
+): boolean {
+  const combos = others.reduce((n, other) => n * other.options.length, 1);
+  if (combos > COMBINATION_LIMIT) {
+    return others.every((other) =>
+      other.options.every((option) => worthAsking({ ...answers, [other.id]: option.value }, fact)),
+    );
+  }
+  const check = (i: number, given: Answers): boolean => {
+    const other = others[i];
+    if (!other) return worthAsking(given, fact);
+    return other.options.every((option) => check(i + 1, { ...given, [other.id]: option.value }));
+  };
+  return check(0, answers);
+}
+
+export function rankedQuestions(answers: Answers): readonly RankedQuestion[] {
+  const now = rulesFor(answers);
+  const open = now.filter((o) => o.verdict === "cannot-tell").map((o) => o.ruleId);
+  const worthAsking = (given: Answers, fact: Fact): boolean => {
+    const keys = new Set(
+      fact.options.map((option) => outcomeKey({ ...given, [fact.id]: option.value }, [])),
+    );
+    return keys.size >= 2 || askedForTheTask(given, fact);
+  };
+  for (const step of LEGAL_TEST_STEPS) {
+    const candidates = FULL_FACTS.filter(
+      (fact) => fact.step === step && answers[fact.id] === undefined && worthAsking(answers, fact),
+    );
+    if (!candidates.length) continue;
+    const scored = candidates.map((fact): RankedQuestion => {
+      const settles = new Set<FullRuleId>();
+      let spread = 0;
+      for (const option of fact.options) {
+        if (option.value === "unknown") continue;
+        const obligations = rulesFor({ ...answers, [fact.id]: option.value });
+        for (const id of open) {
+          if (obligations.find((o) => o.ruleId === id)?.verdict === "cannot-tell") continue;
+          settles.add(id);
+          spread += 1;
+        }
+      }
+      return { fact, settles: [...settles], spread };
+    });
+    // Array.prototype.sort is stable, so equal scores keep the catalogue order.
+    scored.sort((x, y) => y.settles.length - x.settles.length || y.spread - x.spread);
+    // A question whose own relevance hangs on another open question in this step is never pulled
+    // ahead of that one: the head is the best-scoring question that is worth asking whatever the
+    // others are answered, or else the first in the catalogue.
+    const head =
+      scored.find((q) =>
+        staysWorthAsking(
+          q.fact,
+          candidates.filter((other) => other !== q.fact),
+          answers,
+          worthAsking,
+        ),
+      ) ?? scored.find((q) => q.fact === candidates[0]);
+    return head ? [head, ...scored.filter((q) => q !== head)] : scored;
+  }
+  return [];
+}
+
 export function nextFullStep(answers: Answers, context: ReviewContext = {}): NextFullStep {
   assertValidAnswers(answers, FULL_FACTS);
-  const fact = FULL_FACTS.find(
-    (f) => answers[f.id] === undefined && (isRelevant(answers, f) || askedForTheTask(answers, f)),
-  );
-  if (fact) return { kind: "question", fact: asked(answers, fact) };
+  const best = rankedQuestions(answers)[0];
+  if (best) return { kind: "question", fact: asked(answers, best.fact) };
   const obligations = evaluateFullRules(answers);
   const review = reviewAssessment(answers, obligations, {
     ...context,

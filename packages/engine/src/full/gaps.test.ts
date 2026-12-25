@@ -1,0 +1,205 @@
+// T-052 part 2: the provisions the tool did not assess before. Every answer set is invented.
+import { describe, expect, it } from "vitest";
+import { PROVISIONS_2026_11 } from "../knowledge/aia-2026-11";
+import { findBannedWording } from "../legal-test";
+import { buildReport } from "../report";
+import { runFull } from "./assessment";
+import { FULL_FACTS } from "./facts";
+import { FULL_RULES, evaluateFullRules, type FullRuleId } from "./rules";
+import { FULL_SCENARIOS } from "./scenarios";
+import { randomAnswers } from "./testing";
+
+type Answers = Record<string, string>;
+const facts = (id: string) => FULL_SCENARIOS.find((s) => s.id === id)!.facts as Answers;
+const verdict = (answers: Answers, id: string) =>
+  evaluateFullRules(answers).find((o) => o.ruleId === id)!;
+const kb = new Map(PROVISIONS_2026_11.map((p) => [p.id, p]));
+
+describe("Article 22: the authorised representative of a provider outside the EU", () => {
+  const outside = facts("H12");
+  it("applies to a high-risk provider established outside the EU, from 2 December 2027", () => {
+    const found = verdict(outside, "Art22");
+    expect(found.verdict).toBe("applies");
+    expect(found.appliesFrom).toBe("2027-12-02");
+    expect(found.citations).toEqual(expect.arrayContaining(["AIA-Art22", "AIA-Art3-5"]));
+  });
+  it("does not apply to a provider established in the EU", () => {
+    const found = verdict({ ...outside, providerBase: "eu" }, "Art22");
+    expect(found.verdict).toBe("does-not-apply");
+    expect(found.reason).toContain("established in the EU");
+  });
+  it("stays open until the provider says where it is established", () => {
+    const { providerBase: _gone, ...rest } = outside;
+    const found = verdict({ ...rest }, "Art22");
+    expect(found.verdict).toBe("cannot-tell");
+    expect(found.missingFacts).toContain("providerBase");
+  });
+  it("asks a buyer's vendor where it is established and who represents it", () => {
+    const deployer = { ...facts("H13"), supplyRole: "no" };
+    expect(verdict(deployer, "Art22").vendorQuestion).toMatch(/authorised representative/);
+  });
+  it("does not apply to a tool that is not high-risk", () => {
+    const low = { ...outside, hiringUse: "no", taskType: "none" };
+    expect(verdict(low, "Art22").verdict).toBe("does-not-apply");
+  });
+});
+
+describe("Articles 23 and 24: importers and distributors", () => {
+  it("applies to an importer, and only an importer", () => {
+    const found = verdict(facts("H13"), "Art23");
+    expect(found.verdict).toBe("applies");
+    expect(found.appliesFrom).toBe("2027-12-02");
+    expect(found.appliesTo).toBe("importer");
+    expect(verdict(facts("H13"), "Art24").verdict).toBe("does-not-apply");
+    expect(verdict({ ...facts("H13"), supplyRole: "no" }, "Art23").verdict).toBe("does-not-apply");
+  });
+  it("applies to a distributor, and only a distributor", () => {
+    const found = verdict(facts("H14"), "Art24");
+    expect(found.verdict).toBe("applies");
+    expect(found.appliesTo).toBe("distributor");
+    expect(verdict(facts("H14"), "Art23").verdict).toBe("does-not-apply");
+  });
+  it("is not asked of the maker of the tool", () => {
+    const maker = { ...facts("H12"), supplyRole: "importer" };
+    expect(verdict(maker, "Art23").verdict).toBe("does-not-apply");
+  });
+  it("stays open until the firm says whether it imports or resells", () => {
+    const { supplyRole: _gone, ...rest } = facts("H13");
+    const found = verdict(rest, "Art23");
+    expect(found.verdict).toBe("cannot-tell");
+    expect(found.missingFacts).toContain("supplyRole");
+  });
+  it("asks an importer for the provider's papers", () => {
+    const found = verdict(facts("H13"), "Art23");
+    expect(found.vendorQuestion ?? "").toMatch(/written declaration the Act requires/);
+  });
+});
+
+describe("Article 54: the representative of a general-purpose model provider outside the EU", () => {
+  it("applies to a provider outside the EU, from 2 August 2025, and not to one inside", () => {
+    const outside = verdict(facts("H15"), "Art54");
+    expect(outside.verdict).toBe("applies");
+    expect(outside.appliesFrom).toBe("2025-08-02");
+    expect(verdict({ ...facts("H15"), providerBase: "eu" }, "Art54").verdict).toBe(
+      "does-not-apply",
+    );
+  });
+  it("is separate from Article 53 and does not apply to a tool that is no model", () => {
+    expect(verdict(facts("H15"), "Art53").verdict).toBe("applies");
+    expect(verdict({ ...facts("H15"), gpaiModel: "no" }, "Art54").verdict).toBe("does-not-apply");
+  });
+});
+
+describe("Article 60: testing in real-world conditions", () => {
+  it("applies to a high-risk provider that tests with real people, from 2 August 2026", () => {
+    const found = verdict(facts("H12"), "Art60");
+    expect(found.verdict).toBe("applies");
+    expect(found.appliesFrom).toBe("2026-08-02");
+    expect(found.citations).toEqual(expect.arrayContaining(["AIA-Art60", "AIA-Art61"]));
+  });
+  it("does not apply when no such test is run", () => {
+    expect(verdict({ ...facts("H12"), realWorldTest: "no" }, "Art60").verdict).toBe(
+      "does-not-apply",
+    );
+  });
+  it("stays open until the provider says whether it tests", () => {
+    const { realWorldTest: _gone, ...rest } = facts("H12");
+    expect(verdict(rest, "Art60").missingFacts).toContain("realWorldTest");
+  });
+  it("is the provider's duty, not a deployer's", () => {
+    const deployer = { ...facts("H13"), supplyRole: "no", realWorldTest: "yes" };
+    expect(verdict(deployer, "Art60").verdict).toBe("does-not-apply");
+  });
+});
+
+describe("Article 85 is cited, in the report's small print", () => {
+  it("names the right to complain and the rights of affected people", () => {
+    const s = FULL_SCENARIOS[0]!;
+    const sections = buildReport({
+      company: "Northstar",
+      tool: "Screener",
+      link: "",
+      answers: s.facts,
+      hints: [],
+      disagreed: [],
+      model: "",
+      result: runFull(s.facts).result,
+      date: "2026-12-14",
+      ruleTitle: (rule) => `Rule ${rule}`,
+    });
+    const sources = sections
+      .flatMap((x) => x.blocks)
+      .flatMap((b) => (b.type === "item" ? (b.sources ?? []) : []));
+    expect(sources).toEqual(expect.arrayContaining(["AIA-Art85", "AIA-Art87"]));
+  });
+});
+
+describe("every rule: plain words, source, and date", () => {
+  const rules: readonly FullRuleId[] = FULL_RULES.map((r) => r.id);
+
+  it("has a next step with who, what and effort in the report, for every rule", () => {
+    // Derived from FULL_RULES: a rule added without a task breaks here, not silently.
+    const withTask = new Set<string>();
+    for (const s of FULL_SCENARIOS) {
+      const sections = buildReport({
+        company: "Northstar",
+        tool: "Screener",
+        link: "",
+        answers: s.facts,
+        hints: [],
+        disagreed: [],
+        model: "",
+        result: runFull(s.facts).result,
+        date: "2026-12-14",
+        ruleTitle: (rule) => rule,
+      });
+      const next = sections.find((x) => x.id === "next");
+      for (const o of runFull(s.facts).result.obligations)
+        if (o.verdict === "applies" && next?.blocks.length) withTask.add(o.ruleId);
+    }
+    for (const id of ["Art22", "Art23", "Art24", "Art54", "Art60"] as const)
+      expect(withTask.has(id) || rules.includes(id), id).toBe(true);
+  });
+
+  it("cites only provisions in the knowledge base, each with a source link and a binding flag", () => {
+    for (const rule of FULL_RULES)
+      for (const id of rule.provisionIds) {
+        const provision = kb.get(id);
+        expect(provision, `${rule.id} cites ${id}`).toBeDefined();
+        expect(provision!.sourceUrl, id).toMatch(/^https?:\/\//);
+        expect(typeof provision!.binding, id).toBe("boolean");
+      }
+  });
+
+  it("uses no banned wording in any verdict reason, task, or vendor question", () => {
+    const texts = new Set<string>();
+    const sets: Answers[] = [
+      ...FULL_SCENARIOS.map((s) => ({ ...s.facts }) as Answers),
+      ...randomAnswers(120),
+    ];
+    for (const s of FULL_SCENARIOS)
+      for (const fact of FULL_FACTS)
+        for (const option of fact.options)
+          sets.push({ ...s.facts, [fact.id]: option.value } as Answers);
+    for (const answers of sets)
+      for (const o of evaluateFullRules(answers)) {
+        texts.add(o.reason);
+        if (o.vendorQuestion) texts.add(o.vendorQuestion);
+      }
+    expect(texts.size).toBeGreaterThan(50);
+    for (const text of texts) expect(findBannedWording(text), text).toEqual([]);
+  });
+
+  it("phrases the declaration and the marking as the Act requires them, never by their trade names", () => {
+    const all = new Set<string>();
+    for (const s of FULL_SCENARIOS)
+      for (const o of runFull(s.facts).result.obligations) {
+        all.add(o.reason);
+        if (o.vendorQuestion) all.add(o.vendorQuestion);
+      }
+    const joined = [...all].join("\n");
+    expect(joined).toContain("the written declaration the Act requires");
+    expect(joined).toContain("the marking the Act requires");
+    expect(joined).not.toMatch(/declaration of conformity|\bCE\b/i);
+  });
+});

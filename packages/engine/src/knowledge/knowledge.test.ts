@@ -10,9 +10,9 @@ const GUIDANCE = PROVISIONS_2026_11.filter((p) => !p.binding);
 
 const kb = createInMemoryKnowledge(PROVISIONS_2026_11, LEGAL_CONTENT_VERSION);
 
-describe("legal knowledge base 2026.11 (C1)", () => {
+describe("legal knowledge base 2026.12 (C1)", () => {
   it("reports its legal-content version", async () => {
-    expect(await kb.version()).toBe("2026.11");
+    expect(await kb.version()).toBe("2026.12");
   });
 
   it("holds unique ids, both law and guidance", () => {

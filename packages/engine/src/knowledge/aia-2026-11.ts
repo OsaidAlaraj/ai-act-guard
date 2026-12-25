@@ -2,9 +2,10 @@
 // (Publications Office Cellar copies of Reg. 2024/1689 and Reg. 2026/1744); guidance as summaries.
 import type { Provision } from "../ports";
 import { COVERAGE_PROVISIONS } from "./aia-2026-11-coverage";
+import { GAP_PROVISIONS } from "./aia-2026-11-gaps";
 import { HIRING_PROVISIONS } from "./aia-2026-11-hiring";
 
-export const LEGAL_CONTENT_VERSION = "2026.11";
+export const LEGAL_CONTENT_VERSION = "2026.12";
 
 export const PROVISIONS_2026_11: readonly Provision[] = [
   {
@@ -147,4 +148,5 @@ export const PROVISIONS_2026_11: readonly Provision[] = [
   },
   ...HIRING_PROVISIONS,
   ...COVERAGE_PROVISIONS,
+  ...GAP_PROVISIONS,
 ];
