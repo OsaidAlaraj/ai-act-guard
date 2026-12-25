@@ -265,8 +265,11 @@ Commands run in the worktree on branch claude/t-047-help-case-f3013e. Evidence t
 - Not re-run after the fixes: the security, correctness and adversary reviewers (their findings were
   repaired and tested; a clean re-review is **open**). The a11y fixes were not checked in a browser
   by a reviewer; the impeccable pass was not run on the new screens.
-- Known residual: the PDF check is a deny-list. A stream keyword hidden inside a string or a
-  dictionary whose own text contains `endobj` can still hide a filter. No real scanner (O7).
+- Known residual: the PDF check is a deny-list: it refuses any stream keyword it cannot classify and
+  reads every dictionary whole, but it is not a PDF parser; an object stream in an encoding it does
+  not model is refused, not read. Round 3 of the security review closed asciihex, predictor,
+  `(obj)` in a string, `%` on the stream line, blanks and lone CR before or after `stream`, entity-
+  written Word types and `.RELS`. No real scanner (O7).
 
 ## Decisions
 

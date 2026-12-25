@@ -11,7 +11,10 @@ import { openRemoteDb } from "./remote";
 export function onThisMachine(address: string | undefined): boolean {
   if (!address) return false;
   try {
-    const host = new URL(address).hostname.replace(/^\[|\]$/g, "");
+    const parsed = new URL(address);
+    // A query string can name another host for the driver (?host=…): none is accepted.
+    if (parsed.search) return false;
+    const host = parsed.hostname.replace(/^\[|\]$/g, "");
     return host === "localhost" || host === "127.0.0.1" || host === "::1";
   } catch {
     return false;
@@ -25,6 +28,7 @@ describe("the guard on the race test's database", () => {
     expect(onThisMachine("postgres://u:p@[::1]:5432/t")).toBe(true);
     expect(onThisMachine("postgres://u:p@ep-x.eu-central-1.aws.neon.tech/db")).toBe(false);
     expect(onThisMachine("postgres://u:p@localhost.evil.test/db")).toBe(false);
+    expect(onThisMachine("postgres://u:p@localhost/db?host=remote.example.test")).toBe(false);
     expect(onThisMachine("not a url")).toBe(false);
     expect(onThisMachine(undefined)).toBe(false);
   });

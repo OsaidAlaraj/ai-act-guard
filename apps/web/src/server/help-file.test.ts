@@ -286,10 +286,10 @@ describe("hiding active content from the check, and making the check slow (secur
 
   it("is not fooled by the word stream inside a comment", () => {
     const hidden = Buffer.from(`%PDF-1.4\n1 0 obj\n%stream\n${action}endstream\n%%EOF`);
-    expect(checkAttachment(hidden, "a.pdf")).toEqual({ ok: false, reason: "active-content" });
-    // The neighbour: the same file without the active words is accepted.
+    // A stream keyword the check cannot classify is refused, whatever follows it.
+    expect(reason(hidden)).not.toBe("accepted");
     const plain = Buffer.from("%PDF-1.4\n1 0 obj\n%stream\n<< /Type /Catalog >>\nendstream\n%%EOF");
-    expect(checkAttachment(plain, "a.pdf").ok).toBe(true);
+    expect(reason(plain)).not.toBe("accepted");
   });
 
   it("refuses a filter it cannot read, however it is written", () => {
@@ -418,5 +418,77 @@ describe("harmless files are not refused, and the neighbours that hide something
         "a.docx",
       ),
     ).toBe("unreadable");
+  });
+});
+
+describe("what a second security review got through (third round)", () => {
+  const script = Buffer.from("<< /S /JavaScript /JS (x) >>");
+  const objstm = (dict: string, body: Buffer, keyword = "stream\n", before = "") =>
+    Buffer.from(`%PDF-1.5\n1 0 obj\n<< ${dict} >>${before}\n${keyword}`).length >= 0
+      ? Buffer.concat([
+          Buffer.from(`%PDF-1.5\n1 0 obj\n<< ${dict} >>${before}\n${keyword}`),
+          body,
+          Buffer.from("\nendstream\nendobj\n%%EOF"),
+        ])
+      : body;
+
+  it("refuses an object stream in any encoding it cannot read, and a predictor", () => {
+    const packed = deflateSync(script);
+    expect(reason(objstm("/Type /ObjStm /Filter /ASCIIHexDecode", script))).toBe("active-content");
+    expect(
+      reason(objstm("/Type /ObjStm /Filter /FlateDecode /DecodeParms << /Predictor 11 >>", packed)),
+    ).toBe("active-content");
+    // The neighbour: the plain Flate one is read, and refused for what it holds.
+    expect(reason(objstm("/Type /ObjStm /Filter /FlateDecode", packed))).toBe("active-content");
+    const harmless = deflateSync(Buffer.from("<< /A 1 >>"));
+    expect(reason(objstm("/Type /ObjStm /Filter /FlateDecode", harmless))).toBe("accepted");
+  });
+
+  it("is not fooled by text in the dictionary that looks like the end of an object, or a comment", () => {
+    const packed = deflateSync(script);
+    for (const dict of [
+      "/Type /ObjStm /Filter /ASCIIHexDecode /X (obj)",
+      "/Type /ObjStm /Filter /ASCIIHexDecode /X (endobj)",
+      "/Type /ObjStm /Filter /ASCIIHexDecode /X (100%)",
+    ]) {
+      expect(reason(objstm(dict, packed)), dict).not.toBe("accepted");
+    }
+    expect(reason(objstm("/Type /ObjStm", packed, "stream\n", " %c"))).not.toBe("accepted");
+    expect(reason(objstm("/Type /ObjStm /Filter /FlateDecode", packed, "stream\r"))).toBe(
+      "active-content",
+    ); // a lone CR still starts the stream
+    // Blank space before the keyword is ordinary, and the stream is read.
+    expect(
+      reason(objstm("/Type /ObjStm /Filter /FlateDecode", packed, "stream\n", " ".repeat(10))),
+    ).toBe("active-content");
+  });
+
+  it("answers quickly to look-alike runs built to make a pattern slow", () => {
+    const slow = [
+      "%PDF-1.4\n" + "/OpenAction%".repeat(200_000),
+      "%PDF-1.4\n" + "#41".repeat(40_000) + ">>stream\nendstream\n".repeat(30_000),
+    ];
+    for (const text of slow) {
+      const t = Date.now();
+      checkAttachment(Buffer.from(text), "a.pdf");
+      expect(Date.now() - t).toBeLessThan(1_000);
+    }
+  });
+
+  it("reads a Word relation written with character references, and a part name in capitals", () => {
+    const rel = (type: string) =>
+      `<Relationships><Relationship Type="x/${type}" Target="t"/></Relationships>`;
+    expect(
+      reason(docx({ "word/_rels/settings.xml.rels": rel("attached&#84;emplate") }), "a.docx"),
+    ).toBe("active-content");
+    expect(
+      reason(docx({ "word/_rels/settings.xml.RELS": rel("attachedTemplate") }), "a.docx"),
+    ).toBe("active-content");
+    expect(reason(docx({ "word/_rels/settings.xml.rels": rel("hyperlink") }), "a.docx")).toBe(
+      "accepted",
+    );
+    const types =
+      '<Types><Override ContentType="application/vnd.ms-word.document.macro&#69;nabled.main+xml"/></Types>';
+    expect(reason(docx({ "[Content_Types].xml": types }), "a.docx")).toBe("active-content");
   });
 });
