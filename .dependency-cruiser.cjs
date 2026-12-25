@@ -31,6 +31,16 @@ module.exports = {
       to: { path: "(^|/node_modules/)(ai|@ai-sdk/[^/]+)(/|$)" },
     },
     {
+      name: "fixed-guidance-text",
+      severity: "error",
+      comment:
+        "The fix guidance, the templates and the vendor checklist are fixed text (T-053): they never import the modules that call a model, so no model can write or reword them.",
+      from: { path: "^packages/engine/src/(guidance|templates|vendor-checklist)\\.ts$" },
+      to: {
+        path: "^packages/engine/src/(reading|extraction|runner|pages|steering|test-case)\\.ts$",
+      },
+    },
+    {
       name: "not-to-unresolvable",
       severity: "error",
       comment:

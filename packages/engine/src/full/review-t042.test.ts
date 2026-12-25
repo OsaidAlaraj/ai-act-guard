@@ -2,7 +2,7 @@
 // failed first. Answers are invented; provisions are cited from the knowledge base only.
 import { describe, expect, it } from "vitest";
 import { findBannedWording } from "../legal-test";
-import { buildReport } from "../report";
+import { blockText, buildReport } from "../report";
 import { runFull } from "./assessment";
 import { FULL_FACTS } from "./facts";
 import { DATE_TO_CONFIRM, evaluateFullRules } from "./rules";
@@ -180,7 +180,7 @@ describe("what a breach could cost, read against Article 99", () => {
     } as never);
     return report
       .find((s) => s.id === "penalties")!
-      .blocks.flatMap((b) => (b.type === "item" ? [b.heading, ...b.lines] : [b.text]))
+      .blocks.flatMap((b) => (b.type === "item" ? [b.heading, ...b.lines] : [blockText(b)]))
       .join(" ");
   };
 

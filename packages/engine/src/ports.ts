@@ -56,3 +56,17 @@ export interface LegalKnowledgePort {
   version(): Promise<string>;
   getProvision(id: string): Promise<Provision | undefined>;
 }
+
+/** What a customer says about their vendor, for one checklist item (T-053): their own word, never scored. */
+export type ChecklistAnswer = "full" | "partial" | "none";
+/** Item id (`<ruleId>:<n>`) to the customer's answer. */
+export type ChecklistAnswerMap = Readonly<Record<string, ChecklistAnswer>>;
+
+/**
+ * Where the customer's checklist answers are kept (adr-007). The browser session is the first
+ * adapter; an account-backed one implements the same port later. `reportKey` names one report.
+ */
+export interface ChecklistStorePort {
+  load(reportKey: string): Promise<ChecklistAnswerMap>;
+  save(reportKey: string, answers: ChecklistAnswerMap): Promise<void>;
+}

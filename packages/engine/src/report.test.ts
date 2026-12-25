@@ -4,7 +4,7 @@ import { FULL_RULES } from "./full/rules";
 import { FULL_SCENARIOS } from "./full/scenarios";
 import { PROVISIONS_2026_11 } from "./knowledge/aia-2026-11";
 import { findBannedWording } from "./legal-test";
-import { REPORT_SECTIONS, buildReport, type Block, type ReportInput } from "./report";
+import { REPORT_SECTIONS, blockText, buildReport, type Block, type ReportInput } from "./report";
 
 const reportFor = (id: string, extra: Partial<ReportInput> = {}) => {
   const scenario = FULL_SCENARIOS.find((s) => s.id === id)!;
@@ -24,7 +24,7 @@ const reportFor = (id: string, extra: Partial<ReportInput> = {}) => {
 };
 
 const words = (block: Block) =>
-  block.type === "item" ? [block.heading, ...block.lines].join(" ") : block.text;
+  block.type === "item" ? [block.heading, ...block.lines].join(" ") : blockText(block);
 const sectionText = (report: ReturnType<typeof reportFor>, id: string) =>
   report
     .find((s) => s.id === id)!
