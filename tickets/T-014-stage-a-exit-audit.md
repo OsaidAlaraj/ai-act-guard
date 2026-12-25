@@ -51,7 +51,7 @@ suite and passed), a fresh benchmark run (speed checks recorded in T-012).
 4. **[polish] legal.** Rule 6-2 ("other high-risk area") returns "can't tell yet" naming no fact; it
    escalates to a lawyer.
 
-Disposition: awaiting Osaid.
+Disposition: awaiting the owner.
 
 ## Carried forward
 
@@ -60,4 +60,4 @@ reference answers by an expert; model cost per assessment; ADR-005 confirmation.
 
 ## Outcome
 
-Negative control: `node scripts/e2e.mjs --negative-control` printed "negative control: red on the planted word". Dispositions of findings 1-4: pending Osaid.
+Negative control: `node scripts/e2e.mjs --negative-control` printed "negative control: red on the planted word". Dispositions of findings 1-4: pending the owner.

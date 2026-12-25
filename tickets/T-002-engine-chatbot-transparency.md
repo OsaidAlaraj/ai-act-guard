@@ -322,9 +322,9 @@ All in `packages/engine` (pure; adr-001 boundary unchanged). Design recorded in 
 
 ## Decisions
 
-- **Adversary round 1 on T-002 (2026-11-14): `BREAKS (plan)`, resolved with Osaid's approval.**
+- **Adversary round 1 on T-002 (2026-11-14): `BREAKS (plan)`, resolved with the owner's approval.**
   44 of 45 oracles green; the red one was a leftover scenario-level "can change the FINAL result"
-  test, the property Osaid dropped. Passing it would have forced a legally worse 50-4b (a deployer
+  test, the property the owner dropped. Passing it would have forced a legally worse 50-4b (a deployer
   unsure about public interest never asked about editorial control). The test and C3's first
   sentence are removed. Legal finding: staff who use a drafting tool interact with it directly
   (guidelines para. 30(iv)), so `staff-assist-reviewed` now goes through the `aiObvious` question
@@ -335,11 +335,11 @@ All in `packages/engine` (pure; adr-001 boundary unchanged). Design recorded in 
   Art. 25 claim dropped, table footer).
 - **Carried from T-001 (parked 2026-11-14 after two `BREAKS (plan)`).** T-001's Decisions hold the
   full record: legal review, fact-check, both adversary rounds and their counterexamples.
-  Osaid chose (2026-11-14) to rephrase C3 as "relevant when asked": "can change the final
+  The owner chose (2026-11-14) to rephrase C3 as "relevant when asked": "can change the final
   result" is unachievable for any adaptive questionnaire. Also fixed: Art. 111(4) wording
   (placed on the market only). Everything else carries over unchanged.
 
-- Approach pass (Osaid, 2026-11-14): **engine first, no UI**; **the engine decides the next step**.
+- Approach pass (the owner, 2026-11-14): **engine first, no UI**; **the engine decides the next step**.
   Rejected: AI-driven conversation (harder to keep verdicts stable and in D13 order); streaming
   first (complexity before the core exists). Recorded as adr-004.
 - Relevance derived from the rules instead of hand-written predicates (planner gap 4/C3): it makes
@@ -354,7 +354,7 @@ All in `packages/engine` (pure; adr-001 boundary unchanged). Design recorded in 
   dated `AIA-Art4` from its 2026 wording instead of 2 Feb 2025; `onMarketBeforeAug2026=unknown` had
   no defined verdict or oracle. It could not break: relevance asking exactly the table's facts, order
   across all paths, determinism, citations, banned wording.
-- **Pivot (Osaid, 2026-11-14, the one retry):** `usesAi` first, no forced question; role labels
+- **Pivot (the owner, 2026-11-14, the one retry):** `usesAi` first, no forced question; role labels
   separate "offer it to others" from "also run it ourselves"; `AIA-Art4` dated 2025-02-02; S13
   added for an unknown market-entry date; oracles strengthened (exhaustive answer-path walk for C3
   and C7, assessed steps in C9, guidance text in C1). Rejected: role first with a C3 exception

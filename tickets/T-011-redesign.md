@@ -1,6 +1,6 @@
 # T-011 · Redesign the customer screens (Bug + Component)
 
-Osaid tried the polished build on 2026-12-15 and rejected it. Each line is an acceptance criterion.
+The owner tried the polished build on 2026-12-15 and rejected it. Each line is an acceptance criterion.
 
 ## Broken behaviour
 

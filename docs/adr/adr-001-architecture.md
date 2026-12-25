@@ -77,7 +77,7 @@ Present. Four surfaces, each with a benchmark and threshold run outside the fast
 ## Alternatives considered
 
 - **Hexagonal core inside one Next.js app** (`src/core` + adapters): less setup, but the engine
-  would share the app's dependency graph, weaker separation for Phase 2/3. Rejected by Osaid in
+  would share the app's dependency graph, weaker separation for Phase 2/3. Rejected by the owner in
   favour of the workspace.
 - **Feature folders only:** the common Next.js convention; mixes legal logic with UI and data
   code, so the verdict rules cannot be tested or reused on their own.

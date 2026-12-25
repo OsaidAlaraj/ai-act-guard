@@ -1,6 +1,6 @@
 # T-018: Log of every finished assessment, with a dashboard and downloads
 
-**Type:** Component · **Phase:** A · **Origin:** Osaid, 2026-12-15
+**Type:** Component · **Phase:** A · **Origin:** the owner, 2026-12-15
 
 ## Goal
 

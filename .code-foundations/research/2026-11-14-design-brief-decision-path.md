@@ -1,6 +1,6 @@
 # AI Act Guard — design brief: Decision Path
 
-**Status:** confirmed by Osaid · **Date:** 2026-11-14 · **Revised:** 2026-11-14 — no metro or transport theme (Osaid: keep the design's mechanics, drop everything about metros or transportation).
+**Status:** confirmed by the owner · **Date:** 2026-11-14 · **Revised:** 2026-11-14 — no metro or transport theme (the owner: keep the design's mechanics, drop everything about metros or transportation).
 **Built from:** PRODUCT.md, requirements (`2026-11-14-ai-act-guard.md`), Impeccable shape + direction round 2 (seed reference `seed:2d33afd64cd5a6c8`, re-roll 1). The chosen card was "Route Map"; its mechanics are kept, its transit imagery is removed.
 **No code.** This brief feeds Greenfield (stack/scaffold) and then the build.
 
@@ -101,7 +101,7 @@ Step states (always shape + text, never colour alone):
 
 ## 8. Page decisions (page-by-page round, from 2026-11-14)
 
-Decided with Osaid one page at a time. Figma file `xNTQw7xAGzT4o1pLIjHoM4`: decided frames sit in
+Decided with the owner one page at a time. Figma file `xNTQw7xAGzT4o1pLIjHoM4`: decided frames sit in
 sections named `Decided · …`; open options sit in sections named `Page NN · … · options`.
 
 ### 8.1 Approved design language (supersedes §4 "Ground" and the palette idea)
@@ -109,7 +109,7 @@ sections named `Decided · …`; open options sit in sections named `Page NN · 
 Silver-grey ground, white cards, slate-blue actions. Calm, professional, comfortable. No gradients
 or bevels. Rejected: vermilion accent, sage "Quiet layers", pale emerald + butter yellow.
 
-**Depth rule (Osaid, 2026-11-14, Page 01 option E3; replaces "no raised shadows"):**
+**Depth rule (the owner, 2026-11-14, Page 01 option E3; replaces "no raised shadows"):**
 - **One background, always the same.** Every screen sits on `bg`; it never changes, darkens or
   splits into panels. No stage panels, stacked plates or tonal layers.
 - **Cards float.** Cards are white with no border; their soft shadow is part of the card and
@@ -220,7 +220,7 @@ Demo state for the screen: a deployer at `emotionOrBiometric` (Transparency, Art
 and Your role done; "About 2 more questions" (then `deepfake`, `publicInterestText`).
 
 **Rejected 2026-11-14:** three layouts in Figma section `Rejected · Question flow drafts (QA / QB
-/ QC)`: arc at the left, path across the top, arc around the question. Osaid: "all of them are so
+/ QC)`: arc at the left, path across the top, arc around the question. The owner: "all of them are so
 ugly", "the colours are so bold and the page is annoying". Causes:
 
 - too much slate blue (filled done nodes with checks, tinted halo, tinted selected answer, dark
@@ -249,7 +249,7 @@ E3 floating cards (8.3); Page 02 reading the website, B card fills in (8.4).
 
 **Left, in order:**
 
-1. Question flow (the arc): one quiet, finished version per 8.5, then Osaid approves or adjusts.
+1. Question flow (the arc): one quiet, finished version per 8.5, then the owner approves or adjusts.
 2. "Check your details" checkpoint (confirms the persona card from Page 02).
 3. Contradiction and "Can't tell yet" states.
 4. Report: screen and PDF look.
@@ -257,15 +257,15 @@ E3 floating cards (8.3); Page 02 reading the website, B card fills in (8.4).
    representation.
 6. Expert dashboard.
 7. Customer dashboard + profile: vision page only, clearly labelled; outside Stage A (`PLAN.md`
-   puts accounts in Phase 1). Ask Osaid before it becomes buildable.
+   puts accounts in Phase 1). Ask the owner before it becomes buildable.
 
 **Next session goal:** get the question screen approved: build the quiet version from 8.5 as one
 finished screen (ideally an HTML prototype that shows the real motion: arc drawing, cards flying
-with their shadow), ask Osaid for 2–3 reference products Osaid likes if the quiet version still
+with their shadow), ask the owner for 2–3 reference products the owner likes if the quiet version still
 misses, then record it here. After items 1–3, recommend the first build ticket: the first chatbot
 screens + the Playwright runtime harness (Stage A week 1).
 
-**How Osaid wants to work:** one page at a time, few options, Osaid picks. Quiet over bold. A single
+**How the owner wants to work:** one page at a time, few options, the owner picks. Quiet over bold. A single
 finished screen beats several rough drafts. No pile of overlapping cards.
 
 ## 10. As built (2026-12-15, T-011 and T-012)
