@@ -1,5 +1,5 @@
 import { customerStore, helpStore, openLocalDb } from "@aag/db";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createReplyLimiter, notifyCustomer } from "./help";
 
 async function setup() {
@@ -74,5 +74,39 @@ describe("the reply-mail limit", () => {
     for (let i = 0; i < 6; i++) expect(allow("ada@example.test")).toBe(true);
     expect(allow("ada@example.test")).toBe(false);
     expect(allow("bob@example.test")).toBe(true);
+  });
+});
+
+describe("the site-wide daily mail allowance", () => {
+  it("is shared: a reply mail is not sent once sign-in mails have used it up, and the claim is given back", async () => {
+    vi.stubEnv("AAG_MAIL_TEST", "1");
+    vi.stubEnv("VERCEL", "");
+    const { store } = await setup();
+    // The neighbour first: with allowance left, the real path sends (test mode keeps the mail).
+    expect(await notifyCustomer({ store, caseId: "h1", site: "https://k.test", now })).toBe("sent");
+    const { mayMailToday } = await import("./account-guard");
+    while (mayMailToday()) {
+      // use the allowance up
+    }
+    const later = new Date(now.getTime() + 3_600_000);
+    expect(await notifyCustomer({ store, caseId: "h1", site: "https://k.test", now: later })).toBe(
+      "failed",
+    );
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("a failing database while telling the customer", () => {
+  it("never throws: the reply is already saved", async () => {
+    const { store } = await setup();
+    const broken = {
+      ...store,
+      notifyAddress: async () => {
+        throw new Error("connection lost");
+      },
+    };
+    expect(
+      await notifyCustomer({ store: broken as never, caseId: "h1", send: async () => true, now }),
+    ).toBe("failed");
   });
 });

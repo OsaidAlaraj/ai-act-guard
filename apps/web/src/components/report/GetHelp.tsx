@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { checkId } from "../../lib/check-id";
 import type { Flow } from "../../lib/flow";
 import { HELP_COPY, HELP_OTHER } from "../../lib/help";
@@ -55,7 +55,13 @@ export function GetHelp({
   const [file, setFile] = useState<File>();
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>({ kind: "none" });
+  const sentRef = useRef<HTMLParagraphElement>(null);
   const ids = { choice: useId(), note: useId(), file: useId() };
+
+  // The submit button leaves with the form; focus moves to the confirmation so it is read out.
+  useEffect(() => {
+    if (outcome.kind === "sent") sentRef.current?.focus();
+  }, [outcome.kind]);
 
   async function send(event: FormEvent) {
     event.preventDefault();
@@ -116,74 +122,78 @@ export function GetHelp({
         aria-label={`${HELP_COPY.button}: ${title}`}
         onClick={() => {
           setOutcome({ kind: "none" });
+          // A file chosen before the box was closed is not carried into the next one.
+          setFile(undefined);
           setOpen(true);
         }}
       >
         {HELP_COPY.button}
       </Button>
-      {open && (
-        <Modal open title={HELP_COPY.title} onClose={() => setOpen(false)}>
-          {outcome.kind === "sent" ? (
-            <div className="keel-help-form">
-              <p role="status">{HELP_COPY.sent}</p>
-              {outcome.fileProblem && (
-                <p role="alert" className="error">
-                  {outcome.fileProblem}
-                </p>
-              )}
-              <p>
-                <Link href={`/account/help/${outcome.id}`}>Follow it in your dashboard</Link>
+      <Modal open={open} title={HELP_COPY.title} onClose={() => setOpen(false)}>
+        {outcome.kind === "sent" ? (
+          <div className="keel-help-form">
+            <p role="status" tabIndex={-1} ref={sentRef}>
+              {HELP_COPY.sent}
+            </p>
+            {outcome.fileProblem && (
+              <p role="alert" className="error">
+                {outcome.fileProblem}
               </p>
-              <Button variant="primary" type="button" onClick={() => setOpen(false)}>
-                Close
-              </Button>
-            </div>
-          ) : !signedIn ? (
-            <div className="keel-help-form">
-              <p>{HELP_COPY.signedOut}</p>
-              <Button variant="primary" type="button" onClick={() => setOpen(false)}>
-                Close
-              </Button>
-            </div>
-          ) : (
-            <form className="keel-help-form" onSubmit={send}>
-              <label htmlFor={ids.choice}>{HELP_COPY.choose}</label>
-              <select id={ids.choice} value={choice} onChange={(e) => setChoice(e.target.value)}>
-                {[...new Set(titles), HELP_OTHER].map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
-              </select>
-              <label htmlFor={ids.note}>{HELP_COPY.note}</label>
-              <textarea
-                id={ids.note}
-                rows={4}
-                maxLength={2000}
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-              />
-              <label htmlFor={ids.file}>{HELP_COPY.file}</label>
-              <input
-                id={ids.file}
-                type="file"
-                accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                onChange={(e) => setFile(e.target.files?.[0])}
-              />
-              <p className="keel-muted">{HELP_COPY.fileHint}</p>
-              <p className="keel-help-terms">{HELP_COPY.terms}</p>
-              {outcome.kind === "failed" && (
-                <p role="alert" className="error">
-                  {outcome.text}
-                </p>
-              )}
-              <Button variant="primary" type="submit" aria-busy={busy} disabled={busy}>
-                {busy ? HELP_COPY.sending : HELP_COPY.send}
-              </Button>
-            </form>
-          )}
-        </Modal>
-      )}
+            )}
+            <p>
+              <Link href={`/account/help/${outcome.id}`}>Follow it in your dashboard</Link>
+            </p>
+            <Button variant="primary" type="button" onClick={() => setOpen(false)}>
+              Close
+            </Button>
+          </div>
+        ) : !signedIn ? (
+          <div className="keel-help-form">
+            <p>{HELP_COPY.signedOut}</p>
+            <Button variant="primary" type="button" onClick={() => setOpen(false)}>
+              Close
+            </Button>
+          </div>
+        ) : (
+          <form className="keel-help-form" onSubmit={send}>
+            <label htmlFor={ids.choice}>{HELP_COPY.choose}</label>
+            <select id={ids.choice} value={choice} onChange={(e) => setChoice(e.target.value)}>
+              {[...new Set(titles), HELP_OTHER].map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
+            <label htmlFor={ids.note}>
+              {choice === HELP_OTHER ? HELP_COPY.noteRequired : HELP_COPY.note}
+            </label>
+            <textarea
+              id={ids.note}
+              rows={4}
+              maxLength={2000}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+            />
+            <label htmlFor={ids.file}>{HELP_COPY.file}</label>
+            <input
+              id={ids.file}
+              type="file"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              onChange={(e) => setFile(e.target.files?.[0])}
+            />
+            <p className="keel-muted">{HELP_COPY.fileHint}</p>
+            <p className="keel-help-terms">{HELP_COPY.terms}</p>
+            {outcome.kind === "failed" && (
+              <p role="alert" className="error">
+                {outcome.text}
+              </p>
+            )}
+            <Button variant="primary" type="submit" aria-busy={busy} disabled={busy}>
+              {busy ? HELP_COPY.sending : HELP_COPY.send}
+            </Button>
+          </form>
+        )}
+      </Modal>
     </>
   );
 }

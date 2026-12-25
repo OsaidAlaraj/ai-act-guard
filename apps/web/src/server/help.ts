@@ -4,12 +4,16 @@ import { currentCustomer } from "./account";
 import { siteUrl } from "./account-tokens";
 import { currentExpert } from "./expert";
 import { helpReplyMail } from "./help-request";
+import { mayMailToday } from "./account-guard";
 import { createLimiter } from "./limit";
 import { sendMail, type Mail } from "./mail";
 
 /** Reply mails per customer address an hour; they share only the site-wide daily allowance. */
 export const createReplyLimiter = () => createLimiter(6, 3_600_000);
 const replyMails = createReplyLimiter();
+
+/** A message is 4,000 characters; four bytes each, and the JSON around it. */
+export const MESSAGE_BYTES = 20_000;
 
 /** Per signed-in person and hour (not per address on the network). */
 export const limits = {
@@ -52,22 +56,27 @@ export async function notifyCustomer(deps: {
   site?: string;
   now?: Date;
 }): Promise<"sent" | "quiet" | "failed" | "none"> {
-  const { store, caseId, send = sendMail, site = siteUrl(), now = new Date() } = deps;
-  const address = await store.notifyAddress(caseId);
-  if (!address) return "none";
-  const previous = (await store.getForExpert(caseId))?.notifiedAt ?? null;
-  if (!(await store.claimNotice(caseId, now))) return "quiet";
-  let sent = false;
   try {
-    sent = deps.send
-      ? await send(helpReplyMail(address, site))
-      : replyMails(address) && (await send(helpReplyMail(address, site)));
+    const { store, caseId, send = sendMail, site = siteUrl(), now = new Date() } = deps;
+    const address = await store.notifyAddress(caseId);
+    if (!address) return "none";
+    const previous = (await store.getForExpert(caseId))?.notifiedAt ?? null;
+    if (!(await store.claimNotice(caseId, now))) return "quiet";
+    let sent = false;
+    try {
+      sent = deps.send
+        ? await send(helpReplyMail(address, site))
+        : replyMails(address) && mayMailToday() && (await send(helpReplyMail(address, site)));
+    } catch {
+      sent = false;
+    }
+    if (!sent) {
+      await store.releaseNotice(caseId, previous);
+      return "failed";
+    }
+    return "sent";
   } catch {
-    sent = false;
-  }
-  if (!sent) {
-    await store.releaseNotice(caseId, previous);
+    // The reply is already saved; a failed notice must not turn it into an error.
     return "failed";
   }
-  return "sent";
 }

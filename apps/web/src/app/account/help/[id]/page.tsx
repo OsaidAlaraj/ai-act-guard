@@ -90,11 +90,13 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
           </ul>
         )}
 
-        <ReplyForm
-          targets={{ messages: `${base}/messages`, files: `${base}/files` }}
-          label={HELP_COPY.yourMessage}
-          button={HELP_COPY.sendMessage}
-        />
+        {status !== "delivered" && (
+          <ReplyForm
+            targets={{ messages: `${base}/messages`, files: `${base}/files` }}
+            label={HELP_COPY.yourMessage}
+            button={HELP_COPY.sendMessage}
+          />
+        )}
 
         <div className="keel-saved-foot">
           <details>

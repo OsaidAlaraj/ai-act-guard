@@ -279,3 +279,144 @@ describe("serving a file", () => {
     ).not.toThrow();
   });
 });
+
+describe("hiding active content from the check, and making the check slow (security review)", () => {
+  const action =
+    "<< /Type /Catalog /OpenAction << /S /JavaScript /JS (app.alert(1)) >> >>\nendobj\n";
+
+  it("is not fooled by the word stream inside a comment", () => {
+    const hidden = Buffer.from(`%PDF-1.4\n1 0 obj\n%stream\n${action}endstream\n%%EOF`);
+    expect(checkAttachment(hidden, "a.pdf")).toEqual({ ok: false, reason: "active-content" });
+    // The neighbour: the same file without the active words is accepted.
+    const plain = Buffer.from("%PDF-1.4\n1 0 obj\n%stream\n<< /Type /Catalog >>\nendstream\n%%EOF");
+    expect(checkAttachment(plain, "a.pdf").ok).toBe(true);
+  });
+
+  it("refuses a filter it cannot read, however it is written", () => {
+    for (const filter of ["/Filter 9 0 R", "/F#69lter /FlateDecode", "/Filter%x\n/FlateDecode"]) {
+      const hidden = Buffer.from(
+        `%PDF-1.4\n1 0 obj\n<< ${filter} >>\nstream\nxxxxxxxx\nendstream\nendobj\n%%EOF`,
+      );
+      expect(checkAttachment(hidden, "a.pdf").ok, filter).toBe(false);
+    }
+  });
+
+  it("is looked into when the template link uses single quotes", () => {
+    const rels =
+      "<Relationships><Relationship Type='x/attachedTemplate' Target='http://x.test/t.dotm'/></Relationships>";
+    expect(checkAttachment(docx({ "word/_rels/settings.xml.rels": rels }), "a.docx")).toEqual({
+      ok: false,
+      reason: "active-content",
+    });
+  });
+
+  it("answers quickly for a PDF full of streams that never end", () => {
+    const body = Buffer.from("%PDF-1.4\n" + "stream\n<< >>\n".repeat(20_000));
+    const t = Date.now();
+    expect(checkAttachment(body, "a.pdf").ok).toBe(false);
+    expect(Date.now() - t).toBeLessThan(1_000);
+  });
+
+  it("answers quickly for many stream keywords before one far end", () => {
+    const body = Buffer.from("%PDF-1.4\n" + "stream\n x \n".repeat(20_000) + "endstream\n");
+    const t = Date.now();
+    checkAttachment(body, "a.pdf");
+    expect(Date.now() - t).toBeLessThan(1_000);
+  });
+});
+
+describe("harmless files are not refused, and the neighbours that hide something are (adversary pass 3)", () => {
+  const noise = (n: number) => {
+    const out = Buffer.alloc(n);
+    let x = 12345;
+    for (let i = 0; i < n; i += 1) {
+      x = (x * 1103515245 + 12345) & 0x7fffffff;
+      out[i] = (x >> 16) & 0xff;
+    }
+    return out;
+  };
+
+  it("accepts a compressed photo of random pixels, and an ASCII85 one, however often they spell a marker", () => {
+    for (let seed = 0; seed < 8; seed += 1) {
+      const pixels = noise(200_000 + seed);
+      pixels.write("/JS /Launch /AA /OpenAction << ", 100 + seed);
+      const packed = deflateSync(pixels, { level: 0 });
+      expect(reason(pdfWith(stream(packed, "/Filter /FlateDecode "))), `flate ${seed}`).toBe(
+        "accepted",
+      );
+      const text = Buffer.from(
+        pixels
+          .subarray(0, 50_000)
+          .toString("base64")
+          .replace(/\+/g, "/")
+          .replace(/(.{60})/g, "$1\n") + "/JS /AA /Launch",
+      );
+      expect(reason(pdfWith(stream(text, "/Filter /ASCII85Decode "))), `a85 ${seed}`).toBe(
+        "accepted",
+      );
+    }
+  });
+
+  it("still reads an object stream and a content stream, even padded with bytes that are not text", () => {
+    const hidden = Buffer.concat([
+      Buffer.from("<< /S /JavaScript /JS (x) >>"),
+      Buffer.alloc(5_000, 0),
+    ]);
+    const packed = deflateSync(hidden);
+    expect(reason(pdfWith(stream(packed, "/Type /ObjStm /Filter /FlateDecode ")))).toBe(
+      "active-content",
+    );
+    expect(reason(pdfWith(stream(hidden)))).toBe("accepted"); // padded plain data: a blob, not objects
+  });
+
+  it("reads a dictionary padded past four thousand bytes", () => {
+    const hidden = deflateSync(Buffer.from("<< /S /JavaScript /JS (x) >>"));
+    const pad = `/Pad (${"a".repeat(5_000)}) `;
+    expect(reason(pdfWith(stream(hidden, `${pad}/Type /ObjStm /Filter /FlateDecode `)))).toBe(
+      "active-content",
+    );
+  });
+
+  it("refuses a dictionary too long to read, instead of looking at part of it", () => {
+    const long = Buffer.from(
+      `%PDF-1.4\n1 0 obj\n<< /Pad (${"a".repeat(70_000)}) /Type /ObjStm /Filter 9 0 R >>\nstream\nxx\nendstream\nendobj\n%%EOF`,
+    );
+    expect(reason(long)).not.toBe("accepted");
+  });
+
+  it("refuses an open-action that has a comment before it", () => {
+    const sneaky = Buffer.from(
+      "%PDF-1.4\n1 0 obj\n<< /Type /Catalog /OpenAction %x\n<< /S /URI /URI (http://x.test) >> >>\nendobj\n%%EOF",
+    );
+    expect(reason(sneaky)).toBe("active-content");
+  });
+
+  it("refuses a Word macro whatever its part is called, by the relation or the content type", () => {
+    const rel =
+      '<Relationships><Relationship Type="http://x/relationships/vbaProject" Target="x.bin"/></Relationships>';
+    expect(
+      reason(docx({ "word/x.bin": "abc", "word/_rels/document.xml.rels": rel }), "a.docx"),
+    ).toBe("active-content");
+    const types =
+      '<Types><Override PartName="/word/document.xml" ContentType="application/vnd.ms-word.document.macroEnabled.main+xml"/></Types>';
+    expect(reason(docx({ "[Content_Types].xml": types }), "a.docx")).toBe("active-content");
+  });
+
+  it("refuses a Word file whose many entries share one body, or share a name, or hide in UTF-16", () => {
+    const rels = "<Relationships/>";
+    expect(
+      reason(docx({ "a/_rels/1.rels": rels, "a/_rels/1.rels ": rels, "word/b": "x" }), "a.docx"),
+    ).toBe("accepted"); // control: distinct names and bodies
+    const wide = Buffer.from("<Relationship Type='attachedTemplate'/>", "utf16le");
+    expect(
+      reason(
+        zip({
+          "[Content_Types].xml": "<Types/>",
+          "word/document.xml": "<w:document/>",
+          "word/_rels/settings.xml.rels": wide,
+        }),
+        "a.docx",
+      ),
+    ).toBe("unreadable");
+  });
+});

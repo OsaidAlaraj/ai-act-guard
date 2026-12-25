@@ -52,7 +52,7 @@ export function decodeFileName(header: string | null): string {
 const ACTIVE_NAME =
   /\/(JavaScript|JS|Launch|EmbeddedFiles?|AA|RichMedia|XFA|Encrypt)(?![A-Za-z0-9])/;
 /** An open-action that is an action or points at one; a plain page destination is an array. */
-const ACTIVE_OPEN = /\/OpenAction\s*(<<|\d+\s+\d+\s+R)/;
+const ACTIVE_OPEN = /\/OpenAction(?:\s|%[^\r\n]*[\r\n])*(<<|\d+\s+\d+\s+R)/;
 /** Filters of images, scans and text that hold no names we must read. */
 const PLAIN_FILTERS = new Set([
   "DCTDecode",
@@ -81,53 +81,77 @@ const looksActive = (text: string) => {
   return ACTIVE_NAME.test(plain) || ACTIVE_OPEN.test(plain);
 };
 
+/** Mostly printable characters: text, not the bytes of an image or a font. */
+function textLike(bytes: Uint8Array): boolean {
+  if (bytes.length === 0) return false;
+  let printable = 0;
+  for (const b of bytes)
+    if (b === 9 || b === 10 || b === 13 || (b >= 32 && b <= 126)) printable += 1;
+  return printable / bytes.length >= 0.9;
+}
+
+/** How far back from a stream's keyword its dictionary may start. A larger one is not read. */
+const DICT_WINDOW = 65_536;
+/** A dictionary longer than this is not read: real ones are a few hundred bytes. */
+const MAX_DICT = 16_384;
+
 function checkPdf(file: Buffer): void {
   const text = file.toString("latin1");
-  const outside: string[] = [];
+  // What is searched for names we refuse: all text outside streams, every dictionary, the text
+  // of content and object streams (inflated when Flate), never the bytes of images and fonts.
+  const scanned: string[] = [];
   let budget = MAX_UNPACKED_BYTES;
   let at = 0;
   const open = /(?<!end)stream\r?\n/g;
   for (let found = open.exec(text); found; found = open.exec(text)) {
-    outside.push(text.slice(at, found.index));
+    // A keyword that follows a comment mark on its line, or does not follow the end of a
+    // dictionary, is not a stream: it stays text, and is searched like text.
+    const line = text.slice(text.lastIndexOf("\n", found.index - 1) + 1, found.index);
+    const before = text.slice(Math.max(0, found.index - 8), found.index);
+    if (line.includes("%") || !/>>\s*$/.test(before)) continue;
+    scanned.push(text.slice(at, found.index));
     const start = found.index + found[0].length;
     const end = text.indexOf("endstream", start);
-    const stop = end < 0 ? text.length : end;
-    // The dictionary sits between the last end of an object and this keyword.
-    const from = Math.max(
-      text.lastIndexOf("endstream", found.index),
-      text.lastIndexOf("endobj", found.index),
-      0,
-    );
-    const dict = text.slice(from, found.index);
-    const objectStream = /\/Type\s*\/ObjStm/.test(unescapeNames(dict));
-    const filters = [
-      ...(/\/Filter\s*(\[[^\]]*\]|\/[A-Za-z0-9]+)/.exec(dict)?.[1] ?? "").matchAll(
-        /\/([A-Za-z0-9]+)/g,
-      ),
-    ].map((m) => m[1]!);
-    const unknown = filters.some((f) => !FLATE.has(f) && !PLAIN_FILTERS.has(f));
-    if (unknown) throw new Refusal("active-content");
-    if (filters.length === 1 && FLATE.has(filters[0]!)) {
-      let inflated: Buffer;
-      try {
-        inflated = inflateSync(file.subarray(start, stop), {
-          maxOutputLength: Math.max(budget, 1),
-        });
-      } catch (error) {
-        throw new Refusal(error instanceof RangeError ? "unreadable" : "unreadable");
-      }
-      budget -= inflated.length;
-      if (budget < 0) throw new Refusal("unreadable");
-      outside.push(inflated.toString("latin1"));
-    } else if (objectStream) {
-      // An object stream holds objects; unless it is plain text or Flate, it cannot be read.
-      if (filters.length > 0) throw new Refusal("active-content");
-      outside.push(text.slice(start, stop));
+    // An unterminated stream is not a file we can read, and rescanning for it would be quadratic.
+    if (end < 0) throw new Refusal("unreadable");
+    const window = text.slice(Math.max(0, found.index - DICT_WINDOW), found.index);
+    const objectAt = window.lastIndexOf("obj");
+    // No object start in a whole window: the dictionary is too long to read.
+    if (objectAt < 0 && window.length >= DICT_WINDOW) throw new Refusal("unreadable");
+    const dict = unescapeNames(window.slice(Math.max(objectAt, 0)));
+    if (dict.length > MAX_DICT) throw new Refusal("unreadable");
+    let filters: string[] = [];
+    if (/\/Filter/.test(dict)) {
+      // Anything but a plain name or a plain array of names (an indirect reference, a comment
+      // inside) cannot be read, so it is refused.
+      const written = /\/Filter\s*(\[[^\]%]*\]|\/[A-Za-z0-9]+)(?![A-Za-z0-9%])/.exec(dict);
+      if (!written) throw new Refusal("active-content");
+      filters = [...written[1]!.matchAll(/\/([A-Za-z0-9]+)/g)].map((m) => m[1]!);
     }
-    at = end < 0 ? text.length : end;
+    if (filters.some((f) => !FLATE.has(f) && !PLAIN_FILTERS.has(f)))
+      throw new Refusal("active-content");
+    // An object stream holds objects: it is read whatever it looks like.
+    const objects = /\/Type\s*\/ObjStm/.test(dict);
+    let body: Buffer | undefined = file.subarray(start, end);
+    if (filters.some((f) => FLATE.has(f))) {
+      // Flate with anything else in front of it cannot be read here.
+      if (filters.length !== 1) throw new Refusal("active-content");
+      try {
+        body = inflateSync(body, { maxOutputLength: Math.max(budget, 1) });
+        budget -= body.length;
+      } catch {
+        throw new Refusal("unreadable");
+      }
+    } else if (filters.length > 0) {
+      body = undefined; // an image or a scan in its own encoding
+    }
+    if (body && (objects || textLike(body))) scanned.push(body.toString("latin1"));
+    scanned.push(dict);
+    at = end;
+    open.lastIndex = end;
   }
-  outside.push(text.slice(at));
-  if (looksActive(outside.join("\n"))) throw new Refusal("active-content");
+  scanned.push(text.slice(at));
+  if (looksActive(scanned.join("\n"))) throw new Refusal("active-content");
 }
 
 // ---- Word ----
@@ -173,7 +197,10 @@ function zipEntries(file: Buffer): Entry[] | undefined {
 }
 
 const ACTIVE_PART = /(^|\/)(vbaProject[^/]*|vbaData[^/]*)$|^word\/(embeddings|activeX)\//i;
-const ACTIVE_RELATION = /Type="[^"]*(attachedTemplate|oleObject|subDocument|frame)[^"]*"/i;
+/** Content types that mean macros or controls, whatever the part is called. */
+const ACTIVE_TYPES = /vbaProject|macroEnabled|activeX|oleObject/i;
+const ACTIVE_RELATION =
+  /Type\s*=\s*(["'])[^"']*(attachedTemplate|oleObject|subDocument|frame|vbaProject|vbaData|activeX)/i;
 
 function checkDocx(file: Buffer, entries: Entry[]): void {
   if (!entries.some((e) => e.name === "word/document.xml")) throw new Refusal("wrong-type");
@@ -181,17 +208,27 @@ function checkDocx(file: Buffer, entries: Entry[]): void {
   // The sizes the zip claims, together, must fit the budget; what is read is limited again.
   if (entries.reduce((sum, e) => sum + e.size, 0) > MAX_UNPACKED_BYTES)
     throw new Refusal("unreadable");
-  for (const entry of entries.filter((e) => e.name.endsWith(".rels"))) {
+  // Two entries with one name or one body are a trick, not a document.
+  if (new Set(entries.map((e) => e.name)).size !== entries.length) throw new Refusal("unreadable");
+  if (new Set(entries.map((e) => e.start)).size !== entries.length) throw new Refusal("unreadable");
+  // One budget for what is actually unpacked, whatever the zip claims.
+  let budget = MAX_UNPACKED_BYTES;
+  for (const entry of entries.filter(
+    (e) => e.name.endsWith(".rels") || e.name === "[Content_Types].xml",
+  )) {
     const data = file.subarray(entry.start, entry.start + entry.packed);
-    let xml: string;
+    let bytes: Buffer;
     try {
-      xml = (
-        entry.method === 0 ? data : inflateRawSync(data, { maxOutputLength: MAX_UNPACKED_BYTES })
-      ).toString("utf8");
+      bytes =
+        entry.method === 0 ? data : inflateRawSync(data, { maxOutputLength: Math.max(budget, 1) });
     } catch {
       throw new Refusal("unreadable");
     }
-    if (ACTIVE_RELATION.test(xml)) throw new Refusal("active-content");
+    budget -= bytes.length;
+    // UTF-16 would hide the words from the check.
+    if (bytes.includes(0)) throw new Refusal("unreadable");
+    const xml = bytes.toString("utf8");
+    if (ACTIVE_RELATION.test(xml) || ACTIVE_TYPES.test(xml)) throw new Refusal("active-content");
   }
 }
 

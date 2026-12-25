@@ -30,6 +30,7 @@ export function ReplyForm({
   const picked = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const [done, setDone] = useState("");
   const [value, setValue] = useState("");
 
   async function submit(event: FormEvent) {
@@ -42,6 +43,7 @@ export function ReplyForm({
     }
     setBusy(true);
     setProblem("");
+    setDone("");
     try {
       if (value.trim()) {
         const sent = await fetch(targets.messages, {
@@ -75,6 +77,7 @@ export function ReplyForm({
         }
         if (picked.current) picked.current.value = "";
       }
+      setDone("Sent.");
       router.refresh();
     } catch {
       setProblem("The message could not be sent. Try again in a moment.");
@@ -101,6 +104,9 @@ export function ReplyForm({
         accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       />
       <p className="keel-muted">{HELP_COPY.fileHint}</p>
+      <p role="status" className="keel-muted">
+        {done}
+      </p>
       {problem && (
         <p role="alert" className="error">
           {problem}
@@ -138,10 +144,12 @@ export function CallButton({
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const [done, setDone] = useState("");
   async function run() {
     if (busy || (confirm && !window.confirm(confirm))) return;
     setBusy(true);
     setProblem("");
+    setDone("");
     try {
       const response = await fetch(url, {
         method,
@@ -152,7 +160,10 @@ export function CallButton({
         return;
       }
       if (after) router.push(after);
-      else router.refresh();
+      else {
+        setDone("Done.");
+        router.refresh();
+      }
     } catch {
       setProblem("That did not work. Try again in a moment.");
     } finally {
@@ -171,6 +182,9 @@ export function CallButton({
       >
         {children}
       </Button>
+      <span role="status" className="keel-muted">
+        {done}
+      </span>
       {problem && (
         <span role="alert" className="error">
           {problem}

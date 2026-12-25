@@ -119,7 +119,8 @@ export function helpStore(db: Db, limits: HelpLimits = HELP_LIMITS) {
     return db.transaction(async (tx) => {
       const held = await lockCase(tx, caseId);
       if (!held || (ownerId !== undefined && held.customerId !== ownerId)) return "not-found";
-      if (!body || body.length > limits.messageChars) return "invalid";
+      // A NUL cannot be stored in text; it is refused, not turned into a server error.
+      if (!body || body.length > limits.messageChars || body.includes("\u0000")) return "invalid";
       const [all] = await tx
         .select({ n: count() })
         .from(helpMessages)

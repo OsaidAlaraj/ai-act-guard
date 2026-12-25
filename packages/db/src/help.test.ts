@@ -366,13 +366,19 @@ describe("retention", () => {
 });
 
 describe("serialising the caps", () => {
-  it("takes the locks that make parallel requests safe on a pooled database", () => {
+  it("takes the locks that make parallel requests safe on a pooled database, in every method that counts", () => {
     // PGlite has one connection, so a race cannot show here; Neon has five. The race itself runs
-    // against a real PostgreSQL when AAG_TEST_PG is set (help.race.test.ts); this checks the
-    // statements that make it safe are written.
+    // against a local PostgreSQL when AAG_TEST_PG is set (help.race.test.ts); this checks that
+    // each method that checks a cap takes the lock, and that the lock is a row lock.
     const source = readFileSync(new URL("./help.ts", import.meta.url), "utf8");
-    expect(source).toMatch(/pg_advisory_xact_lock/);
-    expect(source).toMatch(/\.for\("update"\)/);
+    // The case lock is a row lock, inside the helper itself.
+    expect(source).toMatch(/const lockCase[\s\S]{0,400}?\.for\([\s\S]{0,120}?update/);
+    expect(source).toMatch(/const lockSite[\s\S]{0,200}?pg_advisory_xact_lock/);
+    // Counted in the methods, apart from their own definitions: open and the file add take the
+    // site lock; the message add and the file add take the case lock.
+    const uses = (name: string) => source.split(new RegExp(`await ${name}\\(tx`)).length - 1;
+    expect(uses("lockSite")).toBeGreaterThanOrEqual(2);
+    expect(uses("lockCase")).toBeGreaterThanOrEqual(2);
   });
 });
 
@@ -410,5 +416,14 @@ describe("deleting an account", () => {
     expect(await store.messagesForExpert("h1")).toEqual([]);
     expect(await store.filesForExpert("h1")).toEqual([]);
     expect(await store.filesForCustomer(bob.id, "h2")).toHaveLength(1);
+  });
+});
+
+describe("text the database cannot hold", () => {
+  it("is refused as invalid instead of failing: a NUL in a message", async () => {
+    const { store, ada } = await setup();
+    await store.open(ada.id, help("h1"));
+    expect(await store.addMessageAsCustomer(ada.id, "h1", "a\u0000b")).toBe("invalid");
+    expect(await store.addMessageAsCustomer(ada.id, "h1", "ab")).toBe("ok");
   });
 });

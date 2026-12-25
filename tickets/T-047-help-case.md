@@ -189,7 +189,7 @@ Each oracle is RED on the current tree (Verification records the output).
 - **UX** → report To do, dialog, `/account`, `/account/help/[id]`, expert help list and case;
   keyboard and screen-reader path for the dialog (focus in, Escape out, focus back).
 - **Rate limits** → per customer or expert id (not IP): requests 5, messages 30, uploads 20,
-  downloads 120 an hour; replies mail 6 per address an hour.
+  downloads 120 an hour for customers (staff: messages 120, uploads 60); replies mail 6 per address an hour.
 
 ## Verification (specify-first)
 
@@ -238,7 +238,35 @@ expected 0 to be greater than or equal to 8`.
 
 ## Evidence
 
-(Filled during the build.)
+Commands run in the worktree on branch claude/t-047-help-case-f3013e. Evidence tag: proven by running.
+
+- Red first (before the build, 2026-12-2x): the four new store/server test files failed with
+  "Cannot find module"; `help.routes.test.ts` failed with "expected 0 to be greater than or
+  equal to 8" (no routes). Both are recorded in the commit history of the red files' first runs.
+- Gate: `pnpm verify` exit 0: **Test Files 70 passed (70); Tests 789 passed | 1 skipped (790)**.
+  The skip is `packages/db/src/help.race.test.ts` (needs `AAG_TEST_PG`, a local PostgreSQL).
+  **Not run here:** the race test; its address guard (local host only, never DATABASE_URL's value)
+  is tested in both directions in the same file and runs.
+- E2E: `pnpm exec playwright test e2e/help.spec.ts --timeout=240000`: **3 passed (1.7m)** (customer
+  asks, expert replies, customer is told; stranger, other customer and wrong-role cookies see
+  nothing; a refused file does not cost the request).
+- Mutation: `pnpm exec stryker run --mutate "packages/db/src/help.ts,apps/web/src/server/help-file.ts,apps/web/src/server/help-request.ts"`:
+  **All files 74.74%** (help.ts 91.89, help-request.ts 71.64, help-file.ts 65.07; break line 60).
+  178 survived, 15 no coverage; most are in `help-file.ts` zip parsing and PDF scanning. help-file.ts
+  is under the "low" 70 mark: **open**, not claimed killed.
+- Post-build reviews of 93f9d12: design APPROVE; a11y 4 findings (note label, focus after send,
+  dialog focus return, no status after reply) fixed; security 2 high + 1 medium + 1 low; correctness
+  10 findings; adversary third pass BREAKS (checker false refusals and holes, weak lock oracle,
+  race-test guard, notify can throw). All adopted and fixed in the follow-up commit; each has a
+  test: `help-file.test.ts` "hiding active content…" and "harmless files are not refused…",
+  `help.test.ts` "site-wide daily mail allowance", "a failing database while telling",
+  "serialising the caps" (counts the lock calls per method), `help-request.test.ts` "a body that is
+  not a request", `help.race.test.ts` guard.
+- Not re-run after the fixes: the security, correctness and adversary reviewers (their findings were
+  repaired and tested; a clean re-review is **open**). The a11y fixes were not checked in a browser
+  by a reviewer; the impeccable pass was not run on the new screens.
+- Known residual: the PDF check is a deny-list. A stream keyword hidden inside a string or a
+  dictionary whose own text contains `endobj` can still hide a filter. No real scanner (O7).
 
 ## Decisions
 
@@ -262,4 +290,8 @@ expected 0 to be greater than or equal to 8`.
 
 ## Outcome
 
-(Filled at close.)
+Built: help case store and migration 0005 (not run on any database), request rules, attachment
+checker, customer and expert routes, "Get help" dialog on a to-do, `/account` list and case page,
+expert console list and case page with status buttons, draft terms and privacy wording. Gates and
+counts are under Evidence. Open: O1 to O12, a clean re-review, mutation score of help-file.ts,
+impeccable pass, the race test on a real PostgreSQL, rebase after PR 47, T-053 slot merge.

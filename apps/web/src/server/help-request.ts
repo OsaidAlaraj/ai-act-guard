@@ -32,12 +32,13 @@ export function helpRequestFrom(body: string): HelpRequest | undefined {
   } catch {
     return undefined;
   }
+  if (!data || typeof data !== "object") return undefined;
   if (typeof data.report !== "string" || typeof data.documentType !== "string") return undefined;
   const report = savedReportFrom(data.report);
   const choices = documentChoices(data.report);
   if (!report || !choices?.includes(data.documentType)) return undefined;
   const note = typeof data.note === "string" ? data.note.trim() : "";
-  if (note.length > NOTE_LIMIT) return undefined;
+  if (note.length > NOTE_LIMIT || note.includes("\u0000")) return undefined;
   if (data.documentType === HELP_OTHER && !note) return undefined;
   return {
     reportId: report.id,

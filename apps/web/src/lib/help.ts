@@ -29,6 +29,7 @@ export const HELP_COPY = {
   title: "Get help",
   choose: "What do you need help with?",
   note: "Anything we should know? (optional)",
+  noteRequired: "What do you need? (required)",
   file: "Attach a file (optional)",
   fileHint: `PDF or Word (.docx), up to ${HELP_FILE_MB} MB.`,
   send: "Send request",

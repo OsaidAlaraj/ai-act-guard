@@ -7,7 +7,7 @@ import {
   JSON_BODY,
   type Params,
 } from "../../../../../server/help-guard";
-import { limits, notifyCustomer } from "../../../../../server/help";
+import { limits, MESSAGE_BYTES, notifyCustomer } from "../../../../../server/help";
 import { readLimited } from "../../../../../server/read-page";
 
 /** A staff member replies in a case; the customer is told by mail that there is a reply. */
@@ -15,7 +15,7 @@ export async function POST(request: Request, { params }: Params) {
   const who = await authorize(request, "expert", JSON_BODY);
   if ("response" in who) return who.response;
   if (!limits.expertMessages(who.expert.email)) return new Response(null, { status: 429 });
-  const text = fieldOf(await readLimited(request, 10_000), "body");
+  const text = fieldOf(await readLimited(request, MESSAGE_BYTES), "body");
   if (text === undefined) return new Response(null, { status: 400 });
   const { id } = await params;
   const store = helpStore(await database());

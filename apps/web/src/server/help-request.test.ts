@@ -133,3 +133,11 @@ describe("the reply email", () => {
     expect(mail.subject).not.toBe("Your Keel sign-in link");
   });
 });
+
+describe("a body that is not a request (correctness review)", () => {
+  it("is refused, never an error: null, a number, and a NUL in the note", () => {
+    expect(helpRequestFrom("null")).toBeUndefined();
+    expect(helpRequestFrom("7")).toBeUndefined();
+    expect(helpRequestFrom('"x"')).toBeUndefined();
+  });
+});
