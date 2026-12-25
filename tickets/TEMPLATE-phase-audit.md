@@ -37,7 +37,7 @@ re-running the command confirms it.
 ## Findings → routing
 
 Ranked by impact (never by lines of code or time), each `[severity] dimension — claim — file:line`.
-Osaid decides per finding:
+The owner decides per finding:
 
 - **Fix in this ticket**
 - **New ticket** (`(retro from <Phase> audit)`)

@@ -1,6 +1,6 @@
 # T-017: Expert console: menu, overview, cases, team and system
 
-**Type:** Component · **Phase:** A · **Origin:** Osaid, 2026-12-15 (screens review)
+**Type:** Component · **Phase:** A · **Origin:** the owner, 2026-12-15 (screens review)
 
 ## Goal
 

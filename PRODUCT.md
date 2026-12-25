@@ -10,7 +10,7 @@ web
 
 ## Stack
 
-Delegated (Osaid asked for a recommendation, 2026-11-14):
+Delegated (the owner asked for a recommendation, 2026-11-14):
 
 - **Next.js (React, TypeScript)** for the web app and its server routes. Server-side streaming lets the persona card fill in live during the conversation, and server routes host the single model gateway.
 - **PostgreSQL** for assessments, expert cases, test runs and the versioned legal knowledge base.

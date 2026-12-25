@@ -15,7 +15,7 @@
 - **Starting point:** greenfield. The project folder holds no code yet. Nothing on the Miro boards (architecture, gateway, flows) exists in code; those are plans.
 - **Sources read:** Miro board "AI Act Guard: Roadmap and Requirements", Miro board "AI Act Guard: brainstorm", and `AI_Act_Guard_expanded_answers.docx` (Mike, 9 Nov 2026). None of these are in the repo. Everything this doc relies on from them is restated here.
 - **People:**
-  - **Osaid**: builds the product (engine, web app). Owner of this doc.
+  - **The owner**: builds the product (engine, web app). Owner of this doc.
   - **Mike**: business and legal mapping, pilots, pricing.
   - **Nimród**: lawyer; validates legal mappings and writes reference answers.
   - **The Professor**: senior legal adviser; decides legal scope and owns the escalation rulebook.

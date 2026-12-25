@@ -252,7 +252,7 @@ prints no errors), so each red is the assertion itself, not a missing module.
 
 ## Decisions
 
-- Approach pass (Osaid, 2026-11-14): **engine first, no UI**; **the engine decides the next step**.
+- Approach pass (the owner, 2026-11-14): **engine first, no UI**; **the engine decides the next step**.
   Rejected: AI-driven conversation (harder to keep verdicts stable and in D13 order); streaming
   first (complexity before the core exists). Recorded as adr-004.
 - Relevance derived from the rules instead of hand-written predicates (planner gap 4/C3): it makes
@@ -267,7 +267,7 @@ prints no errors), so each red is the assertion itself, not a missing module.
   dated `AIA-Art4` from its 2026 wording instead of 2 Feb 2025; `onMarketBeforeAug2026=unknown` had
   no defined verdict or oracle. It could not break: relevance asking exactly the table's facts, order
   across all paths, determinism, citations, banned wording.
-- **Pivot (Osaid, 2026-11-14, the one retry):** `usesAi` first, no forced question; role labels
+- **Pivot (the owner, 2026-11-14, the one retry):** `usesAi` first, no forced question; role labels
   separate "offer it to others" from "also run it ourselves"; `AIA-Art4` dated 2025-02-02; S13
   added for an unknown market-entry date; oracles strengthened (exhaustive answer-path walk for C3
   and C7, assessed steps in C9, guidance text in C1). Rejected: role first with a C3 exception
@@ -309,7 +309,7 @@ prints no errors), so each red is the assertion itself, not a missing module.
 
 ## Outcome
 
-**Parked, then superseded by T-002 (2026-11-14).** Not built here. Osaid chose "relevant when
+**Parked, then superseded by T-002 (2026-11-14).** Not built here. The owner chose "relevant when
 asked" for C3; T-002 carries the surviving plan and the Art. 111(4) fix.
 
 

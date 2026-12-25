@@ -29,7 +29,7 @@ the ticket from `tickets/TEMPLATE.md` and register it in `WORK-ITEMS.md`) · **B
   (`Explore` or `general-purpose`) on the specific API, library or legal provision this ticket needs,
   from primary sources (installed `node_modules` types and docs; EUR-Lex / knowledge-base provisions
   for legal content). Findings feed Research and the Proven/Novel tags.
-- **Approach pass (Component):** present 2–4 approaches (mechanism + trade-off) and ask Osaid to
+- **Approach pass (Component):** present 2–4 approaches (mechanism + trade-off) and ask the owner to
   pick with one AskUserQuestion. A durable cross-ticket decision (a new port, a package boundary, a
   pattern others inherit) gets an ADR from `docs/adr/TEMPLATE.md` now; set `ADR: creates adr-NNN`.
 - **Completeness gate:** spawn `ticket-planner`; resolve every gap; proceed only on `COMPLETE`.
@@ -95,7 +95,7 @@ paste its report line into Evidence. A red run stops and asks.
 
 Push the branch and open a PR to `main` with the Outcome as its body (`gh pr create` if available;
 otherwise print the GitHub compare URL). CI (`verify` + `e2e`) gates the merge; `mutation` runs on `main` afterwards. Until a GitHub
-remote exists, stop here and tell Osaid the branch is ready.
+remote exists, stop here and tell the owner the branch is ready.
 
 **Stop and ask only on a surprise:** CI red; an unresolved blocking finding; a design decision made
 mid-ticket; a pre-existing bug surfaced; anything needing approval (new spend, a Neon migration).
@@ -124,7 +124,7 @@ Verification):
 1. Do not patch to the counterexample. Step back: 2–4 approaches, mechanism + trade-off, class-first.
 2. Where available, get a second opinion from a different model than the judgment seats; treat its
    output as claims to ground, not verdicts.
-3. One retry, authorised by Osaid via AskUserQuestion. It SURVIVES → continue. A second
+3. One retry, authorised by the owner via AskUserQuestion. It SURVIVES → continue. A second
    `BREAKS (plan)` → park the ticket: keep the problem, the evidence and both counterexamples.
 
 An evidence break is not a design break: repair the record and continue.
