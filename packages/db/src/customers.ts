@@ -48,10 +48,11 @@ export function customerStore(db: Db) {
       }
       await db
         .insert(savedReports)
-        .values({ ...report, customerId })
+        .values({ ...report, ruleSnapshot: report.ruleSnapshot ?? "", customerId })
         .onConflictDoUpdate({
           target: [savedReports.customerId, savedReports.id],
-          set: { ...report, createdAt: new Date() },
+          // No snapshot given (an older pending link) means none: never keep one beside new answers.
+          set: { ...report, ruleSnapshot: report.ruleSnapshot ?? "", createdAt: new Date() },
         });
       return true;
     },

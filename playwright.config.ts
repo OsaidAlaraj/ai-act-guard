@@ -1,6 +1,11 @@
 // Runtime harness (adr-002, T-004): the built app, driven in a real browser.
 import { defineConfig } from "@playwright/test";
 
+// A test must never reach the real database: refuse to start when a Neon address is in the environment.
+if (process.env.DATABASE_URL) {
+  throw new Error("e2e: unset DATABASE_URL first; the harness uses a fresh local database.");
+}
+
 export default defineConfig({
   testDir: "e2e",
   workers: 1,

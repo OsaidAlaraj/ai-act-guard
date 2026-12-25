@@ -1,9 +1,9 @@
 // Turns a finished result into a saved report. Verdicts are worked out here again from the answers.
 import { createHash } from "node:crypto";
 import type { NewSavedReport } from "@aag/db";
-import { LEGAL_CONTENT_VERSION } from "@aag/engine";
+import { LEGAL_CONTENT_VERSION, snapshotOf, type FullRuleId } from "@aag/engine";
 import { countedRules } from "../components/report/model";
-import { restore, view } from "../lib/flow";
+import { restore, ruleTitle, view } from "../lib/flow";
 import { checkId, inputOf } from "./cases";
 
 /** Nothing when the saved flow has no finished result. */
@@ -25,6 +25,12 @@ export function savedReportFrom(saved: string): NewSavedReport | undefined {
     cannotTell: count("cannot-tell"),
     doesNotApply: count("does-not-apply"),
     knowledgeVersion: LEGAL_CONTENT_VERSION,
+    // What these verdicts rest on, so a later change to the content can be named.
+    ruleSnapshot: JSON.stringify(
+      snapshotOf(current.result.obligations, undefined, LEGAL_CONTENT_VERSION, (id) =>
+        ruleTitle(id as FullRuleId),
+      ),
+    ),
     // The same form the browser keeps, so opening it again shows the same result.
     // With the check's id, so opening it again continues the same case and the same row.
     input: JSON.stringify({

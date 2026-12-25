@@ -8,14 +8,23 @@ import { downloadReport } from "../../components/Report";
 import { Button } from "../../components/keel/Button";
 
 /** Open this report again in the check, or download its PDF. `input` is the saved answers. */
-export function SavedActions({ input, name }: { input: string; name: string }) {
+export function SavedActions({
+  input,
+  name,
+  again = false,
+}: {
+  input: string;
+  name: string;
+  /** The legal content has moved on, or this report cannot be compared: say "Check again". */
+  again?: boolean;
+}) {
   const router = useRouter();
   const [pdf, setPdf] = useState<"idle" | "making" | "failed">("idle");
   return (
     <>
       <Button
         variant="primary"
-        aria-label={`Open ${name}`}
+        aria-label={`${again ? "Check again" : "Open"} ${name}`}
         onClick={() => {
           try {
             sessionStorage.setItem("aag-flow", input);
@@ -28,7 +37,7 @@ export function SavedActions({ input, name }: { input: string; name: string }) {
           router.push("/check");
         }}
       >
-        Open
+        {again ? "Check again" : "Open"}
       </Button>
       <Button
         variant="secondary"
