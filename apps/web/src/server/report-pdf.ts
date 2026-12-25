@@ -572,7 +572,12 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
       : [h(Text, { key: `${id}-none`, style: styles.rowText }, "Nothing to list here.")]),
   ];
   const guidePages = [
-    ...orNothing("guidance", "HOW TO DO EACH STEP", kind("guidance", "guide").map(guide)),
+    ...orNothing("guidance", "HOW TO DO EACH STEP", [
+      ...texts(by("guidance")?.blocks)
+        .filter((t) => t !== "Nothing to list here.")
+        .map((t, i) => h(Text, { key: `gn${i}`, style: [styles.rowText, { marginBottom: 6 }] }, t)),
+      ...kind("guidance", "guide").map(guide),
+    ]),
     ...orNothing("templates", "DRAFTS TO COPY AND FILL IN", [
       ...texts(by("templates")?.blocks)
         .filter((t) => t !== "Nothing to list here.")
