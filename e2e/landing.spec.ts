@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { homeSamples } from "../apps/web/src/server/home-samples";
 import { findBannedWording } from "../packages/engine/src/index";
 
 const checked = async (page: import("@playwright/test").Page) => {
@@ -124,7 +125,7 @@ test("the scroll story moves on a wide screen, and shows every finished scene fo
   await expect(
     still.getByRole("heading", { level: 3, name: /rules apply to ScreenWise/ }),
   ).toBeVisible();
-  await expect(still.getByRole("heading", { level: 3, name: /Four things to do/ })).toBeVisible();
+  await expect(still.getByRole("heading", { level: 3, name: /^To do: \d+ steps/ })).toBeVisible();
   await still.close();
 });
 
@@ -192,4 +193,79 @@ test("on a phone the start screen has the link field first and does not scroll s
   const tool = page.getByLabel("Tool name");
   expect((await link.boundingBox())!.y).toBeLessThan((await tool.boundingBox())!.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+});
+
+test("the top menu stays on one line at every width, and collapses where the links cannot fit", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const width of [
+    375, 480, 700, 768, 881, 960, 1024, 1100, 1101, 1180, 1200, 1280, 1440, 1600,
+  ]) {
+    await page.setViewportSize({ width, height: 800 });
+    const found = await page.evaluate(() => {
+      const bar = document.querySelector(".kh-nav .kh-in")!;
+      const items = [...bar.querySelectorAll<HTMLElement>("a, summary")].filter((e) =>
+        e.checkVisibility(),
+      );
+      // A wrapped label has its words on more than one line. Only the text is measured: the logo
+      // square beside the name is taller than the words.
+      const wrapped = items.filter((e) => {
+        const tops = new Set<number>();
+        const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+        for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          for (const r of range.getClientRects()) tops.add(Math.round(r.top));
+        }
+        return tops.size > 1;
+      });
+      return {
+        wrapped: wrapped.map((e) => e.textContent!.trim()),
+        outside: items
+          .filter((e) => {
+            const r = e.getBoundingClientRect();
+            return r.left < 0 || r.right > document.documentElement.clientWidth;
+          })
+          .map((e) => e.textContent!.trim()),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        links: document.querySelector(".kh-links")!.checkVisibility(),
+        menu: document.querySelector(".kh-menu")!.checkVisibility(),
+      };
+    });
+    await expect(page.locator(".kh-nav .keel-mark"), `logo at ${width}`).toBeVisible();
+    expect(found.wrapped, `wrapped at ${width}`).toEqual([]);
+    expect(found.outside, `outside at ${width}`).toEqual([]);
+    expect(found.overflow, `overflow at ${width}`).toBe(0);
+    expect(found.links, `links or menu at ${width}`).toBe(!found.menu);
+    if (!found.menu) continue;
+    // The open list stays on the screen.
+    const summary = page.locator(".kh-menu summary");
+    await summary.click();
+    const box = (await page.locator(".kh-menu nav").boundingBox())!;
+    expect(box.x, `open menu at ${width}`).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width, `open menu at ${width}`).toBeLessThanOrEqual(width);
+    await summary.click();
+  }
+});
+
+test("the sample windows show only what a real report shows", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const { heroVerdicts, story } = homeSamples();
+  const count = (v: string) => heroVerdicts.filter((x) => x === v).length;
+  // The counts are the engine's own, for the rules of a whole report.
+  await expect(page.locator(".kh-sample .keel-tally-counts")).toHaveText(
+    new RegExp(`^${count("applies")}\\D+${count("cannot-tell")}\\D+${count("does-not-apply")}\\D`),
+  );
+  await expect(page.getByRole("heading", { level: 3, name: story.headline })).toBeVisible();
+  // The to-do list has the report's lanes and steps: no board, owners or progress.
+  const lanes = [...new Set(story.tasks.map((t) => t.lane))];
+  expect(await page.locator(".kh-board h4").allTextContents()).toEqual(
+    ["Now", "Next 12 months", "Later"].filter((l) => lanes.includes(l as never)),
+  );
+  await expect(page.locator(".kh-board .keel-task")).toHaveCount(story.tasks.length);
+  expect(await page.locator(".kh-story").innerText()).not.toMatch(
+    /In progress|\bDone\b|Owner:|days ago|This month|Next round/i,
+  );
 });

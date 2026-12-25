@@ -1,6 +1,6 @@
 "use client";
 
-import type { FullAssessmentResult, FullObligation, FullRuleId, StepVerdict } from "@aag/engine";
+import type { FullAssessmentResult, FullObligation, FullRuleId } from "@aag/engine";
 import { useMemo, useState, type ReactNode, type Ref } from "react";
 import { ruleTitle, type Flow } from "../../lib/flow";
 import { downloadReport } from "../Report";
@@ -11,15 +11,18 @@ import { Tally } from "../keel/Tally";
 import { VerdictDisc } from "../keel/VerdictDisc";
 import { VERDICT_ORDER, VERDICT_WORD } from "../keel/verdict";
 import { Evidence } from "./Evidence";
-import { LANES, countedRules, firstSelected, headline, oneLine, tasksOf, type Task } from "./model";
+import {
+  LANES,
+  SCOPE_WORDS,
+  countedRules,
+  firstSelected,
+  headline,
+  oneLine,
+  tasksOf,
+  type Task,
+} from "./model";
 
 import "../../app/keel-report.css";
-
-const SCOPE_WORDS: Record<StepVerdict, string> = {
-  applies: "The AI Act covers this tool.",
-  "does-not-apply": "On your answers, the AI Act does not cover this tool.",
-  "cannot-tell": "We can’t tell yet whether the AI Act covers this tool.",
-};
 
 function RuleList({
   rules,

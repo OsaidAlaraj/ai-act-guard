@@ -9,6 +9,7 @@ import { VERDICT_WORD } from "../components/keel/verdict";
 import { ContactForm } from "./ContactForm";
 import { ScrollStory } from "./ScrollStory";
 import { SectionLink } from "./SectionLink";
+import type { HomeSamples } from "../server/home-samples";
 import type { HomeDoc } from "./defaults";
 import "./home.css";
 
@@ -64,7 +65,7 @@ function Headline({ title }: { title: string }) {
 }
 
 /** The front page: one page, every word and picture from the admin's content. */
-export function Home({ doc }: { doc: HomeDoc }) {
+export function Home({ doc, samples }: { doc: HomeDoc; samples: HomeSamples }) {
   const { brand, nav, hero, facts, how, customers, sample, partners, faq, contact, footer } = doc;
   const Brand = () => (
     <p className="kh-brand">
@@ -132,7 +133,7 @@ export function Home({ doc }: { doc: HomeDoc }) {
               <div className="keel-window kh-window kh-window--hero">
                 <div className="kh-rail" aria-hidden="true">
                   <span className="keel-mark" />
-                  {(["home", "doc", "list", "users"] as const).map((name) => (
+                  {(["home", "doc"] as const).map((name) => (
                     <span
                       key={name}
                       className="kh-rail-i"
@@ -145,8 +146,9 @@ export function Home({ doc }: { doc: HomeDoc }) {
                 <div className="keel-main kh-main">
                   <div className="keel-bar">
                     <span className="kh-chip">{hero.sampleLabel}</span>
-                    <span>Assessments ›</span>
+                    <span>Keel ›</span>
                     <b>{hero.sampleTitle}</b>
+                    <span>› Result</span>
                   </div>
                   <div className="kh-sample">
                     <div className="kh-scene-head">
@@ -154,7 +156,7 @@ export function Home({ doc }: { doc: HomeDoc }) {
                         <p className="kh-h3">{hero.sampleTitle}</p>
                         <p className="kh-muted">Indicative assessment, not legal advice.</p>
                       </div>
-                      <Tally verdicts={rows.map((r) => r.v)} />
+                      <Tally verdicts={samples.heroVerdicts} />
                     </div>
                     <ul className="kh-rules">
                       {rows.map((row, i) => (
@@ -210,7 +212,7 @@ export function Home({ doc }: { doc: HomeDoc }) {
                 </li>
               ))}
             </ol>
-            <ScrollStory />
+            <ScrollStory sample={samples.story} />
           </section>
         )}
 

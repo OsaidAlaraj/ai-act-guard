@@ -9,6 +9,7 @@ import {
   type FullObligation,
   type FullRuleId,
   type Hint,
+  type StepVerdict,
 } from "@aag/engine";
 import { factById, provision } from "../../lib/flow";
 import { reportSections } from "../../lib/report-input";
@@ -16,10 +17,18 @@ import { sourceLabel } from "../../lib/source-label";
 import type { Flow } from "../../lib/flow";
 import { sentences } from "../../lib/shared";
 import { VERDICT_ORDER } from "../keel/verdict";
+import { LANES, type Lane } from "./lanes";
 
 /** The rules that are counted: whether the Act covers the tool at all is said in a sentence. */
-export const countedRules = (result: FullAssessmentResult): FullObligation[] =>
+export const countedRules = (result: Pick<FullAssessmentResult, "obligations">): FullObligation[] =>
   result.obligations.filter((o) => o.ruleId !== "2-scope");
+
+/** Whether the Act covers the tool at all, said under the headline. */
+export const SCOPE_WORDS: Record<StepVerdict, string> = {
+  applies: "The AI Act covers this tool.",
+  "does-not-apply": "On your answers, the AI Act does not cover this tool.",
+  "cannot-tell": "We can’t tell yet whether the AI Act covers this tool.",
+};
 
 /** "3 of 42 rules apply to Support Assistant." Both numbers are counts of the engine's rules. */
 export function headline(rules: readonly FullObligation[], tool: string): string {
@@ -180,8 +189,7 @@ export function splitGlossed(text: string): readonly (string | Gloss)[] {
   return out;
 }
 
-export type Lane = "Now" | "Next 12 months" | "Later";
-export const LANES: readonly Lane[] = ["Now", "Next 12 months", "Later"];
+export { LANES, type Lane };
 
 export interface Task {
   readonly title: string;
