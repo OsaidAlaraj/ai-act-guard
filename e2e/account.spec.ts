@@ -70,7 +70,7 @@ test("a saved report appears only after the emailed link is opened, and can be d
   await expect(page.getByRole("button", { name: "Send me a link" })).toBeVisible();
 
   const mail = await page.request.get(`/api/account/test-mail?to=${encodeURIComponent(email)}`);
-  const link = /http:\/\/localhost:3100\/account\/open\?token=\S+/.exec(
+  const link = /http:\/\/localhost:\d+\/account\/open\?token=\S+/.exec(
     ((await mail.json()) as { text: string }).text,
   )![0];
   await page.goto(link);
@@ -87,7 +87,7 @@ test("a saved report appears only after the emailed link is opened, and can be d
   // Sign in again, open the report, then delete it and the account.
   await page.request.post("/api/account/sign-in", { data: { email } });
   const second = await page.request.get(`/api/account/test-mail?to=${encodeURIComponent(email)}`);
-  const again = /http:\/\/localhost:3100\/account\/open\?token=\S+/.exec(
+  const again = /http:\/\/localhost:\d+\/account\/open\?token=\S+/.exec(
     ((await second.json()) as { text: string }).text,
   )![0];
   await page.goto(again);

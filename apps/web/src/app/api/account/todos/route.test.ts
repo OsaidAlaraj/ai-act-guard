@@ -153,6 +153,14 @@ describe("PUT /api/account/todos", () => {
     expect((await put(base)).status).toBe(200);
   });
 
+  it("answers 400, never 500, to a NUL in the report id, escaped in JSON or in the address", async () => {
+    const body = `{"report":"a\\u0000b","key":"${keys[0]}","status":"open"}`;
+    expect((await put(body)).status).toBe(400);
+    expect((await get("a\u0000b")).status).toBe(400);
+    expect((await get("a\u0007b")).status).toBe(400);
+    expect((await get(report.id)).status).toBe(200);
+  });
+
   it("refuses a body over the limit", async () => {
     const big = { report: report.id, key: keys[0], ...edit, note: "n".repeat(5_000) };
     expect((await put(big)).status).toBe(413);

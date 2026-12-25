@@ -5,7 +5,7 @@ import { FlowWindow } from "../../../../components/FlowWindow";
 import { currentCustomer } from "../../../../server/account";
 import { database } from "../../../../server/expert";
 import { mailMode } from "../../../../server/mail";
-import { keyedTasks, today } from "../../../../server/report-todos";
+import { keyedTasks, plainId, today } from "../../../../server/report-todos";
 import { Tracker } from "./Tracker";
 
 import "../../../keel-question.css";
@@ -15,6 +15,15 @@ import "../../../keel-account.css";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "To-do tracker", robots: { index: false } };
 
+/** A malformed escape in the address is a missing page, not an error. */
+function safeDecode(id: string): string | undefined {
+  try {
+    return decodeURIComponent(id);
+  } catch {
+    return undefined;
+  }
+}
+
 /** The to-dos of one saved report, each with an owner, a due date, a status and a note. */
 export default async function TrackerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -23,7 +32,11 @@ export default async function TrackerPage({ params }: { params: Promise<{ id: st
   if (!customer) redirect("/account");
   const db = await database();
   // Only this customer's own report: another account's id looks the same as one that is not there.
-  const report = await customerStore(db).report(customer.id, decodeURIComponent(id));
+  const reportId = safeDecode(id);
+  const report =
+    reportId && plainId(reportId, 100)
+      ? await customerStore(db).report(customer.id, reportId)
+      : undefined;
   if (!report) notFound();
   const stored = await todoStore(db).forReport(customer.id, report.id);
   const name = `${report.tool}${report.company ? ` at ${report.company}` : ""}`;

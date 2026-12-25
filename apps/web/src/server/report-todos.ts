@@ -8,14 +8,29 @@ export interface KeyedTask extends Task {
   readonly key: string;
 }
 
-/** The steps of this saved report, each with its key; none when the saved flow has no result. */
+const kept = new Map<string, KeyedTask[]>();
+const KEPT_MAX = 100;
+
+/** A report id that is safe to look up: some text, not too long, no NUL or other control characters. */
+export const plainId = (id: string, max: number): boolean =>
+  id !== "" && id.length <= max && !/[\u0000-\u001f\u007f]/.test(id);
+
+/**
+ * The steps of this saved report, each with its key; none when the saved flow has no result.
+ * Working them out takes about a second, so the last few are kept: the same answers give the same steps.
+ */
 export function keyedTasks(saved: string): KeyedTask[] {
+  const held = kept.get(saved);
+  if (held) return held;
   const flow = restore(saved);
   const current = view({ ...flow, confirmed: true, reading: false });
   if (current.kind !== "result") return [];
   const tasks = tasksOf(flow, current.result);
   const keys = todoKeys(tasks.map((t) => t.title));
-  return tasks.map((task, i) => ({ ...task, key: keys[i]! }));
+  const keyed = tasks.map((task, i) => ({ ...task, key: keys[i]! }));
+  if (kept.size >= KEPT_MAX) kept.delete(kept.keys().next().value!);
+  kept.set(saved, keyed);
+  return keyed;
 }
 
 /** Today as a "YYYY-MM-DD" day in UTC, the day the tracker counts lateness from. */

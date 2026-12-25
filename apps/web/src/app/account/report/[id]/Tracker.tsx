@@ -49,18 +49,25 @@ function Item({
   const id = useId();
   const [values, setValues] = useState(start);
   const [saved, setSaved] = useState(start);
-  const [state, setState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const [state, setState] = useState<"idle" | "saving" | "saved" | "same" | "failed">("idle");
   const [problem, setProblem] = useState("");
   const late = isOverdue(saved, today);
   const changed = JSON.stringify(values) !== JSON.stringify(saved);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (state === "saving") return;
+    // Save stays pressable so keyboard focus is never lost; with nothing new it only says so.
+    if (!changed) {
+      setState("same");
+      return;
+    }
     setState("saving");
+    const sent = values;
     const response = await fetch("/api/account/todos", {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ report: reportId, key: task.key, ...values }),
+      body: JSON.stringify({ report: reportId, key: task.key, ...sent }),
     }).catch(() => undefined);
     if (response?.ok) {
       const next = (await response.json()) as TodoValues;
@@ -70,7 +77,8 @@ function Item({
         status: next.status,
         note: next.note,
       };
-      setValues(kept);
+      // Words typed while the save was on its way stay; only an untouched form takes the reply.
+      setValues((now) => (now === sent ? kept : now));
       setSaved(kept);
       onSaved(kept);
       setState("saved");
@@ -88,7 +96,7 @@ function Item({
 
   const set = (patch: Partial<TodoValues>) => {
     setValues({ ...values, ...patch });
-    setState("idle");
+    if (state !== "saving") setState("idle");
   };
 
   return (
@@ -104,7 +112,7 @@ function Item({
         {late && <span className="keel-track-late">Overdue since {saved.due}</span>}
       </p>
       <form onSubmit={submit} aria-labelledby={`${id}-t`} className="keel-track-form">
-        <div className="keel-field keel-track-field">
+        <div className="keel-field">
           <label htmlFor={`${id}-o`}>Owner</label>
           <input
             id={`${id}-o`}
@@ -114,7 +122,7 @@ function Item({
             onChange={(e) => set({ owner: e.target.value })}
           />
         </div>
-        <div className="keel-field keel-track-field">
+        <div className="keel-field">
           <label htmlFor={`${id}-d`}>Due date</label>
           <input
             id={`${id}-d`}
@@ -125,7 +133,7 @@ function Item({
             onChange={(e) => set({ due: e.target.value || null })}
           />
         </div>
-        <div className="keel-field keel-track-field">
+        <div className="keel-field">
           <label htmlFor={`${id}-s`}>Status</label>
           <select
             id={`${id}-s`}
@@ -139,7 +147,7 @@ function Item({
             ))}
           </select>
         </div>
-        <div className="keel-field keel-track-field keel-track-note">
+        <div className="keel-field keel-track-note">
           <label htmlFor={`${id}-n`}>Note</label>
           <textarea
             id={`${id}-n`}
@@ -150,11 +158,11 @@ function Item({
           />
         </div>
         <div className="keel-track-actions">
-          <Button variant="primary" type="submit" disabled={state === "saving" || !changed}>
+          <Button variant="secondary" type="submit" aria-disabled={state === "saving"}>
             {state === "saving" ? "Saving…" : "Save"}
           </Button>
           <span role="status" className="keel-muted">
-            {state === "saved" ? "Saved." : ""}
+            {state === "saved" ? "Saved." : state === "same" ? "Nothing new to save." : ""}
           </span>
           {state === "failed" && (
             <span className="error" role="alert">

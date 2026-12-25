@@ -5,7 +5,7 @@ import { fromThisSite, mayEdit } from "../../../../server/account-guard";
 import { database } from "../../../../server/expert";
 import { callerKey } from "../../../../server/limit";
 import { readLimited } from "../../../../server/read-page";
-import { keyedTasks, today } from "../../../../server/report-todos";
+import { keyedTasks, plainId, today } from "../../../../server/report-todos";
 
 const MAX_BODY = 4_000;
 const MAX_ID = 100;
@@ -14,7 +14,7 @@ const MAX_ID = 100;
 async function ownReport(reportId: unknown) {
   const customer = await currentCustomer();
   if (!customer) return { status: 401 as const };
-  if (typeof reportId !== "string" || reportId === "" || reportId.length > MAX_ID) {
+  if (typeof reportId !== "string" || !plainId(reportId, MAX_ID)) {
     return { status: 400 as const };
   }
   const db = await database();
@@ -58,6 +58,10 @@ export async function PUT(request: Request) {
   }
   const parsed = parseTodoValues(values);
   if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
-  await todoStore(found.db).save(found.customer.id, found.report.id, key, parsed.value);
+  // The report may have been deleted in another tab a moment ago.
+  const done = await todoStore(found.db)
+    .save(found.customer.id, found.report.id, key, parsed.value)
+    .catch(() => false);
+  if (!done) return new Response(null, { status: 404 });
   return Response.json({ saved: true, ...parsed.value, key });
 }

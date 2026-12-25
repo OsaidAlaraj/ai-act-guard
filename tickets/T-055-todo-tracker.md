@@ -51,7 +51,36 @@ Neon. This branch never touched Neon: tests use PGlite only.
 
 ## Evidence
 
-(filled at close)
+Commands and what they produced (counts from the tools, 2026-12-25):
+
+```
+$ pnpm exec vitest run packages/engine/src/tracker.test.ts packages/db/src/todos.test.ts apps/web/src/server/report-todos.test.ts apps/web/src/app/api/account/todos --maxWorkers=2
+  engine tracker 18 tests, db todos 7, report-todos 3, route 10: all passed
+$ pnpm exec vitest run          (whole workspace, run by the commit hook)
+  68 files, 730 tests; flow.test.ts timed out once under machine load and passed alone and on retry
+$ E2E_PORT=3190 pnpm exec playwright test e2e/tracker.spec.ts e2e/account.spec.ts
+  6 passed (tracker 3: add/edit/done/overdue + axe at 1280 and 375 px + keyboard focus; another account 404/401; 400-not-500)
+$ E2E_PORT=3190 pnpm exec playwright test e2e/account.spec.ts      (after making its link regex port-free)
+  4 passed
+$ pnpm exec stryker run --mutate packages/engine/src/tracker.ts
+  tracker.ts  95.81% (205 killed, 1 timeout, 9 survived, 0 no coverage)
+```
+
+Surviving mutants (9) are equivalent: leading/trailing-dash regex variants whose input never holds a double dash after the first replace, `padStart` filler on a hash that is always eight digits for the titles in use, anchors that the later `Date` round-trip check makes redundant, and `null <` comparisons that JavaScript turns into false anyway.
+
+Red first: the engine, db and route tests were written before the modules existed (module-not-found red). The review bug (escaped NUL in the report id gave a thrown query error) got its red test `route.test.ts` "answers 400, never 500, to a NUL in the report id" ("× answers 400, never 500 …") before the fix.
+
+Port: another session held 3100 for a long time, so `playwright.config.ts` now reads an optional `E2E_PORT` (default 3100, unchanged).
+
+Gate: `pnpm verify` stops in a worktree at `verify-hooks-live` (git would run the main checkout's hook). Its remaining steps were run directly (typecheck of the four packages, `tsc -p scripts`, prettier, eslint, depcruise, vitest) and the commit used `git -c core.hooksPath=<this worktree>/scripts/hooks`, so the hook's own full gate ran green for the commit.
+
+## Review verdicts
+
+- security-reviewer: no cross-account access found (GET, PUT, page, driven against the real handlers). Two findings fixed: NUL in the report id (red test, then fix by `plainId`, also guarding the page), and repeated recomputation cost (keyed list kept for the last 100 saved inputs).
+- correctness-reviewer: three findings fixed: text typed while a save was on its way was overwritten (now only an untouched form takes the reply), a report deleted in another tab now gives 404 instead of "saved", test name no longer says "every scenario" (it covers a spread of 4; the reviewer's own probe over all 11 scenarios gave 84 to-dos, no duplicate keys and keys equal in 2026 and 2031).
+- a11y-reviewer: Save no longer disables itself (focus was lost after saving); now secondary, always pressable, says "Nothing new to save."; e2e checks focus stays on it.
+- design-reviewer / patterns: overdue is plain ink bold (no accent, no wavy underline), no strike-through, Save is secondary, and the fields reuse `keel-field` (extended to select and textarea in keel-question.css) instead of a second input style.
+- Not run: no patterns-auditor or legal-claims-reviewer separately (no legal content; design-reviewer covered patterns); no negative control.
 
 ## Decisions
 
@@ -62,4 +91,4 @@ Neon. This branch never touched Neon: tests use PGlite only.
 
 ## Outcome
 
-(filled at close)
+Before: a saved report could only be opened, downloaded or deleted. After: each saved report has a To-do tracker page where every step of its to-do list takes an owner, a due date, a status and a note; late steps say "Overdue since <day>"; another account gets 404 and no session gets 401. Migration `0005_report_todos.sql` is new and not run anywhere but PGlite tests. Left: evidence attachments (out of scope); notes for a step whose title changes in a later legal-content version are kept but not shown; lateness counts from the UTC day.

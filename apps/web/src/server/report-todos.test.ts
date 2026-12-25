@@ -20,7 +20,7 @@ const saved = (facts: Record<string, string>) =>
 const SAMPLE = 4;
 
 describe("keyedTasks", () => {
-  it("keys the report's own to-do list, for every scenario, never a typed list", () => {
+  it("keys the report's own to-do list, for a spread of scenarios, never a typed list", () => {
     let withSteps = 0;
     for (const scenario of FULL_SCENARIOS.slice(0, SAMPLE)) {
       const input = saved(scenario.facts);

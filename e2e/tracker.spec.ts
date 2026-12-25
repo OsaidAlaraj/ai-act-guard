@@ -96,6 +96,12 @@ test("add, edit, mark done and see what is overdue", async ({ page }) => {
   await expect(first.locator("b b")).toHaveCount(0);
   await expect(first.getByText("Overdue since 2020-01-15")).toBeVisible();
 
+  // Saving by keyboard keeps focus on the Save button, and saving nothing new says so.
+  await first.getByRole("button", { name: "Save" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(first.getByText("Nothing new to save.")).toBeVisible();
+  await expect(first.getByRole("button", { name: "Save" })).toBeFocused();
+
   // Edit, then mark done: no longer overdue.
   await first.getByLabel("Owner").fill("Grace");
   await first.getByRole("button", { name: "Save" }).click();
@@ -103,6 +109,7 @@ test("add, edit, mark done and see what is overdue", async ({ page }) => {
   await first.getByLabel("Status").selectOption("done");
   await first.getByRole("button", { name: "Save" }).click();
   await expect(first.getByText("Saved.")).toBeVisible();
+  await expect(first.getByRole("button", { name: "Save" })).toBeFocused();
   await expect(first.getByText(/Overdue since/)).toHaveCount(0);
   await expect(page.getByRole("status").filter({ hasText: "1 done" })).not.toContainText("overdue");
 });
