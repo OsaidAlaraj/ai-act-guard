@@ -36,6 +36,8 @@ const read = () => {
  */
 export function useSaveReport(flow: Flow, download: () => void) {
   const [status, setStatus] = useState<Status>();
+  const [loaded, setLoaded] = useState(false);
+  const [waitingPdf, setWaitingPdf] = useState(false);
   const [panel, setPanel] = useState<Panel>("none");
   const [declined, setDeclined] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>({ kind: "none" });
@@ -54,9 +56,22 @@ export function useSaveReport(flow: Flow, download: () => void) {
     const abort = new AbortController();
     fetch("/api/account/status", { signal: abort.signal })
       .then((r) => (r.ok ? (r.json() as Promise<Status>) : undefined))
-      .then(setStatus, () => undefined);
+      .then(setStatus, () => undefined)
+      .finally(() => {
+        if (!abort.signal.aborted) setLoaded(true);
+      });
     return () => abort.abort();
   }, []);
+
+  // A PDF asked for before the status arrived waits for it, then asks or downloads as the status
+  // says. Without this the PDF went out before the address question could be asked.
+  useEffect(() => {
+    if (!loaded || !waitingPdf) return;
+    setWaitingPdf(false);
+    if (asksFirst) setPanel("pdf");
+    else download();
+    // `download` is the caller's handler; only a finished status load should trigger this.
+  }, [loaded, waitingPdf]);
 
   // Each step replaces the last, so focus follows: the field when the form opens, the message or
   // the card otherwise. Without this, keyboard focus falls back to the top of the page.
@@ -231,6 +246,10 @@ export function useSaveReport(flow: Flow, download: () => void) {
     ),
     /** Call from the Download button: true when the form took over and will download itself. */
     intercept: () => {
+      if (!loaded) {
+        setWaitingPdf(true);
+        return true;
+      }
       if (!asksFirst) return false;
       setPanel("pdf");
       return true;

@@ -1,14 +1,16 @@
 // Accounts: save a report after seeing it, the PDF asks for an address, and the dashboard.
 import { expect, test, type Page } from "@playwright/test";
-import { FULL_SCENARIOS } from "../packages/engine/src/index";
+import { FULL_SCENARIOS, runFull } from "../packages/engine/src/index";
 import { answerAll, begin } from "./answering";
 
-const H1 = FULL_SCENARIOS.find((s) => s.id === "H1")!;
+// A finished check that goes to an expert opens a case in their queue, and these tests would leave
+// those cases behind for the expert tests to trip over. So they use a scenario that stays automatic.
+const QUIET = FULL_SCENARIOS.find((s) => runFull(s.facts).result.review.level === "automatic")!;
 
 async function toResult(page: Page) {
   await page.goto("/check");
   await begin(page);
-  await answerAll(page, H1.facts);
+  await answerAll(page, QUIET.facts);
   await page.getByRole("button", { name: "Looks right, show my result" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/rules apply to/);
 }
@@ -32,6 +34,21 @@ test("the PDF asks for an email and can be had without one", async ({ page }) =>
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Just download" }).click();
   expect((await download).suggestedFilename()).toBe("ai-act-report.pdf");
+});
+
+test("a PDF asked for before the account status arrives still asks for the email first", async ({
+  page,
+}) => {
+  // Regression: CI went red because the click beat the status reply and the PDF went out unasked.
+  await page.route("**/api/account/status", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    await route.continue();
+  });
+  await toResult(page);
+  await page.getByRole("button", { name: "Download PDF" }).click();
+  await expect(page.getByLabel("Your email, so we can keep this report for you")).toBeVisible({
+    timeout: 10_000,
+  });
 });
 
 test("a saved report appears only after the emailed link is opened, and can be deleted", async ({
