@@ -114,3 +114,89 @@
 .keel-account-live:focus {
   outline: none;
 }
+
+/* The to-do tracker of a saved report. Words and text carry meaning; colour only adds to it. */
+.keel-back {
+  color: var(--keel-ink);
+  text-decoration: underline;
+}
+.keel-track-sum {
+  margin: 20px 0 8px;
+  font: 550 15px/1.4 var(--keel-sans);
+}
+.keel-track-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--keel-muted);
+}
+.keel-track-late {
+  color: var(--keel-ink);
+  font-weight: 650;
+  text-decoration: underline wavy var(--keel-accent);
+  text-underline-offset: 3px;
+}
+.keel-track-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px 12px;
+  margin-top: 8px;
+}
+.keel-track-field label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.keel-track-field input,
+.keel-track-field select,
+.keel-track-field textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid rgba(10, 12, 28, 0.55);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--keel-ink);
+  font: 400 15px/1.3 var(--keel-sans);
+}
+.keel-track-field textarea {
+  resize: vertical;
+}
+.keel-track-field input:focus-visible,
+.keel-track-field select:focus-visible,
+.keel-track-field textarea:focus-visible {
+  outline: 2px solid var(--keel-accent);
+  outline-offset: 1px;
+}
+.keel-track-note,
+.keel-track-actions {
+  grid-column: 1 / -1;
+}
+.keel-track-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.keel-track-item[data-status="done"] > b {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.keel-tracker .keel-board {
+  grid-template-columns: 1fr;
+}
+.keel-track-field input,
+.keel-track-field select {
+  height: 44px;
+  padding: 0 12px;
+}
+.keel-track-field {
+  gap: 4px;
+}
+.keel-track-field label {
+  margin-bottom: 0;
+}

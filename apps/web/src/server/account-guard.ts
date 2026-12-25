@@ -18,3 +18,6 @@ export const inbox = (email: string) => email.replace(/\+[^@]*@/, "@");
 export const mayMail = (request: Request, email: string) =>
   perCaller(callerKey(request)) && perAddress(inbox(email)) && everyone("all");
 export const mayOpen = createLimiter(60, 900_000);
+
+/** To-do edits per caller: a person ticking through a list makes many small saves. */
+export const mayEdit = createLimiter(300, 900_000);

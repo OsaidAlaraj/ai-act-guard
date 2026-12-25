@@ -1,4 +1,6 @@
 import { customerStore } from "@aag/db";
+import Link from "next/link";
+import { buttonClass } from "../../components/keel/Button";
 import { COUNT_WORD } from "../../components/keel/verdict";
 import { FlowWindow } from "../../components/FlowWindow";
 import { currentCustomer } from "../../server/account";
@@ -74,6 +76,13 @@ export default async function AccountPage({
                         input={r.input}
                         name={`${r.tool}${r.company ? ` at ${r.company}` : ""}`}
                       />
+                      <Link
+                        href={`/account/report/${encodeURIComponent(r.id)}`}
+                        className={buttonClass("secondary")}
+                        aria-label={`To-do tracker for ${r.tool}`}
+                      >
+                        To-do tracker
+                      </Link>
                       <form action="/api/account/delete-report" method="post">
                         <input type="hidden" name="id" value={r.id} />
                         <button
