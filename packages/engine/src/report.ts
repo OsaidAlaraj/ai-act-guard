@@ -291,7 +291,7 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
 };
 
 /** A deployer does not document the exception; it asks the provider for it (Article 6(4)). */
-function tasksFor(ruleId: FullRuleId, role: FullAssessmentResult["role"]) {
+export function tasksFor(ruleId: FullRuleId, role: FullAssessmentResult["role"]) {
   if (ruleId === "6-3" && role === "deployer") {
     return [
       "Operations",

@@ -36,9 +36,11 @@ UI is redesigned; copy changes go through the existing report renderer.
   give the same questions and verdicts · oracle: `packages/engine/src/full/ranking.test.ts`.
 - **C7** — Questions to reach every verdict, and how early each rule is settled, measured before
   and after · oracle: `pnpm exec tsx scripts/measure-questions.ts`.
-- **C8** — No banned wording in any new rule text; Articles 47/48 are the "written declaration the
-  Act requires" and "the marking the Act requires" · oracle: `gaps.test.ts` banned-wording loop over
-  every rule's output across all scenarios, single-answer variations and 120 random sets.
+- **C8** — No banned wording in the text a reader meets: every verdict reason and vendor question across all
+  scenarios, every single-answer change and 40 random sets; every report block (next steps, small print with Arts 85
+  and 87, penalties, the lot) for the same sets; every task in `tasksFor` for every rule in `FULL_RULES` and every
+  role; every answer headline and rule title in the web app. Articles 47/48 are the "written declaration the Act
+  requires" and "the marking the Act requires" · oracle: `gaps.test.ts` and `apps/web/src/lib/copy.test.ts`.
 
 **Done when:** every oracle is green with its command + output in Evidence; `pnpm verify` is green;
 every reviewer seat's verdict is recorded (adr-003).
@@ -56,9 +58,7 @@ consolidated text: all match apart from layout.
 
 - **What:** `packages/engine/src/knowledge/aia-2026-11-gaps.ts` (new, 39 entries copied by script
   from the consolidated text) spread into `aia-2026-11.ts`; `LEGAL_CONTENT_VERSION` 2026.11 →
-  2026.12. **Why it works:** law text is data copied by script, never retyped. · `novel — driven via
-  scripts compared each entry with the consolidated HTML: 0 differences after normalising
-  whitespace`.
+  2026.12. **Why it works:** law text is data copied by script, never retyped. · `novel — driven via scripts/check-knowledge-copy.ts: 311 paragraphs, 0 differences`.
 - **What:** `full/rules.ts`: five new rules, wider `appliesTo` (`importer`, `distributor`), extra
   sources on existing rules (Art 8, 11, 15, 17, 20, 26, 43, 53, 55, 86, 5, 6). Art 54 split out of
   Art 53. **Why:** each added provision is cited by a rule or the report. · `proven — matches
@@ -76,8 +76,7 @@ consolidated text: all match apart from layout.
 ## Blast radius
 
 - **Signature change** → `FullRuleId` union widened: every exhaustive map (`TASKS`, `FINE_TIER`,
-  `OTHER_LABEL` in report.ts; `RULE_TITLES`; `SIDE`) fails typecheck if missed. `outcomeKey`
-  signature narrowed (internal). `rankedQuestions`/`RankedQuestion` newly exported.
+  `OTHER_LABEL` in report.ts; `RULE_TITLES`; `SIDE`) fails typecheck if missed. `outcomeKey` keeps its signature (cached inside). `rankedQuestions` and `tasksFor` are newly exported; `RankedQuestion` is a type used only inside the engine.
 - **Architecture** → engine stays pure; `pnpm verify` runs depcruise.
 - **Irreversible sink** → none: no model call, no Neon write, no network at runtime. Research used
   read-only fetches of public EU pages.
@@ -134,6 +133,12 @@ KB ids 93 / 132 (unique 93 / 132); never cited at runtime: 8 / 3 over the scenar
 $ grep -rn "AIA-Art85" packages apps    (before)  → only its definition (aia-2026-11-coverage.ts:90)
 ```
 
+```
+$ pnpm exec tsx scripts/check-knowledge-copy.ts      (network: one read-only GET of the Publications Office copy)
+entries 39, paragraphs 311, differences 0
+control (must be false): false
+```
+
 ## Decisions
 
 - **Version bump.** The repo rule (`LEGAL_CONTENT_VERSION` in `aia-2026-11.ts`, compared by T-051)
@@ -163,6 +168,30 @@ $ grep -rn "AIA-Art85" packages apps    (before)  → only its definition (aia-2
   so the provider's failure to appoint may fall under Art 99(1). Art 54 cites Art 111(3) but does not yet state
   its 2 August 2027 date for models marketed before 2 August 2025. A deployer that imports and puts its own
   name on the tool gets both Art 25(1) and Art 23 (Art 25(1)(a) makes it a provider): left as is, flagged.
+
+- **Review round 3 (patterns audit, 9 items, each re-derived before changing):**
+  1. next-step test now loops `FULL_RULES` × roles through `tasksFor` (exported), no typed list, no exclusions;
+  2. banned-wording sweep widened as C8 says;
+  3. Art 24 now has a vendor question (asked of a deployer-side distributor, tested). Art 54 and Art 60 are duties of the
+     provider only: a deployer gets "does not apply", so they carry no vendor question by design. Role, date and a binding
+     source are asserted for every new rule that applies; the report's "what would change this" section is asserted to
+     name each new rule;
+  4. Blast-radius line corrected; Art 54's text now states 2 August 2027 for models placed on the market before
+     2 August 2025 (Art 111(3), in the knowledge base);
+  5. **Names: kept**, with a comment. `grep -rn PROVISIONS_2026_11` shows 16 importing files in engine, web and scripts plus
+     other branches (T-051, T-053); a rename would touch all of them for no reader benefit. The header of
+     `aia-2026-11.ts` and the `ports.ts` example now say 2026.12, and the constant carries a comment on why its name stays;
+  6. `EXCLUDED`, `citedIds`, `uncited` are no longer exported; `RankedQuestion` is no longer re-exported;
+  7. Three coverage checks: the older `full/law-gaps.test.ts` "every rule cites provisions that exist" and the
+     "every source resolves" loop in `full/coverage.test.ts` were deleted. Survivors cover both directions:
+     `gaps.test.ts` (every `FULL_RULES` provision id exists, has a source URL and a binding flag) and
+     `knowledge/coverage.test.ts` (every id cited at runtime or in a report exists; every KB id is cited);
+  8. `clearRankingCaches()` plus a test that runs every scenario warm, then cold in reverse order, and compares questions
+     and verdicts. Cost: a full run of one scenario was about 70 ms before and is about 250 ms cold after this ticket
+     (adversary measured mean 6.9 to 22.5 ms per question step, worst 33 to 225 ms; adr-001 limit 4 s). The three
+     slow tests carry explicit timeouts;
+  9. `scripts/check-knowledge-copy.ts` fetches the official consolidated text and checks every paragraph of all 39 copied
+     entries (see Evidence).
 
 ## Outcome
 

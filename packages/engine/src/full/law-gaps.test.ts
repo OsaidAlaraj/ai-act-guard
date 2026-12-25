@@ -6,7 +6,7 @@ import { PROVISIONS_2026_11 } from "../knowledge/aia-2026-11";
 import { buildReport } from "../report";
 import { runFull } from "./assessment";
 import { FULL_FACTS } from "./facts";
-import { evaluateFullRules, FULL_RULES } from "./rules";
+import { evaluateFullRules } from "./rules";
 import { FULL_SCENARIOS } from "./scenarios";
 
 const H10 = FULL_SCENARIOS.find((s) => s.id === "H10")!.facts;
@@ -187,14 +187,5 @@ describe("Article 50 details and the laws beside the Act", () => {
     expect(text).toContain("Article 2(9)");
     expect(text).toContain("a lawyer has to check");
     expect(findBannedWording(text)).toEqual([]);
-  });
-});
-
-describe("the new rules are complete", () => {
-  it("every rule cites provisions that exist in the knowledge base", () => {
-    const known = new Set(PROVISIONS_2026_11.map((p) => p.id));
-    for (const rule of FULL_RULES) {
-      for (const id of rule.provisionIds) expect(known.has(id), `${rule.id} ${id}`).toBe(true);
-    }
   });
 });

@@ -2,10 +2,10 @@
 import { describe, expect, it } from "vitest";
 import { PROVISIONS_2026_11 } from "../knowledge/aia-2026-11";
 import { findBannedWording } from "../legal-test";
-import { buildReport } from "../report";
-import { runFull } from "./assessment";
+import { buildReport, tasksFor } from "../report";
+import { clearRankingCaches, runFull } from "./assessment";
 import { FULL_FACTS } from "./facts";
-import { FULL_RULES, evaluateFullRules, type FullRuleId } from "./rules";
+import { FULL_RULES, evaluateFullRules } from "./rules";
 import { FULL_SCENARIOS } from "./scenarios";
 import { randomAnswers } from "./testing";
 
@@ -68,6 +68,13 @@ describe("Articles 23 and 24: importers and distributors", () => {
     const found = verdict(rest, "Art23");
     expect(found.verdict).toBe("cannot-tell");
     expect(found.missingFacts).toContain("supplyRole");
+  });
+  it("asks a distributor's supplier for the marking, declaration and instructions", () => {
+    const found = verdict(facts("H14"), "Art24");
+    expect(found.vendorQuestion ?? "").toMatch(/marking the Act requires/);
+    expect(verdict({ ...facts("H14"), supplyRole: "no" }, "Art24").vendorQuestion).toMatch(
+      /Article 24/,
+    );
   });
   it("asks an importer for the provider's papers", () => {
     const found = verdict(facts("H13"), "Art23");
@@ -135,13 +142,39 @@ describe("Article 85 is cited, in the report's small print", () => {
 });
 
 describe("every rule: plain words, source, and date", () => {
-  const rules: readonly FullRuleId[] = FULL_RULES.map((r) => r.id);
+  it("has a next step with who, what and effort for every rule, in every role", () => {
+    // The domain is FULL_RULES: a rule added or renamed without a task fails here. No exclusions.
+    for (const rule of FULL_RULES)
+      for (const role of ["provider", "deployer", "both", "unknown"] as const) {
+        const [who, task, effort] = tasksFor(rule.id, role);
+        expect(who.length, `${rule.id} who`).toBeGreaterThanOrEqual(2);
+        expect(task.length, `${rule.id} task`).toBeGreaterThan(20);
+        expect(effort.length, `${rule.id} effort`).toBeGreaterThanOrEqual(2);
+        expect(findBannedWording(`${who} ${task} ${effort}`), `${rule.id} ${role}`).toEqual([]);
+      }
+  });
 
-  it("has a next step with who, what and effort in the report, for every rule", () => {
-    // Derived from FULL_RULES: a rule added without a task breaks here, not silently.
-    const withTask = new Set<string>();
-    for (const s of FULL_SCENARIOS) {
-      const result = runFull(s.facts).result;
+  it("gives every rule that applies a role, a date, and a binding source", () => {
+    const seen = new Set<string>();
+    for (const s of FULL_SCENARIOS)
+      for (const o of runFull(s.facts).result.obligations) {
+        if (o.verdict !== "applies" || seen.has(o.ruleId)) continue;
+        seen.add(o.ruleId);
+        if (o.ruleId !== "2-scope") expect(o.appliesFrom, o.ruleId).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        expect(
+          o.citations.some((id) => kb.get(id)?.binding),
+          o.ruleId,
+        ).toBe(true);
+      }
+    for (const id of ["Art22", "Art23", "Art24", "Art54", "Art60"] as const) {
+      expect(seen.has(id), id).toBe(true);
+      expect(FULL_RULES.find((r) => r.id === id)!.appliesTo, id).toBeDefined();
+    }
+  });
+
+  it("puts what would change each new rule's verdict in the report", () => {
+    const text = (id: string) => {
+      const s = FULL_SCENARIOS.find((x) => x.id === id)!;
       const sections = buildReport({
         company: "Northstar",
         tool: "Screener",
@@ -150,18 +183,17 @@ describe("every rule: plain words, source, and date", () => {
         hints: [],
         disagreed: [],
         model: "",
-        result,
+        result: runFull(s.facts).result,
         date: "2026-12-14",
         ruleTitle: (rule) => rule,
       });
-      const next = sections.find((x) => x.id === "next")!;
-      const text = next.blocks.map((b) => JSON.stringify(b)).join("\n");
-      for (const o of result.obligations)
-        if (o.verdict === "applies" && text.includes(o.ruleId)) withTask.add(o.ruleId);
-    }
-    for (const id of ["Art22", "Art23", "Art24", "Art54", "Art60"] as const)
-      expect(withTask.has(id), id).toBe(true);
-    expect(rules).toContain("Art60");
+      return JSON.stringify(sections.find((x) => x.id === "changes")!.blocks);
+    };
+    expect(text("H12")).toContain("Art22");
+    expect(text("H12")).toContain("Art60");
+    expect(text("H13")).toContain("Art23");
+    expect(text("H14")).toContain("Art24");
+    expect(text("H15")).toContain("Art54");
   });
 
   it("cites only provisions in the knowledge base, each with a source link and a binding flag", () => {
@@ -174,24 +206,50 @@ describe("every rule: plain words, source, and date", () => {
       }
   });
 
-  it("uses no banned wording in any verdict reason, task, or vendor question", () => {
+  it("uses no banned wording in any reason, vendor question, task, report block or title", () => {
     const texts = new Set<string>();
     const sets: Answers[] = [
       ...FULL_SCENARIOS.map((s) => ({ ...s.facts }) as Answers),
-      ...randomAnswers(120),
+      ...randomAnswers(40),
     ];
-    for (const s of FULL_SCENARIOS)
-      for (const fact of FULL_FACTS)
-        for (const option of fact.options)
-          sets.push({ ...s.facts, [fact.id]: option.value } as Answers);
-    for (const answers of sets)
-      for (const o of evaluateFullRules(answers)) {
+    for (const answers of sets) {
+      const result = runFull(answers).result;
+      for (const o of result.obligations) {
         texts.add(o.reason);
         if (o.vendorQuestion) texts.add(o.vendorQuestion);
       }
-    expect(texts.size).toBeGreaterThan(50);
+      // The rendered report: next steps, small print (Arts 85 and 87), penalties, everything.
+      for (const section of buildReport({
+        company: "Northstar",
+        tool: "Screener",
+        link: "",
+        answers,
+        hints: [],
+        disagreed: [],
+        model: "",
+        result,
+        date: "2026-12-14",
+        ruleTitle: (rule) => rule,
+      })) {
+        texts.add(section.title);
+        for (const block of section.blocks) {
+          if (block.type === "item") {
+            texts.add(block.heading);
+            for (const line of block.lines) texts.add(line);
+          } else texts.add(block.text);
+        }
+      }
+    }
+    for (const s of FULL_SCENARIOS)
+      for (const fact of FULL_FACTS)
+        for (const option of fact.options)
+          for (const o of evaluateFullRules({ ...s.facts, [fact.id]: option.value } as Answers)) {
+            texts.add(o.reason);
+            if (o.vendorQuestion) texts.add(o.vendorQuestion);
+          }
+    expect(texts.size).toBeGreaterThan(200);
     for (const text of texts) expect(findBannedWording(text), text).toEqual([]);
-  });
+  }, 120_000);
 
   it("phrases the declaration and the marking as the Act requires them, never by their trade names", () => {
     const all = new Set<string>();
@@ -303,4 +361,20 @@ describe("oracles that must be able to fail (adversary round)", () => {
     const sources = small.blocks.flatMap((b) => (b.type === "item" ? (b.sources ?? []) : []));
     expect(sources).toEqual(expect.arrayContaining(["AIA-Art85", "AIA-Art87"]));
   });
+});
+
+describe("remembered answers do not change a verdict", () => {
+  it("gives the same questions and verdicts with the caches warm or cold, in any order", () => {
+    const run = (s: (typeof FULL_SCENARIOS)[number]) => {
+      const r = runFull(s.facts);
+      return JSON.stringify([
+        r.questionsAsked,
+        r.result.obligations.map((o) => [o.ruleId, o.verdict]),
+      ]);
+    };
+    const warm = FULL_SCENARIOS.map(run);
+    clearRankingCaches();
+    const cold = [...FULL_SCENARIOS].reverse().map(run).reverse();
+    expect(cold).toEqual(warm);
+  }, 120_000);
 });

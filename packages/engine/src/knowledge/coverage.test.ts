@@ -12,7 +12,7 @@ import { buildReport } from "../report";
 import { PROVISIONS_2026_11 } from "./aia-2026-11";
 
 /** Provisions kept in the knowledge base that no rule or report line cites, and why. */
-export const EXCLUDED: Readonly<Record<string, string>> = {};
+const EXCLUDED: Readonly<Record<string, string>> = {};
 
 type Answers = Record<string, string>;
 
@@ -26,7 +26,7 @@ function sweep(): Answers[] {
 }
 
 /** Citations as a reader meets them: on a verdict, or as a source line in the report. */
-export function citedIds(): Set<string> {
+function citedIds(): Set<string> {
   const ids = new Set<string>();
   for (const answers of sweep())
     for (const found of evaluateFullRules(answers)) for (const id of found.citations) ids.add(id);
@@ -51,7 +51,7 @@ export function citedIds(): Set<string> {
 }
 
 /** What the test reports: provisions in the knowledge base that nothing cites and nothing excuses. */
-export function uncited(
+function uncited(
   known: readonly string[],
   cited: ReadonlySet<string>,
   excluded: Readonly<Record<string, string>>,

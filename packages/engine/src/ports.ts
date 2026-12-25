@@ -52,7 +52,7 @@ export interface Provision {
 
 /** The engine cites only from here, never from model memory (D13.2). */
 export interface LegalKnowledgePort {
-  /** Legal-content version printed on every report, e.g. "2026.11". */
+  /** Legal-content version printed on every report, e.g. "2026.12". */
   version(): Promise<string>;
   getProvision(id: string): Promise<Provision | undefined>;
 }

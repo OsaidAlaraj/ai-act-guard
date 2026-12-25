@@ -66,6 +66,12 @@ function rulesFor(answers: Answers): readonly FullObligation[] {
 
 const KEYS_CACHE = new Map<string, string>();
 
+/** For tests: forget everything remembered, to show the answers do not depend on it. */
+export function clearRankingCaches(): void {
+  RULES_CACHE.clear();
+  KEYS_CACHE.clear();
+}
+
 function outcomeKey(answers: Answers, without: readonly string[] = []): string {
   const memo = without.length === 0;
   const cacheKey = memo ? sameAnswers(answers) : "";

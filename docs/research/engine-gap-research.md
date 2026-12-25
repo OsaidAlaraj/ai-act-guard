@@ -180,3 +180,4 @@ Counts from tools, commands shown.
 The coverage exclusion list is empty: every one of the 132 provisions is cited by a verdict or by
 the report. The provisions in the "excluded" group above are excluded from becoming *rules*, not
 from the knowledge base; where a rule or the report cites them as context they count as cited.
+\n- Copy check: `pnpm exec tsx scripts/check-knowledge-copy.ts` re-reads the official text and checks all 39 added entries (311 paragraphs, 0 differences).

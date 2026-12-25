@@ -1031,6 +1031,7 @@ const DEFINITIONS: readonly Definition[] = [
     "distributor",
     ["AIA-Art24", "AIA-Art3-7", "AIA-Art3-10"],
     "As a distributor of a high-risk tool, before you make it available you must check that it carries the marking the Act requires, comes with a copy of the written declaration and the instructions for use, that its provider and importer have put their names and addresses on it, and that the provider has a quality management system in place (Article 16(c)). If you have reason to think it does not meet the requirements, do not make it available until it does, and tell the provider or importer if it presents a risk. Keep storage and transport so that they do not harm it. If a tool you already supplied does not meet the requirements, take the corrective action, withdraw or recall it, or make sure the provider or importer does, and tell the provider or importer and the authorities at once if it presents a risk. Give authorities the information they ask for and cooperate with them (Article 24).",
+    "Which business supplied this tool to you, and does it come with the marking the Act requires, the written declaration the Act requires, the instructions for use, and the names and addresses of its provider and importer (Article 24)?",
   ),
   {
     id: "Art54",
@@ -1049,7 +1050,7 @@ const DEFINITIONS: readonly Definition[] = [
       const found = onlyOutsideEu(
         a,
         gpaiDuty(
-          "As the provider of a general-purpose AI model established outside the EU, you must appoint, by written mandate, an authorised representative established in the EU before you place the model on the EU market. The representative checks that your technical documentation exists and that your duties under Articles 53 and 55 are met, keeps the documentation and your contact details for 10 years, gives the AI Office what it asks for and cooperates with it. Models released under a free and open-source licence of the kind described in Article 53(2) are exempt from this duty unless they carry systemic risk (Article 54).",
+          "As the provider of a general-purpose AI model established outside the EU, you must appoint, by written mandate, an authorised representative established in the EU before you place the model on the EU market. The representative checks that your technical documentation exists and that your duties under Articles 53 and 55 are met, keeps the documentation and your contact details for 10 years, gives the AI Office what it asks for and cooperates with it. Models released under a free and open-source licence of the kind described in Article 53(2) are exempt from this duty unless they carry systemic risk (Article 54). A model placed on the market before 2 August 2025 has until 2 August 2027 (Article 111(3)).",
           false,
         )(a),
         "Article 54",

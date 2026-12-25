@@ -64,7 +64,6 @@ export {
 export {
   nextFullStep,
   rankedQuestions,
-  type RankedQuestion,
   runFull,
   type FullAssessmentResult,
   type FullRun,
