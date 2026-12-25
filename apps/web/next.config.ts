@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
   // Do not say what serves the site, and do not let another site frame it.
   poweredByHeader: false,
   headers: async () => [
+    // Later entries win for a header of the same name: a download may not run in the page.
     {
       source: "/:path*",
       headers: [
@@ -18,6 +19,10 @@ const nextConfig: NextConfig = {
           value: "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
         },
       ],
+    },
+    {
+      source: "/api/:scope(help|expert-help)/:id/files/:fileId",
+      headers: [{ key: "Content-Security-Policy", value: "sandbox" }],
     },
   ],
   // Workspace packages ship TypeScript source; Next compiles them.

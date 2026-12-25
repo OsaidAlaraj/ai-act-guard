@@ -1,6 +1,15 @@
 // Drizzle schema. Every change ships with a migration (`drizzle-kit generate`).
 import type { TestCase } from "@aag/engine";
-import { boolean, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  serial,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 const at = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -221,3 +230,69 @@ export const savedReports = pgTable(
   },
   (table) => [primaryKey({ columns: [table.customerId, table.id] })],
 );
+
+/**
+ * A request a customer made for an expert's help on one to-do of a report. Owned by the customer
+ * (it goes with the account); staff see it through the expert methods of `helpStore` only.
+ */
+export const helpCases = pgTable("help_cases", {
+  /** A random id made on the server. */
+  id: text("id").primaryKey(),
+  customerId: text("customer_id")
+    .notNull()
+    .references(() => customers.id, { onDelete: "cascade" }),
+  /** The saved report this was asked from; the report itself may be deleted later. */
+  reportId: text("report_id").notNull(),
+  createdAt: at("created_at"),
+  updatedAt: at("updated_at"),
+  company: text("company").notNull(),
+  tool: text("tool").notNull(),
+  /** One of the report's to-dos, or "Something else". */
+  documentType: text("document_type").notNull(),
+  note: text("note").notNull(),
+  /** A copy of the report as it was, so the expert sees what the customer saw. */
+  input: text("input").notNull(),
+  /** new, accepted, in-progress or delivered. */
+  status: text("status").notNull().default("new"),
+  acceptedBy: text("accepted_by"),
+  deliveredAt: timestamp("delivered_at", { withTimezone: true }),
+  /** When the customer was last told of a reply, so one reply is one mail. */
+  notifiedAt: timestamp("notified_at", { withTimezone: true }),
+  /** Set when the files were deleted after their time ran out. */
+  filesRemovedAt: timestamp("files_removed_at", { withTimezone: true }),
+});
+
+const caseRef = () =>
+  text("case_id")
+    .notNull()
+    .references(() => helpCases.id, { onDelete: "cascade" });
+
+export const helpMessages = pgTable("help_messages", {
+  id: text("id").primaryKey(),
+  /** Keeps the order of messages written in the same millisecond. */
+  seq: serial("seq").notNull(),
+  caseId: caseRef(),
+  /** "customer" or "expert". */
+  author: text("author").notNull(),
+  /** The expert's address; empty for the customer. Never sent to a customer. */
+  authorName: text("author_name").notNull().default(""),
+  body: text("body").notNull(),
+  createdAt: at("created_at"),
+});
+
+export const helpFiles = pgTable("help_files", {
+  id: text("id").primaryKey(),
+  seq: serial("seq").notNull(),
+  caseId: caseRef(),
+  /** "customer" or "expert". */
+  uploadedBy: text("uploaded_by").notNull(),
+  /** The expert's address; empty for the customer. Never sent to a customer. */
+  uploader: text("uploader").notNull().default(""),
+  name: text("name").notNull(),
+  /** "pdf" or "docx", from the bytes. */
+  kind: text("kind").notNull(),
+  bytes: integer("bytes").notNull(),
+  /** The file, base64 encoded. */
+  data: text("data").notNull(),
+  createdAt: at("created_at"),
+});

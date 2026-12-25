@@ -1,4 +1,4 @@
-import { caseStore, messageStore } from "@aag/db";
+import { caseStore, helpStore, messageStore } from "@aag/db";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import { currentExpert, database } from "../../../server/expert";
@@ -16,11 +16,13 @@ export default async function ConsoleLayout({ children }: { children: ReactNode 
   const db = await database();
   const held = await inState(caseStore(db));
   const unread = expert.role === "admin" ? await messageStore(db).unread() : 0;
+  const helpNew = (await helpStore(db).listForExperts()).filter((c) => c.status === "new").length;
   return (
     <ConsoleShell
       email={expert.email}
       role={expert.role}
       waiting={held.filter((c) => !c.done).length}
+      helpNew={helpNew}
       unread={unread}
     >
       {children}

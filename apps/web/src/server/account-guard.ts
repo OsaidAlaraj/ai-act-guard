@@ -15,6 +15,9 @@ const everyone = createLimiter(250, 86_400_000);
 /** One inbox, however it is written: "a+tag@x" and "a@x" are counted as the same. */
 export const inbox = (email: string) => email.replace(/\+[^@]*@/, "@");
 
+/** One more mail against the site-wide daily allowance (reply mails use it too). */
+export const mayMailToday = () => everyone("all");
+
 export const mayMail = (request: Request, email: string) =>
   perCaller(callerKey(request)) && perAddress(inbox(email)) && everyone("all");
 export const mayOpen = createLimiter(60, 900_000);

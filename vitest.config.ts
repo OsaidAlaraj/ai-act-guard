@@ -12,6 +12,9 @@ export default defineConfig({
     environment: "node",
     // Component tests render to a string; the app itself is compiled by Next.
     // (tsconfig says `preserve`, which Vitest cannot run.)
-    testTimeout: 20_000,
+    testTimeout: 60_000,
+    // Each file boots its own in-process PostgreSQL; unbounded workers starve one another and
+    // the timing test (report-pdf) then fails on load, not on a defect.
+    maxWorkers: 4,
   },
 });

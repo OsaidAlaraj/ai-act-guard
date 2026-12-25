@@ -1,14 +1,17 @@
-import { customerStore } from "@aag/db";
+import { customerStore, helpStore } from "@aag/db";
+import Link from "next/link";
 import { COUNT_WORD } from "../../components/keel/verdict";
 import { FlowWindow } from "../../components/FlowWindow";
 import { currentCustomer } from "../../server/account";
 import { database } from "../../server/expert";
 import { mailMode } from "../../server/mail";
 import { pageLine, trackingOf, type Tracking } from "../../server/tracking";
+import { HELP_COPY, STATUS_LABEL } from "../../lib/help";
 import { SavedActions } from "./SavedActions";
 import { SignInForm } from "./SignInForm";
 
 import "../keel-question.css";
+import "../keel-help.css";
 import "../keel-account.css";
 
 export const dynamic = "force-dynamic";
@@ -52,7 +55,11 @@ export default async function AccountPage({
   const { link, deleted } = await searchParams;
   const closed = mailMode() === "closed";
   const customer = closed ? undefined : await currentCustomer();
-  const reports = customer ? await customerStore(await database()).reports(customer.id) : [];
+  const db = await database();
+  const reports = customer ? await customerStore(db).reports(customer.id) : [];
+  const help = helpStore(db);
+  if (customer) await help.purgeExpiredFiles();
+  const cases = customer ? await help.forCustomer(customer.id) : [];
   // What each report rests on, against today's legal content (T-051). Pure and quick: no reopening.
   const tracked: Tracking[] = reports.map((r) => trackingOf(r));
   const summary = pageLine(tracked);
@@ -129,6 +136,24 @@ export default async function AccountPage({
                 </ul>
               </>
             )}
+            <section aria-labelledby="help-requests">
+              <h2 id="help-requests">Your help requests</h2>
+              {cases.length === 0 ? (
+                <p className="keel-muted">{HELP_COPY.empty}</p>
+              ) : (
+                <ul className="keel-saved-list">
+                  {cases.map((c) => (
+                    <li key={c.id} className="keel-saved-item">
+                      <Link href={`/account/help/${c.id}`}>
+                        {c.tool}
+                        {c.company ? ` at ${c.company}` : ""}: {c.documentType}
+                      </Link>
+                      <span>Status: {STATUS_LABEL[c.status as keyof typeof STATUS_LABEL]}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
             <div className="keel-saved-foot">
               <form action="/api/account/sign-out" method="post">
                 <button type="submit" className="keel-btn keel-btn--secondary">
@@ -137,7 +162,10 @@ export default async function AccountPage({
               </form>
               <details>
                 <summary>Delete my account</summary>
-                <p>This deletes your email and every saved report. It cannot be undone.</p>
+                <p>
+                  This deletes your email, every saved report, and every help request with its
+                  messages and files. It cannot be undone.
+                </p>
                 <form action="/api/account/delete" method="post">
                   <button type="submit" className="keel-btn keel-btn--secondary">
                     Yes, delete my account

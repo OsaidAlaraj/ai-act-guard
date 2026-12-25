@@ -30,6 +30,7 @@ import {
   tasksOf,
   type Task,
 } from "./model";
+import { GetHelp, useAccountStatus } from "./GetHelp";
 
 import "../../app/keel-report.css";
 
@@ -98,7 +99,16 @@ function RuleList({
   );
 }
 
-export function Todo({ tasks, open }: { tasks: readonly Task[]; open: boolean }) {
+export function Todo({
+  tasks,
+  open,
+  renderHelp,
+}: {
+  tasks: readonly Task[];
+  open: boolean;
+  /** The "Get help" action of one to-do, when accounts are open (T-047). */
+  renderHelp?: ((task: Task) => ReactNode) | undefined;
+}) {
   if (tasks.length === 0) {
     return (
       <p className="keel-muted">
@@ -130,7 +140,7 @@ export function Todo({ tasks, open }: { tasks: readonly Task[]; open: boolean })
                   </span>
                   {t.guide && <GuideView guide={t.guide} templates={t.templates} />}
                   {/* Slot for the "Get help" action (T-047): it goes here, inside this card. */}
-                  <div data-slot="get-help" />
+                  <div data-slot="get-help">{renderHelp?.(t)}</div>
                 </li>
               ))}
             </ol>
@@ -188,6 +198,7 @@ export function ReportScreen({
     );
   }
   const keep = useSaveReport(flow, startPdf);
+  const account = useAccountStatus();
 
   return (
     <FlowWindow
@@ -269,7 +280,22 @@ export function ReportScreen({
               content: (
                 <div className="keel-todo">
                   <h2 className="keel-label">To do</h2>
-                  <Todo tasks={tasks} open={hasOpen} />
+                  <Todo
+                    tasks={tasks}
+                    open={hasOpen}
+                    renderHelp={
+                      account?.open
+                        ? (task) => (
+                            <GetHelp
+                              flow={flow}
+                              titles={tasks.map((t) => t.title)}
+                              title={task.title}
+                              signedIn={account.email != null}
+                            />
+                          )
+                        : undefined
+                    }
+                  />
                 </div>
               ),
             },

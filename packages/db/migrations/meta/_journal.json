@@ -43,6 +43,13 @@
       "when": 1798171852962,
       "tag": "0005_track_snapshot",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798240493227,
+      "tag": "0006_complete_titania",
+      "breakpoints": true
     }
   ]
 }

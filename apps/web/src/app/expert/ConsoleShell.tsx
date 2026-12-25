@@ -8,7 +8,7 @@ import { GlassWindow, type RailItem } from "../../components/keel/Shell";
 import { Button } from "../../components/keel/Button";
 import type { IconName } from "../../components/keel/icons";
 
-type Place = "overview" | "cases" | "log" | "test-cases" | "messages" | "website" | "team";
+type Place = "overview" | "cases" | "help" | "log" | "test-cases" | "messages" | "website" | "team";
 
 function where(pathname: string): Place {
   const second = pathname.split("/")[2];
@@ -17,6 +17,7 @@ function where(pathname: string): Place {
     second === "test-cases" ||
     second === "team" ||
     second === "log" ||
+    second === "help" ||
     second === "messages" ||
     second === "website"
   ) {
@@ -29,6 +30,7 @@ function where(pathname: string): Place {
 const ICONS: Readonly<Record<Place, IconName>> = {
   overview: "home",
   cases: "doc",
+  help: "inbox",
   log: "list",
   "test-cases": "flask",
   messages: "inbox",
@@ -41,12 +43,15 @@ export function ConsoleShell({
   email,
   role,
   waiting,
+  helpNew,
   unread,
   children,
 }: {
   email: string;
   role: "admin" | "expert";
   waiting: number;
+  /** Help requests nobody has accepted yet. */
+  helpNew: number;
   unread: number;
   children: ReactNode;
 }) {
@@ -54,6 +59,7 @@ export function ConsoleShell({
   const places = [
     { id: "overview", href: "/expert", label: "Overview" },
     { id: "cases", href: "/expert/cases", label: "Cases", badge: waiting, word: "waiting" },
+    { id: "help", href: "/expert/help", label: "Help requests", badge: helpNew, word: "new" },
     { id: "log", href: "/expert/log", label: "Assessment log" },
     { id: "test-cases", href: "/expert/test-cases", label: "Test cases" },
     // The inbox, the public pages and the people are for the site's admins.
