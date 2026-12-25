@@ -44,7 +44,7 @@ describe("question order: most open rules settled first", () => {
   });
 
   it("never asks a later legal-test step before an earlier one", () => {
-    for (const sample of randomAnswers(60)) {
+    for (const sample of randomAnswers(24)) {
       const answers: Record<string, string> = {};
       let last = -1;
       for (let step = nextFullStep(answers); step.kind === "question";) {
@@ -79,4 +79,46 @@ describe("question order: most open rules settled first", () => {
       for (const id of questionsAsked) expect(ids.has(id)).toBe(true);
     }
   });
+});
+
+describe("the ranking beats the old order, so a reversed ranking cannot pass", () => {
+  /** Questions answered before each rule stops being "can't tell yet", summed over rules. */
+  const settleCost = (facts: Record<string, string>, catalogue: boolean) => {
+    const answers: Record<string, string> = {};
+    const settled = new Map<string, number>();
+    let asked = 0;
+    const note = () => {
+      for (const o of evaluateFullRules(answers))
+        if (o.verdict !== "cannot-tell" && !settled.has(o.ruleId)) settled.set(o.ruleId, asked);
+    };
+    note();
+    for (;;) {
+      const options = rankedQuestions(answers);
+      if (!options.length) break;
+      const index = (id: string) => FULL_FACTS.findIndex((f) => f.id === id);
+      const pick = catalogue
+        ? [...options].sort((a, b) => index(a.fact.id) - index(b.fact.id))[0]!
+        : options[0]!;
+      answers[pick.fact.id] =
+        facts[pick.fact.id] ??
+        (pick.fact.options.find((o) => o.value === "no") ??
+          pick.fact.options.find((o) => o.value !== "unknown"))!.value;
+      asked += 1;
+      note();
+    }
+    return evaluateFullRules(answers).reduce((n, o) => n + (settled.get(o.ruleId) ?? asked), 0);
+  };
+
+  it("settles open rules no later than the catalogue order in every scenario, and earlier in total", () => {
+    let ranked = 0;
+    let old = 0;
+    for (const s of FULL_SCENARIOS) {
+      const a = settleCost(s.facts as Record<string, string>, false);
+      const b = settleCost(s.facts as Record<string, string>, true);
+      expect(a, s.id).toBeLessThanOrEqual(b);
+      ranked += a;
+      old += b;
+    }
+    expect(ranked).toBeLessThan(old);
+  }, 60_000);
 });

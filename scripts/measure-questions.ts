@@ -34,8 +34,12 @@ function replay(facts: Answers, pickCatalogue: boolean) {
             FULL_FACTS.findIndex((f) => f.id === b.fact.id),
         )[0]!
       : options[0]!;
-    const value = facts[pick.fact.id];
-    if (value === undefined) throw new Error(`script does not answer ${pick.fact.id}`);
+    // The old order can ask a question the script never needed; it is answered "no" (or the first
+    // answer that is not "unknown"), and the question still counts.
+    const value =
+      facts[pick.fact.id] ??
+      (pick.fact.options.find((o) => o.value === "no") ??
+        pick.fact.options.find((o) => o.value !== "unknown"))!.value;
     answers[pick.fact.id] = value;
     asked.push(pick.fact.id);
     note();

@@ -1,6 +1,6 @@
 # Engine gap research: every operative provision against the knowledge base
 
-Date 2026-12-25 · Branch `claude/engine-gaps-d2f836` · Ticket T-050 · Evidence tag for every claim below: `novel — validated via` the official text named in the next section, or `novel — driven via` the command shown.
+Date 2026-12-25 · Branch `claude/engine-gaps-d2f836` · Ticket T-052 · Evidence tag for every claim below: `novel — validated via` the official text named in the next section, or `novel — driven via` the command shown.
 
 Not legal advice. This file reads public official text; no lawyer has reviewed it (the owner decided a lawyer is not needed for this phase). Every statement of law below is a reading of the official text linked in the row, never memory.
 
@@ -174,8 +174,8 @@ Counts from tools, commands shown.
 | Full-track questions (facts)              | 34     | 37    | `FULL_FACTS.length`                                                                                |
 | Scripted scenarios                        | 11     | 15    | `FULL_SCENARIOS.length`                                                                            |
 | Legal content version                     | 2026.11 | 2026.12 | `LEGAL_CONTENT_VERSION`; T-051 compares saved reports against it                                 |
-| Questions to reach every verdict, 11 old scenarios | 209 | 220 | `pnpm exec tsx scripts/measure-questions.ts` (baseline from `origin/main`)                    |
-| Questions, all 15 scenarios, old order vs ranked | 306 | 305 | same command, `asked(catalogue)` against `asked(ranked)`                                      |
+| Questions to reach every verdict, 11 old scenarios | 209 | 219 | `pnpm exec tsx scripts/measure-questions.ts` (baseline from `origin/main`)                    |
+| Questions, all 15 scenarios, old order vs ranked | 305 | 304 | same command, `asked(catalogue)` against `asked(ranked)`                                      |
 
 The coverage exclusion list is empty: every one of the 132 provisions is cited by a verdict or by
 the report. The provisions in the "excluded" group above are excluded from becoming *rules*, not

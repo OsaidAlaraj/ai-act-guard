@@ -319,7 +319,7 @@ export const FULL_FACTS: readonly Fact[] = [
     id: "providerBase",
     step: "verdict",
     question: "Is your company established in the EU?",
-    help: "Established means a registered office or a branch in an EU country.",
+    help: "Established means that your company is set up in an EU country.",
     why: "A provider established outside the EU must appoint an authorised representative in the EU before making a high-risk tool or a general-purpose AI model available there (Articles 22 and 54).",
     options: options(["eu", "Yes, in an EU country"], ["outside", "No, outside the EU"]),
   },

@@ -142,13 +142,6 @@ export interface RankedQuestion {
   readonly spread: number;
 }
 
-/**
- * The questions worth asking now, best first (T-052). They come from the earliest step of the legal
- * test that still has one, so the flow keeps its fixed order of steps (D13.1). Within that step the
- * question that could settle the most open rules goes first; ties keep the catalogue order, so the
- * same answers always give the same next question. A question is worth asking when an answer to it
- * changes a verdict, a reason or an escalation, or it fills in the to-do (J12).
- */
 /** How many combined answers to the other open questions are tried before falling back to one at a time. */
 const COMBINATION_LIMIT = 81;
 
@@ -176,6 +169,13 @@ function staysWorthAsking(
   return check(0, answers);
 }
 
+/**
+ * The questions worth asking now, best first (T-052). They come from the earliest step of the legal
+ * test that still has one, so the flow keeps its fixed order of steps (D13.1). Within that step the
+ * question that could settle the most open rules goes first; ties keep the catalogue order, so the
+ * same answers always give the same next question. A question is worth asking when an answer to it
+ * changes a verdict, a reason or an escalation, or it fills in the to-do (J12).
+ */
 export function rankedQuestions(answers: Answers): readonly RankedQuestion[] {
   const now = rulesFor(answers);
   const open = now.filter((o) => o.verdict === "cannot-tell").map((o) => o.ruleId);

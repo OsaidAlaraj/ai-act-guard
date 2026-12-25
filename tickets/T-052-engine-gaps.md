@@ -106,7 +106,7 @@ $ pnpm exec tsx scripts/measure-questions.ts
 id    asked(ranked) asked(catalogue) settle-cost(ranked) settle-cost(catalogue)
 H1       21              21                  531                    536
 H2       23              23                  657                    661
-H3       29              29                  744                    762
+H3       28              28                  713                    730
 H4       19              19                  506                    510
 H5       25              25                  602                    606
 H6       20              20                  552                    557
@@ -119,19 +119,19 @@ H12      24              24                  579                    583
 H13      21              21                  531                    536
 H14      21              21                  531                    536
 H15      19              19                  491                    494
-scenarios 15; questions ranked 305 catalogue 306; settle-cost ranked 7873 catalogue 7969
+scenarios 15; questions ranked 304 catalogue 305; settle-cost ranked 7842 catalogue 7937
 ```
 
 Baseline on `origin/main` (11 scenarios, before this ticket): 209 questions, mean 19.00. The same
-11 scenarios now: 220 (three new facts, one asked of every provider/importer path). So the ranking
+11 scenarios now: 219 (three new facts, one asked of every provider/importer path). So the ranking
 saves one question (H10: once another Annex III area is named the hiring question is moot) and
-brings rules to a verdict about 1.2% earlier; it does not cut the total, because the total is the
+brings rules to a verdict about 1.2% earlier (settle-cost 7842 against 7937); it does not cut the total, because the total is the
 number of questions that matter, which only the answers change. Said plainly: the gain is small.
 
 ```
 $ pnpm exec tsx <runtime audit over scenarios + 400 random sets>   (before / after)
-KB ids 93 / 132 (unique 93 / 132); never cited at runtime 8 / 0
-$ grep -rn "AIA-Art85" packages apps    (before)  → only its definition (coverage.ts:90)
+KB ids 93 / 132 (unique 93 / 132); never cited at runtime: 8 / 3 over the scenarios and 400 random sets (AIA-AnnexIII-3, -6, -7 are reached only by single-answer variations); 8 / 0 over the coverage test's sweep (scenarios, every single-answer change, 200 random sets)
+$ grep -rn "AIA-Art85" packages apps    (before)  → only its definition (aia-2026-11-coverage.ts:90)
 ```
 
 ## Decisions
@@ -144,6 +144,25 @@ $ grep -rn "AIA-Art85" packages apps    (before)  → only its definition (cover
   inside a step; a naive global "settles most" order is wrong because it pulls dependent questions
   (e.g. `changedTool`) ahead of the ones that decide whether they matter.
 - **No AskUserQuestion:** the owner prescribed the approach in the task.
+
+- **Review round 1 (legal-claims-reviewer, correctness-reviewer), all taken:** Art 60 text now keeps the
+  secure-section / Art 49(5) registration, the "no tacit approval means authorisation" condition and the
+  legal representative (Art 60(4)(b)-(d)); Art 54 stays "can't tell yet" for an open-source model
+  because the Art 54(6) exemption needs public weights, architecture and usage information; "branch" dropped from the
+  "established" help (no source for it); role "both" is not its own importer or distributor (Art 3(7));
+  a Section B product leaves the new duties before the fact questions are asked; SECTION_B now names Art 60a
+  (Art 2(2)); Art 24 adds the quality-management check (Art 16(c)) and "tell the provider or importer";
+  the C3 task oracle can now fail; measure-questions.ts answers an unscripted catalogue-order question "no".
+- **Review round 2 (ticket-adversary):** the proof was weaker than the product. Added oracles that fail when the thing
+  they guard breaks (each checked by a negative control): a reversed ranking now fails `ranking.test.ts`; changed law
+  wording in copied entries fails the quote checks in `gaps.test.ts`; the small print must itself source Art 85;
+  the next-step check can fail; the audit line above now states its method. Not covered by it: the Art 22 entry
+  lives in the older `aia-2026-11.ts`, which was already verified verbatim at the start.
+- **Left for the lawyer pack (decided by default, not by us):** Art 22 sits in the EUR 15m fine tier in
+  report.ts; Art 99(4)(b) names "obligations of authorised representatives" but Art 16 does not list Art 22,
+  so the provider's failure to appoint may fall under Art 99(1). Art 54 cites Art 111(3) but does not yet state
+  its 2 August 2027 date for models marketed before 2 August 2025. A deployer that imports and puts its own
+  name on the tool gets both Art 25(1) and Art 23 (Art 25(1)(a) makes it a provider): left as is, flagged.
 
 ## Outcome
 

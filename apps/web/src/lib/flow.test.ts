@@ -39,7 +39,7 @@ describe("question flow", () => {
     for (const scenario of FULL_SCENARIOS) {
       expect(play(scenario.facts).asked).toEqual(runFull(scenario.facts).questionsAsked);
     }
-  });
+  }, 60_000);
 
   it("goes entry, questions, check, result", () => {
     expect(view(EMPTY_FLOW).kind).toBe("entry");

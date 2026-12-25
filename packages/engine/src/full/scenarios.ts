@@ -126,7 +126,6 @@ const SCRIPTED: readonly FullScenario[] = [
       trainsModels: "no",
       sectorOrCountries: "no",
       providerBase: "eu",
-      supplyRole: "no",
       realWorldTest: "no",
     },
     role: "both",

@@ -141,6 +141,7 @@ describe("every rule: plain words, source, and date", () => {
     // Derived from FULL_RULES: a rule added without a task breaks here, not silently.
     const withTask = new Set<string>();
     for (const s of FULL_SCENARIOS) {
+      const result = runFull(s.facts).result;
       const sections = buildReport({
         company: "Northstar",
         tool: "Screener",
@@ -149,16 +150,18 @@ describe("every rule: plain words, source, and date", () => {
         hints: [],
         disagreed: [],
         model: "",
-        result: runFull(s.facts).result,
+        result,
         date: "2026-12-14",
         ruleTitle: (rule) => rule,
       });
-      const next = sections.find((x) => x.id === "next");
-      for (const o of runFull(s.facts).result.obligations)
-        if (o.verdict === "applies" && next?.blocks.length) withTask.add(o.ruleId);
+      const next = sections.find((x) => x.id === "next")!;
+      const text = next.blocks.map((b) => JSON.stringify(b)).join("\n");
+      for (const o of result.obligations)
+        if (o.verdict === "applies" && text.includes(o.ruleId)) withTask.add(o.ruleId);
     }
     for (const id of ["Art22", "Art23", "Art24", "Art54", "Art60"] as const)
-      expect(withTask.has(id) || rules.includes(id), id).toBe(true);
+      expect(withTask.has(id), id).toBe(true);
+    expect(rules).toContain("Art60");
   });
 
   it("cites only provisions in the knowledge base, each with a source link and a binding flag", () => {
@@ -201,5 +204,103 @@ describe("every rule: plain words, source, and date", () => {
     expect(joined).toContain("the written declaration the Act requires");
     expect(joined).toContain("the marking the Act requires");
     expect(joined).not.toMatch(/declaration of conformity|\bCE\b/i);
+  });
+});
+
+describe("review findings on the new rules (T-052)", () => {
+  it("Art54: an open-source model is exempt only if its parts are public, so it stays open", () => {
+    const found = verdict({ ...facts("H15"), scopeExclusion: "opensource" }, "Art54");
+    expect(found.verdict).toBe("cannot-tell");
+    expect(found.reason).toContain("Article 54(6)");
+    expect(verdict(facts("H15"), "Art54").verdict).toBe("applies");
+  });
+
+  it("Art23/24: a firm that made the tool and uses it (role both) is not its own importer", () => {
+    const maker = { ...facts("H13"), role: "both", supplyRole: "importer" };
+    expect(verdict(maker, "Art23").verdict).toBe("does-not-apply");
+    expect(verdict({ ...maker, supplyRole: "distributor" }, "Art24").verdict).toBe(
+      "does-not-apply",
+    );
+  });
+
+  it("a Section B product is not asked the new questions: its duties do not reach it", () => {
+    const b = {
+      ...facts("H12"),
+      hiringUse: "no",
+      otherAnnexIII: "product",
+      productRoute: "third-party",
+      productSection: "b",
+    } as Answers;
+    delete b.taskType;
+    delete b.providerBase;
+    expect(verdict(b, "Art22").verdict).toBe("does-not-apply");
+    expect(verdict(b, "Art22").reason).toContain("Article 2(2)");
+    expect(runFull({ ...b, providerBase: "outside" }).questionsAsked).not.toContain("providerBase");
+  });
+
+  it("Art60 keeps the registration, tacit-approval and representative conditions", () => {
+    const reason = verdict(facts("H12"), "Art60").reason;
+    expect(reason).toContain("secure non-public section");
+    expect(reason).toContain("where national law provides for tacit approval");
+    expect(reason).toContain("legal representative in the Union");
+  });
+
+  it("Art24 names the quality management system check and who is told of a risk", () => {
+    const reason = verdict(facts("H14"), "Art24").reason;
+    expect(reason).toContain("quality management system");
+    expect(reason).toContain("tell the provider or importer and the authorities");
+  });
+});
+
+describe("oracles that must be able to fail (adversary round)", () => {
+  // Law text is copied by script; these quotes are what the official consolidated text says, so a
+  // changed word ("shall" to "may") in a copied entry shows up here.
+  it.each([
+    [
+      "AIA-Art22",
+      "providers established in third countries shall, by written mandate, appoint an authorised representative which is established in the Union",
+    ],
+    [
+      "AIA-Art23",
+      "importers shall ensure that the system is in conformity with this Regulation by verifying that",
+    ],
+    ["AIA-Art24", "distributors shall verify that it bears the required CE marking"],
+    [
+      "AIA-Art60",
+      "may be conducted by providers or prospective providers of high-risk AI systems listed in Annex III",
+    ],
+    [
+      "AIA-Art85",
+      "any natural or legal person having grounds to consider that there has been an infringement",
+    ],
+    [
+      "AIA-Art8",
+      "High-risk AI systems shall comply with the requirements laid down in this Section",
+    ],
+    [
+      "AIA-Art63",
+      "SMEs, including start-ups, may comply with certain elements of the quality management system required by Article 17",
+    ],
+  ])("%s says what the official text says", (id, quote) => {
+    expect(kb.get(id)!.text).toContain(quote);
+  });
+
+  it("names Article 85 in the small print itself, not only on another rule", () => {
+    const s = FULL_SCENARIOS[0]!;
+    const sections = buildReport({
+      company: "Northstar",
+      tool: "Screener",
+      link: "",
+      answers: s.facts,
+      hints: [],
+      disagreed: [],
+      model: "",
+      result: runFull(s.facts).result,
+      date: "2026-12-14",
+      ruleTitle: (rule) => `Rule ${rule}`,
+    });
+    const small = sections.find((x) => x.id === "smallprint")!;
+    const sources = small.blocks.flatMap((b) => (b.type === "item" ? (b.sources ?? []) : []));
+    expect(sources).toEqual(expect.arrayContaining(["AIA-Art85", "AIA-Art87"]));
   });
 });

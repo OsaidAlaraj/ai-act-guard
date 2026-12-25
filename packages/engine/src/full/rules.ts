@@ -204,7 +204,7 @@ function classify(a: Answers): Classification {
 }
 
 const SECTION_B =
-  "Because the product’s law is on Section B of Annex I, only Article 6(1) and Articles 102 to 112 of the AI Act apply to it (Article 2(2)); the requirements for the AI part come through that product law.";
+  "Because the product’s law is on Section B of Annex I, only Article 6(1), Article 60a and Articles 102 to 112 of the AI Act apply to it (Article 2(2)); Article 60a covers real-world testing of such products; the requirements for the AI part come through that product law.";
 const NOT_HIGH_RISK = "The tool is not high-risk on your answers, so this duty does not apply.";
 const PROVIDERS_EXCEPTION =
   "Doesn’t apply to you: documenting an exception is the provider’s duty.";
@@ -551,7 +551,14 @@ function dutyRule(
     ],
     judgement: DUTY_JUDGEMENT,
     evaluate: (a) => {
-      const outcome = dateOpen(id, narrow(a, duty(a, side, text)));
+      const base = duty(a, side, text);
+      if (base.verdict === "applies") {
+        const b = classify(a);
+        if (b.route === "annex-i" && b.section === "b") {
+          return { ...not(`This duty does not reach the tool. ${SECTION_B}`), cite: ["AIA-Art2"] };
+        }
+      }
+      const outcome = dateOpen(id, narrow(a, base));
       if (outcome.verdict !== "applies") return outcome;
       const c = classify(a);
       if (c.route !== "annex-i") return transition(a, side, outcome);
@@ -700,12 +707,15 @@ function supplyDuty(
     evaluate: (a) => {
       const c = classify(a);
       if (c.kind === "not" || c.kind === "exempt") return not(NOT_HIGH_RISK);
-      if (a.role === "provider") {
+      if (providerRole(a)) {
         return not(
           `Doesn’t apply to you: you made the tool, so you are its provider, not its ${kind}.`,
         );
       }
       if (c.kind === "open") return open(c.missing, c.reason);
+      if (c.route === "annex-i" && c.section === "b") {
+        return { ...not(`This duty does not reach the tool. ${SECTION_B}`), cite: ["AIA-Art2"] };
+      }
       if (!answered(a, "role")) return open(["role"]);
       const vendor = a.role === "deployer" && vendorQuestion ? { vendorQuestion } : {};
       if (a.supplyRole !== kind) {
@@ -1020,7 +1030,7 @@ const DEFINITIONS: readonly Definition[] = [
     "Art24",
     "distributor",
     ["AIA-Art24", "AIA-Art3-7", "AIA-Art3-10"],
-    "As a distributor of a high-risk tool, before you make it available you must check that it carries the marking the Act requires, comes with a copy of the written declaration and the instructions for use, and that its provider and importer have put their names and addresses on it. If you have reason to think it does not meet the requirements, do not make it available until it does, and tell the provider or importer if it presents a risk. Keep storage and transport so that they do not harm it. If a tool you already supplied does not meet the requirements, take the corrective action, withdraw or recall it, or make sure the provider or importer does, and tell the authorities at once if it presents a risk. Give authorities the information they ask for and cooperate with them (Article 24).",
+    "As a distributor of a high-risk tool, before you make it available you must check that it carries the marking the Act requires, comes with a copy of the written declaration and the instructions for use, that its provider and importer have put their names and addresses on it, and that the provider has a quality management system in place (Article 16(c)). If you have reason to think it does not meet the requirements, do not make it available until it does, and tell the provider or importer if it presents a risk. Keep storage and transport so that they do not harm it. If a tool you already supplied does not meet the requirements, take the corrective action, withdraw or recall it, or make sure the provider or importer does, and tell the provider or importer and the authorities at once if it presents a risk. Give authorities the information they ask for and cooperate with them (Article 24).",
   ),
   {
     id: "Art54",
@@ -1035,15 +1045,24 @@ const DEFINITIONS: readonly Definition[] = [
       "EC-GGPAI-2025",
     ],
     judgement: GPAI_JUDGEMENT,
-    evaluate: (a) =>
-      onlyOutsideEu(
+    evaluate: (a) => {
+      const found = onlyOutsideEu(
         a,
         gpaiDuty(
           "As the provider of a general-purpose AI model established outside the EU, you must appoint, by written mandate, an authorised representative established in the EU before you place the model on the EU market. The representative checks that your technical documentation exists and that your duties under Articles 53 and 55 are met, keeps the documentation and your contact details for 10 years, gives the AI Office what it asks for and cooperates with it. Models released under a free and open-source licence of the kind described in Article 53(2) are exempt from this duty unless they carry systemic risk (Article 54).",
           false,
         )(a),
         "Article 54",
-      ),
+      );
+      // Art. 54(6): a free and open-source model is exempt only if its weights, architecture and
+      // usage information are public, which no answer here shows.
+      return found.verdict === "applies" && a.scopeExclusion === "opensource"
+        ? open(
+            ["scopeExclusion"],
+            "We can’t tell yet: a model released under a free and open-source licence is exempt from this duty only if its parameters, architecture and usage information are made public and it carries no systemic risk (Article 54(6)).",
+          )
+        : found;
+    },
   },
   {
     id: "Art60",
@@ -1086,7 +1105,7 @@ const DEFINITIONS: readonly Definition[] = [
       }
       if (a.realWorldTest !== "yes") return open(["realWorldTest"]);
       return applies(
-        "As its provider, you may test the tool in real-world conditions before it is placed on the market only under a testing plan that the market surveillance authority of the country where the test happens has agreed to (or, after 30 days of silence, is taken to have agreed to), and after registering the test with a Union-wide identification number, except in the law-enforcement, migration and critical-infrastructure areas. The people tested must give informed, documented consent first (Article 61), vulnerable people must be protected, a qualified person must oversee the test, and the tool’s outputs must be reversible. It may last six months, extended once by six; you must report serious incidents, tell the authority when it stops and its outcome, and stay liable for any damage (Articles 60 and 61). A regulatory sandbox is the alternative route; small and medium-sized businesses get priority access to it (Articles 57 and 62).",
+        "As its provider, you may test the tool in real-world conditions before it is placed on the market only under a testing plan that the market surveillance authority of the country where the test happens has agreed to (or, where national law provides for tacit approval, is taken to have agreed to after 30 days of silence), and after registering the test with a Union-wide identification number in the EU database (law-enforcement, migration and border-control tests are registered in its secure non-public section, and critical-infrastructure tests as Article 49(5) provides). Where national law has no tacit approval, the test stays subject to an authorisation, and a provider outside the EU needs a legal representative in the Union. The people tested must give informed, documented consent first (Article 61), vulnerable people must be protected, a qualified person must oversee the test, and the tool’s outputs must be reversible. It may last six months, extended once by six; you must report serious incidents, tell the authority when it stops and its outcome, and stay liable for any damage (Articles 60 and 61). A regulatory sandbox is the alternative route; small and medium-sized businesses get priority access to it (Articles 57 and 62).",
         "2026-08-02",
       );
     },
