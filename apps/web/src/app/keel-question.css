@@ -181,6 +181,20 @@
   font-size: 13px;
   line-height: 1.5;
 }
+.keel-details summary {
+  min-height: 24px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.keel-details a {
+  color: inherit;
+}
+.keel-sheet-fine {
+  margin: 0;
+  padding: 0 14px 12px;
+  text-align: center;
+  max-width: none;
+}
 
 /* ---- Question step ---- */
 .keel-q {

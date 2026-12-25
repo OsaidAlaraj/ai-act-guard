@@ -65,7 +65,20 @@ function Headline({ title }: { title: string }) {
 
 /** The front page: one page, every word and picture from the admin's content. */
 export function Home({ doc }: { doc: HomeDoc }) {
-  const { brand, nav, hero, facts, how, customers, sample, partners, faq, contact, footer } = doc;
+  const {
+    brand,
+    nav,
+    hero,
+    facts,
+    how,
+    customers,
+    sample,
+    partners,
+    pricing,
+    faq,
+    contact,
+    footer,
+  } = doc;
   const Brand = () => (
     <p className="kh-brand">
       <Link href="/" replace className="kh-brand-link" aria-label={`${brand.name}, front page`}>
@@ -297,6 +310,31 @@ export function Home({ doc }: { doc: HomeDoc }) {
                 {partners.expert.button.label}
               </To>
             </div>
+          </section>
+        )}
+
+        {pricing.show && (
+          <section id="pricing" className="kh-in kh-sec" aria-labelledby="pricing-h">
+            <header className="kh-head">
+              <h2 id="pricing-h" className="kh-h2">
+                {pricing.title}
+              </h2>
+              {pricing.text && <p className="kh-sub">{pricing.text}</p>}
+            </header>
+            <ul className="kh-three">
+              {pricing.plans.map((p) => (
+                <li key={p.name} className="kh-card-big">
+                  <h3>{p.name}</h3>
+                  <p className="kh-strong">{p.price}</p>
+                  <p className="kh-muted">{p.text}</p>
+                  <p className="kh-gap">
+                    <To href={p.button.href} className={buttonClass("secondary")}>
+                      {p.button.label}
+                    </To>
+                  </p>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
 

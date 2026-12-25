@@ -205,6 +205,20 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
         AI-generated indicative assessment. Not legal advice. Invented details only. What you add is
         read by AI.
       </p>
+      <details className="keel-fine keel-details">
+        <summary>How your details are used</summary>
+        <p>
+          A link, file or description you add is sent to our server and may be read by an outside AI
+          provider (currently Google Gemini). While you answer, your answers are held in this
+          browser tab. When you reach a result, we save it on our server: your answers, the company
+          and tool names, the link and short quotes from what you gave us. Our experts can read it.
+          If the result needs an expert&rsquo;s check, it also goes into their queue. Making the PDF
+          sends your answers to our server too. An expert may use AI to summarise your case.
+        </p>
+        <p>
+          Read the <a href="/privacy">privacy page</a> and the <a href="/terms">terms of use</a>.
+        </p>
+      </details>
     </div>
   );
 }

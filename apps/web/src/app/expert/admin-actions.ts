@@ -121,6 +121,7 @@ export async function savePage(page: string, doc: unknown): Promise<SaveState> {
   await site.savePage(page, checked.doc, me.email);
   revalidatePath("/");
   revalidatePath("/privacy");
+  revalidatePath("/terms");
   return { saved: true };
 }
 
@@ -143,6 +144,7 @@ export async function undoPublish(page: string): Promise<SaveState> {
   await site.savePage(page, earlier.doc, me.email);
   revalidatePath("/");
   revalidatePath("/privacy");
+  revalidatePath("/terms");
   return { saved: true };
 }
 
@@ -155,6 +157,7 @@ export async function resetPage(page: string): Promise<SaveState> {
   await site.resetPage(page);
   revalidatePath("/");
   revalidatePath("/privacy");
+  revalidatePath("/terms");
   return { saved: true };
 }
 
