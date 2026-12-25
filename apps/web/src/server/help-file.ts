@@ -79,6 +79,9 @@ const unescapeNames = (text: string) =>
  * Found by walking, not by one pattern, so a long run of look-alikes cannot make it slow.
  */
 function openActionActive(text: string): boolean {
+  // A file has one open-action; a pile of them is built to make this slow, and is refused.
+  if (text.split("/OpenAction", 9).length > 8) return true;
+  const known = new Map<string, number>();
   for (let at = text.indexOf("/OpenAction"); at >= 0; at = text.indexOf("/OpenAction", at + 11)) {
     let i = at + 11;
     const stop = Math.min(text.length, i + 4_096);
@@ -97,11 +100,15 @@ function openActionActive(text: string): boolean {
     const reference = /^(\d+)\s+(\d+)\s+R/.exec(text.slice(i, i + 40));
     if (reference) {
       // Follow the reference to the object it names; an array there is a plain destination.
-      const header = new RegExp(`(?<![0-9])${reference[1]}\\s+${reference[2]}\\s+obj\\s*`).exec(
-        text,
-      );
-      if (!header) return true;
-      target = header.index + header[0].length;
+      const key = `${reference[1]} ${reference[2]}`;
+      if (!known.has(key)) {
+        const header = new RegExp(`(?<![0-9])${reference[1]}\\s+${reference[2]}\\s+obj\\s*`).exec(
+          text,
+        );
+        known.set(key, header ? header.index + header[0].length : -1);
+      }
+      target = known.get(key)!;
+      if (target < 0) return true;
     }
     if (text[target] === "[") continue;
     // An action that only moves inside the document is not one that runs anything.
@@ -193,8 +200,11 @@ function checkPdf(file: Buffer): void {
     const end = text.indexOf("endstream", start);
     // An unterminated stream is not a file we can read, and rescanning for it would be quadratic.
     if (end < 0) throw new Refusal("unreadable");
-    let filters: string[] = [];
-    for (const mention of region.matchAll(/\/Filter/g)) {
+    const filters: string[] = [];
+    const mentions = [...region.matchAll(/\/Filter/g)];
+    // A stream has one filter entry; a pile of them is built to be slow.
+    if (mentions.length > 64) throw new Refusal("unreadable");
+    for (const mention of mentions) {
       // Anything but a plain name or a plain array of names (an indirect reference, a comment
       // inside) cannot be read, so it is refused.
       const written = /^\/Filter\s*(\[[^\]%]*\]|\/[A-Za-z0-9._-]+)(?![A-Za-z0-9%])/.exec(
@@ -204,7 +214,7 @@ function checkPdf(file: Buffer): void {
       const names = [...written[1]!.matchAll(/\/([A-Za-z0-9._-]+)/g)].map((m) => m[1]!);
       // A signature handler (`/Adobe.PPKLite`) is a name with a dot: no stream filter has one.
       if (names.some((n) => n.includes("."))) continue;
-      filters = [...filters, ...names];
+      filters.push(...names);
     }
     if (filters.some((f) => !FLATE.has(f) && !PLAIN_FILTERS.has(f)))
       throw new Refusal("active-content");
@@ -297,7 +307,7 @@ const ACTIVE_PART = /(^|\/)(vbaProject[^/]*|vbaData[^/]*)$|^word\/(embeddings|ac
 /** Content types that mean macros or controls, whatever the part is called. */
 const ACTIVE_TYPES = /vbaProject|macroEnabled|activeX|oleObject/i;
 const ACTIVE_RELATION =
-  /Type\s*=\s*(["'])[^"']*(attachedTemplate|oleObject|subDocument|frame|vbaProject|vbaData|activeX)/i;
+  /Type\s*=\s*(["'])[^"']*(attachedTemplate|oleObject|subDocument|frame|vbaProject|vbaData|activeX|relationships\/package(?=["']))/i;
 
 function checkDocx(file: Buffer, entries: Entry[]): void {
   if (!entries.some((e) => e.name === "word/document.xml")) throw new Refusal("wrong-type");
@@ -305,6 +315,9 @@ function checkDocx(file: Buffer, entries: Entry[]): void {
   // The sizes the zip claims, together, must fit the budget; what is read is limited again.
   if (entries.reduce((sum, e) => sum + e.size, 0) > MAX_UNPACKED_BYTES)
     throw new Refusal("unreadable");
+  // A document has a few hundred parts at most; thousands of them are built to be slow.
+  if (entries.length > 2_000) throw new Refusal("unreadable");
+  if (entries.filter((e) => /\.rels$/i.test(e.name)).length > 64) throw new Refusal("unreadable");
   // Two entries with one name or one body are a trick, not a document.
   if (new Set(entries.map((e) => e.name)).size !== entries.length) throw new Refusal("unreadable");
   if (new Set(entries.map((e) => e.start)).size !== entries.length) throw new Refusal("unreadable");
@@ -322,6 +335,7 @@ function checkDocx(file: Buffer, entries: Entry[]): void {
       throw new Refusal("unreadable");
     }
     budget -= bytes.length;
+    if (budget < 0) throw new Refusal("unreadable");
     // UTF-16 would hide the words from the check.
     if (bytes.includes(0)) throw new Refusal("unreadable");
     // XML means the same by a character written as an entity.

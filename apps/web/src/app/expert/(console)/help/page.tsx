@@ -23,13 +23,13 @@ export default async function HelpListPage() {
       {cases.length === 0 ? (
         <p>No help requests yet.</p>
       ) : (
-        <ul className="keel-saved-list">
+        <ul className="keel-help-cases">
           {cases.map((c) => (
-            <li key={c.id} className="keel-saved-item">
+            <li key={c.id} className="keel-help-case">
               <Link href={`/expert/help/${c.id}`}>
                 {c.company} · {c.tool}: {c.documentType}
               </Link>
-              <span>
+              <span className="keel-help-meta">
                 Status: {STATUS_LABEL[c.status as keyof typeof STATUS_LABEL]} · {day(c.createdAt)}
                 {c.lastAuthor === "customer" ? " · customer replied" : ""}
               </span>

@@ -559,3 +559,50 @@ describe("ordinary files from ordinary tools are not refused (third correctness 
     expect(reason(catalog("9 0 R"))).toBe("active-content"); // points at nothing we can see
   });
 });
+
+describe("small files that cost a lot of time, and a Word package elsewhere (adversary round 4)", () => {
+  const timed = (bytes: Buffer, name = "a.pdf") => {
+    const t = Date.now();
+    const out = checkAttachment(bytes, name);
+    return { out, ms: Date.now() - t };
+  };
+
+  it("refuses a pile of open-actions, filter entries or relations instead of working through them", () => {
+    const piles = [
+      Buffer.from("%PDF-1.4\n" + "/OpenAction 7 0 R ".repeat(50_000) + "7 0 obj [ ] endobj"),
+      deflateSync(Buffer.from("/OpenAction 7 0 R ".repeat(50_000) + "7 0 obj [ ]")),
+      Buffer.from(`%PDF-1.4\n<< ${"/Filter/Fl ".repeat(60_000)}>>\nstream\nx\nendstream\n`),
+    ];
+    for (const [i, bytes] of piles.entries()) {
+      const { out, ms } = timed(i === 1 ? pdfWith(stream(bytes, "/Filter /FlateDecode ")) : bytes);
+      expect(out.ok, String(i)).toBe(false);
+      expect(ms, String(i)).toBeLessThan(1_000);
+    }
+    const parts: Record<string, string> = {};
+    for (let i = 0; i < 300; i += 1) parts[`word/_rels/r${i}.xml.rels`] = "<Relationships/>";
+    const { out, ms } = timed(docx(parts), "a.docx");
+    expect(out).toEqual({ ok: false, reason: "unreadable" });
+    expect(ms).toBeLessThan(1_000);
+    // The neighbour: a few relations are what a document has.
+    expect(reason(docx({ "word/_rels/r0.xml.rels": "<Relationships/>" }), "a.docx")).toBe(
+      "accepted",
+    );
+  });
+
+  it("refuses an embedded package kept in an ordinary folder", () => {
+    const rel = (type: string) =>
+      `<Relationships><Relationship Type="http://x/relationships/${type}" Target="media/a.xlsx"/></Relationships>`;
+    expect(
+      reason(
+        docx({ "word/media/a.xlsx": "x", "word/_rels/document.xml.rels": rel("package") }),
+        "a.docx",
+      ),
+    ).toBe("active-content");
+    expect(
+      reason(
+        docx({ "word/media/a.png": "x", "word/_rels/document.xml.rels": rel("image") }),
+        "a.docx",
+      ),
+    ).toBe("accepted");
+  });
+});

@@ -88,6 +88,7 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
       )}
 
       <h2>Files</h2>
+      <p className="muted">{HELP_COPY.filesNotScanned}</p>
       {files.length === 0 ? (
         <p className="muted">{found.filesRemovedAt ? HELP_COPY.filesRemoved : "No files."}</p>
       ) : (

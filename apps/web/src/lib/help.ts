@@ -55,6 +55,9 @@ export const HELP_COPY = {
   sendReply: "Send reply",
   withdraw: "Withdraw this request",
   withdrawNote: "This deletes the request, every message and every file. It cannot be undone.",
+  /** Shown to staff above a customer's files: they are checked for the usual hazards, not scanned. */
+  filesNotScanned:
+    "Files from customers are not scanned for viruses. Open them in a protected viewer, not in your own editor.",
   filesRemoved: `The files on this request are no longer available. Files are kept for ${HELP_FILE_DAYS} days after delivery.`,
   empty: "You have no help requests yet. Open a saved report and choose “Get help” on a to-do.",
 } as const;

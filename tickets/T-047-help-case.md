@@ -251,9 +251,9 @@ Commands run in the worktree on branch claude/t-047-help-case-f3013e. Evidence t
   asks, expert replies, customer is told; stranger, other customer and wrong-role cookies see
   nothing; a refused file does not cost the request).
 - Mutation: `pnpm exec stryker run --mutate "packages/db/src/help.ts,apps/web/src/server/help-file.ts,apps/web/src/server/help-request.ts"`:
-  **All files 74.74%** (help.ts 91.89, help-request.ts 71.64, help-file.ts 65.07; break line 60).
+  **All files 74.74%** (help.ts 91.89, help-request.ts 71.64, help-file.ts 65.07 at 93f9d12; rerun on the final checker: **78.98** (126 survived, 33 timed out, 23 no coverage; `pnpm exec stryker run --mutate apps/web/src/server/help-file.ts`); break line 60).
   178 survived, 15 no coverage; most are in `help-file.ts` zip parsing and PDF scanning. help-file.ts
-  is under the "low" 70 mark: **open**, not claimed killed.
+  is now above the 70 mark.
 - Post-build reviews of 93f9d12: design APPROVE; a11y 4 findings (note label, focus after send,
   dialog focus return, no status after reply) fixed; security 2 high + 1 medium + 1 low; correctness
   10 findings; adversary third pass BREAKS (checker false refusals and holes, weak lock oracle,
@@ -265,11 +265,15 @@ Commands run in the worktree on branch claude/t-047-help-case-f3013e. Evidence t
 - Not re-run after the fixes: the security, correctness and adversary reviewers (their findings were
   repaired and tested; a clean re-review is **open**). The a11y fixes were not checked in a browser
   by a reviewer; the impeccable pass was not run on the new screens.
-- Known residual: the PDF check is a deny-list: it refuses any stream keyword it cannot classify and
-  reads every dictionary whole, but it is not a PDF parser; an object stream in an encoding it does
-  not model is refused, not read. Round 3 of the security review closed asciihex, predictor,
-  `(obj)` in a string, `%` on the stream line, blanks and lone CR before or after `stream`, entity-
-  written Word types and `.RELS`. No real scanner (O7).
+- **Known limit of the attachment checker (decision: stop adding patterns).** It is a deny-list over
+  the bytes, not a PDF parser or a virus scanner (O7). Four review rounds each found a new crafted
+  file it accepts (a stream keyword written inside a string, an object stream with no `/Type`,
+  objects defined twice, a URL spelling `/S/GoTo`) and ordinary files it refuses (a title with
+  `/JS `, a GoTo open-action kept in a compressed object stream). The promise to customers and
+  staff is therefore only "checked for the usual hazards", never "safe"; staff are told on the case
+  page that files are not scanned. **Follow-up ticket (not started): a real parser or scanner
+  (pdf.js or an external service), run off the request path with a timeout, before real
+  customers.** Until then no more patterns are added to this file.
 
 ## Decisions
 
@@ -290,6 +294,7 @@ Commands run in the worktree on branch claude/t-047-help-case-f3013e. Evidence t
 - Real storage, scanning and a verified-lawyer role before real customers (no ticket yet).
 - A price and a payment step: not started by owner's decision.
 - Rebase after PR 47 merges.
+- Attachment checker: replace the deny-list with a real parser or scanner (see Evidence, known limit).
 
 ## Outcome
 
