@@ -36,3 +36,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | — | Put back, in a new design: "Not legal advice." under the question card, and "How your details are used" on the start page (both removed 2026-12-17) | Small change | Not started | A | none yet |
 | T-046 | Customer accounts and saved-reports dashboard | Component | Done | A | [T-046](tickets/T-046-customer-accounts.md); merged in [PR 48](https://github.com/OsaidAlaraj/ai-act-guard/pull/48) |
 | T-051 | Track: tell a customer which saved reports the law has changed | Component | Done | A | [T-051](tickets/T-051-track-law-changes.md): stacked on T-046 (PR 47); the brief's "T-048"; merged in [PR 48](https://github.com/OsaidAlaraj/ai-act-guard/pull/48) |
+| T-054 | Company tools list (inventory) under an account | Component | Code complete — pending user review | A | [T-054](tickets/T-054-tools-inventory.md): migration 0005 to reconcile with the to-do tracker at merge; never run on Neon |

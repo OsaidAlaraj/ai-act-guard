@@ -89,6 +89,10 @@ export default async function AccountPage({
         {customer && (
           <>
             <p className="keel-muted">Signed in as {customer.email}</p>
+            <p>
+              <Link href="/account/tools">Your tools</Link>: the AI tools your company uses, each
+              with its latest result.
+            </p>
             {reports.length === 0 ? (
               <p>
                 You have no saved reports yet. Finish a check, then choose “Save to my account”.

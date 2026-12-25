@@ -21,3 +21,6 @@ export const mayMailToday = () => everyone("all");
 export const mayMail = (request: Request, email: string) =>
   perCaller(callerKey(request)) && perAddress(inbox(email)) && everyone("all");
 export const mayOpen = createLimiter(60, 900_000);
+
+/** Changes to the tools list per caller, so a loop cannot fill the database. */
+export const mayEditTools = createLimiter(120, 900_000);

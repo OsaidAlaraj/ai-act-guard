@@ -50,6 +50,13 @@
       "when": 1798240493227,
       "tag": "0006_complete_titania",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798240726457,
+      "tag": "0007_yellow_spencer_smythe",
+      "breakpoints": true
     }
   ]
 }
