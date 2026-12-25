@@ -60,6 +60,14 @@ export const PROVISIONS_2026_11: readonly Provision[] = [
     sourceUrl: "http://data.europa.eu/eli/reg/2024/1689/oj",
   },
   {
+    id: "AIA-Art3-14",
+    title: "Article 3(14): definition of 'safety component' (as amended)",
+    text: "‘safety component’ means a component of a product or of an AI system which fulfils a safety function for that product or AI system, or the failure or malfunctioning of which endangers the health and safety of persons or property; for the purposes of this definition, a component fulfils a safety function where its intended purpose is to prevent or mitigate risks to health and safety of persons or property;",
+    binding: true,
+    appliesFrom: "2025-02-02",
+    sourceUrl: "http://data.europa.eu/eli/reg/2024/1689/2026-07-27",
+  },
+  {
     id: "AIA-Art4",
     title: "Article 4: AI literacy (as replaced by Regulation (EU) 2026/1744, Article 1(5))",
     text: "1. Providers and deployers of AI systems shall take measures to support the development of AI literacy of their staff and other persons dealing with the operation and use of AI systems on their behalf, taking into account their technical knowledge, experience, education and training and the context the AI systems are to be used in, and considering the persons or groups of persons on whom the AI systems are to be used. This obligation does not require providers or deployers to guarantee any specific level of AI literacy of any individual.\n2. The Commission and the Member States shall support and facilitate the efforts of providers and deployers of AI systems, in particular SMEs, in fulfilling their obligation under paragraph 1 of this Article. For that purpose, the Commission shall publish practical examples of how to comply with that obligation on the single information platform referred to in Article 62(3), point (b).\n3. The Board shall adopt recommendations, taking into account European competence frameworks, to support the Commission and Member States in the promotion of AI literacy required under paragraph 1, including by setting out common objectives.",

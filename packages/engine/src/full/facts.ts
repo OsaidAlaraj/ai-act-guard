@@ -195,7 +195,7 @@ export const FULL_FACTS: readonly Fact[] = [
       ],
       [
         "public-benefits",
-        "A public body deciding who gets essential public benefits and services, including healthcare",
+        "A public body, or someone acting for one, deciding who gets or keeps essential public benefits and services, including healthcare",
       ],
       ["credit", "Judging people’s creditworthiness or credit score (not detecting fraud)"],
       ["insurance", "Assessing risk and setting prices for life or health insurance"],
@@ -220,7 +220,7 @@ export const FULL_FACTS: readonly Fact[] = [
     id: "productRoute",
     step: "high-risk",
     question: "Does the product need a third-party safety check before it is sold?",
-    help: "Some products, such as medical devices, lifts or toys, must pass a safety check by an outside body before sale, under their own product law. A safety part is one whose failure could endanger health or safety; help, speed-up, convenience or quality-check features alone do not count, and a check needed only for radio or electromagnetic reasons does not count.",
+    help: "Some products, such as medical devices, lifts or toys, must pass a safety check by an outside body before sale, under their own product law. A safety part is one meant to prevent or reduce risks to health or safety, or to property, or one whose failure would endanger them; help, speed-up, convenience or quality-check features alone do not count, and a check needed only for radio or electromagnetic reasons does not count.",
     why: "A tool that is a safety part of such a product, or is itself such a product, is high-risk only if the product must undergo that outside check (Article 6(1)).",
     options: options(
       [
@@ -291,7 +291,10 @@ export const FULL_FACTS: readonly Fact[] = [
     why: "Public bodies and private providers of public services have extra duties when they use high-risk tools (Article 27 and Article 49(3)).",
     options: options(
       ["authority", "We are a public body, or act for one"],
-      ["public-service", "We are a private business providing a public service"],
+      [
+        "public-service",
+        "We are a private business providing a public service (not on a public body’s behalf)",
+      ],
       ["no", "Neither"],
     ),
   },
@@ -299,7 +302,7 @@ export const FULL_FACTS: readonly Fact[] = [
     id: "onMarketHighRisk",
     step: "verdict",
     question: "Has the tool been, or will it be, sold, offered or in use before 2 December 2027?",
-    help: "High-risk tools already in use by then are treated differently until their design changes a lot.",
+    help: "What counts is when the first unit of the same type and model was sold or put into use. Older high-risk tools are treated differently only while their design does not change significantly.",
     why: "High-risk tools already on the market before 2 December 2027 are treated differently until their design changes significantly (Article 111(2)).",
     options: options(
       ["yes-unchanged", "Yes, and its design will stay much the same"],
