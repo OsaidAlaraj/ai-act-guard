@@ -5,5 +5,5 @@ import { siteUrl } from "../site/seo";
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
   if (!base) return [];
-  return ["/", "/check", "/privacy"].map((path) => ({ url: `${base}${path}` }));
+  return ["/", "/check", "/privacy", "/terms"].map((path) => ({ url: `${base}${path}` }));
 }

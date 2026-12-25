@@ -64,7 +64,7 @@ export const HOME_DEFAULTS = {
       },
       {
         title: "12 rules for when a person should check",
-        text: "A written rulebook decides when a case needs an expert. You can ask for one any time.",
+        text: "A written rulebook decides when a case needs an expert. Talking to one is paid.",
       },
       {
         title: "A verdict and a source per rule",
@@ -150,6 +150,31 @@ export const HOME_DEFAULTS = {
       button: link("Expert sign in", "/expert/sign-in"),
     },
   },
+  pricing: {
+    show: true,
+    title: "What it costs.",
+    text: "The check is free. Any contact with an expert or a lawyer is paid.",
+    plans: [
+      {
+        name: "The check",
+        price: "Free",
+        text: "Your role, a verdict per rule with its source, a to-do list and the PDF report.",
+        button: link("Check your tool", "/check"),
+      },
+      {
+        name: "Talking to an expert or a lawyer",
+        price: "Paid",
+        text: "An expert or a lawyer looks at your case with you. Write to us first: we tell you the price and who it is, and nothing starts until you agree.",
+        button: link("Ask for a consultation", "#contact"),
+      },
+      {
+        name: "Enterprise",
+        price: "Ask for a quote",
+        text: "For larger firms with many AI tools. Tell us what you need and we send a quote.",
+        button: link("Ask for a quote", "#contact"),
+      },
+    ],
+  },
   faq: {
     show: true,
     title: "Quick answers.",
@@ -157,7 +182,7 @@ export const HOME_DEFAULTS = {
       {
         question: "Does it replace a lawyer?",
         answer:
-          "No. It is an indicative first answer, not legal advice. Twelve written rules decide when an expert or a lawyer should check, and you can ask for an expert any time.",
+          "No. It is an indicative first answer, not legal advice. Twelve written rules decide when an expert or a lawyer should check, and you can ask for an expert any time, as a paid service.",
       },
       {
         question: "What happens to my answers?",
@@ -174,8 +199,9 @@ export const HOME_DEFAULTS = {
         answer: "The post-Omnibus timeline: Article 50 from 2 Aug 2026, Annex III from 2 Dec 2027.",
       },
       {
-        question: "When does a lawyer look at my case?",
-        answer: "When the stakes are high or facts are missing, or when you ask.",
+        question: "When does an expert look at my case?",
+        answer:
+          "When the stakes are high or facts are missing, your case goes to our experts\u2019 queue and we recommend you talk to one. Talking to an expert or a lawyer is paid.",
       },
       {
         question: "Can I check a tool before launch?",
@@ -195,6 +221,8 @@ export const HOME_DEFAULTS = {
     kinds: [
       "A firm that uses AI",
       "An AI provider",
+      "A firm asking for a paid consultation",
+      "A large company asking for a quote",
       "A law firm",
       "A compliance adviser",
       "Something else",
@@ -213,6 +241,7 @@ export const HOME_DEFAULTS = {
         links: [
           link("How it works", "#how"),
           link("Sample report", "#sample"),
+          link("Pricing", "#pricing"),
           link("Check your tool", "/check"),
         ],
       },
@@ -224,7 +253,10 @@ export const HOME_DEFAULTS = {
           link("Contact", "#contact"),
         ],
       },
-      { title: "Legal", links: [link("Privacy and policy", "/privacy")] },
+      {
+        title: "Legal",
+        links: [link("Privacy and policy", "/privacy"), link("Terms of use", "/terms")],
+      },
     ],
     line: "Indicative assessment, not legal advice.",
     side: "Prototype · invented data only",
@@ -233,42 +265,50 @@ export const HOME_DEFAULTS = {
 
 export const PRIVACY_DEFAULTS = {
   title: "Privacy and policy",
-  updated: "Draft of 15 December 2026",
+  updated: "Draft of 25 December 2026",
   status: "Draft. A lawyer will review this text before the service is opened to real customers.",
   intro:
     "Keel helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
   sections: [
     {
       heading: "Who is responsible",
-      text: "[Company name and address to be added before launch.]\n\nQuestions about this page, or about your data, go to the contact address on the front page.",
+      text: "[Company name, address and registration number to be added before launch.] It decides how your data is used.\n\nPrivacy contact: [email address].",
     },
     {
       heading: "What we keep",
-      text: "- Your answers and the result, when a result is shown. We keep a record of it so our experts can check and improve the tool. It holds the company and tool names you typed, the link you gave, your answers and the verdicts.\n- Messages sent through the contact form: your name, email, the kind of organisation and your message.\n- If you ask for an expert from your result: your email address, kept with your case.\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: an email address, a password stored as a hash, and a sign-in session.\n- A short-lived record of how many requests a visitor makes, to stop abuse. It is held in memory and is not linked to your answers.",
+      text: "- When a result is shown: the company and tool names you typed, the link, your answers, the verdicts, why a review was suggested, and short sentences quoted from the page, file or description you gave. Our experts can read them. We also keep the date and how often the result was shown.\n- If a result needs an expert\u2019s check, it goes into their queue. If you ask for an expert, we keep your email address with that case, with the experts\u2019 notes and any AI-written summary.\n- Messages sent through the contact form: your name, email, what you say you are and your message.\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: name, email, a password stored as a hash, and sign-in sessions with IP address and browser type.\n- To stop abuse we count requests by IP address in the server\u2019s memory.",
     },
     {
-      heading: "What we do not do",
-      text: "We do not use advertising or tracking cookies, and we do not sell data. The only cookies are sign-in cookies: one for our staff, and one for you if you open your saved reports.",
+      heading: "In your browser",
+      text: "Your answers are held in this browser tab\u2019s storage while you work. We set no advertising or tracking cookies. The only cookies are sign-in cookies: one for our staff, and one for you if you open your saved reports.",
     },
     {
       heading: "AI providers",
-      text: "To suggest answers, text from the page, file or description you give us, and your answers, may be sent to Google (Gemini). That text is treated as information to read, never as instructions. During the prototype, please use invented company names and public pages only.",
+      text: "To suggest answers, the tool name, your description, text from your file and text from web pages are sent to an outside AI provider (currently Google Gemini). That text is treated as information to read, never as instructions. If an expert asks for an AI summary of a case, your answers and the quoted sentences are sent too. An expert may also have AI tidy a note they wrote about a case. During the prototype, please use invented company names and public pages only.",
     },
     {
-      heading: "Sign-in emails",
-      text: "We send the sign-in link through Brevo, an email service based in the European Union. It gets your email address and the link, not your answers. You can delete your account and every saved report from the saved-reports page.",
+      heading: "Automated processing",
+      text: "AI suggests answers and you confirm them. Fixed rules then produce the result. It is indicative, not legal advice.",
+    },
+    {
+      heading: "Why we may use it",
+      text: "[Legal basis for each purpose, to be confirmed by a lawyer: running the check, keeping records to improve the tool and stop abuse, and answering messages.]",
+    },
+    {
+      heading: "Who receives it and where",
+      text: "Our hosting, database and AI providers work for us. We send sign-in links through Brevo, an email service based in the European Union: it gets your email address and the link, not your answers. [Names, countries, and the safeguard for any transfer outside the European Union, to be confirmed before launch.] The database is intended to be hosted in the European Union.",
     },
     {
       heading: "How long we keep it",
-      text: `Assessment records are kept while the service runs and the log holds at most 5,000. Saved reports and your email stay until you delete them or your account; a sign-in link works once for ${LINK_MINUTES} minutes and a sign-in lasts ${SESSION_DAYS} days. Contact messages are kept until we delete them. Ask us to remove yours at any time.`,
-    },
-    {
-      heading: "Where it is kept",
-      text: "In a database hosted in the European Union.",
+      text: `Assessment records (at most 5,000), expert cases (at most 500) and contact messages (at most 2,000) have no automatic deletion today. Saved reports and your email stay until you delete them or your account; a sign-in link works once for ${LINK_MINUTES} minutes and a sign-in lasts ${SESSION_DAYS} days. [Retention periods to be set before launch.] Ask us to remove yours.`,
     },
     {
       heading: "Your rights",
-      text: "You may ask us for a copy of your data, to correct it, or to delete it, and you may complain to your data protection authority. Write to the contact address on the front page.",
+      text: "You may ask to see, correct, delete or restrict your data, object to our use of it, or get a copy to take elsewhere. Write to the privacy contact. You may complain to the data protection authority where you live or work.",
+    },
+    {
+      heading: "Do you have to give it?",
+      text: "No. Without an email address we cannot reply to you or contact you about a case.",
     },
     {
       heading: "Not legal advice",
@@ -277,13 +317,55 @@ export const PRIVACY_DEFAULTS = {
   ],
 };
 
+export const TERMS_DEFAULTS = {
+  title: "Terms of use",
+  updated: "Draft of 25 December 2026",
+  status: "Draft. A lawyer will review this text before the service is opened to real customers.",
+  intro: "These terms cover the prototype of Keel as it works today.",
+  sections: [
+    {
+      heading: "Who provides the service",
+      text: "[Company name, address and registration number to be added before launch.]",
+    },
+    {
+      heading: "What the service does",
+      text: "It asks questions about one AI tool and gives an indicative view of which EU AI Act rules may apply, with reasons, sources and a to-do list. Each result is Applies, Doesn\u2019t apply or Can\u2019t tell yet. There is no score.",
+    },
+    {
+      heading: "Not legal advice",
+      text: "Results are indicative and AI-generated: AI suggests answers, fixed rules decide. They are not legal advice. Ask a lawyer before you rely on a result.",
+    },
+    {
+      heading: "What you give us",
+      text: "During the prototype, use invented company names and public pages only. Do not enter personal data or anything confidential, and do not add a file you have no right to share.",
+    },
+    {
+      heading: "Availability",
+      text: "This is a prototype. It may change, be unavailable or stop, and saved records may be removed.",
+    },
+    {
+      heading: "Your data",
+      text: "The privacy page says what we keep and why.",
+    },
+    {
+      heading: "Contact",
+      text: "Questions about these terms go to the contact address on the front page.",
+    },
+  ],
+};
+
 export type HomeDoc = typeof HOME_DEFAULTS;
 export type PrivacyDoc = typeof PRIVACY_DEFAULTS;
 
-export const PAGES = { home: HOME_DEFAULTS, privacy: PRIVACY_DEFAULTS } as const;
+export const PAGES = {
+  home: HOME_DEFAULTS,
+  privacy: PRIVACY_DEFAULTS,
+  terms: TERMS_DEFAULTS,
+} as const;
 export type PageKey = keyof typeof PAGES;
 export const PAGE_KEYS = Object.keys(PAGES) as PageKey[];
 export const PAGE_TITLES: Readonly<Record<PageKey, string>> = {
   home: "Front page",
   privacy: "Privacy and policy",
+  terms: "Terms of use",
 };

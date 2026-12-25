@@ -53,7 +53,8 @@ Existing AI Act checkers hedge, restate legal duties instead of giving tasks, sk
 - Banned wording, anywhere: "compliant", "certified", "approved", "conformity assessment", "CE", "legal advice", "guaranteed".
 - No single compliance score. A clarity bar shows how complete the information is, during the flow only.
 - Three AI models (Claude, GPT, Mistral) behind one switchable gateway; a free Gemini provider and an Azure route were added in Stage A (T-013, T-021).
-- Undecided: Stage B deadline, Phase 1 pricing, funding and ownership.
+- Undecided: Stage B deadline, funding and ownership.
+- Pricing (owner, 2026-12-25): the check is free, any contact with an expert or a lawyer is paid, large companies ask for a quote through the contact form. No amounts are set.
 
 ## Brand Commitments
 
@@ -66,7 +67,7 @@ A colour and font starting idea exists at `design-system/ai-act-guard/MASTER.md`
 ## Evidence on Hand
 
 - Requirements, market research and legal timeline: `.code-foundations/research/2026-11-14-ai-act-guard.md`.
-- No customers, testimonials, case studies, benchmarks, pricing or logos exist yet. Do not invent any.
+- No customers, testimonials, case studies, benchmarks, price amounts or logos exist yet. Do not invent any.
 
 ## Product Principles
 

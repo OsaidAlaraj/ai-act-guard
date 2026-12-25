@@ -52,6 +52,7 @@ export function Sheet({ title, help, ready, onSubmit, onBack, children }: SheetP
           Continue
         </button>
       </div>
+      <p className="keel-fine keel-sheet-fine">Not legal advice.</p>
     </form>
   );
 }
