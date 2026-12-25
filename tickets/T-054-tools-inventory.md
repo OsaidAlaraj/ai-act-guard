@@ -126,7 +126,16 @@ were not run (memory); its critique questions were applied by hand on the screen
   no tool; it shows under "not in a tool" until saved again from a check of that tool's name.
 - `AddTool` hands a link to the check as its first field; the check reads the page only when the
   customer presses "Check this tool", as it always did.
-- Reviewer verdicts: see Outcome.
+- Security review (b821afb): NOT approved on first pass. Fixed in the follow-up commit, red test
+  first (`tools-route.test.ts` "odd text never makes a 500"): a NUL in a tool id or in the report's
+  tool or company name threw a database error (500) on rename, remove and save; ids are now checked
+  for their UUID shape (404) and NUL names are a 400. A refused save at the 50-report cap no longer
+  leaves an empty tool behind. Cross-account access, auth order and link/HTML handling were sound.
+- Correctness review: not approved on first pass; fixed, red test first ("saving the same check
+  again"): a check saved again after its tool was renamed (or in a new tab) moved to a tool made
+  from its name, now it stays where it is; the overview's list of states is now the one exported by
+  `inventory.ts`, not a typed copy; a failed removal keeps its dialog open and says why. The
+  question about "none need action" for a list of only unchecked tools stays as is: nothing applies.
 
 ## Outcome
 

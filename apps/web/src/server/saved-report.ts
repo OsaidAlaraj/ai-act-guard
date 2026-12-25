@@ -12,6 +12,8 @@ export function savedReportFrom(saved: string): NewSavedReport | undefined {
   const current = view({ ...flow, confirmed: true, reading: false });
   if (current.kind !== "result") return undefined;
   // The same rules the report counts: whether the Act covers the tool is not one more rule.
+  // Text the database cannot hold is a refusal, not an error later.
+  if (/\u0000/.test(flow.tool + flow.company)) return undefined;
   const obligations = countedRules(current.result);
   const input = inputOf(flow);
   const count = (verdict: string) => obligations.filter((o) => o.verdict === verdict).length;

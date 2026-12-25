@@ -1,4 +1,5 @@
 import { customerStore } from "@aag/db";
+import { isToolId } from "../../../../../lib/inventory";
 import { database } from "../../../../../server/expert";
 import { toolCaller, toolRequest } from "../../../../../server/tools";
 
@@ -9,9 +10,10 @@ export async function PATCH(request: Request, { params }: Context) {
   const got = await toolRequest(request);
   if ("refuse" in got) return got.refuse;
   const { id } = await params;
+  if (!isToolId(id)) return new Response(null, { status: 404 });
   const done = await customerStore(await database()).renameTool(
     got.customer.id,
-    id.slice(0, 80),
+    id,
     got.input.name,
     got.input.source,
   );
@@ -23,6 +25,7 @@ export async function DELETE(request: Request, { params }: Context) {
   const got = await toolCaller(request);
   if ("refuse" in got) return got.refuse;
   const { id } = await params;
-  const done = await customerStore(await database()).removeTool(got.customer.id, id.slice(0, 80));
+  if (!isToolId(id)) return new Response(null, { status: 404 });
+  const done = await customerStore(await database()).removeTool(got.customer.id, id);
   return new Response(null, { status: done ? 204 : 404 });
 }

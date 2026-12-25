@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { FlowWindow } from "../../../components/FlowWindow";
 import { VerdictDisc } from "../../../components/keel/VerdictDisc";
 import { tallyText } from "../../../components/keel/verdict";
-import { groupTools, stateWord, summarise, type ToolState } from "../../../lib/inventory";
+import { groupTools, STATES, stateWord, summarise } from "../../../lib/inventory";
 import { currentCustomer } from "../../../server/account";
 import { database } from "../../../server/expert";
 import { mailMode } from "../../../server/mail";
@@ -20,12 +20,6 @@ export const metadata = { title: "Your tools", robots: { index: false } };
 
 const day = (date: Date) => date.toISOString().slice(0, 10);
 const checks = (n: number) => `${n} ${n === 1 ? "check" : "checks"}`;
-const SUMMARY_ORDER: readonly ToolState[] = [
-  "applies",
-  "cannot-tell",
-  "does-not-apply",
-  "not-checked",
-];
 
 export default async function ToolsPage() {
   const customer = mailMode() === "closed" ? undefined : await currentCustomer();
@@ -70,7 +64,7 @@ export default async function ToolsPage() {
               )}
             </p>
             <ul className="keel-tools-counts">
-              {SUMMARY_ORDER.map((state) => (
+              {STATES.map((state) => (
                 <li key={state}>
                   <b>{summary.byState[state]}</b> {stateWord(state)}
                 </li>

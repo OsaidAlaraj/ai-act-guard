@@ -1,7 +1,7 @@
 // The company tools list, server side: reading a request safely and choosing a report's tool.
 import { customerStore } from "@aag/db";
 import { randomUUID } from "node:crypto";
-import { toolInputFrom, type ToolInput } from "../lib/inventory";
+import { isToolId, toolInputFrom, type ToolInput } from "../lib/inventory";
 import { currentCustomer } from "./account";
 import { fromThisSite, mayEditTools } from "./account-guard";
 import { callerKey } from "./limit";
@@ -64,14 +64,17 @@ export async function toolCaller(
 export async function toolForReport(
   store: Store,
   customerId: string,
-  reportTool: string,
+  report: { id: string; tool: string },
   chosen: unknown,
 ): Promise<{ toolId: string | undefined } | { notFound: true }> {
   if (chosen !== undefined && chosen !== null) {
-    const held = typeof chosen === "string" ? await store.tool(customerId, chosen) : undefined;
+    const held = isToolId(chosen) ? await store.tool(customerId, chosen) : undefined;
     return held ? { toolId: held.id } : { notFound: true };
   }
-  const name = toolInputFrom({ name: reportTool.trim().slice(0, 80) });
+  // The same check saved again stays where it is, whatever its tool is called now.
+  const held = await store.report(customerId, report.id);
+  if (held?.toolId) return { toolId: held.toolId };
+  const name = toolInputFrom({ name: report.tool.trim().slice(0, 80) });
   if (!name.ok) return { toolId: undefined };
   const same = await store.toolNamed(customerId, name.value.name);
   if (same) return { toolId: same.id };

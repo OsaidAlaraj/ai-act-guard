@@ -51,7 +51,7 @@ export const stateOf = (counts: VerdictCounts | undefined): ToolState =>
 export const stateWord = (state: ToolState): string =>
   state === "not-checked" ? "Not checked yet" : VERDICT_WORD[state];
 
-const STATES: readonly ToolState[] = [...VERDICT_ORDER, "not-checked"];
+export const STATES: readonly ToolState[] = [...VERDICT_ORDER, "not-checked"];
 const rank = (state: ToolState) => STATES.indexOf(state);
 
 const newestFirst = (a: ReportRow, b: ReportRow) =>
@@ -167,3 +167,8 @@ export function problemText(problem: string | undefined): string {
   if (problem === "full") return "Your list is full. Remove a tool before adding another.";
   return "We could not do that. Try again in a moment.";
 }
+
+/** The shape of an id this site makes (a UUID); anything else is no tool, without asking the database. */
+export const isToolId = (value: unknown): value is string =>
+  typeof value === "string" &&
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);

@@ -31,7 +31,12 @@ export function ToolActions({ tool, company, checked, kept }: Props) {
     setProblem(undefined);
     try {
       const response = await fetch(`/api/account/tools/${encodeURIComponent(tool.id)}`, init);
-      if (response.ok || response.status === 404) return response.ok;
+      if (response.ok) return true;
+      if (response.status === 404) {
+        // Already gone (another tab): the list is simply refreshed.
+        router.refresh();
+        return false;
+      }
       const body = (await response.json().catch(() => ({}))) as { problem?: string };
       setProblem(problemText(body.problem));
       return false;
@@ -60,7 +65,8 @@ export function ToolActions({ tool, company, checked, kept }: Props) {
 
   async function remove() {
     if (busy) return;
-    await call({ method: "DELETE" });
+    // Closed only when it is done (or already gone); otherwise the reason stays in the dialog.
+    if (!(await call({ method: "DELETE" }))) return;
     setDialog("none");
     router.refresh();
     // The card is gone: focus goes to the page title, which says what the list now holds.

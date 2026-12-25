@@ -1,4 +1,9 @@
-import { customerStore, MAX_TOOLS_PER_CUSTOMER, openLocalDb } from "@aag/db";
+import {
+  customerStore,
+  MAX_SAVED_PER_CUSTOMER,
+  MAX_TOOLS_PER_CUSTOMER,
+  openLocalDb,
+} from "@aag/db";
 import { FULL_SCENARIOS, runFull } from "@aag/engine";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { DELETE, PATCH } from "../app/api/account/tools/[id]/route";
@@ -216,5 +221,89 @@ describe("saving a report into the list", () => {
     );
     expect(odd.status).toBe(404);
     expect(await f.store.reports(f.customer.id)).toHaveLength(3);
+  });
+});
+
+describe("odd text never makes a 500", () => {
+  it("answers 404 to an id with a NUL and 400 to a NUL in the report's own names", async () => {
+    const h = await signIn("h", "h@example.test");
+    cookie = h.token;
+    expect((await send(PATCH, "PATCH", JSON.stringify({ name: "X" }), {}, "a\u0000b")).status).toBe(
+      404,
+    );
+    expect((await send(DELETE, "DELETE", undefined, {}, "a\u0000b")).status).toBe(404);
+    const { facts } = FULL_SCENARIOS.find(
+      (s) => runFull(s.facts).result.review.level === "automatic",
+    )!;
+    const flow = (extra: object) =>
+      JSON.stringify({
+        started: true,
+        company: "Co",
+        tool: "T",
+        order: runFull(facts).questionsAsked,
+        answers: facts,
+        ...extra,
+      });
+    expect((await send(save, "POST", flow({ toolId: "a\u0000b" }))).status).toBe(404);
+    expect((await send(save, "POST", flow({ tool: "T\u0000" }))).status).toBe(400);
+    expect((await send(save, "POST", flow({ company: "C\u0000" }))).status).toBe(400);
+    // The neighbour that must still work.
+    expect(
+      (await send(save, "POST", flow({ check: "66666666-6666-4666-8666-666666666666" }))).status,
+    ).toBe(200);
+  });
+
+  it("leaves no empty tool behind when a save is refused because the account is full", async () => {
+    const i = await signIn("i", "i@example.test");
+    cookie = i.token;
+    const { facts } = FULL_SCENARIOS.find(
+      (s) => runFull(s.facts).result.review.level === "automatic",
+    )!;
+    for (let n = 0; n < MAX_SAVED_PER_CUSTOMER; n++) {
+      await i.store.saveReport(i.customer.id, {
+        id: `r${n}`,
+        company: "Co",
+        tool: "Old",
+        applies: 0,
+        cannotTell: 0,
+        doesNotApply: 1,
+        knowledgeVersion: "v",
+        input: "{}",
+      });
+    }
+    const body = JSON.stringify({
+      started: true,
+      company: "Co",
+      tool: "Brand new name",
+      order: runFull(facts).questionsAsked,
+      answers: facts,
+    });
+    expect((await send(save, "POST", body)).status).toBe(409);
+    expect(await i.store.tools(i.customer.id)).toEqual([]);
+  });
+});
+
+describe("saving the same check again", () => {
+  it("keeps it in the tool it is in, even after the tool was renamed", async () => {
+    const j = await signIn("j", "j@example.test");
+    cookie = j.token;
+    const { facts } = FULL_SCENARIOS.find(
+      (s) => runFull(s.facts).result.review.level === "automatic",
+    )!;
+    const body = JSON.stringify({
+      started: true,
+      company: "Co",
+      tool: "Screener",
+      check: "77777777-7777-4777-8777-777777777777",
+      order: runFull(facts).questionsAsked,
+      answers: facts,
+    });
+    const first = (await (await send(save, "POST", body)).json()) as { toolId: string };
+    expect(
+      (await send(PATCH, "PATCH", JSON.stringify({ name: "Ranker" }), {}, first.toolId)).status,
+    ).toBe(204);
+    const again = (await (await send(save, "POST", body)).json()) as { toolId: string | null };
+    expect(again.toolId).toBe(first.toolId);
+    expect(await j.store.tools(j.customer.id)).toHaveLength(1);
   });
 });
