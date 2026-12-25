@@ -1,6 +1,6 @@
 "use client";
 
-import { type Block, type FullAssessmentResult } from "@aag/engine";
+import { type Block, type ChecklistAnswerMap, type FullAssessmentResult } from "@aag/engine";
 import { useMemo, useRef, useState } from "react";
 import type { Flow } from "../lib/flow";
 import { reportSections } from "../lib/report-input";
@@ -12,11 +12,11 @@ const isNot = (block: Block) =>
   block.type === "item" && block.heading.startsWith("Does not apply:");
 
 /** Asks the server for the PDF of these answers and hands it to the browser. */
-export async function downloadReport(flow: Flow) {
+export async function downloadReport(flow: Flow, checklist: ChecklistAnswerMap = {}) {
   const response = await fetch("/api/report", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(flow),
+    body: JSON.stringify({ ...flow, checklist }),
   });
   if (!response.ok) throw new Error(`Report failed: ${response.status}`);
   const url = URL.createObjectURL(await response.blob());
@@ -28,10 +28,18 @@ export async function downloadReport(flow: Flow) {
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }
 
-export function Report({ flow, result }: { flow: Flow; result: FullAssessmentResult }) {
+export function Report({
+  flow,
+  result,
+  checklist = {},
+}: {
+  flow: Flow;
+  result: FullAssessmentResult;
+  checklist?: ChecklistAnswerMap;
+}) {
   const sections = useMemo(
-    () => readable(reportSections(flow, result, new Date().toISOString().slice(0, 10))),
-    [flow, result],
+    () => readable(reportSections(flow, result, new Date().toISOString().slice(0, 10), checklist)),
+    [flow, result, checklist],
   );
   const [state, setState] = useState<"idle" | "making" | "failed">("idle");
   const [at, setAt] = useState(0);
@@ -86,7 +94,7 @@ export function Report({ flow, result }: { flow: Flow; result: FullAssessmentRes
           disabled={state === "making"}
           onClick={() => {
             setState("making");
-            downloadReport(flow).then(
+            downloadReport(flow, checklist).then(
               () => setState("idle"),
               () => setState("failed"),
             );

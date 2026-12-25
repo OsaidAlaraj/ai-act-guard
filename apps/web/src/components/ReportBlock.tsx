@@ -7,6 +7,8 @@ import type { Block } from "@aag/engine";
 import { useState } from "react";
 import { provision } from "../lib/flow";
 import { sourceLabel } from "../lib/source-label";
+import { Cite, GuideView, TemplateCard } from "./report/Guide";
+import { ANSWER_LABEL, ANSWER_MEANING } from "@aag/engine";
 
 const VERDICT = "Applies|Does not apply|Can’t tell yet";
 const VERDICT_FIRST = new RegExp(`^(${VERDICT}): (.*)$`);
@@ -218,6 +220,37 @@ function Task({
 export function ReportBlock({ block }: { block: Block }) {
   if (block.type === "text") return <Note text={block.text} />;
   if (block.type === "copy") return <Letter text={block.text} />;
+  if (block.type === "guide") {
+    return (
+      <div className="entry-block">
+        <h3>{block.title}</h3>
+        <GuideView guide={block} templates={[]} open />
+      </div>
+    );
+  }
+  if (block.type === "template") return <TemplateCard template={block} />;
+  if (block.type === "checklist") {
+    // Read-only here: the answers are given on the To do screen, and show beside each question.
+    return (
+      <div className="entry-block">
+        <h3>{block.title}</h3>
+        <p>{block.intro}</p>
+        <ul>
+          {block.items.map((item) => (
+            <li key={item.id}>
+              {item.text} <Cite id={item.source} />
+              <br />
+              <b>
+                {item.answer
+                  ? `Your answer: ${ANSWER_LABEL[item.answer]} (${ANSWER_MEANING[item.answer]})`
+                  : "Not answered"}
+              </b>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
   if (block.heading.startsWith("First: ")) {
     return (
       <div className="first-step">

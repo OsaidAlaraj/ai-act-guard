@@ -1,4 +1,5 @@
 // The result screen's special cases, from the review of 2026-12-17 (J6, J10, J14).
+import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { FULL_SCENARIOS } from "../packages/engine/src/index";
 import { answerAll, begin, sheet } from "./answering";
@@ -38,4 +39,39 @@ test("one open answer is named, and changing it returns to the result", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     /^\d+ of \d+ rules apply to Support Assistant\.$/,
   );
+});
+
+test("each to-do explains how to do it, and the vendor checklist keeps answers over a reload", async ({
+  page,
+}) => {
+  await page.goto("/check");
+  await begin(page);
+  await answerAll(page, H1.facts);
+  await page.getByRole("button", { name: show }).click();
+
+  await page.getByRole("tab", { name: /^To do/ }).click();
+  const guide = page.locator("details.keel-guide").first();
+  await guide.locator("summary").click();
+  await expect(guide).toContainText("indicative estimate");
+  await expect(guide).toContainText("What to ask your vendor");
+  await expect(page.locator('[data-slot="get-help"]').first()).toBeAttached();
+  const found = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(found.violations.map((v) => v.id)).toEqual([]);
+
+  await page.getByRole("tab", { name: /^Vendor checklist/ }).click();
+  const first = page.locator("fieldset.keel-check-item").first();
+  await first.getByLabel("Partial").check();
+  await expect(first.getByLabel("Partial")).toBeChecked();
+  const again = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(again.violations.map((v) => v.id)).toEqual([]);
+
+  await page.reload();
+  await page.getByRole("tab", { name: /^Vendor checklist/ }).click();
+  await expect(
+    page.locator("fieldset.keel-check-item").first().getByLabel("Partial"),
+  ).toBeChecked();
 });

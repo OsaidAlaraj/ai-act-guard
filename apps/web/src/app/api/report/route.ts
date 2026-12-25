@@ -1,3 +1,4 @@
+import { parseChecklistAnswers } from "@aag/engine";
 import { restore, view } from "../../../lib/flow";
 import { reportSections } from "../../../lib/report-input";
 import { callerKey, createLimiter, REPORTS_PER_VISITOR } from "../../../server/limit";
@@ -6,6 +7,20 @@ import { reportPdf } from "../../../server/report-pdf";
 
 const MAX_BODY = 40_000;
 const allow = createLimiter(REPORTS_PER_VISITOR, 600_000);
+
+/** The checklist answers the page sent along: only known items and known answers are kept. */
+function checklistOf(body: string) {
+  try {
+    const sent: unknown = JSON.parse(body);
+    const field =
+      typeof sent === "object" && sent !== null
+        ? (sent as { checklist?: unknown }).checklist
+        : undefined;
+    return parseChecklistAnswers(field);
+  } catch {
+    return {};
+  }
+}
 
 /** Makes the PDF from the answers alone: the verdicts are worked out again here, never taken in. */
 export async function POST(request: Request) {
@@ -19,7 +34,7 @@ export async function POST(request: Request) {
   const current = view({ ...flow, confirmed: true, reading: false });
   if (current.kind !== "result") return new Response(null, { status: 400 });
   const date = new Date().toISOString().slice(0, 10);
-  const sections = reportSections(flow, current.result, date);
+  const sections = reportSections(flow, current.result, date, checklistOf(body));
   const pdf = await reportPdf(flow.tool, sections);
   return new Response(new Uint8Array(pdf), {
     headers: {

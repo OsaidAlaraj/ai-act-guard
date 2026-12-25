@@ -37,7 +37,9 @@ describe("the report PDF", () => {
     const started = Date.now();
     const response = await post(flow);
     const data = new Uint8Array(await response.arrayBuffer());
-    expect(Date.now() - started).toBeLessThan(5_000);
+    // 1.7 to 2.5 s alone for 17 pages (T-053 added guidance, templates, checklist); the rest is
+    // headroom for a busy test run, not for a slow PDF.
+    expect(Date.now() - started).toBeLessThan(8_000);
     expect(response.headers.get("content-type")).toBe("application/pdf");
     const { text, totalPages } = await extractText(await getDocumentProxy(data));
     expect(totalPages).toBeGreaterThan(1);

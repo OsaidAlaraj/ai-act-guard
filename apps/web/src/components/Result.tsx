@@ -8,6 +8,7 @@ import { FlowWindow } from "./FlowWindow";
 import { Logo } from "./Logo";
 import { ExpertAsk, ResultProgress } from "./ResultProgress";
 import { Report } from "./Report";
+import { useChecklist } from "../lib/use-checklist";
 import { Button } from "./keel/Button";
 import { ReportScreen } from "./report/ReportScreen";
 
@@ -110,6 +111,7 @@ export function Result({ flow, result, check, onChange, onAskExpert, actions }: 
     onAskExpert();
     return true;
   };
+  const [checklist, onChecklist] = useChecklist(check);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   // Whether the Act covers the tool is said in words; it is not one more rule to count.
@@ -153,7 +155,7 @@ export function Result({ flow, result, check, onChange, onAskExpert, actions }: 
           {progress}
           <details className="box">
             <summary>Full report and PDF</summary>
-            <Report flow={flow} result={result} />
+            <Report flow={flow} result={result} checklist={checklist} />
           </details>
           {ask}
         </section>
@@ -167,6 +169,8 @@ export function Result({ flow, result, check, onChange, onAskExpert, actions }: 
       result={result}
       onChange={onChange}
       heading={heading}
+      checklist={checklist}
+      onChecklist={onChecklist}
       actions={actions}
       above={<Blocked flow={flow} onChange={onChange} />}
       below={
@@ -174,7 +178,7 @@ export function Result({ flow, result, check, onChange, onAskExpert, actions }: 
           {progress}
           <details className="box">
             <summary>Full report, section by section</summary>
-            <Report flow={flow} result={result} />
+            <Report flow={flow} result={result} checklist={checklist} />
           </details>
           {ask}
         </div>
