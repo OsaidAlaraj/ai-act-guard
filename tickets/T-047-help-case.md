@@ -45,13 +45,13 @@ Each oracle is RED on the current tree (Verification records the output).
 - **C3** — A case is visible only to its owner and to signed-in staff. Another customer, a signed-out visitor and a customer cookie on an expert route get nothing (404 / 401 / redirect) for the case, its messages and each file, including a file requested by its real id; a file id works only inside its own case. A customer's view never carries the expert's email or the acceptor; an expert's view never carries the customer's id or email · oracle: `help.test.ts` "keeps every file of it away…", "never shows a customer who the expert is…", "round-trip their bytes…", `e2e/help.spec.ts` tests 1 and 2.
 - **C4** — Statuses are New, Accepted, In progress, Delivered; only staff move a case, one step forward, never back or skipping; two experts accepting at once yield one winner, remembered; a customer has no status control and the customer's call to the expert route is refused · oracle: `help.test.ts` "statuses", `e2e/help.spec.ts` tests 1 and 2.
 - **C5** — Messages go both ways in order with their author; empty or over 4,000 characters is refused; a case holds 200 messages, of which the customer may write 100, so the expert can always answer; text is shown as text, never as markup · oracle: `help.test.ts` "messages", `e2e/help.spec.ts` test 1 (an `<img onerror>` message shows literally and runs nothing).
-- **C6** — Attachments: type decided by the bytes (PDF, or a zip with `word/document.xml`), never by name; 4 MiB accepted, 4 MiB + 1 refused; empty and damaged zips refused without an error; PDFs with active names (`/JavaScript /JS /Launch /EmbeddedFile /OpenAction /AA /RichMedia /XFA`, also written with `#xx` escapes or inside a compressed stream) refused; a PDF that cannot be looked into (unknown filter) refused; binary stream data that merely spells a marker is not refused; Word files with macros, embeddings, ActiveX or an external template refused; stored name is plain, short and safe; bytes are read raw (never as text) with a size limit; a download is always `attachment`, with the type the bytes proved, `nosniff`, `sandbox` and `private, no-store`; case, customer and site totals; no uploads to a Delivered case · oracle: `apps/web/src/server/help-file.test.ts`, `help.test.ts` "attachments", `e2e/help.spec.ts` tests 1 to 3.
-- **C7** — The customer is emailed on an expert reply, with its own subject ("New reply to your Keel help request"), a link to `/account`, no message text, no token, no banned wording, and the "not legal advice … does not make you a client" lines; claimed once per ten quiet minutes by one conditional update (two replies at once send one mail) and released if sending fails; reply mails have their own per-address limit and share only the site-wide daily allowance with sign-in mails; a closed or failed mail never fails the reply · oracle: `help-request.test.ts` "the reply email", `help.test.ts` "the notice to the customer", `e2e/help.spec.ts` test 1 (asserts the subject, so a sign-in mail cannot satisfy it).
-- **C8** — A customer holds at most 10 unfinished cases, also when requests arrive together; the site at most 500 unfinished cases and 1 GiB of files; delivering frees a place; a customer can withdraw a case · oracle: `help.test.ts` "holds at most ten…", "stops at the site's ceiling…", "is withdrawn by its owner…".
+- **C6** — Attachments: type decided by the bytes (PDF, or a zip with `word/document.xml`), never by name; 4 MiB accepted, 4 MiB + 1 refused; empty and damaged zips refused without an error; PDFs with active names (`/JavaScript /JS /Launch /EmbeddedFile /AA /RichMedia /XFA`, also written with `#xx` escapes or inside a compressed stream) refused; an `/OpenAction` that is an action (a plain page destination is fine), `/Encrypt` and a PDF that cannot be looked into (a filter outside the usual image, scan and text filters: Flate, DCT, JPX, CCITT, JBIG2, ASCII85, ASCIIHex, RunLength, LZW) refused, while a photo or scan in those is accepted; every object stream is opened; one unpacking budget of 32 MiB for the whole file (PDF streams or Word entries, so many small streams cannot add up), refused as unreadable; Word files: every `.rels` file is read, deflated or not; binary stream data that merely spells a marker is not refused; Word files with macros, embeddings, ActiveX or an external template refused; stored name is plain, short and safe; bytes are read raw (never as text) with a size limit; the file name travels as `encodeURIComponent` in `x-file-name`, decoded safely (a bad escape or a huge name falls back, never a 500); a download is always `attachment`, with the type the bytes proved, `nosniff`, `sandbox` and `private, no-store` (the global security header in `next.config.ts` would drop a route's own `sandbox`, so the two file routes get their own entries there); case, customer and site totals; no uploads to a Delivered case · oracle: `apps/web/src/server/help-file.test.ts`, `help.test.ts` "attachments", `e2e/help.spec.ts` tests 1 to 3.
+- **C7** — The customer is emailed on an expert reply, with its own subject ("New reply to your Keel help request"), a link to `/account`, no message text, no token, no banned wording, and the "not legal advice … does not make you a client" lines; claimed once per ten quiet minutes by one conditional update (two replies at once send one mail) and released if sending fails; reply mails have their own per-address limit and share only the site-wide daily allowance with sign-in mails; a closed or failed mail never fails the reply and the claim is released; reply mail is six an hour per address · oracle: `help-request.test.ts` "the reply email", `apps/web/src/server/help.test.ts` (injected mailer and clock), `packages/db/src/help.test.ts` "the notice to the customer", `e2e/help.spec.ts` test 1 (asserts the subject, so a sign-in mail cannot satisfy it).
+- **C8** — A customer holds at most 10 unfinished cases, also when requests arrive together; the site at most 500 unfinished cases and 1 GiB of files; delivering frees a place; a customer can withdraw a case and delete only their own uploads; caps hold when requests arrive together (on Neon's connection pool this needs row and advisory locks, not only a transaction) · oracle: `help.test.ts` "holds at most ten…", "stops at the site's ceiling…", "is withdrawn by its owner…".
 - **C9** — Retention: an expired file is unreachable at once, by list and by id, for customer and expert; exactly 90 days is still kept; the purge deletes the bytes and marks the case "files removed"; undelivered cases' files never expire; messages stay · oracle: `help.test.ts` "retention".
 - **C10** — Deleting the account deletes its cases, messages and files, and no one else's · oracle: `help.test.ts` "deleting an account".
 - **C11** — Every status has a label and a sentence; every help string (terms, labels, mail, privacy paragraph) passes `findBannedWording` and names no price; the terms say draft, request only, no client relationship, not legal advice, what the expert sees; the person who replies is never called "lawyer" · oracle: `help-request.test.ts` "what the customer is told".
-- **C12** — Every help route, found from the route files, refuses another site and a plain-text body before any other work · oracle: `apps/web/src/app/api/help.routes.test.ts`.
+- **C12** — Every help route, found from the route files, for every method: refuses another site (`cross-site` and `same-site`, with JSON, PDF, octet-stream or no body type, and an `Origin` from elsewhere when `Sec-Fetch-Site` is absent), refuses a form-style body, and answers 401 when nobody is signed in; uploads accept exactly `application/octet-stream`; an expert's cookie opens no customer route and a customer's no expert route (e2e) · oracle: `apps/web/src/app/api/help.routes.test.ts`.
 - **C13** — The migration matches the schema (`drizzle-kit generate` produces no further change) and `pnpm verify` and the help e2e spec are green · oracle: commands in Evidence.
 
 **Done when:** every oracle is green with command + output in Evidence; `pnpm verify` green;
@@ -66,12 +66,12 @@ Each oracle is RED on the current tree (Verification records the output).
   (`apps/web/src/app/expert/ConsoleShell.tsx:55`), the customer session (`currentCustomer`,
   `apps/web/src/server/account.ts:9`), `sendMail` (`server/mail.ts`), the limiter
   (`server/limit.ts`), `savedReportFrom` (`server/saved-report.ts`).
-  `proven — matches packages/db/src/customers.ts:13 (store pattern)`.
+  `proven — matches packages/db/src/customers.ts:15 (store pattern)`.
 - **Document types come from the producer:** `tasksOf(flow, result)`
   (`apps/web/src/components/report/model.ts:211`), the section the PDF also prints. The server
   derives the list again from the report sent with the request, so a typed value cannot be forged.
   `proven — matches model.ts:211`.
-- **Uploads:** `read-document.ts:73` decides type from bytes and limits size, but extracts text
+- **Uploads:** `readDocument` (`read-document.ts:92`) decides type from bytes and limits size, but extracts text
   and caps at 2 MB; attachments are stored, not read. `readLimited` (`read-page.ts:109`) turns the
   body into UTF-8 text, which corrupts bytes (adversary probe: `504b0304fffe8000` came back
   `504b0304efbfbd…`), so a byte-returning reader is added. Vercel accepts request bodies up to
@@ -113,8 +113,14 @@ Each oracle is RED on the current tree (Verification records the output).
   - `index.ts` exports it; `customerStore.deleteCustomer` is unchanged (the cascade does it).
 - **web server** (`apps/web/src/server`): `help-request.ts` (`documentChoices`, `helpRequestFrom`,
   `helpReplyMail`), `help-file.ts` (`checkAttachment`, `MAX_ATTACHMENT_BYTES`, `readBytesLimited`,
-  `fileResponse`), `help.ts` (acting customer or expert, limiters keyed by customer or expert id,
-  mail send with claim and release).
+  `fileResponse`, `decodeFileName`), `help.ts` (`notifyCustomer` with an injected mailer, clock and
+  site: claims, sends, releases on failure, never throws; `createReplyLimiter`, six an hour per
+  address; limiters keyed by customer or expert id). Before any count, `open`, `addMessage*` and
+  `addFile*` take `pg_advisory_xact_lock` (site caps) and `select … for update` on the customer or
+  case row, because Neon runs five connections and a plain transaction does not serialise them
+  (security probe: 12 parallel opens against a cap of 10 gave 10 on PGlite and would not on Neon).
+  `next.config.ts` gets header entries for the two file download routes (`sandbox`), since the
+  global security header replaces a route's own.
 - **routes** (`apps/web/src/app/api`), each: same-origin check, content type, then session, then
   case, one answer "404" for "not yours" and "not there": customer `help/route.ts` (POST request),
   `help/[id]/route.ts` (DELETE withdraw), `help/[id]/messages/route.ts` (GET, POST),
@@ -169,7 +175,7 @@ Each oracle is RED on the current tree (Verification records the output).
   PGlite and never read `DATABASE_URL`, `.claude/rules/db.md`). (2) Email: reply mails only after a
   signed-in expert posts in a case; one per case per 10 minutes, own per-address limit, shares the
   250 a day with sign-in mails; test mode keeps mail in memory only off Vercel and with loopback
-  links (`mail.ts:19`); not staged: a real Brevo send. (3) Files and messages in the database,
+  links (`mailMode`, `mail.ts:20`); not staged: a real Brevo send. (3) Files and messages in the database,
   bounded per case, per customer and per site (above), removed by retention, withdrawal or account
   deletion. (4) No model call, no payment, no outbound fetch.
 - **Untrusted input** → note, messages, file names, file bytes, the expert's text. Rendered by React
@@ -204,7 +210,19 @@ expected 0 to be greater than or equal to 8`.
 
 ## Review record (Phase 2)
 
+- Third pass (adversary, second run): BREAKS (evidence), repaired: a type error in a test
+  (`Uint8Array<ArrayBuffer>`); e2e test 3 matched two `status` and two `alert` elements (the
+  report screen's empty status and Next's route announcer), now matched by text; five wrong stores
+  passed every unit test (expert list carrying the customer id, expert file list ignoring expiry,
+  a purge that only marked, no 8-file cap, no locks), now each has a test, and the locks have a
+  race test on a real pooled PostgreSQL (`help.race.test.ts`, runs when `AAG_TEST_PG` names a
+  local database and never Neon) plus a check that the lock statements are written; `/OpenAction`
+  with a page destination and photo filters are accepted, an action is refused; `releaseNotice(id,
+  previous)` restores the previous notice time; citations `read-document.ts:92`, `mail.ts:20`,
+  `customers.ts:15` corrected.
+
 - ticket-planner: 10 gaps → names, limits, flow, tombstone, tags, deferrals added above.
+- security second pass: 3 high (route checks only on POST and without a no-session check; caps need locks on Neon; CSRF matrix missing non-JSON types), 5 medium (global CSP drops `sandbox`; deflated Word fixtures and `.rels`; unpacking budget; reply-mail oracles; header file-name encoding) → all adopted above and in the tests.
 - ticket-adversary: BREAKS (plan). Evidence: e2e sign-in helpers could not pass (a new address gets
   no mail; expert helper returned early); file leak between customers passed every unit test; PDF
   deny-list wrong both ways; 10 MB over the host's 4.5 MB limit; `readLimited` corrupts bytes;
