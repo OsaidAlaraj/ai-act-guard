@@ -50,6 +50,7 @@
   border-bottom: 1px solid var(--keel-hairline);
 }
 .kh-nav .kh-in {
+  position: relative; /* the open menu hangs from the bar's right edge */
   display: flex;
   align-items: center;
   gap: 18px;
@@ -65,6 +66,7 @@
   text-decoration: none;
 }
 .kh-brand .keel-mark {
+  display: block; /* keel.css hides the window's own mark on phones */
   width: 22px;
   height: 22px;
   margin: 0;
@@ -78,6 +80,10 @@
   display: flex;
   gap: 6px;
   margin: 0 auto;
+}
+.kh-nav a,
+.kh-menu summary {
+  white-space: nowrap;
 }
 .kh-links a,
 .kh-signin {
@@ -94,7 +100,6 @@
 }
 .kh-menu {
   display: none;
-  position: relative;
 }
 .kh-menu summary {
   display: flex;
@@ -113,8 +118,8 @@
 }
 .kh-menu nav {
   position: absolute;
-  right: 0;
-  top: 44px;
+  right: 20px;
+  top: 56px;
   display: grid;
   min-width: 220px;
   padding: 8px;
@@ -136,6 +141,11 @@
   .kh-in {
     padding: 0 20px;
   }
+}
+
+/* The bar needs about 1040px for brand, six links, sign-in and button on one line each; below
+   this width the links move into the menu. */
+@media (max-width: 1120px) {
   .kh-links,
   .kh-signin {
     display: none;
@@ -351,6 +361,14 @@
   margin-top: 8px;
   font-size: 14px;
 }
+/* Forty-odd discs take the full width and start at the left, as on the report. */
+.kh-scene-head [role="group"] {
+  width: 100%;
+}
+.kh-scene-head .keel-tally-discs,
+.kh-scene-head .keel-tally-counts {
+  justify-content: flex-start;
+}
 .kh-scene-head .keel-tally-counts {
   flex-wrap: wrap;
   gap: 6px 22px;
@@ -483,67 +501,8 @@
 .kh-cols {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(32px, 4vw, 56px);
-}
-.kh-browser {
-  overflow: hidden;
-  border: 1px solid var(--keel-hairline);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 30px 60px -30px rgba(60, 30, 20, 0.4);
-}
-.kh-chrome {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--keel-hairline);
-  background: #f6f6f9;
-}
-.kh-dots {
-  display: flex;
-  gap: 6px;
-}
-.kh-dots i {
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #dadae2;
-}
-.kh-url {
-  flex: 1;
-  min-width: 0;
-  padding: 4px 12px;
-  overflow: hidden;
-  border-radius: 8px;
-  background: #fff;
-  box-shadow: 0 0 0 1px var(--keel-hairline);
-  color: var(--keel-muted);
-  font: 400 12.5px/1.5 var(--keel-mono);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.kh-page {
-  padding: clamp(20px, 2.6vw, 34px) clamp(22px, 3vw, 40px) 34px;
-}
-.kh-page small {
-  color: var(--keel-muted);
-  font: 600 12px/1.4 var(--keel-sans);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.kh-page-title {
-  margin: 10px 0 14px;
-  font: 650 clamp(22px, 2.2vw, 30px) / 1.1 var(--keel-sans);
-  letter-spacing: -0.035em;
-}
-.kh-page p:last-child {
-  max-width: 500px;
-  color: #47474f;
-  font-size: 16px;
-  line-height: 1.7;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(24px, 3vw, 40px);
 }
 .kh mark {
   padding: 2px 3px;
@@ -551,88 +510,37 @@
   background: linear-gradient(var(--keel-hl), var(--keel-hl)) no-repeat 0 0 / var(--w, 100%) 100%;
   color: var(--keel-hl-text);
 }
-.kh-source {
+.kh-evidence {
+  container-type: inline-size;
+  min-width: 0;
+}
+/* The report's own parts (keel-report.css), fitted into the window. */
+.kh-evidence .keel-two h5 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  margin-top: 16px;
-  color: var(--keel-muted);
-  font-size: 13.5px;
+  gap: 8px;
+  margin: 0 0 10px;
 }
-.kh-wire {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  color: var(--keel-accent);
-  pointer-events: none;
+.kh-evidence .keel-two blockquote p,
+.kh-evidence .keel-two .keel-muted b {
+  font-weight: 550;
 }
-.kh-wire path {
-  stroke-dasharray: 1;
-  stroke-dashoffset: var(--kh-draw, 0);
+.kh-evidence .keel-law p + p {
+  margin-top: 10px;
 }
 .kh-board {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 22px;
   margin-top: 26px;
 }
-.kh-cards {
+.kh-board ol {
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
-.kh-card {
-  margin-bottom: 14px;
-  padding: 18px 20px;
-  border: 1px solid var(--keel-hairline);
-  border-radius: 16px;
-  background: #fff;
-  box-shadow:
-    0 1px 2px rgba(10, 12, 28, 0.05),
-    0 8px 20px -14px rgba(10, 12, 28, 0.15);
-}
-.kh-card-rule {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 9px;
-  color: var(--keel-muted);
-  font-size: 13px;
-}
-.kh-card-title {
-  font: 550 16px/1.3 var(--keel-sans);
-}
-.kh-card-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 16px;
-  color: var(--keel-muted);
-  font-size: 13px;
-}
-.kh-card-foot > span:first-child {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.kh-avatar {
-  display: block;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: #5b6b8c;
-  color: #fff;
-  font: 600 11.5px/28px var(--keel-sans);
-  text-align: center;
-}
-.kh-avatar[data-who="HR"] {
-  background: #0b7a6e;
-}
-.kh-avatar[data-who="IT"] {
-  background: #b5523a;
+/* In the pinned stage the longest steps are cut short; stacked, they print in full. */
+.kh-story[data-live] .keel-task b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* Wide and tall, motion allowed (the script sets data-live): one pinned stage, scenes on top of
@@ -702,12 +610,8 @@
 }
 
 @media (max-width: 900px) {
-  .kh-cols,
-  .kh-board {
+  .kh-cols {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .kh-wire {
-    display: none;
   }
 }
 @media (max-width: 700px) {
@@ -730,10 +634,6 @@
   }
   .kh-sample {
     padding: 24px 16px 0;
-  }
-  .kh-scene-head .keel-tally-discs,
-  .kh-scene-head .keel-tally-counts {
-    justify-content: flex-start;
   }
 }
 
@@ -922,9 +822,13 @@
     gap: 40px;
   }
 }
+/* The box follows the pages' own shape (each is 56% wide), so they never run into what follows. */
 .kh-pages {
   position: relative;
-  height: 440px;
+  width: 100%;
+  max-width: 600px;
+  margin-bottom: 40px;
+  aspect-ratio: 5 / 4;
 }
 .kh-paper {
   position: absolute;
@@ -1074,5 +978,75 @@
   }
   .kh-foot-grid > div:first-child {
     grid-column: 1 / -1;
+  }
+}
+
+/* The pinned stage cannot scroll, so the report is set tighter there and fits a 700px-tall screen. */
+.kh-story[data-live] .kh-scene {
+  padding-top: 22px;
+}
+.kh-story[data-live] .kh-h3 {
+  font-size: clamp(22px, 2vw, 28px);
+}
+.kh-story[data-live] .kh-scene-head {
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.kh-story[data-live] .kh-scene-head .kh-muted {
+  margin-top: 2px;
+  font-size: 13px;
+}
+.kh-story[data-live] .keel-tally-discs {
+  gap: 3px;
+}
+.kh-story[data-live] .keel-tally-discs .keel-disc {
+  width: 12px;
+  height: 12px;
+}
+.kh-story[data-live] .keel-tally-discs .keel-disc svg {
+  width: 8px;
+  height: 8px;
+}
+.kh-story[data-live] .keel-tally-counts {
+  margin-top: 6px;
+}
+.kh-story[data-live] .kh-rule {
+  gap: 12px;
+  margin-bottom: 2px;
+  padding: 9px 12px;
+}
+.kh-story[data-live] .kh-rule b {
+  font-size: 14px;
+}
+.kh-story[data-live] .keel-page,
+.kh-story[data-live] .keel-law {
+  padding: 12px 16px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.kh-story[data-live] .kh-evidence .keel-two blockquote {
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.kh-story[data-live] .keel-muted {
+  font-size: 13px;
+}
+.kh-story[data-live] .kh-board {
+  margin-top: 16px;
+}
+.kh-story[data-live] .keel-task {
+  gap: 2px;
+  margin-bottom: 8px;
+  padding: 10px 14px;
+}
+.kh-story[data-live] .keel-task b {
+  font-size: 14px;
+}
+.kh-story[data-live] .keel-task-foot {
+  margin-top: 2px;
+}
+@media (max-height: 820px) {
+  .kh-story[data-live] .kh-rule small {
+    display: none;
   }
 }

@@ -52,7 +52,22 @@ export interface Provision {
 
 /** The engine cites only from here, never from model memory (D13.2). */
 export interface LegalKnowledgePort {
-  /** Legal-content version printed on every report, e.g. "2026.11". */
+  /** Legal-content version printed on every report, e.g. "2026.12". */
   version(): Promise<string>;
   getProvision(id: string): Promise<Provision | undefined>;
+}
+
+/** What a customer says about their vendor, for one checklist item (T-053): their own word, never scored. */
+export type ChecklistAnswer = "full" | "partial" | "none";
+/** Item id (`<ruleId>:<n>`) to the customer's answer. */
+export type ChecklistAnswerMap = Readonly<Record<string, ChecklistAnswer>>;
+
+/**
+ * Where the customer's checklist answers are kept (adr-007). The browser session is the first
+ * adapter; an account-backed one implements the same port later. `reportKey` names one report.
+ */
+export interface ChecklistStorePort {
+  /** `save` must REJECT when the answers could not be kept: the screen shows an unsaved notice on it. */
+  load(reportKey: string): Promise<ChecklistAnswerMap>;
+  save(reportKey: string, answers: ChecklistAnswerMap): Promise<void>;
 }

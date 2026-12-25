@@ -1,6 +1,11 @@
 // Runtime harness (adr-002, T-004): the built app, driven in a real browser.
 import { defineConfig } from "@playwright/test";
 
+// A test must never reach the real database: refuse to start when a Neon address is in the environment.
+if (process.env.DATABASE_URL) {
+  throw new Error("e2e: unset DATABASE_URL first; the harness uses a fresh local database.");
+}
+
 export default defineConfig({
   testDir: "e2e",
   workers: 1,
@@ -23,6 +28,9 @@ export default defineConfig({
       AAG_EXPERT_INVITE_CODE: "test-invite-code",
       AAG_EXPERT_EMAILS: "expert@example.test",
       AAG_DB_DIR: `.data/e2e-${Date.now()}`,
+      // Accounts: mail stays in memory (read at /api/account/test-mail) and links point here.
+      AAG_MAIL_TEST: "1",
+      AAG_SITE_URL: "http://localhost:3100",
     },
     timeout: 180_000,
   },

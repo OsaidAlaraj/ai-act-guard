@@ -7,7 +7,7 @@ import {
   REPORT_SECTIONS,
   runFull,
 } from "../packages/engine/src/index";
-import { answerAll, answerOne, begin, BANNED_SCREEN, sheet, title } from "./answering";
+import { answerAll, answerOne, begin, BANNED_SCREEN, byScreen, sheet, title } from "./answering";
 
 const pick = (id: string) => FULL_SCENARIOS.find((s) => s.id === id)!;
 /** A vendor chatbot at a private deployer: the short, ordinary path. */
@@ -56,11 +56,23 @@ async function accessible(page: Page) {
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
 }
 
+// The page asks what the engine asks, screen by screen, in the same order (T-052 ranking),
+// for every scenario: the set is derived from FULL_SCENARIOS, not listed.
+for (const scenario of FULL_SCENARIOS) {
+  test(`${scenario.id}: page order matches the engine's questionsAsked`, async ({ page }) => {
+    await start(page);
+    const asked = runFull(scenario.facts).questionsAsked;
+    expect(byScreen(await answerAll(page, scenario.facts))).toEqual(byScreen(asked));
+  });
+}
+
 // H10 is another Annex III area than hiring; H11 provides a general-purpose model.
 for (const scenario of [CHATBOT, pick("H1"), pick("H2"), pick("H10"), pick("H11")]) {
   test(`${scenario.id} ${scenario.title}: entry to result`, async ({ page }) => {
     await start(page);
-    expect(await answerAll(page, scenario.facts)).toEqual(runFull(scenario.facts).questionsAsked);
+    expect(byScreen(await answerAll(page, scenario.facts))).toEqual(
+      byScreen(runFull(scenario.facts).questionsAsked),
+    );
     await confirm(page);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Support Assistant");
     const { result } = runFull(scenario.facts);

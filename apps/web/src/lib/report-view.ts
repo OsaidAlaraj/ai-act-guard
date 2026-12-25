@@ -33,7 +33,15 @@ export function readable(sections: readonly ReportSection[]): ReportSection[] {
   );
 
   const block = (id: string, b: Block): Block[] => {
-    if (b.type === "copy") return [b];
+    // Guides, templates and checklists are the engine's words, kept as they are.
+    if (
+      b.type === "copy" ||
+      b.type === "guide" ||
+      b.type === "template" ||
+      b.type === "checklist"
+    ) {
+      return [b];
+    }
     if (b.type === "text") {
       // The version the sources come from is for the record, not for the reader.
       return b.text.startsWith("Legal content version") ? [] : [{ ...b, text: words(b.text) }];

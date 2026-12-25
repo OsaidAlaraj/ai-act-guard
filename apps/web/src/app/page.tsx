@@ -1,3 +1,4 @@
+import { homeSamples } from "../server/home-samples";
 import { Home } from "../site/Home";
 import { jsonForScript, siteUrl, structuredData } from "../site/seo";
 import { loadPage } from "../server/site-content";
@@ -25,7 +26,7 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonForScript(structuredData(doc, siteUrl())) }}
       />
-      <Home doc={doc} />
+      <Home doc={doc} samples={homeSamples()} />
     </>
   );
 }

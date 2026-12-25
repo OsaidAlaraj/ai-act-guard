@@ -26,6 +26,12 @@ export function checkId(): string {
   return held;
 }
 
+/** Continues a check that was saved: the same id, so nothing is counted or queued twice. */
+export function resumeCheck(id: string) {
+  held = id;
+  write(ID, id);
+}
+
 export function newCheck() {
   held = "";
   write(ID, "");

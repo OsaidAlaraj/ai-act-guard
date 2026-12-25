@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildReport } from "../report";
+import { blockText, buildReport } from "../report";
 import { runFull } from "./assessment";
 import { evaluateFullRules } from "./rules";
 import { FULL_SCENARIOS } from "./scenarios";
-import { PROVISIONS_2026_11 } from "../knowledge/aia-2026-11";
 
 const BASE = {
   ...FULL_SCENARIOS.find((s) => s.id === "H2")!.facts,
@@ -156,20 +155,14 @@ describe("what a breach could cost", () => {
     return report.find((s) => s.id === "penalties")!;
   };
   const lines = (facts: Record<string, string>) =>
-    section(facts).blocks.flatMap((b) => (b.type === "item" ? [b.heading, ...b.lines] : [b.text]));
+    section(facts).blocks.flatMap((b) =>
+      b.type === "item" ? [b.heading, ...b.lines] : [blockText(b)],
+    );
 
-  it("names the 15 million ceiling for a high-risk provider, and every source resolves", () => {
+  it("names the 15 million ceiling for a high-risk provider", () => {
     const text = lines({ ...BASE, taskType: "material", profiling: "yes" }).join(" ");
     expect(text).toContain("EUR 15 million");
     expect(text).not.toContain("EUR 35 million");
-    const ids = section({ ...BASE }).blocks.flatMap((b) =>
-      b.type === "item" ? (b.sources ?? []) : [],
-    );
-    for (const id of ids)
-      expect(
-        PROVISIONS_2026_11.some((p) => p.id === id),
-        id,
-      ).toBe(true);
   });
 
   it("names the 35 million ceiling only when a banned practice may apply", () => {

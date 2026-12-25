@@ -1,0 +1,1 @@
+ALTER TABLE "saved_reports" ADD COLUMN "rule_snapshot" text DEFAULT '' NOT NULL;
