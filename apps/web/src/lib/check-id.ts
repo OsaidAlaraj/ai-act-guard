@@ -39,3 +39,31 @@ export function newCheck() {
 
 export const wasSent = (id: string) => read(SENT) === id;
 export const markSent = (id: string) => write(SENT, id);
+
+const ATTACH = "aag-attach";
+const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+/** The next save of a check of this tool name goes under this tool of the customer's list. */
+export function attachTool(toolId: string, name: string) {
+  write(ATTACH, JSON.stringify({ toolId, name }));
+}
+
+/**
+ * The tool chosen for the check on screen: only while the check still carries that tool's name.
+ * (Not tied to the check's id, which changes when the person edits the company name.) A check
+ * started later for another tool does not go into it.
+ */
+export function attachedTool(toolName: string): string | undefined {
+  try {
+    const held = JSON.parse(read(ATTACH)) as { toolId?: unknown; name?: unknown };
+    return typeof held.toolId === "string" &&
+      typeof held.name === "string" &&
+      same(held.name, toolName)
+      ? held.toolId
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export const forgetAttachedTool = () => write(ATTACH, "");

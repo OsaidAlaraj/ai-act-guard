@@ -29,3 +29,4 @@ ticket file is the record. Status vocabulary: `Not started` · `In progress` ·
 | — | After the demo (review of 2026-12-17): G3 Gemini billing and company details on the privacy page (the professor decides) | Small change | Not started | after A | none yet |
 | — | Put back, in a new design: "Not legal advice." under the question card, and "How your details are used" on the start page (both removed 2026-12-17) | Small change | Not started | A | none yet |
 | T-046 | Customer accounts and saved-reports dashboard | Component | In progress | A | [T-046](tickets/T-046-customer-accounts.md) |
+| T-054 | Company tools list (inventory) under an account | Component | Code complete — pending user review | A | [T-054](tickets/T-054-tools-inventory.md): migration 0005 to reconcile with the to-do tracker at merge; never run on Neon |

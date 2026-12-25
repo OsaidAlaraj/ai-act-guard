@@ -26,5 +26,6 @@ export {
   customerStore,
   MAX_CUSTOMERS,
   MAX_SAVED_PER_CUSTOMER,
+  MAX_TOOLS_PER_CUSTOMER,
   type NewSavedReport,
 } from "./customers";

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { checkId } from "../../lib/check-id";
+import { attachedTool, checkId, forgetAttachedTool } from "../../lib/check-id";
 import type { Flow } from "../../lib/flow";
 import { Button } from "../keel/Button";
 
@@ -92,11 +92,24 @@ export function useSaveReport(flow: Flow, download: () => void) {
   async function save(email?: string): Promise<boolean> {
     setBusy(true);
     try {
-      const response = await fetch("/api/account/save", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ ...flow, check: checkId(), ...(email ? { email } : {}) }),
-      });
+      const send = (toolId?: string) =>
+        fetch("/api/account/save", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            ...flow,
+            check: checkId(),
+            ...(email ? { email } : {}),
+            ...(toolId ? { toolId } : {}),
+          }),
+        });
+      const toolId = attachedTool(flow.tool);
+      let response = await send(toolId);
+      // The tool was removed since: the check is filed by its name instead.
+      if (response.status === 404 && toolId) {
+        forgetAttachedTool();
+        response = await send();
+      }
       const body = (await response.json().catch(() => ({}))) as {
         emailed?: boolean;
         signedIn?: boolean;
@@ -196,7 +209,8 @@ export function useSaveReport(flow: Flow, download: () => void) {
   } else if (outcome.kind === "saved") {
     node = (
       <p className="keel-account-card" role="status">
-        Saved to your account. <Link href="/account">See your reports</Link>
+        Saved to your account. <Link href="/account/tools">See your tools</Link> ·{" "}
+        <Link href="/account">See your reports</Link>
       </p>
     );
   } else if (panel !== "none") {

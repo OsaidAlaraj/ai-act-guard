@@ -1,16 +1,21 @@
 // Customer accounts: an email, one-time sign-in links, sessions and the reports a customer saved.
 // Tokens are never stored, only their hashes.
-import { and, count, desc, eq, gt, isNull } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { Db } from "./cases";
 import * as schema from "./schema";
 
-const { customers, customerLinks, customerSessions, savedReports } = schema;
+const { customers, customerLinks, customerSessions, customerTools, savedReports } = schema;
 
-export type NewSavedReport = Omit<typeof savedReports.$inferInsert, "createdAt" | "customerId">;
+/** The tool is not part of it: it is chosen by the signed-in customer, never carried in a link. */
+export type NewSavedReport = Omit<
+  typeof savedReports.$inferInsert,
+  "createdAt" | "customerId" | "toolId"
+>;
 
 /** Anyone can type an email, so accounts and what each holds have ceilings. */
 export const MAX_CUSTOMERS = 20_000;
 export const MAX_SAVED_PER_CUSTOMER = 50;
+export const MAX_TOOLS_PER_CUSTOMER = 25;
 
 export function customerStore(db: Db) {
   return {
@@ -33,8 +38,16 @@ export function customerStore(db: Db) {
         .where(eq(customers.email, email.trim().toLowerCase()));
       return held;
     },
-    /** False when this customer already holds as many reports as allowed. */
-    async saveReport(customerId: string, report: NewSavedReport): Promise<boolean> {
+    /**
+     * False when this customer already holds as many reports as allowed, or the tool is not one of
+     * theirs. A report saved again without a tool stays in the tool it was in.
+     */
+    async saveReport(
+      customerId: string,
+      report: NewSavedReport,
+      toolId?: string,
+    ): Promise<boolean> {
+      if (toolId && !(await this.tool(customerId, toolId))) return false;
       const [held] = await db
         .select({ id: savedReports.id })
         .from(savedReports)
@@ -48,10 +61,10 @@ export function customerStore(db: Db) {
       }
       await db
         .insert(savedReports)
-        .values({ ...report, customerId })
+        .values({ ...report, customerId, toolId: toolId ?? null })
         .onConflictDoUpdate({
           target: [savedReports.customerId, savedReports.id],
-          set: { ...report, createdAt: new Date() },
+          set: { ...report, ...(toolId ? { toolId } : {}), createdAt: new Date() },
         });
       return true;
     },
@@ -125,6 +138,62 @@ export function customerStore(db: Db) {
       await db
         .delete(savedReports)
         .where(and(eq(savedReports.customerId, customerId), eq(savedReports.id, id)));
+    },
+    /** The customer's tools, oldest first. */
+    tools: (customerId: string) =>
+      db
+        .select()
+        .from(customerTools)
+        .where(eq(customerTools.customerId, customerId))
+        .orderBy(asc(customerTools.createdAt), asc(customerTools.id)),
+    /** One of this customer's tools; another customer's is never found. */
+    async tool(customerId: string, id: string) {
+      const [row] = await db
+        .select()
+        .from(customerTools)
+        .where(and(eq(customerTools.customerId, customerId), eq(customerTools.id, id)));
+      return row;
+    },
+    /** This customer's tool of that name (any case), when they have one. */
+    async toolNamed(customerId: string, name: string) {
+      const [row] = await db
+        .select()
+        .from(customerTools)
+        .where(
+          and(
+            eq(customerTools.customerId, customerId),
+            sql`lower(${customerTools.name}) = ${name.trim().toLowerCase()}`,
+          ),
+        )
+        .orderBy(asc(customerTools.createdAt), asc(customerTools.id));
+      return row;
+    },
+    /** The new tool; nothing when this customer already holds as many as allowed. */
+    async addTool(customerId: string, id: string, name: string, source: string) {
+      const [row] = await db
+        .select({ rows: count() })
+        .from(customerTools)
+        .where(eq(customerTools.customerId, customerId));
+      if (row!.rows >= MAX_TOOLS_PER_CUSTOMER) return undefined;
+      await db.insert(customerTools).values({ id, customerId, name, source });
+      return this.tool(customerId, id);
+    },
+    /** False when this customer has no such tool. */
+    async renameTool(customerId: string, id: string, name: string, source: string) {
+      const done = await db
+        .update(customerTools)
+        .set({ name, source })
+        .where(and(eq(customerTools.customerId, customerId), eq(customerTools.id, id)))
+        .returning({ id: customerTools.id });
+      return done.length > 0;
+    },
+    /** Removes the tool and keeps its reports (they are then in no tool). False when not theirs. */
+    async removeTool(customerId: string, id: string) {
+      const done = await db
+        .delete(customerTools)
+        .where(and(eq(customerTools.customerId, customerId), eq(customerTools.id, id)))
+        .returning({ id: customerTools.id });
+      return done.length > 0;
     },
     /** The account, its sessions, links and reports (they cascade). */
     async deleteCustomer(customerId: string) {

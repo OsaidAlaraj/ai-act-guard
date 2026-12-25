@@ -1,6 +1,15 @@
 // Drizzle schema. Every change ships with a migration (`drizzle-kit generate`).
 import type { TestCase } from "@aag/engine";
-import { boolean, integer, jsonb, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 const at = (name: string) => timestamp(name, { withTimezone: true }).notNull().defaultNow();
 
@@ -200,6 +209,22 @@ export const customerSessions = pgTable("customer_sessions", {
   createdAt: at("created_at"),
 });
 
+/**
+ * An AI tool a customer keeps in their list. `source` is a link or a few words about the tool:
+ * customer text, never fetched by the list and never rendered as HTML or a live link.
+ */
+export const customerTools = pgTable(
+  "customer_tools",
+  {
+    id: text("id").primaryKey(),
+    customerId: customerRef(),
+    name: text("name").notNull(),
+    source: text("source").notNull().default(""),
+    createdAt: at("created_at"),
+  },
+  (table) => [index("customer_tools_customer_idx").on(table.customerId)],
+);
+
 /** A report a customer saved. `input` is the checked answers; the verdicts are worked out again. */
 export const savedReports = pgTable(
   "saved_reports",
@@ -216,6 +241,8 @@ export const savedReports = pgTable(
     /** The knowledge-base version the verdicts were worked out against. */
     knowledgeVersion: text("knowledge_version").notNull(),
     input: text("input").notNull(),
+    /** The tool in the customer's list this check belongs to; empty when it is in none. */
+    toolId: text("tool_id").references(() => customerTools.id, { onDelete: "set null" }),
   },
   (table) => [primaryKey({ columns: [table.customerId, table.id] })],
 );
