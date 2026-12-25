@@ -1,7 +1,7 @@
 // Answers one screen of the flow the way a scripted customer would.
 import { expect, type Page } from "@playwright/test";
 import { FULL_FACTS, type Answers } from "../packages/engine/src/index";
-import { SCREENING_FACTS, toTicks } from "../apps/web/src/lib/screening";
+import { SCREENING_FACTS, screenOf, toTicks } from "../apps/web/src/lib/screening";
 
 export const sheet = (page: Page) => page.locator("form.sheet");
 export const title = (page: Page) => sheet(page).getByRole("heading", { level: 1 });
@@ -49,4 +49,21 @@ export async function answerAll(page: Page, facts: Answers): Promise<string[]> {
   await expect(sheet(page).or(check).first()).toBeVisible();
   while (!(await check.isVisible())) asked.push(...(await answerOne(page, facts)));
   return asked;
+}
+
+/**
+ * The screens an ordered list of questions comes to: consecutive questions that share a screen
+ * (the banned-use ones) are one screen answered together, so their order inside it is not a
+ * page order. One producer: the web app's own `screenOf`.
+ */
+export function byScreen(order: readonly string[]): string[][] {
+  const screens: string[][] = [];
+  let last: string | undefined;
+  for (const id of order) {
+    const screen = screenOf(id);
+    if (screen === last) screens[screens.length - 1]!.push(id);
+    else screens.push([id]);
+    last = screen;
+  }
+  return screens.map((ids) => ids.sort());
 }

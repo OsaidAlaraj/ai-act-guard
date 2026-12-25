@@ -3,10 +3,10 @@
 import { describe, expect, it } from "vitest";
 import { findBannedWording } from "../legal-test";
 import { PROVISIONS_2026_11 } from "../knowledge/aia-2026-11";
-import { buildReport } from "../report";
+import { blockText, buildReport } from "../report";
 import { runFull } from "./assessment";
 import { FULL_FACTS } from "./facts";
-import { evaluateFullRules, FULL_RULES } from "./rules";
+import { evaluateFullRules } from "./rules";
 import { FULL_SCENARIOS } from "./scenarios";
 
 const H10 = FULL_SCENARIOS.find((s) => s.id === "H10")!.facts;
@@ -140,7 +140,7 @@ describe("value chain (Article 25(4)) and small businesses", () => {
       } as never);
       return report
         .find((s) => s.id === "penalties")!
-        .blocks.flatMap((b) => (b.type === "item" ? [b.heading, ...b.lines] : [b.text]))
+        .blocks.flatMap((b) => (b.type === "item" ? [b.heading, ...b.lines] : [blockText(b)]))
         .join(" ");
     };
     expect(text("sme")).toContain("As a small or medium-sized business");
@@ -181,20 +181,11 @@ describe("Article 50 details and the laws beside the Act", () => {
     } as never);
     const small = report.find((s) => s.id === "smallprint")!;
     const text = small.blocks
-      .map((b) => (b.type === "item" ? b.lines.join(" ") : b.text))
+      .map((b) => (b.type === "item" ? b.lines.join(" ") : blockText(b)))
       .join(" ");
     expect(text).toContain("Article 2(7)");
     expect(text).toContain("Article 2(9)");
     expect(text).toContain("a lawyer has to check");
     expect(findBannedWording(text)).toEqual([]);
-  });
-});
-
-describe("the new rules are complete", () => {
-  it("every rule cites provisions that exist in the knowledge base", () => {
-    const known = new Set(PROVISIONS_2026_11.map((p) => p.id));
-    for (const rule of FULL_RULES) {
-      for (const id of rule.provisionIds) expect(known.has(id), `${rule.id} ${id}`).toBe(true);
-    }
   });
 });

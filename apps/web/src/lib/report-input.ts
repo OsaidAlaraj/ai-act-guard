@@ -1,6 +1,8 @@
 // What the report is built from, shared by the screen and the PDF route so both say the same.
 import {
   buildReport,
+  guideBlock,
+  type ChecklistAnswerMap,
   type Block,
   type FullAssessmentResult,
   type ReportInput,
@@ -8,9 +10,26 @@ import {
 } from "@aag/engine";
 import { ruleTitle, type Flow } from "./flow";
 
-export function reportInput(flow: Flow, result: FullAssessmentResult, date: string): ReportInput {
+export function reportInput(
+  flow: Flow,
+  result: FullAssessmentResult,
+  date: string,
+  checklist?: ChecklistAnswerMap,
+): ReportInput {
   const { company, tool, link, answers, hints, disagreed, model } = flow;
-  return { company, tool, link, answers, hints, disagreed, model, result, date, ruleTitle };
+  return {
+    company,
+    tool,
+    link,
+    answers,
+    hints,
+    disagreed,
+    model,
+    result,
+    date,
+    ruleTitle,
+    ...(checklist ? { checklist } : {}),
+  };
 }
 
 /** The letter's question about telling people they talk to an AI, as the engine words it. */
@@ -32,12 +51,14 @@ function noticeTask(who: string | undefined): string {
 }
 
 function checkVendorNotice(blocks: readonly Block[], who: string | undefined): Block[] {
+  const task = noticeTask(who);
   const tasks = blocks.filter((b) => b.type === "item" && /^\d+\./.test(b.heading)).length;
   return [
     ...blocks.filter((b) => b.type !== "text"),
     {
       type: "item",
-      heading: `${tasks + 1}. ${noticeTask(who)}`,
+      heading: `${tasks + 1}. ${task}`,
+      guideKey: "vendor-notice",
       lines: [
         "Who: Operations",
         "By when: now",
@@ -53,8 +74,9 @@ export function reportSections(
   flow: Flow,
   result: FullAssessmentResult,
   date: string,
+  checklist?: ChecklistAnswerMap,
 ): ReportSection[] {
-  const sections = buildReport(reportInput(flow, result, date));
+  const sections = buildReport(reportInput(flow, result, date, checklist));
   const asked = sections.some((s) =>
     s.blocks.some((b) => b.type === "copy" && b.text.includes(AI_NOTICE)),
   );
@@ -64,6 +86,14 @@ export function reportSections(
   return sections.map((section) => {
     if (section.id === "next") {
       return { ...section, blocks: checkVendorNotice(section.blocks, who) };
+    }
+    if (section.id === "guidance") {
+      // The step added above has its guide too, so no numbered step is left without one.
+      const task = noticeTask(who);
+      return {
+        ...section,
+        blocks: [...section.blocks, guideBlock("vendor-notice", result.role, task, task)],
+      };
     }
     if (section.id !== "vendor") return section;
     const blocks = section.blocks.map((b) =>

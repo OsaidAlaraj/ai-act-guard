@@ -2,7 +2,7 @@
 import { evaluateFullRules, type FullRuleId } from "@aag/engine";
 import { describe, expect, it } from "vitest";
 import { HOME_DEFAULTS } from "../site/defaults";
-import { sampleFlow } from "./sample-report";
+import { sampleFlow } from "../lib/sample-flow";
 
 const ROWS: Record<string, FullRuleId> = {
   "Telling people they talk to AI": "50-1",

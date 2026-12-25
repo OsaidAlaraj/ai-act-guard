@@ -15,7 +15,7 @@ describe("runScripted (C8)", () => {
       "writesOwnText",
       "onMarketBeforeAug2026",
     ]);
-    expect(run.result.legalContentVersion).toBe("2026.11");
+    expect(run.result.legalContentVersion).toBe("2026.12");
     expect(run.result.obligations.length).toBeGreaterThan(0);
   });
 

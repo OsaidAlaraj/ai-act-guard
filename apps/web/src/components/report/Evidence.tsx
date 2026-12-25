@@ -10,7 +10,12 @@ import { Glossed } from "./Gloss";
 import { basisFor, sourceOf } from "./model";
 
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "UTC" });
-const SIDE = { provider: "Provider duty", deployer: "Deployer duty" } as const;
+const SIDE = {
+  provider: "Provider duty",
+  deployer: "Deployer duty",
+  importer: "Importer duty",
+  distributor: "Distributor duty",
+} as const;
 
 /**
  * Evidence block B: what the page says on the left, what the rule says on the right, a small

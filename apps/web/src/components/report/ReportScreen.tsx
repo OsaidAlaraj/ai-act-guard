@@ -1,6 +1,12 @@
 "use client";
 
-import type { FullAssessmentResult, FullObligation, FullRuleId, StepVerdict } from "@aag/engine";
+import type {
+  ChecklistAnswer,
+  ChecklistAnswerMap,
+  FullAssessmentResult,
+  FullObligation,
+  FullRuleId,
+} from "@aag/engine";
 import { useMemo, useState, type ReactNode, type Ref } from "react";
 import { ruleTitle, type Flow } from "../../lib/flow";
 import { downloadReport } from "../Report";
@@ -11,15 +17,21 @@ import { Tally } from "../keel/Tally";
 import { VerdictDisc } from "../keel/VerdictDisc";
 import { VERDICT_ORDER, VERDICT_WORD } from "../keel/verdict";
 import { Evidence } from "./Evidence";
-import { LANES, countedRules, firstSelected, headline, oneLine, tasksOf, type Task } from "./model";
+import { useSaveReport } from "./SaveReport";
+import { ChecklistView, GuideView } from "./Guide";
+import {
+  LANES,
+  SCOPE_WORDS,
+  checklistOf,
+  countedRules,
+  firstSelected,
+  headline,
+  oneLine,
+  tasksOf,
+  type Task,
+} from "./model";
 
 import "../../app/keel-report.css";
-
-const SCOPE_WORDS: Record<StepVerdict, string> = {
-  applies: "The AI Act covers this tool.",
-  "does-not-apply": "On your answers, the AI Act does not cover this tool.",
-  "cannot-tell": "We can’t tell yet whether the AI Act covers this tool.",
-};
 
 function RuleList({
   rules,
@@ -86,7 +98,7 @@ function RuleList({
   );
 }
 
-function Todo({ tasks, open }: { tasks: readonly Task[]; open: boolean }) {
+export function Todo({ tasks, open }: { tasks: readonly Task[]; open: boolean }) {
   if (tasks.length === 0) {
     return (
       <p className="keel-muted">
@@ -116,6 +128,9 @@ function Todo({ tasks, open }: { tasks: readonly Task[]; open: boolean }) {
                     {t.due && <span>{t.due}</span>}
                     <span>Effort: {t.effort}</span>
                   </span>
+                  {t.guide && <GuideView guide={t.guide} templates={t.templates} />}
+                  {/* Slot for the "Get help" action (T-047): it goes here, inside this card. */}
+                  <div data-slot="get-help" />
                 </li>
               ))}
             </ol>
@@ -135,6 +150,9 @@ export function ReportScreen({
   actions,
   above,
   below,
+  checklist = {},
+  onChecklist = () => undefined,
+  unsaved = false,
 }: {
   flow: Flow;
   result: FullAssessmentResult;
@@ -146,6 +164,11 @@ export function ReportScreen({
   above?: ReactNode;
   /** Whatever sits under the report inside the panel: progress, full report, the expert. */
   below: ReactNode;
+  /** The customer's own vendor-checklist answers, kept by the caller (session or account). */
+  checklist?: ChecklistAnswerMap;
+  onChecklist?: (id: string, answer: ChecklistAnswer | undefined) => void;
+  /** True when the last save of an answer failed. */
+  unsaved?: boolean;
 }) {
   const rules = useMemo(() => countedRules(result), [result]);
   const scope = result.obligations.find((o) => o.ruleId === "2-scope")!.verdict;
@@ -154,8 +177,17 @@ export function ReportScreen({
   const selected = picked ?? firstSelected(rules);
   const rule = rules.find((o) => o.ruleId === selected);
   const tasks = useMemo(() => tasksOf(flow, result), [flow, result]);
+  const vendor = useMemo(() => checklistOf(flow, result, checklist), [flow, result, checklist]);
   const [pdf, setPdf] = useState<"idle" | "making" | "failed">("idle");
   const hasOpen = rules.some((o) => o.verdict === "cannot-tell");
+  function startPdf() {
+    setPdf("making");
+    downloadReport(flow, checklist).then(
+      () => setPdf("idle"),
+      () => setPdf("failed"),
+    );
+  }
+  const keep = useSaveReport(flow, startPdf);
 
   return (
     <FlowWindow
@@ -169,11 +201,7 @@ export function ReportScreen({
             aria-busy={pdf === "making"}
             disabled={pdf === "making"}
             onClick={() => {
-              setPdf("making");
-              downloadReport(flow).then(
-                () => setPdf("idle"),
-                () => setPdf("failed"),
-              );
+              if (!keep.intercept()) startPdf();
             }}
           >
             Download PDF
@@ -200,6 +228,7 @@ export function ReportScreen({
         <span className="sr-only" role="status">
           {pdf === "making" ? "Making the PDF" : ""}
         </span>
+        {keep.node}
         {above}
         <ShellTabs
           label="Report"
@@ -244,6 +273,27 @@ export function ReportScreen({
                 </div>
               ),
             },
+            ...(vendor.lists.length > 0
+              ? [
+                  {
+                    id: "checklist",
+                    label: "Vendor checklist",
+                    count: vendor.lists.length,
+                    content: (
+                      <div className="keel-todo">
+                        <h2 className="keel-label">Vendor checklist</h2>
+                        <ChecklistView
+                          notes={vendor.notes}
+                          lists={vendor.lists}
+                          answers={checklist}
+                          onAnswer={onChecklist}
+                          unsaved={unsaved}
+                        />
+                      </div>
+                    ),
+                  },
+                ]
+              : []),
           ]}
         />
         {below}

@@ -14,6 +14,7 @@ import {
   type Hint,
   type LegalTestStep,
   type ReviewContext,
+  type ReviewLevel,
 } from "@aag/engine";
 import { screenOf, toTicks } from "./screening";
 
@@ -270,6 +271,33 @@ export function restore(saved: string | null): Flow {
 }
 
 /**
+ * Who should look at a finished saved check, without replaying every answer the way `restore` does
+ * (about 250 ms a report). Same context as the report's own view; a test holds the two equal.
+ */
+export function reviewLevelOf(saved: string): ReviewLevel | undefined {
+  try {
+    const data = JSON.parse(saved) as Partial<Flow>;
+    const answers = Object.fromEntries(
+      Object.entries(data.answers ?? {}).filter(
+        ([id, value]) => typeof value === "string" && factById(id),
+      ),
+    ) as Answers;
+    const flow: Flow = {
+      ...EMPTY_FLOW,
+      answers,
+      hints: (data.hints ?? []).filter(isHint),
+      disagreed: knownFacts(data.disagreed),
+      ticked: (Array.isArray(data.ticked) ? data.ticked : []).filter((r) => typeof r === "string"),
+      expertRequested: data.expertRequested === true,
+    };
+    const step = nextFullStep(answers, contextOf(flow));
+    return step.kind === "result" ? step.result.review.level : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Roughly how many screens are left, assuming "no" where it is offered, except at the start,
  * where "no" ends the questions at once. Never a score.
  */
@@ -356,11 +384,16 @@ const RULE_TITLES: Readonly<Record<FullRuleId, string>> = {
   Art17: "Quality management system",
   Art18: "Keeping documents and logs",
   Art20: "Corrective action and working with authorities",
+  Art22: "Authorised representative in the EU for the provider",
+  Art23: "Importing a high-risk tool: checks before placing it on the market",
+  Art24: "Passing on a high-risk tool: checks before making it available",
   Art43: "Assessment procedure, EU declaration and marking",
   Art72: "Monitoring the tool after sale",
   Art73: "Reporting serious incidents",
   Art53: "General-purpose AI model: documentation, copyright and training summary",
+  Art54: "Authorised representative in the EU for a general-purpose AI model",
   Art55: "General-purpose AI model with systemic risk",
+  Art60: "Testing in real-world conditions before sale",
   "49-1": "Registering the tool",
   "49-3": "Registering your use",
 };

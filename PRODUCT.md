@@ -52,13 +52,13 @@ Existing AI Act checkers hedge, restate legal duties instead of giving tasks, sk
 - Every result is labelled "indicative assessment, not legal advice" and AI-generated.
 - Banned wording, anywhere: "compliant", "certified", "approved", "conformity assessment", "CE", "legal advice", "guaranteed".
 - No single compliance score. A clarity bar shows how complete the information is, during the flow only.
-- Three AI models (Claude, GPT, Mistral) behind one switchable gateway.
+- Three AI models (Claude, GPT, Mistral) behind one switchable gateway; a free Gemini provider and an Azure route were added in Stage A (T-013, T-021).
 - Undecided: Stage B deadline, funding and ownership.
 - Pricing (owner, 2026-12-25): the check is free, any contact with an expert or a lawyer is paid, large companies ask for a quote through the contact form. No amounts are set.
 
 ## Brand Commitments
 
-- Name: **AI Act Guard**.
+- Name: **AI Act Guard** in the repo and these docs. The live site shows **Keel** (T-024); the owner's professor asked for another name, so the name is not agreed and is parked (2026-12-25, `docs/brand/requirements.md`).
 - Voice: plain, friendly and decisive, never intimidating; legal-grade precision without legalese.
 - Credibility comes from transparency (evidence, sources labelled binding or guidance, legal-content version, reasoning shown), never from badges, seals or certification imagery.
 

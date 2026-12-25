@@ -22,7 +22,8 @@
     "publicInterestText": "no",
     "publicSector": "no",
     "onMarketHighRisk": "no",
-    "sectorOrCountries": "no"
+    "sectorOrCountries": "no",
+    "supplyRole": "no"
   },
   "reference": {
     "author": "Draft by the assistant from the engine's scripted scenarios. Not reviewed by an expert.",

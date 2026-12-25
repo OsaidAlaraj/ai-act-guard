@@ -2,6 +2,8 @@
 // (apps/web/src/app/expert/(console)/website); what they save is laid over these, so a field added
 // here later still shows up. Keys that end in "image" or "logo" hold a picture ("" for none).
 
+import { LINK_MINUTES, SESSION_DAYS } from "../lib/account-constants";
+
 const link = (label: string, href: string) => ({ label, href });
 
 export const HOME_DEFAULTS = {
@@ -274,11 +276,11 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "What we keep",
-      text: "- When a result is shown: the company and tool names you typed, the link, your answers, the verdicts, why a review was suggested, and short sentences quoted from the page, file or description you gave. Our experts can read them. We also keep the date and how often the result was shown.\n- If a result needs an expert\u2019s check, it goes into their queue. If you ask for an expert, we keep your email address with that case, with the experts\u2019 notes and any AI-written summary.\n- Messages sent through the contact form: your name, email, what you say you are and your message.\n- For our own staff: name, email, a password stored as a hash, and sign-in sessions with IP address and browser type.\n- To stop abuse we count requests by IP address in the server\u2019s memory.",
+      text: "- When a result is shown: the company and tool names you typed, the link, your answers, the verdicts, why a review was suggested, and short sentences quoted from the page, file or description you gave. Our experts can read them. We also keep the date and how often the result was shown.\n- If a result needs an expert\u2019s check, it goes into their queue. If you ask for an expert, we keep your email address with that case, with the experts\u2019 notes and any AI-written summary.\n- Messages sent through the contact form: your name, email, what you say you are and your message.\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: name, email, a password stored as a hash, and sign-in sessions with IP address and browser type.\n- To stop abuse we count requests by IP address in the server\u2019s memory.",
     },
     {
       heading: "In your browser",
-      text: "Your answers are held in this browser tab\u2019s storage while you work. We set no advertising or tracking cookies. Staff sign-in uses a cookie.",
+      text: "Your answers are held in this browser tab\u2019s storage while you work. We set no advertising or tracking cookies. The only cookies are sign-in cookies: one for our staff, and one for you if you open your saved reports.",
     },
     {
       heading: "AI providers",
@@ -294,11 +296,11 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "Who receives it and where",
-      text: "Our hosting, database and AI providers work for us. [Names, countries, and the safeguard for any transfer outside the European Union, to be confirmed before launch.] The database is intended to be hosted in the European Union.",
+      text: "Our hosting, database and AI providers work for us. We send sign-in links through Brevo, an email service based in the European Union: it gets your email address and the link, not your answers. [Names, countries, and the safeguard for any transfer outside the European Union, to be confirmed before launch.] The database is intended to be hosted in the European Union.",
     },
     {
       heading: "How long we keep it",
-      text: "Assessment records (at most 5,000), expert cases (at most 500) and contact messages (at most 2,000) have no automatic deletion today. [Retention periods to be set before launch.] Ask us to remove yours.",
+      text: `Assessment records (at most 5,000), expert cases (at most 500) and contact messages (at most 2,000) have no automatic deletion today. Saved reports and your email stay until you delete them or your account; a sign-in link works once for ${LINK_MINUTES} minutes and a sign-in lasts ${SESSION_DAYS} days. [Retention periods to be set before launch.] Ask us to remove yours.`,
     },
     {
       heading: "Your rights",

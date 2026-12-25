@@ -52,6 +52,15 @@ export {
   type ReviewLevel,
 } from "./escalation";
 export { EXTRACTION_RUNS, compareExtractions, type ExtractionComparison } from "./extraction";
+export {
+  changesSince,
+  parseSnapshot,
+  snapshotOf,
+  type Lookup,
+  type RuleChange,
+  type Snapshot,
+  type SourceChange,
+} from "./changes";
 export { FULL_FACTS } from "./full/facts";
 export {
   FULL_RULES,
@@ -63,6 +72,7 @@ export {
 } from "./full/rules";
 export {
   nextFullStep,
+  rankedQuestions,
   runFull,
   type FullAssessmentResult,
   type FullRun,
@@ -82,7 +92,10 @@ export {
 export { pickPages, type PageCandidate, type PickOptions } from "./pages";
 export {
   REPORT_SECTIONS,
+  blockText,
   buildReport,
+  guideBlock,
+  tasksFor,
   type Block,
   type ReportInput,
   type ReportSection,
@@ -102,3 +115,40 @@ export {
   type ReferenceAnswer,
   type TestCase,
 } from "./test-case";
+export {
+  EXTRA_SOURCES,
+  GUIDANCE,
+  GUIDANCE_VARIANTS,
+  SIZE_LABEL,
+  SPECIAL_GUIDANCE,
+  guidanceFor,
+  guidanceForKey,
+  sizeOfEffort,
+  type Guidance,
+  type GuidanceEntry,
+  type GuidanceLine,
+  type GuideKey,
+  type Size,
+} from "./guidance";
+export {
+  RULE_TEMPLATES,
+  TEMPLATES,
+  fillTemplate,
+  type Template,
+  type TemplateId,
+  type TemplatePlan,
+  templatesFor,
+} from "./templates";
+export {
+  ANSWER_LABEL,
+  ANSWER_MEANING,
+  ANSWER_NOTE,
+  CHECKLIST,
+  CHECKLIST_ANSWERS,
+  checklistItems,
+  createInMemoryChecklistStore,
+  parseChecklistAnswers,
+  type ChecklistItem,
+} from "./vendor-checklist";
+export type { ChecklistAnswer, ChecklistAnswerMap, ChecklistStorePort } from "./ports";
+export type { GuideLine } from "./report";

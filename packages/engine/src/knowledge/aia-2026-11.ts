@@ -1,11 +1,15 @@
-// Legal knowledge base, version 2026.11 (T-002 C1). Law texts verbatim from the Official Journal
+// Legal knowledge base, version 2026.12 (created as 2026.11 in T-002 C1; T-052 added the gap provisions). Law texts verbatim from the Official Journal
 // (Publications Office Cellar copies of Reg. 2024/1689 and Reg. 2026/1744); guidance as summaries.
 import type { Provision } from "../ports";
 import { COVERAGE_PROVISIONS } from "./aia-2026-11-coverage";
+import { GAP_PROVISIONS } from "./aia-2026-11-gaps";
 import { HIRING_PROVISIONS } from "./aia-2026-11-hiring";
 
-export const LEGAL_CONTENT_VERSION = "2026.11";
+export const LEGAL_CONTENT_VERSION = "2026.12";
 
+// The name keeps the first release's year and month: it is imported by name across the engine, web
+// and scripts (and by other branches), so it is not renamed per release. The version is
+// LEGAL_CONTENT_VERSION above.
 export const PROVISIONS_2026_11: readonly Provision[] = [
   {
     id: "AIA-Art3-1",
@@ -147,4 +151,5 @@ export const PROVISIONS_2026_11: readonly Provision[] = [
   },
   ...HIRING_PROVISIONS,
   ...COVERAGE_PROVISIONS,
+  ...GAP_PROVISIONS,
 ];

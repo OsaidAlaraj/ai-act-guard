@@ -11,7 +11,9 @@ test data only.
 - Design: `.code-foundations/research/2026-11-14-design-brief-decision-path.md`
 - Architecture and boundary: `docs/adr/adr-001-architecture.md`
 - Gates: `docs/adr/adr-002-quality-gates.md` · Done and bugs: `docs/adr/adr-003-definition-of-done.md`
-- Roadmap: `PLAN.md` · Open work: `WORK-ITEMS.md` · Ticket format: `tickets/TEMPLATE.md`
+- Master list of done, waiting, not done and ideas: `ROADMAP.md` · Stages: `PLAN.md` · Open work:
+  `WORK-ITEMS.md` · Ticket format: `tickets/TEMPLATE.md`
+- Brand requirements: `docs/brand/requirements.md` · Gap table: `docs/research/launch-gap-analysis.md`
 
 ## Commands
 
