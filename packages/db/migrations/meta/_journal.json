@@ -57,6 +57,13 @@
       "when": 1798240726457,
       "tag": "0007_yellow_spencer_smythe",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798240930236,
+      "tag": "0008_awesome_pet_avengers",
+      "breakpoints": true
     }
   ]
 }

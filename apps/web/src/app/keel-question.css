@@ -128,8 +128,7 @@
   font-size: 14px;
   font-weight: 550;
 }
-.keel-field input {
-  height: 52px;
+.keel-field :is(input, select, textarea) {
   padding: 0 16px;
   border: 1.5px solid rgba(10, 12, 28, 0.5);
   border-radius: 14px;
@@ -137,10 +136,17 @@
   color: var(--keel-ink);
   font: 400 15px/1 var(--keel-sans);
 }
+.keel-field :is(input, select) {
+  height: 52px;
+}
+.keel-field textarea {
+  padding: 12px 16px;
+  resize: vertical;
+}
 .keel-field input::placeholder {
   color: var(--keel-muted);
 }
-.keel-field input:focus-visible {
+.keel-field :is(input, select, textarea):focus-visible {
   border-color: var(--keel-accent);
   box-shadow: 0 0 0 5px rgba(184, 72, 31, 0.1);
 }

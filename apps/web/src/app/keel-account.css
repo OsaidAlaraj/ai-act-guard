@@ -249,3 +249,44 @@
 .keel-dialog-form p {
   margin: 0;
 }
+
+/* The to-do tracker of a saved report. Words and text carry meaning; colour only adds to it. */
+.keel-back {
+  color: var(--keel-ink);
+  text-decoration: underline;
+}
+.keel-track-sum {
+  margin: 20px 0 8px;
+  font: 550 15px/1.4 var(--keel-sans);
+}
+.keel-track-state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--keel-muted);
+}
+.keel-track-late {
+  color: var(--keel-ink);
+  font-weight: 650;
+}
+.keel-track-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px 12px;
+  margin-top: 8px;
+}
+.keel-track-note,
+.keel-track-actions {
+  grid-column: 1 / -1;
+}
+.keel-track-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.keel-tracker .keel-board {
+  grid-template-columns: 1fr;
+}

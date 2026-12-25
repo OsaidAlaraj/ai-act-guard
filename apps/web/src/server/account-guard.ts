@@ -24,3 +24,6 @@ export const mayOpen = createLimiter(60, 900_000);
 
 /** Changes to the tools list per caller, so a loop cannot fill the database. */
 export const mayEditTools = createLimiter(120, 900_000);
+
+/** To-do edits per caller: a person ticking through a list makes many small saves. */
+export const mayEdit = createLimiter(300, 900_000);

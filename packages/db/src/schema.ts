@@ -3,6 +3,8 @@ import type { TestCase } from "@aag/engine";
 import {
   boolean,
   index,
+  date,
+  foreignKey,
   integer,
   jsonb,
   pgTable,
@@ -315,3 +317,30 @@ export const helpFiles = pgTable("help_files", {
   data: text("data").notNull(),
   createdAt: at("created_at"),
 });
+
+/**
+ * What a customer records against one to-do of a saved report. `todoKey` comes from the report's
+ * own to-do list (engine `todoKeys`); a row exists only for a to-do someone has touched.
+ */
+export const reportTodos = pgTable(
+  "report_todos",
+  {
+    customerId: text("customer_id").notNull(),
+    reportId: text("report_id").notNull(),
+    todoKey: text("todo_key").notNull(),
+    owner: text("owner"),
+    due: date("due", { mode: "string" }),
+    status: text("status").notNull().default("open"),
+    note: text("note"),
+    updatedAt: at("updated_at"),
+  },
+  (table) => [
+    primaryKey({ columns: [table.customerId, table.reportId, table.todoKey] }),
+    // Goes with the saved report: deleting it, or the account, deletes its to-do notes.
+    foreignKey({
+      name: "report_todos_report_fk",
+      columns: [table.customerId, table.reportId],
+      foreignColumns: [savedReports.customerId, savedReports.id],
+    }).onDelete("cascade"),
+  ],
+);
