@@ -107,7 +107,7 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
   // The case shows in the dashboard as New, with the file the customer attached.
   await page.goto("/account");
   await page
-    .getByRole("link", { name: /Order Helper/ })
+    .getByRole("link", { name: /^Order Helper at / })
     .first()
     .click();
   await expect(page.getByText("Status: New")).toBeVisible();
@@ -187,7 +187,7 @@ test("another customer, a stranger and a customer cookie on expert routes see no
   ).toBeVisible();
   await ownerPage.goto("/account");
   await ownerPage
-    .getByRole("link", { name: /Order Helper/ })
+    .getByRole("link", { name: /^Order Helper at / })
     .first()
     .click();
   const caseUrl = ownerPage.url();
@@ -236,5 +236,5 @@ test("a refused file does not cost the request, and says why", async ({ page }) 
   await expect(page.getByText("Your request was sent")).toBeVisible();
   await expect(page.getByText(/The file was not added.*PDF or Word/)).toBeVisible();
   await page.goto("/account");
-  await expect(page.getByRole("link", { name: /Order Helper/ })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /^Order Helper at / })).toHaveCount(1);
 });
