@@ -72,6 +72,7 @@ export {
 } from "./full/rules";
 export {
   nextFullStep,
+  rankedQuestions,
   runFull,
   type FullAssessmentResult,
   type FullRun,

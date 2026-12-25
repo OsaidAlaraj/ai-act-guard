@@ -261,12 +261,37 @@ const TASKS: Readonly<Record<FullRuleId, readonly [who: string, task: string, ef
     "Evaluate the model including adversarial testing, assess and reduce systemic risks, report serious incidents to the AI Office, secure the model, and notify the Commission.",
     "months",
   ],
+  Art22: [
+    "Management and a lawyer",
+    "Appoint, by written mandate, an authorised representative in the EU before the tool is made available there.",
+    "weeks",
+  ],
+  Art23: [
+    "Product owner and a lawyer",
+    "Before placing the tool on the EU market, check the provider’s assessment, documentation, marking, written declaration and authorised representative; put your name and address on it and keep the papers for 10 years.",
+    "weeks",
+  ],
+  Art24: [
+    "Operations and a lawyer",
+    "Before making the tool available, check its marking, the written declaration and the instructions for use; set up how you pass on risks and withdraw or recall a tool.",
+    "weeks",
+  ],
+  Art54: [
+    "Management and a lawyer",
+    "Appoint, by written mandate, an authorised representative in the EU before the model is placed on the EU market.",
+    "weeks",
+  ],
+  Art60: [
+    "Product owner and a lawyer",
+    "Before any real-world test: write the testing plan, get the authority’s agreement, register the test, and collect the informed consent of the people tested.",
+    "months",
+  ],
   "49-1": ["Product owner", "Register yourself and the tool in the EU database.", "a day"],
   "49-3": ["Operations", "Register your use of the tool in the EU database.", "a day"],
 };
 
 /** A deployer does not document the exception; it asks the provider for it (Article 6(4)). */
-function tasksFor(ruleId: FullRuleId, role: FullAssessmentResult["role"]) {
+export function tasksFor(ruleId: FullRuleId, role: FullAssessmentResult["role"]) {
   if (ruleId === "6-3" && role === "deployer") {
     return [
       "Operations",
@@ -325,6 +350,7 @@ function groupBy(all: readonly FullObligation[], changed: ReturnType<typeof flip
 /** What the "other" tier names: duties Article 99(3) to (5) does not list, so Article 99(1) governs. */
 const OTHER_LABEL: Readonly<Partial<Record<FullRuleId, string>>> = {
   Art27: "27",
+  Art60: "60",
   Art72: "72",
   Art73: "73",
   Art86: "86",
@@ -366,11 +392,16 @@ const FINE_TIER: Readonly<Record<FullRuleId, "none" | "ban" | "duty" | "gpai" | 
   Art17: "duty",
   Art18: "duty",
   Art20: "duty",
+  Art22: "duty",
+  Art23: "duty",
+  Art24: "duty",
   Art26: "duty",
   Art27: "other",
   Art43: "duty",
   Art53: "gpai",
+  Art54: "gpai",
   Art55: "gpai",
+  Art60: "other",
   Art72: "other",
   Art73: "other",
   Art86: "other",
@@ -417,7 +448,7 @@ function penaltyBlocks(
             "Provider, deployer and transparency duties",
             [
               "Up to EUR 15 million or 3% of worldwide yearly turnover, whichever is higher.",
-              "This covers the provider duties in Article 16 (a company that becomes the provider under Article 25(1) carries them too), the deployer duties in Article 26, the transparency duties in Article 50, and the obligations in Article 25(2) and (4) (Article 99(4)).",
+              "This covers the provider duties in Article 16 (a company that becomes the provider under Article 25(1) carries them too), the duties of authorised representatives, importers and distributors in Articles 22 to 24, the deployer duties in Article 26, the transparency duties in Article 50, and the obligations in Article 25(2) and (4) (Article 99(4)).",
             ],
             ["AIA-Art99"],
           ),
@@ -638,6 +669,14 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
           "How these fit your case is not decided here: a lawyer has to check it.",
         ],
         ["AIA-Art2", "AIA-Art27"],
+      ),
+      item(
+        "Rights of the people your tool affects, and of your staff",
+        [
+          "Anyone who has grounds to think the AI Act has been infringed may complain to the market surveillance authority, whatever other remedies they have (Article 85).",
+          "People who report infringements of the AI Act are protected under the EU whistleblower directive (Article 87).",
+        ],
+        ["AIA-Art85", "AIA-Art87"],
       ),
       text(`Legal content version ${result.legalContentVersion}.`),
       text("The next steps are a draft that no lawyer has reviewed."),

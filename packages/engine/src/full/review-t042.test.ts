@@ -135,9 +135,11 @@ describe("wording the law supports (review: legal)", () => {
 
   it("the open-source exception keeps its condition and the representative exemption", () => {
     const model = { ...BASE, gpaiModel: "yes", systemicRisk: "no" };
-    const reason = verdict(model, "Art53").reason;
-    expect(reason).toContain("made publicly available");
-    expect(reason).toContain("authorised representative");
+    expect(verdict(model, "Art53").reason).toContain("made publicly available");
+    const abroad = verdict({ ...model, providerBase: "outside" }, "Art54");
+    expect(abroad.verdict).toBe("applies");
+    expect(abroad.reason).toContain("authorised representative");
+    expect(abroad.reason).toContain("unless they carry systemic risk");
   });
 
   it("the systemic-risk compute level is a presumption, not the only route", () => {
@@ -231,6 +233,7 @@ describe("a general-purpose model provider is not left to the automatic path", (
     writesOwnText: "generates",
     onMarketBeforeAug2026: "no",
     emotionOrBiometric: "no",
+    providerBase: "eu",
     sectorOrCountries: "no",
   };
   const review = (extra: Record<string, string>) => runFull({ ...model, ...extra }).result.review;
