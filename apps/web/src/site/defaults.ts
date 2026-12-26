@@ -45,8 +45,8 @@ export const HOME_DEFAULTS = {
         verdict: "Applies",
       },
       {
-        label: "Telling people if it reads emotions",
-        why: "Art. 50: we need to know if it does.",
+        label: "Labelling text published for the public",
+        why: "Art. 50: we need to know if you publish it.",
         verdict: "Can’t tell yet",
       },
       { label: "Banned practices", why: "None of the listed uses fits.", verdict: "Doesn’t apply" },

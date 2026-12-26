@@ -55,24 +55,24 @@ Correctness, accessibility and design, one pass each, on d8b4557. Their findings
 dec7303 and the commit after it, except the one below. Not re-reviewed.
 
 Not met or not verified: DW-1.8 is measured for the entry page only (the result exists only after
-answering, which the Lighthouse script does not drive); DW-1.6 (Osaid's approval of the question
+answering, which the Lighthouse script does not drive); DW-1.6 (the owner's approval of the question
 screen and motion); a real screen reader; a real phone.
 
 ## Redesign (2026-12-14)
 
-Osaid did not like the UI/UX of the first build. Branch `t-004-redesign` replaces the look from the
+The owner did not like the UI/UX of the first build. Branch `t-004-redesign` replaces the look from the
 reference images: sentence entry, question deck, dial for the legal test, octagram on the result.
-This departs from the design brief's Decision Path layout and needs Osaid's approval. 12 browser
+This departs from the design brief's Decision Path layout and needs the owner's approval. 12 browser
 tests pass; Lighthouse median 91. Not reviewed by the review agents.
 
 ## Outcome
 
 Before: no screens. After: the chatbot scenario runs from entry to result in a browser, with the
-browser harness in CI. Shipped in PRs #5, #6 and #7; Osaid asked for the merge on 2026-12-14.
+browser harness in CI. Shipped in PRs #5, #6 and #7; the owner asked for the merge on 2026-12-14.
 
 ## Closing review (2026-12-14)
 
-Osaid tried the screens and asked for the merge (PRs #5, #6). The redesign was then reviewed:
+The owner tried the screens and asked for the merge (PRs #5, #6). The redesign was then reviewed:
 
 - correctness-reviewer: 3 medium, 2 low findings (form sent before the script loads; "Not known" on
   a step never asked; blocked storage crashes the page; "about 1 more" on the last question; an open
@@ -90,4 +90,4 @@ $ pnpm verify
 Tests  147 passed (147)
 ```
 
-Not done: design-reviewer (the look is Osaid's own choice over the brief).
+Not done: design-reviewer (the look is the owner's own choice over the brief).

@@ -75,7 +75,7 @@ Merge order that avoids conflicts: PR 47, then T-051 and T-047; T-052 before T-0
 | Gemini billing and company details on the privacy page (the professor decides)               | After the demo      | user      | WORK-ITEMS                      |
 | Lawyer questions Art 22 (fine tier), Art 54 (Art 111(3) date), Art 25(1) (name on a tool)    | Open, in lawyer pack | lawyer   | T-052 "Left for the lawyer pack", `docs/open-legal-questions.md` |
 | 17 open legal questions (start dates, fines, roles, Art 50(1) and more)                      | Open                | lawyer    | `docs/open-legal-questions.md` (branch `claude/t-044-ai-lawyer-rounds-6876e1` adds 15 to 17) |
-| PDF time limit: adr-001 says 5 s, measured 3.7 s alone (H3), test allows 8 s in parallel runs | Decision open      | user      | T-053 Decisions                 |
+| PDF time limit: adr-001 says 5 s, measured 3.7 s alone (H3), test allows 8 s in parallel runs | Decided 2026-12-26: keep the 8 s test limit | user | T-053 Decisions |
 | T-053: size mapping, checklist audience, session-only storage, Art 73 timings                | Defaults, to confirm | user     | T-053                           |
 | T-053: templates are unreviewed drafts; lawyer review before release                         | Open                | lawyer    | T-053                           |
 | T-047 O1 partner lawyer; O2 who sees a case; O3 file retention 90 days; O4 upload limits     | Defaults, to confirm | user     | T-047 table                     |
@@ -153,3 +153,10 @@ Rows 1 to 18 are the gap table in `docs/research/launch-gap-analysis.md`.
 | `docs/presentation/` and its chart data stay local (untracked) on purpose; not in git                                 | owner's rule                   |
 | Ticket id clash: T-048 is the expert UI (merged); the law-change ticket was renamed T-051                             | WORK-ITEMS                     |
 | Product docs still say "AI Act Guard" (repo and package name); the site shows Keel                                    | `PRODUCT.md`                   |
+
+## Decisions recorded 2026-12-26
+
+- The owner kept the live site on the old design (an Instant Rollback in Vercel, done on purpose). New deployments from `main` stay staged until the owner promotes one in Vercel after choosing the layout.
+- PDF time limit: keep the 8 s test limit; the 5 s design limit is met when the PDF runs alone.
+- Attachment checker (O7): accepted as a known deny-list limit; a real scanner is the follow-up, and no more patterns are added.
+- The owner's name was replaced by "the owner" in 16 older docs.

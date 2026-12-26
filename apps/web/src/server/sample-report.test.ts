@@ -3,11 +3,12 @@ import { evaluateFullRules, type FullRuleId } from "@aag/engine";
 import { describe, expect, it } from "vitest";
 import { HOME_DEFAULTS } from "../site/defaults";
 import { sampleFlow } from "../lib/sample-flow";
+import { sampleSections } from "./sample-report";
 
 const ROWS: Record<string, FullRuleId> = {
   "Telling people they talk to AI": "50-1",
   "AI literacy for your staff": "Art4",
-  "Telling people if it reads emotions": "50-3",
+  "Labelling text published for the public": "50-4b",
   "Banned practices": "5-1-a",
 };
 const WORDS = {
@@ -24,4 +25,8 @@ describe("sample card on the front page", () => {
       expect(row.verdict, row.label).toBe(WORDS[verdict]);
     }
   });
+});
+
+it("answers every question the sample flow asks, so the PDF can be made", () => {
+  expect(() => sampleSections()).not.toThrow();
 });

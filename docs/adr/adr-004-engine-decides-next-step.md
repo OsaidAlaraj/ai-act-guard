@@ -44,7 +44,7 @@ The engine (`packages/engine`) owns the flow:
 ## Alternatives considered
 
 - **Model-led conversation:** flexible, but order, stopping and stability depend on the model.
-  Rejected (Osaid, approach pass).
+  Rejected (the owner, approach pass).
 - **Hand-written relevance predicates per fact:** simple to start, but drifts from the rules as they
   change and can ask pointless questions without anyone noticing.
 - **A static questionnaire:** predictable, but asks questions that cannot matter, against D14.

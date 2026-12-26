@@ -16,7 +16,9 @@ const FACTS: Record<string, string> = {
   interaction: "public-direct",
   writesOwnText: "generates",
   onMarketBeforeAug2026: "no",
-  emotionOrBiometric: "unknown",
+  emotionOrBiometric: "no",
+  publicInterestText: "unknown",
+  humanEditorialControl: "no",
 };
 
 export function sampleFlow() {
