@@ -113,6 +113,16 @@
   box-shadow: 0 0 0 5px rgba(184, 72, 31, 0.06);
 }
 
+.keel-rules .keel-open-questions summary {
+  min-height: 24px;
+  cursor: pointer;
+  font-size: 14px;
+}
+.keel-rules .keel-open-questions li {
+  margin: 10px 0;
+  font-size: 14px;
+}
+
 /* Evidence block B */
 .keel-evidence > header {
   display: flex;

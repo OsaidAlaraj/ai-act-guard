@@ -631,6 +631,9 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
     ...(steps.length
       ? [
           title(titleOf("reasoning"), "THE STEPS WE TOOK"),
+          ...texts(by("reasoning")?.blocks).map((t, i) =>
+            h(Text, { key: `rn${i}`, style: styles.rowText }, t),
+          ),
           ...steps.map((b, i) =>
             h(
               View,

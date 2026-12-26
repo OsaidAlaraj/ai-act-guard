@@ -1,5 +1,6 @@
 // The report (D5): one structure that the screen and the PDF both render, so they cannot differ.
 // Pure: the date is given, and every sentence comes from the answers, the rules or the knowledge base.
+import { answerEffects, openQuestionLines, openQuestions } from "./effects";
 import { unsettledReadings } from "./escalation";
 import type { Answers } from "./facts";
 import { FULL_FACTS } from "./full/facts";
@@ -142,6 +143,12 @@ const STEP_TITLE: Record<LegalTestStep, string> = {
   literacy: "AI literacy",
   verdict: "Duties that follow",
 };
+
+/** The reason an open rule carries when nothing more specific than "answer more" can be said. */
+const PLAIN_OPEN = "We can’t tell yet: we need to know more about this tool.";
+
+const EFFECTS_MEANING =
+  "Under each answer, “Affects” counts the rules that would get a different verdict if only that answer were different and every other answer stayed the same. “I don’t know” is not counted as a different choice.";
 
 const factOf = (id: string) => FULL_FACTS.find((f) => f.id === id);
 const questionOf = (id: string) => factOf(id)?.question ?? id;
@@ -394,6 +401,18 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   const deferred = open.filter((o) => o.variant?.includes("lawyer-2027"));
   const dateOpen = duties.filter((o) => o.variant?.includes("date-open"));
   const role = result.role;
+  const effects = answerEffects(answers);
+  const affects = (factId: string) => {
+    const n = effects.get(factId)!.length;
+    return `Affects ${n} ${n === 1 ? "rule" : "rules"}.`;
+  };
+  const groups = openQuestions(answers);
+  const asked = new Set(groups.map((g) => g.factId));
+  // Open rules the groups do not explain: one with its own reason, or with no question to answer.
+  const explained = new Set(groups.flatMap((g) => [...g.settles, ...g.alsoNeeded]));
+  const loose = open.filter((o) => o.reason !== PLAIN_OPEN || !explained.has(o.ruleId));
+  // Art26 applies or is still open: only then is there a deployer of a high-risk tool to speak of.
+  const art26 = all.some((o) => o.ruleId === "Art26" && o.verdict !== "does-not-apply");
   const dated = duties
     .filter((o) => o.appliesFrom)
     .sort((a, b) => a.appliesFrom!.localeCompare(b.appliesFrom!));
@@ -529,11 +548,15 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
             ),
           ]
         : []),
-      ...open.map((o) =>
-        item(ruleTitle(o.ruleId), [o.reason, ...o.missingFacts.map((id) => questionOf(id))]),
+      ...groups.map((g) =>
+        item(g.question, [
+          answers[g.factId] === "unknown" ? "You answered “I don’t know”." : "Not answered.",
+          ...openQuestionLines(g, ruleTitle),
+        ]),
       ),
+      ...loose.map((o) => item(ruleTitle(o.ruleId), [o.reason])),
       ...Object.entries(answers)
-        .filter(([, value]) => value === "unknown")
+        .filter(([id, value]) => value === "unknown" && !asked.has(id))
         .map(([id]) => item("You answered “I don’t know”", [questionOf(id)])),
       ...contradictions.map((h) =>
         item("Your text and your answer differ", [
@@ -625,19 +648,22 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
           },
         ]
       : [],
-    reasoning: LEGAL_TEST_STEPS.map((step) => {
-      const found = all.filter((o) => o.step === step);
-      const asked = result.memo.facts.filter((f) => f.step === step);
-      return item(STEP_TITLE[step], [
-        ...asked.map((f) => `Your answer: ${f.question} ${f.answer}`),
-        ...found
-          .filter((o) => o.verdict !== "does-not-apply")
-          .map((o) => `${ruleTitle(o.ruleId)}: ${VERDICT[o.verdict]}`),
-        found.length && found.every((o) => o.verdict === "does-not-apply")
-          ? "Nothing at this step applies on your answers."
-          : "",
-      ]);
-    }),
+    reasoning: [
+      text(EFFECTS_MEANING),
+      ...LEGAL_TEST_STEPS.map((step) => {
+        const found = all.filter((o) => o.step === step);
+        const facts = result.memo.facts.filter((f) => f.step === step);
+        return item(STEP_TITLE[step], [
+          ...facts.flatMap((f) => [`Your answer: ${f.question} ${f.answer}`, affects(f.factId)]),
+          ...found
+            .filter((o) => o.verdict !== "does-not-apply")
+            .map((o) => `${ruleTitle(o.ruleId)}: ${VERDICT[o.verdict]}`),
+          found.length && found.every((o) => o.verdict === "does-not-apply")
+            ? "Nothing at this step applies on your answers."
+            : "",
+        ]);
+      }),
+    ],
     smallprint: [
       text("AI-generated indicative assessment, not legal advice."),
       item(
@@ -646,9 +672,12 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
           "Data protection: the AI Act does not change the GDPR or the rules on privacy and confidential communications. An impact assessment under the GDPR can be cross-referred to in the fundamental rights assessment (Article 2(7) and Article 27(4)).",
           "Product safety and consumer protection rules stay as they are (Article 2(9)).",
           "National or collective rules can be more favourable to workers who face AI at work (Article 2(11)).",
+          art26
+            ? "Where a data protection impact assessment under Article 35 of the GDPR is required, the deployer of a high-risk tool uses the information its provider gives under Article 13 to carry it out (Article 26(9))."
+            : "",
           "How these fit your case is not decided here: a lawyer has to check it.",
         ],
-        ["AIA-Art2", "AIA-Art27"],
+        ["AIA-Art2", "AIA-Art27", ...(art26 ? ["AIA-Art26"] : [])],
       ),
       item(
         "Rights of the people your tool affects, and of your staff",
