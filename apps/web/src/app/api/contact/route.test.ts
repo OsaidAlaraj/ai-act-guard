@@ -1,9 +1,12 @@
 import { messageStore, openLocalDb } from "@aag/db";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { database } from "../../../server/expert";
 import { POST } from "./route";
 
 (globalThis as { aagDb?: unknown }).aagDb = openLocalDb();
+
+const later: (() => unknown)[] = [];
+vi.mock("next/server", () => ({ after: (task: () => unknown) => void later.push(task) }));
 
 const send = (body: unknown, headers: Record<string, string> = {}) =>
   POST(
@@ -30,5 +33,26 @@ describe("the contact form", () => {
     expect((await send({ ...note, message: "x".repeat(3_001) })).status).toBe(400);
     expect((await send({ ...note, website: "http://spam.example" })).status).toBe(200);
     expect(await inbox.list()).toHaveLength(1);
+  });
+
+  it("answers the same when the owner's notice cannot be sent", async () => {
+    vi.stubEnv("AAG_NOTICE_EMAIL", "owner@example.test");
+    vi.stubEnv("BREVO_API_KEY", "test-key-not-real");
+    vi.stubEnv("BREVO_SENDER_EMAIL", "keel@example.test");
+    const fetch = vi.fn(async () => {
+      throw new Error("down");
+    });
+    vi.stubGlobal("fetch", fetch);
+    later.length = 0;
+    const inbox = messageStore(await database());
+    const before = (await inbox.list()).length;
+    const response = await send(note);
+    expect([response.status, await response.json()]).toEqual([200, { ok: true }]);
+    expect(later).toHaveLength(1);
+    await later[0]!();
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(await inbox.list()).toHaveLength(before + 1);
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 });
