@@ -1,4 +1,4 @@
-// Stop hook (backstop, adr-002): runs the gate at turn end on the main checkout.
+﻿// Stop hook (backstop, adr-002): runs the gate at turn end on the main checkout.
 // Exit 2 blocks the stop and feeds the failure back to the agent; anything else lets it end.
 import { spawnSync } from "node:child_process";
 
@@ -14,6 +14,12 @@ try {
 if (payload.stop_hook_active) process.exit(0);
 
 const cwd = process.env.CLAUDE_PROJECT_DIR || process.cwd();
+// Skip the gate when no tracked file changed this turn (a clean tree was already gated by pre-commit).
+const dirty = spawnSync("git", ["status", "--porcelain", "--untracked-files=no"], {
+  cwd,
+  encoding: "utf8",
+});
+if ((dirty.stdout ?? "").trim() === "") process.exit(0);
 // On a ticket branch, red tests are legitimate between writing the oracles and implementing them
 // (specify-first), so only the static checks block; the pre-commit hook still refuses any red test.
 const branch = spawnSync("git", ["symbolic-ref", "--short", "HEAD"], { cwd, encoding: "utf8" });
