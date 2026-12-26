@@ -55,6 +55,15 @@ describe("the report PDF", () => {
     expect(findBannedWording(all)).toEqual([]);
   });
 
+  it("says what each answer affected, and what that number means (T-057)", async () => {
+    const all = await post(flow);
+    const data = new Uint8Array(await all.arrayBuffer());
+    const { text } = await extractText(await getDocumentProxy(data));
+    const words = text.join(" ").replace(/\s+/g, " ");
+    expect(words).toContain("every other answer stayed the same");
+    expect(words).toMatch(/Affects \d+ rules?\./);
+  });
+
   it("shows every line of a next step, and no dangling separator when a line is missing", async () => {
     const facts = FULL_SCENARIOS.find((s) => s.id === "H2")!.facts;
     const run = runFull(facts);

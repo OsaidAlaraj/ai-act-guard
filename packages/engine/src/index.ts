@@ -89,6 +89,7 @@ export {
   type Hint,
   type PageReading,
 } from "./reading";
+export { openQuestionLines, openQuestions, type OpenQuestion } from "./effects";
 export { pickPages, type PageCandidate, type PickOptions } from "./pages";
 export {
   REPORT_SECTIONS,
