@@ -266,7 +266,7 @@ export const HOME_DEFAULTS = {
 
 export const PRIVACY_DEFAULTS = {
   title: "Privacy and policy",
-  updated: "Draft of 25 December 2026",
+  updated: "Draft of 26 December 2026",
   status: "Draft. A lawyer will review this text before the service is opened to real customers.",
   intro:
     "Keel helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
@@ -277,7 +277,7 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "What we keep",
-      text: "- When a result is shown: the company and tool names you typed, the link, your answers, the verdicts, why a review was suggested, and short sentences quoted from the page, file or description you gave. Our experts can read them. We also keep the date and how often the result was shown.\n- If a result needs an expert\u2019s check, it goes into their queue. If you ask for an expert, we keep your email address with that case, with the experts\u2019 notes and any AI-written summary.\n- Messages sent through the contact form: your name, email, what you say you are and your message.\n- If you ask for help on a to-do: your request, a copy of the report as it was, your messages and files, and our experts\u2019 replies and files (see \u201cHelp requests\u201d below).\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: name, email, a password stored as a hash, and sign-in sessions with IP address and browser type.\n- To stop abuse we count requests by IP address in the server\u2019s memory.",
+      text: "- When a result is shown: the company and tool names you typed, the link, your answers, the verdicts, why a review was suggested, and short sentences quoted from the page, file or description you gave. Our experts can read them. We also keep the date and how often the result was shown.\n- If a result needs an expert\u2019s check, it goes into their queue. If you ask for an expert, we keep your email address with that case, with the experts\u2019 notes and any AI-written summary.\n- Messages sent through the contact form: your name, email, what you say you are and your message.\n- If you ask for help on a to-do: your request, a copy of the report as it was, your messages and files, and our experts\u2019 replies and files (see \u201cHelp requests\u201d below).\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: name, email, a password stored as a hash, sign-in sessions with IP address and browser type, and a record of who changed a public page or added a picture, and when.\n- To stop abuse we count requests by IP address in the server\u2019s memory.",
     },
     {
       heading: "In your browser",
@@ -297,7 +297,11 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "Who receives it and where",
-      text: "Our hosting, database and AI providers work for us. We send sign-in links through Brevo, an email service based in the European Union: it gets your email address and the link, not your answers. We also send a notice when an expert replies to a help request; it does not contain the reply. [Names, countries, and the safeguard for any transfer outside the European Union, to be confirmed before launch.] The database is intended to be hosted in the European Union.",
+      text: "Our hosting, database and AI providers work for us. We send sign-in links through Brevo, an email service based in the European Union: it gets your email address and the link, not your answers. We also send a notice when an expert replies to a help request; it does not contain the reply. If you turn on change notices, we send those through it too. When a contact form message arrives, we may send ourselves a notice through it; the notice does not contain your message, name or address. [Names, countries, and the safeguard for any transfer outside the European Union, to be confirmed before launch.] The database is intended to be hosted in the European Union.",
+    },
+    {
+      heading: "Email notices about changes",
+      text: "If you save reports, you can ask us to email you when a change in our legal content touches one of them. The box is not ticked unless you tick it, and our legal basis is your consent. We use your email address for these notices and keep the date you agreed, which wording you agreed to, and a record of the notices sent. A notice says how many saved reports are touched; it does not contain your answers or the report. You can turn notices off on your account page or with the link in any notice, and we then stop sending them. The record is deleted with your account. [Draft wording: a lawyer must confirm it.]",
     },
     {
       heading: "How long we keep it",
