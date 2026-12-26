@@ -1,9 +1,11 @@
+import { siteStore } from "@aag/db";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { currentAdmin, currentExpert } from "../../../../server/expert";
+import { currentAdmin, currentExpert, database } from "../../../../server/expert";
 import { loadPage } from "../../../../server/site-content";
 import { PAGE_KEYS, PAGE_TITLES, PAGES, type PageKey } from "../../../../site/defaults";
 import { ContentEditor } from "../../ContentEditor";
+import { EditHistory } from "../../EditHistory";
 
 export const metadata = { title: "Website" };
 
@@ -17,6 +19,7 @@ export default async function WebsitePage({
   const { page } = await searchParams;
   const key: PageKey = PAGE_KEYS.find((k) => k === page) ?? "home";
   const doc = await loadPage(key);
+  const edits = await siteStore(await database()).edits(100);
   return (
     <div className="expert">
       <h1>Website</h1>
@@ -43,6 +46,7 @@ export default async function WebsitePage({
         shape={PAGES[key] as never}
         viewHref={key === "home" ? "/" : `/${key}`}
       />
+      <EditHistory edits={edits} />
     </div>
   );
 }

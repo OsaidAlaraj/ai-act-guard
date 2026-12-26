@@ -52,7 +52,7 @@ describe("siteStore", () => {
     await site.savePage("home", { a: 1 }, "boss@example.test");
     await site.savePage("home", { a: 2 }, "boss@example.test");
     expect((await site.page("home"))?.doc).toEqual({ a: 2 });
-    await site.resetPage("home");
+    await site.resetPage("home", "admin@example.test");
     expect(await site.page("home")).toBeUndefined();
   });
 

@@ -175,6 +175,31 @@ export const siteImages = pgTable("site_images", {
   createdBy: text("created_by").notNull(),
 });
 
+/** Mails already claimed, so no run or second server sends the same one again. */
+export const mailNotices = pgTable(
+  "mail_notices",
+  {
+    key: text("key").primaryKey(),
+    /** What the mail was about: "contact", "law" (one report's state) or "law-mail" (one mail). */
+    kind: text("kind").notNull(),
+    customerId: text("customer_id").references(() => customers.id, { onDelete: "cascade" }),
+    sentAt: at("sent_at"),
+  },
+  (table) => [index("mail_notices_kind_idx").on(table.kind, table.sentAt)],
+);
+
+/** Who changed a public page or added a picture, and when. */
+export const siteEdits = pgTable("site_edits", {
+  id: serial("id").primaryKey(),
+  createdAt: at("created_at"),
+  /** The page; empty for a picture. */
+  page: text("page").notNull(),
+  action: text("action").notNull(),
+  author: text("author").notNull(),
+  /** The parts of the page that changed, or the picture's id. */
+  detail: text("detail").notNull().default(""),
+});
+
 /**
  * A person who saved a report (not staff: those are `staff` and Better Auth's `user`). Created
  * from an email; `verifiedAt` is set only when they open the sign-in link we sent to it.
@@ -184,6 +209,12 @@ export const customers = pgTable("customers", {
   email: text("email").notNull().unique(),
   createdAt: at("created_at"),
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  /** When they asked for law-change notices; empty means they have not. */
+  lawNoticesAt: timestamp("law_notices_at", { withTimezone: true }),
+  /** Which consent wording they agreed to. */
+  lawNoticesVersion: text("law_notices_version"),
+  /** Lets the link in a notice turn notices off without signing in. It can do nothing else. */
+  unsubscribeToken: text("unsubscribe_token").unique(),
 });
 
 const customerRef = () =>
