@@ -47,12 +47,12 @@ test("the front page is one page of sections, with a way to the tool and a way t
   await expect(page.getByRole("button", { name: "Check this tool" })).toBeVisible();
 });
 
-test("the privacy page says it is a draft, and the contact form refuses an empty message", async ({
+test("the privacy page shows no draft note, and the contact form refuses an empty message", async ({
   page,
 }) => {
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { level: 1, name: "Privacy and policy" })).toBeVisible();
-  await expect(page.getByText("A lawyer will review this text")).toBeVisible();
+  await expect(page.getByText("A lawyer will review this text")).toHaveCount(0);
   await checked(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Send message" }).click();

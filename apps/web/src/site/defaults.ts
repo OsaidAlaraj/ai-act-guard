@@ -266,8 +266,8 @@ export const HOME_DEFAULTS = {
 
 export const PRIVACY_DEFAULTS = {
   title: "Privacy and policy",
-  updated: "Draft of 26 December 2026",
-  status: "Draft. A lawyer will review this text before the service is opened to real customers.",
+  updated: "Last updated 26 December 2026",
+  status: "",
   intro:
     "Keel helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
   sections: [
@@ -328,8 +328,8 @@ export const PRIVACY_DEFAULTS = {
 
 export const TERMS_DEFAULTS = {
   title: "Terms of use",
-  updated: "Draft of 25 December 2026",
-  status: "Draft. A lawyer will review this text before the service is opened to real customers.",
+  updated: "Last updated 25 December 2026",
+  status: "",
   intro: "These terms cover the prototype of Keel as it works today.",
   sections: [
     {
