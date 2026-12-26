@@ -1,5 +1,5 @@
+import { AuthWindow } from "../../../components/app/AuthWindow";
 import Link from "next/link";
-import { FlowWindow } from "../../../components/FlowWindow";
 
 import "../../keel-question.css";
 import "../../keel-help.css";
@@ -14,7 +14,7 @@ export default async function UnsubscribePage({
 }) {
   const { token, done } = await searchParams;
   return (
-    <FlowWindow where="Email notices">
+    <AuthWindow where="Email notices">
       <section className="keel-saved">
         <h1>Email notices about changes</h1>
         {done ? (
@@ -38,6 +38,6 @@ export default async function UnsubscribePage({
           <Link href="/account">Your saved reports</Link>
         </p>
       </section>
-    </FlowWindow>
+    </AuthWindow>
   );
 }

@@ -54,6 +54,15 @@ async function addTool(page: Page, name: string, source = "") {
 }
 
 async function clean(page: Page) {
+  // Blocks fade in as a page opens; colours are only true once they have settled.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);

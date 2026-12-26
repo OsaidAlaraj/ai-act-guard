@@ -13,7 +13,16 @@ const PLACES = [
 ] as const;
 
 /** The signed-in customer's pages: the same frame as the expert console. */
-export function AccountShell({ email, children }: { email: string; children: ReactNode }) {
+export function AccountShell({
+  email,
+  plain = true,
+  children,
+}: {
+  email: string;
+  /** Off for a page built before the shadcn pieces: it keeps its own spacing and gets the skin. */
+  plain?: boolean;
+  children: ReactNode;
+}) {
   const path = usePathname();
   return (
     <AppShell
@@ -30,7 +39,12 @@ export function AccountShell({ email, children }: { email: string; children: Rea
         </>
       }
     >
-      <main id="main" className="shad-page rise flex w-full max-w-6xl flex-col gap-4">
+      <main
+        id="main"
+        className={
+          plain ? "shad-page rise flex w-full max-w-6xl flex-col gap-4" : "skin w-full max-w-4xl"
+        }
+      >
         {children}
       </main>
     </AppShell>

@@ -1,11 +1,12 @@
 import { customerStore, todoStore } from "@aag/db";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { FlowWindow } from "../../../../components/FlowWindow";
+
 import { currentCustomer } from "../../../../server/account";
 import { database } from "../../../../server/expert";
 import { mailMode } from "../../../../server/mail";
 import { keyedTasks, plainId, today } from "../../../../server/report-todos";
+import { AccountShell } from "../../AccountShell";
 import { Tracker } from "./Tracker";
 
 import "../../../keel-question.css";
@@ -42,7 +43,7 @@ export default async function TrackerPage({ params }: { params: Promise<{ id: st
   const name = `${report.tool}${report.company ? ` at ${report.company}` : ""}`;
 
   return (
-    <FlowWindow subject={name} where="To-do tracker">
+    <AccountShell email={customer.email} plain={false}>
       <section className="keel-saved keel-tracker">
         <p>
           <Link href="/account" className="keel-back">
@@ -73,6 +74,6 @@ export default async function TrackerPage({ params }: { params: Promise<{ id: st
           }))}
         />
       </section>
-    </FlowWindow>
+    </AccountShell>
   );
 }

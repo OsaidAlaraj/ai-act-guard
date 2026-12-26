@@ -1,13 +1,14 @@
 import { customerStore, MAX_TOOLS_PER_CUSTOMER } from "@aag/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { FlowWindow } from "../../../components/FlowWindow";
+
 import { VerdictDisc } from "../../../components/keel/VerdictDisc";
 import { tallyText } from "../../../components/keel/verdict";
 import { groupTools, STATES, stateWord, summarise } from "../../../lib/inventory";
 import { currentCustomer } from "../../../server/account";
 import { database } from "../../../server/expert";
 import { mailMode } from "../../../server/mail";
+import { AccountShell } from "../AccountShell";
 import { SavedActions } from "../SavedActions";
 import { AddTool } from "./AddTool";
 import { ToolActions } from "./ToolActions";
@@ -36,7 +37,7 @@ export default async function ToolsPage() {
   const addForm = <AddTool full={tools.length >= MAX_TOOLS_PER_CUSTOMER} />;
 
   return (
-    <FlowWindow where="Your tools">
+    <AccountShell email={customer.email} plain={false}>
       <section className="keel-saved keel-tools">
         <h1 id="tools-title" tabIndex={-1}>
           Your tools
@@ -149,6 +150,6 @@ export default async function ToolsPage() {
           </p>
         )}
       </section>
-    </FlowWindow>
+    </AccountShell>
   );
 }

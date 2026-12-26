@@ -1,0 +1,355 @@
+/* The agreed look for pages built before the shadcn pieces. They draw from a handful of colour and
+   type variables, so changing those here restyles them without touching their markup. */
+.skin {
+  --bg: #ffffff;
+  --paper: #ffffff;
+  --ink: #0a0a0a;
+  --muted: #636364;
+  --line: #ececed;
+  --line-strong: #8f8f90;
+  --accent: #0a0a0a;
+  --accent-strong: #0a0a0a;
+  --accent-text: #0a0a0a;
+  --accent-soft: #f7f7f8;
+  --shadow: none;
+  --keel-ink: #0a0a0a;
+  --keel-muted: #636364;
+  --keel-hairline: #ececed;
+  --keel-accent: #0a0a0a;
+  --keel-on-accent: #ffffff;
+  --keel-tint: #f7f7f8;
+  --keel-hl: #ececed;
+  --keel-hl-text: #0a0a0a;
+  --keel-disc-off: #ececed;
+  --keel-sans: var(--font-geist), system-ui, sans-serif;
+  --keel-mono: var(--font-geist), system-ui, sans-serif;
+  color: var(--ink);
+  font-family: var(--keel-sans);
+  font-size: 14px;
+}
+
+/* Headings: regular weight, tight. */
+.skin h1,
+.skin h1.keel-headline {
+  margin: 0 0 6px;
+  font: 500 2rem/1.15 var(--keel-sans);
+  letter-spacing: -0.035em;
+}
+.skin h2 {
+  font: 500 1.25rem/1.3 var(--keel-sans);
+  letter-spacing: -0.02em;
+}
+.skin h3 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+/* Cards: a hairline, 16px corners, no shadow. */
+.skin :is(.card, .keel-card, .keel-saved-item, .keel-track-item, .keel-help-msg, .tc-panel) {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: none;
+  transition: border-color 0.2s ease;
+}
+.skin :is(.keel-saved-item, .keel-track-item):hover {
+  border-color: rgba(10, 10, 10, 0.25);
+}
+.skin .keel-account-card {
+  border: 0;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+/* Buttons: pills. Solid for the one main action, outlined for the rest. */
+.skin :is(button.primary, a.primary, .keel-btn, button.secondary, a.secondary, button.quiet) {
+  min-height: 36px;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font: 500 14px/1.4 var(--keel-sans);
+  box-shadow: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.skin :is(button.primary, a.primary, .keel-btn--primary) {
+  border: 1px solid #0a0a0a;
+  background: #0a0a0a;
+  color: #fff;
+}
+.skin :is(button.primary, a.primary, .keel-btn--primary):hover:not(:disabled) {
+  background: #2b2b2b;
+  color: #fff;
+}
+.skin :is(button.secondary, a.secondary, .keel-btn--secondary) {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+.skin :is(button.secondary, a.secondary, .keel-btn--secondary, button.quiet):hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.skin button:disabled {
+  opacity: 0.5;
+}
+
+/* Fields. */
+.skin :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  min-height: 40px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: #f7f7f8;
+  color: var(--ink);
+  font: 400 14px/1.4 var(--keel-sans);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.skin :is(input, select, textarea):focus-visible {
+  border-color: #0a0a0a;
+  background: #fff;
+  outline: 2px solid #0a0a0a;
+  outline-offset: 1px;
+}
+.skin :is(input[type="checkbox"], input[type="radio"]) {
+  accent-color: #0a0a0a;
+}
+
+/* Tables. */
+.skin :is(table) th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.skin :is(th, td) {
+  border-color: var(--line);
+}
+
+/* Movement: blocks of a page come in one after the other. */
+.skin .keel-saved > *,
+.skin.desk-main > * > * {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.skin .keel-saved > :nth-child(2),
+.skin.desk-main > * > :nth-child(2) {
+  animation-delay: 60ms;
+}
+.skin .keel-saved > :nth-child(3),
+.skin.desk-main > * > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.skin .keel-saved > :nth-child(n + 4),
+.skin.desk-main > * > :nth-child(n + 4) {
+  animation-delay: 180ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skin * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* A signed-out screen: one white window on the grain background. */
+.skin.auth {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(12px, 3vw, 44px);
+}
+.auth-frame {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 9px;
+}
+.auth-panel {
+  min-height: min(640px, calc(100vh - 110px));
+  border-radius: 16px;
+  background: #fff;
+  color: var(--ink);
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+.auth-bar {
+  display: flex;
+  gap: 8px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.auth-bar a {
+  color: inherit;
+  text-decoration: none;
+}
+.auth-body {
+  width: min(520px, 100%);
+  margin: 0 auto;
+  padding: 56px 20px;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.skin .auth-panel.desk-signin {
+  grid-template-rows: auto 1fr;
+  padding: 32px 16px;
+}
+.skin .desk-signin-brand {
+  justify-self: center;
+}
+.skin .desk-signin-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+/* Page by page: where the older layout needs more than new colours. */
+.skin .keel-saved > form {
+  margin-top: 16px;
+}
+.skin .keel-account-form {
+  display: grid;
+  gap: 8px;
+  border-radius: 16px;
+  background: var(--accent-soft);
+  padding: 20px;
+}
+.skin .keel-account-form label {
+  margin: 0;
+  font-weight: 500;
+}
+.skin .keel-account-row {
+  align-items: flex-start;
+  flex-direction: column;
+}
+.skin .keel-account-row > input,
+.skin .keel-account-form input {
+  flex: none;
+  width: 100%;
+  height: 40px;
+  background: #fff;
+}
+.skin .auth-panel {
+  min-height: min(540px, calc(100vh - 110px));
+}
+
+.skin .keel-track-form {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+}
+.skin .keel-track-form :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.skin .keel-tracker h2.keel-label {
+  margin: 20px 0 8px;
+  font: 500 14px/1.4 var(--keel-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Tools: a count card, the tools side by side, then the form to add one. */
+.skin .keel-tools-summary > p:first-child {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+}
+.skin .keel-tools-counts {
+  color: var(--muted);
+}
+.skin .keel-tools .keel-saved-list {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  align-items: start;
+}
+.skin .keel-tools .keel-saved-item {
+  padding: 18px 20px;
+}
+.skin .keel-tools .keel-tool h2 {
+  margin: 0;
+}
+
+/* Help: buttons as wide as their words, titles underlined only under the pointer. */
+.skin :is(.keel-saved, .desk-main) form button[type="submit"] {
+  justify-self: start;
+  width: auto;
+}
+.skin .keel-account-form button[type="submit"] {
+  justify-self: start;
+}
+.skin input[type="file"] {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: 400 14px/1.4 var(--keel-sans);
+}
+.skin input[type="file"]::file-selector-button {
+  margin-inline-end: 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  padding: 7px 14px;
+  font: 500 13px/1.4 var(--keel-sans);
+  cursor: pointer;
+}
+.skin .keel-help-case a {
+  text-decoration: none;
+}
+.skin .keel-help-case:hover a {
+  text-decoration: underline;
+}
+
+/* The expert's case list keeps the chosen case on a soft surface. */
+.skin .queue a[aria-current] {
+  border-color: transparent;
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+
+/* Expert sign-in. */
+.skin .desk-signin-card button.secondary {
+  border-color: transparent;
+}
+
+/* Overview: count tiles on a soft surface, and section headings above their cards, not inside. */
+.skin .tiles a {
+  border-radius: 16px;
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+.skin .overview > section.card {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.skin .overview > section.card > h2 {
+  margin: 20px 0 12px;
+  font-size: 1.25rem;
+}
+.skin .overview .rows {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 6px 20px;
+}
+.skin .overview .rows li:last-child,
+.skin .overview .rows li:last-child a {
+  border-bottom: 0;
+}
+
+.skin.auth .keel-saved h1 + form {
+  margin-top: 20px;
+}
+.skin form input[type="file"][type="file"] {
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.skin .expert .queue a[aria-current] {
+  border-color: transparent;
+  background: var(--accent-soft);
+  box-shadow: none;
+}
+.skin .desk-signin-card .keel-btn--secondary {
+  border-color: transparent;
+}

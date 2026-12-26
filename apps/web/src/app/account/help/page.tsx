@@ -33,7 +33,7 @@ export default async function HelpRequestsPage() {
             <li key={c.id}>
               <Card className="flex-row flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors duration-200 hover:border-foreground/25">
                 <Link
-                  className="font-medium underline underline-offset-4"
+                  className="font-medium underline-offset-4 hover:underline"
                   href={`/account/help/${c.id}`}
                 >
                   {c.tool}

@@ -24,7 +24,7 @@ export default async function OverviewPage() {
   const withReference = tests.filter((t) => t.data.reference).length;
 
   return (
-    <div className="expert">
+    <div className="expert overview">
       <h1>Overview</h1>
       <p className="muted">Where things stand, and what needs you first.</p>
 

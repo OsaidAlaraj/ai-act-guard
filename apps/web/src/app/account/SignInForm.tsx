@@ -31,7 +31,15 @@ export function SignInForm() {
     <form className="keel-account-form" onSubmit={submit}>
       <label htmlFor={field}>Your email</label>
       <div className="keel-account-row">
-        <input id={field} name="email" type="email" required autoComplete="email" maxLength={200} />
+        <input
+          id={field}
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          maxLength={200}
+          placeholder="you@company.example"
+        />
         <Button variant="primary" type="submit" disabled={state === "sending"}>
           Send me a link
         </Button>

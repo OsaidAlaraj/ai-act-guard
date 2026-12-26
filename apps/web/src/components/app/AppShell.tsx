@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
 import "../../app/shadcn.css";
+import "../../app/skin.css";
 import {
   Sidebar,
   SidebarContent,

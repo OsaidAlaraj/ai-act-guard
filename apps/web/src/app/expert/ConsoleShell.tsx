@@ -110,7 +110,7 @@ export function ConsoleShell({
         </>
       }
     >
-      <main id="main" className="desk-main">
+      <main id="main" className="desk-main skin">
         {children}
         <p className="desk-foot">Legal content version {LEGAL_CONTENT_VERSION}</p>
       </main>

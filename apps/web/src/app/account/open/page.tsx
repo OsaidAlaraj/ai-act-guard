@@ -1,5 +1,4 @@
-import { FlowWindow } from "../../../components/FlowWindow";
-
+import { AuthWindow } from "../../../components/app/AuthWindow";
 import "../../keel-question.css";
 import "../../keel-account.css";
 
@@ -13,7 +12,7 @@ export default async function OpenPage({
 }) {
   const { token } = await searchParams;
   return (
-    <FlowWindow where="Open your reports">
+    <AuthWindow where="Open your reports">
       <section className="keel-saved">
         <h1>Open your reports</h1>
         <form action="/api/account/open" method="post">
@@ -23,6 +22,6 @@ export default async function OpenPage({
           </button>
         </form>
       </section>
-    </FlowWindow>
+    </AuthWindow>
   );
 }

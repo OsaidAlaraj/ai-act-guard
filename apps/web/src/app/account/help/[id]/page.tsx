@@ -1,6 +1,7 @@
 import { helpStore } from "@aag/db";
 import { notFound, redirect } from "next/navigation";
-import { FlowWindow } from "../../../../components/FlowWindow";
+
+import { AccountShell } from "../../AccountShell";
 import { CallButton, ReplyForm } from "../../../../components/help/HelpForms";
 import { HELP_COPY, STATUS_LABEL, STATUS_SAYS } from "../../../../lib/help";
 import { currentCustomer } from "../../../../server/account";
@@ -29,7 +30,7 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
   const base = `/api/help/${id}`;
 
   return (
-    <FlowWindow where="Your reports">
+    <AccountShell email={customer.email} plain={false}>
       <section className="keel-saved">
         <p>
           <a href="/account">Back to your saved reports</a>
@@ -108,6 +109,6 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
           </details>
         </div>
       </section>
-    </FlowWindow>
+    </AccountShell>
   );
 }

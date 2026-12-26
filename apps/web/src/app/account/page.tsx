@@ -1,7 +1,7 @@
 import { customerStore } from "@aag/db";
 import Link from "next/link";
 import { COUNT_WORD } from "../../components/keel/verdict";
-import { FlowWindow } from "../../components/FlowWindow";
+import { AuthWindow } from "../../components/app/AuthWindow";
 import { currentCustomer } from "../../server/account";
 import { database } from "../../server/expert";
 import { mailMode } from "../../server/mail";
@@ -59,7 +59,7 @@ export default async function AccountPage({
 
   if (!customer) {
     return (
-      <FlowWindow where="Your reports">
+      <AuthWindow where="Your reports">
         <section className="keel-saved">
           <h1>Your saved reports</h1>
           <p className="keel-muted">Indicative assessments, not legal advice. AI-generated.</p>
@@ -81,7 +81,7 @@ export default async function AccountPage({
             </>
           )}
         </section>
-      </FlowWindow>
+      </AuthWindow>
     );
   }
 
