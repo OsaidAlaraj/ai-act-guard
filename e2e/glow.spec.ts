@@ -34,3 +34,8 @@ test("the check screen glow stops drawing, also while the pointer moves", async 
   await page.waitForTimeout(1000);
   expect(await draws(page)).toBe(before);
 });
+
+test("the whole front page heading is white on the glow", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".kh-hero h1 em")).toHaveCSS("color", "rgb(255, 255, 255)");
+});

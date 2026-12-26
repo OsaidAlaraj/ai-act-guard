@@ -24,9 +24,13 @@
   overflow: hidden;
   min-height: 100vh;
   padding: 24px 56px 0;
-  background: #0c0c0f;
+  background: #fff;
   color: var(--keel-ink);
   font: 400 15px/1.55 var(--keel-sans);
+}
+/* Dark only where the grain background is drawn: other stages keep dark text on white. */
+.keel-stage:has(> .glow) {
+  background: #0c0c0f;
 }
 .keel-stage > .glow {
   position: fixed;
