@@ -11,13 +11,29 @@
 The privacy and terms pages no longer show "Draft. A lawyer will review this text…", and their date
 line no longer says "Draft of". Asked for by the owner on 2026-12-26.
 
-**Open risk, accepted by the owner:** no lawyer has reviewed these texts. They still contain
-bracketed gaps (company, legal basis, retention) and say the product is a prototype.
+Extended the same day: every note to ourselves leaves the public text (privacy, terms, "Get help") and
+is kept here instead.
+
+## Notes to ourselves (not shown on the site)
+
+Accepted by the owner as open before real customers: no lawyer has reviewed any of these texts.
+
+- Privacy, "Who is responsible": company name, address, registration number and privacy contact email.
+- Terms, "Who provides the service": company name, address, registration number (section removed).
+- Privacy, legal basis for each purpose (section "Why we may use it" removed): running the check,
+  keeping records to improve the tool and stop abuse, and answering messages.
+- Privacy, names, countries and the safeguard for any transfer outside the European Union.
+- Privacy, retention periods.
+- Privacy, the change-notice wording and the help-request wording need a lawyer to confirm them.
+- "Get help" terms need a lawyer's review.
 
 ## Acceptance criteria
 
 - **C1** — `/privacy` shows no "A lawyer will review this text" · oracle: `e2e/landing.spec.ts`
   "the privacy page shows no draft note, and the contact form refuses an empty message"
+
+- **C2** — no exported page default or help text carries a draft, lawyer or bracketed note · oracle:
+  `apps/web/src/site/internal-notes.test.ts`
 
 ## Technical Plan
 
