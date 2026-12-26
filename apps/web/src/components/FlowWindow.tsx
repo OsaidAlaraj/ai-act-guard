@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { GlassWindow } from "./keel/Shell";
+import { Glow } from "./glow/Glow";
 
 interface Props {
   /** The tool being checked, once it has a name: "Support Assistant at Northstar Support Ltd". */
@@ -18,6 +19,7 @@ interface Props {
 export function FlowWindow({ subject, where, actions, children }: Props) {
   return (
     <main className="keel-stage keel-flow">
+      <Glow />
       <GlassWindow
         rail={{
           label: "Keel",

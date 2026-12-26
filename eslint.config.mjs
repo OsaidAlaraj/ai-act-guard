@@ -11,6 +11,7 @@ export default tseslint.config(
       "reports/**",
       ".stryker-tmp/**",
       ".impeccable/**",
+      "apps/web/src/components/glow/Grainient.jsx",
       "design-system/**",
       "**/next-env.d.ts",
       // Agent worktrees are full copies of the repo; each lints itself.

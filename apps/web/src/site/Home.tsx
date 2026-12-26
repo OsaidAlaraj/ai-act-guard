@@ -12,6 +12,7 @@ import { SectionLink } from "./SectionLink";
 import type { HomeSamples } from "../server/home-samples";
 import type { HomeDoc } from "./defaults";
 import "./home.css";
+import { Glow } from "../components/glow/Glow";
 
 const Pic = ({ src, className }: { src: string; className: string }) =>
   // eslint-disable-next-line @next/next/no-img-element -- an uploaded picture, served as it is
@@ -125,6 +126,7 @@ export function Home({ doc, samples }: { doc: HomeDoc; samples: HomeSamples }) {
       <main>
         {hero.show && (
           <section className="kh-hero" aria-labelledby="hero-title">
+            <Glow live />
             <div className="kh-hero-text">
               <h1 id="hero-title">
                 <Headline title={hero.title} />

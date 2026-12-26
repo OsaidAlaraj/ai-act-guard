@@ -10,3 +10,6 @@ design-system
 *.md
 packages/db/migrations
 .data
+# Copied from React Bits; kept as upstream wrote it.
+apps/web/src/components/glow/Grainient.*
+apps/web/src/components/glow/LICENSE-react-bits.md

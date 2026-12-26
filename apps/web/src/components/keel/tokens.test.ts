@@ -53,15 +53,10 @@ function ratio(a: Rgb, b: Rgb) {
 }
 const WHITE: Rgb = [255, 255, 255];
 
-/** The glass window over each stop of the glow behind it: the busiest surfaces text sits on. */
-const glowStops = [...colours.keys()].filter((k) => /^--keel-glow-\d$/.test(k));
-const glass = glowStops.map((k) => over(get("--keel-glass"), over(get(k), WHITE)));
-
 /** A pair is text (4.5:1) or a graphic mark (3:1). `fg` is composited over each `on` surface. */
 const surfaces: Record<string, Rgb[]> = {
   white: [WHITE],
   tint: [get("--keel-tint").rgb],
-  glass,
   "grey disc": [get("--keel-disc-off").rgb],
   highlight: [get("--keel-hl").rgb],
   accent: [get("--keel-accent").rgb],
@@ -70,14 +65,11 @@ const surfaces: Record<string, Rgb[]> = {
 const PAIRS: readonly (readonly [fg: string, on: keyof typeof surfaces, min: number])[] = [
   ["--keel-ink", "white", 4.5],
   ["--keel-ink", "tint", 4.5],
-  ["--keel-ink", "glass", 4.5],
   ["--keel-muted", "white", 4.5],
   ["--keel-muted", "tint", 4.5],
-  ["--keel-muted", "glass", 4.5],
   ["--keel-muted", "grey disc", 3],
   ["--keel-accent", "white", 4.5],
   ["--keel-accent", "tint", 4.5],
-  ["--keel-accent", "glass", 4.5],
   ["--keel-on-accent", "accent", 4.5],
   ["--keel-hl-text", "highlight", 4.5],
   ["--keel-on-ink", "ink", 4.5],
@@ -86,21 +78,16 @@ const PAIRS: readonly (readonly [fg: string, on: keyof typeof surfaces, min: num
 /** Colour tokens that sit in no text or mark pair, each with the reason. */
 const EXEMPT: Record<string, string> = {
   "--keel-hairline": "a 1px divider; the disc word and the border colour carry the meaning",
-  "--keel-glass": "the window surface; its text is checked over each glow stop above",
+  "--keel-glass": "the window surface, opaque white, so its text pairs are the white ones",
   "--keel-tint": "a surface; used as `on` above",
   "--keel-disc-off": "a surface; used as `on` above",
   "--keel-hl": "a surface; used as `on` above",
-  "--keel-wash": "page wash behind the glass; no text sits on it directly",
-  "--keel-glow-1": "backdrop stop; used to build the glass surfaces above",
-  "--keel-glow-2": "backdrop stop; used to build the glass surfaces above",
-  "--keel-glow-3": "backdrop stop; used to build the glass surfaces above",
-  "--keel-glow-4": "backdrop stop; used to build the glass surfaces above",
 };
 
 describe("tokens", () => {
-  it("are read from keel.css, with the glow in four stops", () => {
+  it("are read from keel.css, with an opaque window over the dark background", () => {
     expect(colours.size).toBeGreaterThan(10);
-    expect(glowStops).toHaveLength(4);
+    expect(get("--keel-glass")).toEqual({ rgb: WHITE, alpha: 1 });
     expect(get("--keel-accent").rgb).toEqual([184, 72, 31]);
   });
 

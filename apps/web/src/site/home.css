@@ -170,31 +170,23 @@
   padding: 84px 56px 0;
   text-align: center;
 }
-.kh-hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: -260px;
-  top: -300px;
-  width: calc(100% + 520px);
-  height: 940px;
-  border-radius: 50%;
-  filter: blur(80px);
-  background: linear-gradient(
-    90deg,
-    var(--keel-glow-1),
-    var(--keel-glow-2) 36%,
-    var(--keel-glow-3) 68%,
-    var(--keel-glow-4)
-  );
+.kh-hero > .glow {
+  inset: 8px 8px auto;
+  height: 620px;
+  border-radius: 24px;
 }
-.kh-hero::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto 0;
-  height: 560px;
-  background: linear-gradient(var(--keel-wash), transparent);
+/* Text that sits straight on the dark background. */
+.kh-hero-text {
+  color: #fff;
+}
+.kh-hero-text .kh-lede,
+.kh-hero-text .kh-fine,
+.kh-hero-text .kh-fine a,
+.kh-hero-text h1 em {
+  color: #fff;
+}
+.kh-hero-text .kh-ask {
+  color: var(--keel-ink);
 }
 .kh-hero h1 {
   max-width: 900px;
