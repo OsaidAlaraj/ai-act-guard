@@ -78,9 +78,12 @@ AI-lawyer stress test (a local model, not a lawyer), branch `claude/t-044-ai-law
 | E2 | Open rules grouped by the missing answer: "One answer here can be enough to settle: ...", "Also needed, together with other answers, for: ...", "Questions that would settle these" | Built | |
 | E3 | Calendar file: event title "EU AI Act date: {tool name}", description "Indicative assessment, not legal advice. AI-generated." plus the report's own timeline lines | Built | |
 | E4 | "Where a data protection impact assessment under Article 35 of the GDPR is required, the deployer of a high-risk tool uses the information its provider gives under Article 13 to carry it out (Article 26(9))." A paraphrase; leaves out the law-enforcement alternative (Directive (EU) 2016/680, Art 27); also shows while Art 26 is still "cannot tell", whatever the tool's date. | Built | |
-| E5 | Email when a new contact message arrives | In progress | |
-| E6 | Email when a law change touches a saved report, with its consent wording | In progress | |
-| E7 | History of page edits | In progress | |
+| E5 | Email to the owner when a contact message arrives: "A new message arrived through the contact form. Read it in the console:" plus "At most one of these emails is sent an hour, so more messages may be waiting." Not customer-facing | Built | |
+| E6 | Opt-in box: "Email me when a change in Keel's legal content touches one of my saved reports." and "We use your email address for this notice only if you tick the box. You can turn it off here or with the link in any notice." | Built | |
+| E7 | Law-change email: subject "A change in Keel's legal content touches a saved report"; body says how many saved reports are touched, links to the account and to turn the notices off, ends "Keel gives an indicative assessment, not legal advice." | Built | |
+| E8 | Privacy page section "Email notices about changes" and the changed lines under "What we keep" and "Who receives it". Is consent the right basis, and is the wording specific enough? | Built | |
+| E9 | What we keep about consent: withdrawing clears the date and wording version, so no history of consents is kept; the unsubscribe token is stored unhashed (it can only turn notices off) | Built | |
+| E10 | Page edit history keeps staff email addresses with no time limit, and "How long we keep it" does not mention it | Built | |
 
 ## F. Not built: needs a lawyer first
 
