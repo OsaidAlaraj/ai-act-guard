@@ -1,12 +1,10 @@
 "use client";
 
 import { LEGAL_CONTENT_VERSION } from "@aag/engine";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { GlassWindow, type RailItem } from "../../components/keel/Shell";
-import { Button } from "../../components/keel/Button";
-import type { IconName } from "../../components/keel/icons";
+import { AppShell, type AppPlace } from "../../components/app/AppShell";
+import { Button } from "../../components/ui/button";
 
 type Place = "overview" | "cases" | "help" | "log" | "test-cases" | "messages" | "website" | "team";
 
@@ -27,18 +25,18 @@ function where(pathname: string): Place {
   return "cases";
 }
 
-const ICONS: Readonly<Record<Place, IconName>> = {
+const ICONS: Readonly<Record<Place, AppPlace["icon"]>> = {
   overview: "home",
   cases: "doc",
   help: "inbox",
   log: "list",
   "test-cases": "flask",
-  messages: "inbox",
+  messages: "mail",
   website: "globe",
   team: "users",
 };
 
-/** The console in the glass window: every place an expert goes in the rail, the account in the bar. */
+/** The expert console: every place an expert goes in the sidebar, the account at its foot. */
 export function ConsoleShell({
   email,
   role,
@@ -77,16 +75,16 @@ export function ConsoleShell({
       : []),
     { id: "team", href: "/expert/team", label: role === "admin" ? "Team and system" : "System" },
   ] as const;
-  const items: RailItem[] = places.map((p) => ({
-    id: p.id,
+  const items: AppPlace[] = places.map((p) => ({
     href: p.href,
+    label: p.label,
     icon: ICONS[p.id],
     current: here === p.id,
+    divide: p.id === "messages",
+    count: "badge" in p ? p.badge : undefined,
     // The count is part of the name, so it is read and never colour alone.
-    label: "badge" in p && p.badge > 0 ? `${p.label}, ${p.badge} ${p.word}` : p.label,
+    name: "badge" in p && p.badge > 0 ? `${p.label}, ${p.badge} ${p.word}` : undefined,
   }));
-  // A place the person may not use (it redirects) has no entry, and only needs a name for a moment.
-  const current = places.find((p) => p.id === here)?.label ?? "Expert area";
 
   async function leave() {
     const response = await fetch("/api/auth/sign-out", {
@@ -100,34 +98,22 @@ export function ConsoleShell({
   }
 
   return (
-    <div className="keel-stage desk-stage">
-      <GlassWindow
-        rail={{ label: "Expert area", items }}
-        bar={
-          <section className="desk-bar" aria-label="Where you are and your account">
-            <Link className="desk-home" href="/" aria-label="Keel, front page">
-              Keel
-            </Link>
-            <span aria-hidden="true">›</span>
-            <span>Expert area</span>
-            <span aria-hidden="true">›</span>
-            <b>{current}</b>
-            <div className="keel-bar-actions">
-              <span className="desk-who" title={email}>
-                Signed in as {email}
-              </span>
-              <Button variant="secondary" onClick={() => void leave()}>
-                Sign out
-              </Button>
-            </div>
-          </section>
-        }
-      >
-        <main id="main" className="desk-main">
-          {children}
-          <p className="desk-foot">Legal content version {LEGAL_CONTENT_VERSION}</p>
-        </main>
-      </GlassWindow>
-    </div>
+    <AppShell
+      area="Expert area"
+      places={items}
+      foot={
+        <>
+          <p className="text-xs break-all text-muted-foreground">Signed in as {email}</p>
+          <Button variant="outline" size="sm" className="self-start" onClick={() => void leave()}>
+            Sign out
+          </Button>
+        </>
+      }
+    >
+      <main id="main" className="desk-main">
+        {children}
+        <p className="desk-foot">Legal content version {LEGAL_CONTENT_VERSION}</p>
+      </main>
+    </AppShell>
   );
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Geist, Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import "./globals.css";
 import "./keel.css";
@@ -7,6 +7,9 @@ import "./keel.css";
 // The Keel look (T-044): Inter for text, JetBrains Mono for small labels.
 const keelSans = Inter({ subsets: ["latin"], variable: "--font-keel-sans" });
 const keelMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-keel-mono" });
+
+// The dashboard look agreed in Figma.
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 
 const base = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
 
@@ -41,7 +44,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${keelSans.variable} ${keelMono.variable}`}>
+    <html lang="en" className={`${keelSans.variable} ${keelMono.variable} ${geist.variable}`}>
       <body>{children}</body>
     </html>
   );

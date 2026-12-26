@@ -18,9 +18,9 @@ export async function POST(request: Request) {
   const db = await database();
   if (new URLSearchParams(body).get("notices") !== "on") {
     await noticeStore(db).turnOff(customer.id);
-    return back("/account?notices=off");
+    return back("/account/settings?notices=off");
   }
   if (!lawNoticesOpen()) return new Response(null, { status: 404 });
   await optIn(db, customer.id);
-  return back("/account?notices=on");
+  return back("/account/settings?notices=on");
 }

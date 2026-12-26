@@ -1,11 +1,23 @@
 import type { StepVerdict } from "@aag/engine";
+import { cn } from "cn";
+import { Check, CircleHelp, Minus } from "lucide-react";
 import Link from "next/link";
-import { VerdictMark } from "../../components/keel/VerdictDisc";
 import { VERDICT_WORD } from "../../components/keel/verdict";
-import { buttonClass } from "../../components/keel/Button";
+import { Badge } from "../../components/ui/badge";
+import { Button } from "../../components/ui/button";
+import { Card } from "../../components/ui/card";
 import { AvatarStack } from "./Avatar";
 import { CASE_STEPS } from "./case-standing";
 import { expertReason, LEVEL_LABELS } from "./labels";
+
+const VERDICT_STYLE = {
+  applies: { icon: Check, className: "border-primary bg-primary text-primary-foreground" },
+  "cannot-tell": {
+    icon: CircleHelp,
+    className: "border-dashed border-[#b54708] bg-[#fffaeb] text-[#b54708]",
+  },
+  "does-not-apply": { icon: Minus, className: "" },
+} as const;
 
 /** What a verdict means for the person who reads the desk, in words. */
 function meaning(counts: Readonly<Record<StepVerdict, number>> | undefined, reason: string) {
@@ -17,7 +29,7 @@ function meaning(counts: Readonly<Record<StepVerdict, number>> | undefined, reas
   return "No rule applies";
 }
 
-/** One case on the desk: disc and verdict word, who, how far it has come, who worked on it. */
+/** One case on the desk: verdict, who, how far it has come, who worked on it. */
 export function DeskRow({
   id,
   tool,
@@ -48,43 +60,52 @@ export function DeskRow({
   /** A line the customer left or a change they made: shown under the meaning. */
   note?: string | undefined;
 }) {
+  const style = verdict ? VERDICT_STYLE[verdict] : undefined;
   return (
-    <li className="desk-row">
-      <span className="desk-row-disc">
-        {verdict ? <VerdictMark verdict={verdict} /> : <span className="desk-row-nodisc" />}
-      </span>
-      <Link className="desk-row-title" href={`/expert/${id}`}>
-        <b>{tool}</b>
-        <small>{company}</small>
-      </Link>
-      <span className="desk-row-meta">
-        {[role.charAt(0).toUpperCase() + role.slice(1), LEVEL_LABELS[level] ?? level, date].join(
-          " · ",
-        )}
-        {highStakes && <strong className="desk-high"> · High stakes</strong>}
-      </span>
-      <span className="desk-row-verdict">
-        {verdict ? <b>{VERDICT_WORD[verdict]}</b> : <b>Not shown</b>}
-        <small>{meaning(counts, reason)}</small>
-        {note && <small>{note}</small>}
-      </span>
-      <span className="desk-row-step">
-        <span className="desk-steps" role="img" aria-label={`Step ${step} of ${CASE_STEPS}`}>
-          {Array.from({ length: CASE_STEPS }, (_, i) => (
-            <i key={i} data-on={i < step || undefined} />
-          ))}
-        </span>
-        <small>
-          Step {step} of {CASE_STEPS}
-        </small>
-      </span>
-      <span className="desk-row-go">
-        <AvatarStack emails={people} />
-        <Link className={buttonClass("secondary")} href={`/expert/${id}`}>
-          Open case
-          <span className="sr-only"> {tool}</span>
-        </Link>
-      </span>
+    <li>
+      <Card className="shad-page gap-4 px-5 py-5 transition-colors duration-200 hover:border-foreground/25 lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_auto] lg:gap-8">
+        <div className="flex flex-col items-start gap-1">
+          <Link className="flex flex-col" href={`/expert/${id}`}>
+            <span className="text-[1.375rem] tracking-tight">{tool}</span>
+            <span className="text-sm text-muted-foreground">{company}</span>
+          </Link>
+          <span className="text-[13px] text-muted-foreground">
+            {[
+              role.charAt(0).toUpperCase() + role.slice(1),
+              LEVEL_LABELS[level] ?? level,
+              date,
+            ].join(" · ")}
+            {highStakes && <strong className="font-medium text-foreground"> · High stakes</strong>}
+          </span>
+          <Button size="sm" className="mt-3" asChild>
+            <Link href={`/expert/${id}`}>
+              Open case<span className="sr-only"> {tool}</span>
+            </Link>
+          </Button>
+        </div>
+        <div className="flex flex-col items-start gap-1.5 text-sm text-muted-foreground">
+          <Badge variant="outline" className={cn("gap-1.5 text-sm", style?.className)}>
+            {style && <style.icon aria-hidden="true" />}
+            {verdict ? VERDICT_WORD[verdict] : "Not shown"}
+          </Badge>
+          <span>{meaning(counts, reason)}</span>
+          {note && <span className="break-all">{note}</span>}
+        </div>
+        <div className="flex flex-col items-start gap-2 lg:items-end">
+          <span className="flex gap-1" role="img" aria-label={`Step ${step} of ${CASE_STEPS}`}>
+            {Array.from({ length: CASE_STEPS }, (_, i) => (
+              <i
+                key={i}
+                className={cn("h-[3px] w-6 rounded-full", i < step ? "bg-primary" : "bg-border")}
+              />
+            ))}
+          </span>
+          <span className="text-[13px] text-muted-foreground">
+            Step {step} of {CASE_STEPS}
+          </span>
+          <AvatarStack emails={people} />
+        </div>
+      </Card>
     </li>
   );
 }

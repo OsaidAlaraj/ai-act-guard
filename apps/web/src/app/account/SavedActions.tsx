@@ -5,7 +5,7 @@ import { useState } from "react";
 import { resumeCheck, newCheck } from "../../lib/check-id";
 import { restore } from "../../lib/flow";
 import { downloadReport } from "../../components/Report";
-import { Button } from "../../components/keel/Button";
+import { Button } from "../../components/ui/button";
 
 /** Open this report again in the check, or download its PDF. `input` is the saved answers. */
 export function SavedActions({
@@ -23,7 +23,7 @@ export function SavedActions({
   return (
     <>
       <Button
-        variant="primary"
+        size="sm"
         aria-label={`${again ? "Check again" : "Open"} ${name}`}
         onClick={() => {
           try {
@@ -40,7 +40,8 @@ export function SavedActions({
         {again ? "Check again" : "Open"}
       </Button>
       <Button
-        variant="secondary"
+        size="sm"
+        variant="outline"
         aria-label={`Download PDF of ${name}`}
         disabled={pdf === "making"}
         aria-busy={pdf === "making"}
@@ -58,7 +59,7 @@ export function SavedActions({
         {pdf === "making" ? "Making the PDF" : ""}
       </span>
       {pdf === "failed" && (
-        <span className="error" role="alert">
+        <span className="error text-sm" role="alert">
           The PDF could not be made.
         </span>
       )}

@@ -29,6 +29,7 @@ test("a customer asks for notices, gets one, and turns them off from the mail", 
   await page.goto(/https?:\/\/\S+\/account\/open\?token=\S+/.exec(await mail(email))![0]);
   await page.getByRole("button", { name: "Open my saved reports" }).click();
 
+  await page.goto("/account/settings");
   const box = page.getByRole("checkbox", { name: /Email me when a change/ });
   await expect(box).not.toBeChecked();
   await box.check();
@@ -48,7 +49,7 @@ test("a customer asks for notices, gets one, and turns them off from the mail", 
   await page.goto(/https?:\/\/\S+\/account\/unsubscribe\?token=\S+/.exec(await mail(email))![0]);
   await page.getByRole("button", { name: "Turn off these emails" }).click();
   await expect(page.getByRole("status").filter({ hasText: "now off" })).toBeVisible();
-  await page.goto("/account");
+  await page.goto("/account/settings");
   await expect(box).not.toBeChecked();
 });
 

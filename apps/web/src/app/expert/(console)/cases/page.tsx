@@ -1,8 +1,9 @@
 import { caseStore } from "@aag/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { VerdictMark } from "../../../../components/keel/VerdictDisc";
-import { buttonClass } from "../../../../components/keel/Button";
+import { Inbox } from "lucide-react";
+import { Button } from "../../../../components/ui/button";
+import { Card } from "../../../../components/ui/card";
 import { currentExpert, database } from "../../../../server/expert";
 import { caseVerdicts, headline, stepOf } from "../../case-standing";
 import { inState } from "../../case-state";
@@ -54,11 +55,11 @@ export default async function CasesPage({
 
   const group = (title: string, id: string, list: typeof rows) =>
     list.length > 0 && (
-      <section aria-labelledby={id} key={id}>
-        <h2 id={id} className="keel-label desk-group">
+      <section aria-labelledby={id} key={id} className="flex flex-col gap-3">
+        <h2 id={id} className="text-[13px] font-medium text-muted-foreground uppercase">
           {title} · {list.length}
         </h2>
-        <ul className="desk-rows">
+        <ul className="rise flex flex-col gap-3">
           {list.map((c) => {
             const found = caseVerdicts(c.input);
             return (
@@ -93,51 +94,55 @@ export default async function CasesPage({
     );
 
   return (
-    <div className="expert desk">
-      <h1 className="keel-headline desk-headline">
-        {level === "all" && show !== "answered" ? sentence(waitingAll) : "Cases"}
-      </h1>
-      <p className="desk-sub">
-        Results sent to an expert. Lawyer cases come first, then the newest. The bar shows how far
-        each case has come.
-      </p>
+    <div className="shad-page rise flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-[2rem] leading-tight">
+          {level === "all" && show !== "answered" ? sentence(waitingAll) : "Cases"}
+        </h1>
+        <p className="text-muted-foreground">
+          Results sent to an expert. Lawyer cases come first, then the newest. The bar shows how far
+          each case has come.
+        </p>
+      </div>
 
-      <nav className="desk-tabs" aria-label="Show">
+      <nav className="flex gap-5" aria-label="Show">
         {(Object.keys(SHOW) as Show[]).map((key) => (
           <Link
             key={key}
-            className="keel-tab"
+            className="flex gap-2 text-muted-foreground transition-colors duration-200 hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"
             href={href(key, level)}
             aria-current={key === show ? "page" : undefined}
           >
             {SHOW[key]}
-            <small>{counts[key]}</small>
+            <span>{counts[key]}</span>
           </Link>
         ))}
       </nav>
-      <nav className="desk-levels" aria-label="Review level">
+      <nav className="flex flex-wrap gap-2" aria-label="Review level">
         {Object.entries(LEVELS).map(([key, label]) => (
-          <Link key={key} href={href(show, key)} aria-current={key === level ? "page" : undefined}>
-            {label}
-          </Link>
+          <Button key={key} size="sm" variant={key === level ? "default" : "outline"} asChild>
+            <Link href={href(show, key)} aria-current={key === level ? "page" : undefined}>
+              {label}
+            </Link>
+          </Button>
         ))}
       </nav>
 
       {rows.length === 0 ? (
         show !== "answered" && level === "all" && counts.waiting === 0 ? (
-          <div className="desk-empty">
-            <VerdictMark verdict="applies" />
-            <h2>Your desk is clear.</h2>
-            <p>
+          <Card className="items-center gap-3 border-0 bg-muted px-6 py-10 text-center">
+            <Inbox aria-hidden="true" className="size-6 text-muted-foreground" />
+            <h2 className="text-xl">Your desk is clear.</h2>
+            <p className="max-w-prose text-sm text-muted-foreground">
               New cases show up here when a company sends a result for review. Cases you have
               answered stay under “Answered”.
             </p>
-            <Link className={buttonClass("secondary")} href="/expert/cases?show=answered">
-              See answered cases
-            </Link>
-          </div>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/expert/cases?show=answered">See answered cases</Link>
+            </Button>
+          </Card>
         ) : (
-          <p className="desk-none">No cases match. Try another filter.</p>
+          <p className="text-muted-foreground">No cases match. Try another filter.</p>
         )
       ) : (
         <>

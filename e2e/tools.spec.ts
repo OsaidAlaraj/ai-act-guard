@@ -28,7 +28,10 @@ async function signInAs(page: Page, email: string) {
   )![0];
   await page.goto(link);
   await page.getByRole("button", { name: "Open my saved reports" }).click();
-  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  // On a phone the address sits behind the menu, so it is in the page without being on screen.
+  await expect(page.getByRole("heading", { name: "Your saved reports" })).toBeVisible();
+  await expect(page.getByText("Indicative assessments, not legal advice")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Send me a link" })).toHaveCount(0);
 }
 
 /** The check of one tool, from its first screen to the saved report. */
