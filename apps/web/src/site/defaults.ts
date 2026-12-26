@@ -293,7 +293,7 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "Who receives it and where",
-      text: "Our hosting, database and AI providers work for us. We send sign-in links through Brevo, an email service based in the European Union: it gets your email address and the link, not your answers. We also send a notice when an expert replies to a help request; it does not contain the reply. If you turn on change notices, we send those through it too. When a contact form message arrives, we may send ourselves a notice through it; the notice does not contain your message, name or address. The database is intended to be hosted in the European Union.",
+      text: "Our hosting, database and AI providers work for us. We send sign-in links through Brevo, an email service based in the European Union: it gets your email address and the link, not your answers. We also send a notice when an expert replies to a help request; it does not contain the reply. If you turn on change notices, we send those through it too. When a contact form message arrives, we may send ourselves a notice through it; the notice does not contain your message, name or address. The database is intended to be hosted in the European Union. Some providers, including our AI provider, may handle data outside the European Union.",
     },
     {
       heading: "Email notices about changes",
