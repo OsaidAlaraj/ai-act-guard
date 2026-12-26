@@ -72,7 +72,17 @@ AI-lawyer stress test (a local model, not a lawyer), branch `claude/t-044-ai-law
 
 ## E. Features built on 2026-12-26
 
-Filled in when that work is merged.
+**In progress** (2026-12-26): the wording is added here when each one is built.
+
+| # | Feature | Status | Result |
+| --- | --- | --- | --- |
+| E1 | "Your answer affected N rules" | In progress | |
+| E2 | "Cannot tell yet" grouped by the missing answer | In progress | |
+| E3 | Calendar file of the law's dates | In progress | |
+| E4 | Data protection line for deployers of high-risk tools (Art 26(9)) | In progress | |
+| E5 | Email when a new contact message arrives | In progress | |
+| E6 | Email when a law change touches a saved report, with its consent wording | In progress | |
+| E7 | History of page edits | In progress | |
 
 ## F. Not built: needs a lawyer first
 
