@@ -35,6 +35,9 @@ export default defineConfig({
       // Accounts: mail stays in memory (read at /api/account/test-mail) and links point here.
       AAG_MAIL_TEST: "1",
       AAG_SITE_URL: origin,
+      // Notices (T-058): made-up values; mail stays in memory.
+      AAG_NOTICE_EMAIL: "owner@example.test",
+      CRON_SECRET: "test-only-cron-secret-123456",
     },
     timeout: 180_000,
   },

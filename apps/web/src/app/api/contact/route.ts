@@ -1,6 +1,8 @@
 import { messageStore } from "@aag/db";
+import { after } from "next/server";
 import { database } from "../../../server/expert";
 import { callerKey, createLimiter } from "../../../server/limit";
+import { notifyOwnerOfMessage } from "../../../server/notices";
 import { readLimited } from "../../../server/read-page";
 
 const MAX_BODY = 8_000;
@@ -47,5 +49,12 @@ export async function POST(request: Request) {
     kind: entry.kind,
     body: entry.body,
   });
-  return stored ? Response.json({ ok: true }) : new Response(null, { status: 503 });
+  if (!stored) return new Response(null, { status: 503 });
+  // After the answer, so sending mail neither delays it nor changes it.
+  try {
+    after(() => notifyOwnerOfMessage());
+  } catch {
+    // The message is stored; a notice that cannot be queued is not the visitor's problem.
+  }
+  return Response.json({ ok: true });
 }
