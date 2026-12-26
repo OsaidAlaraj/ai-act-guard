@@ -1,6 +1,7 @@
 // The result screen's special cases, from the review of 2026-12-17 (J6, J10, J14).
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import { FULL_SCENARIOS } from "../packages/engine/src/index";
 import { answerAll, begin, sheet } from "./answering";
 
@@ -75,4 +76,32 @@ test("each to-do explains how to do it, and the vendor checklist keeps answers o
   await expect(
     page.locator("fieldset.keel-check-item").first().getByLabel("Partial"),
   ).toBeChecked();
+});
+
+test("the dates download as a calendar file, and an open rule names its question", async ({
+  page,
+}) => {
+  test.setTimeout(180_000);
+  await page.goto("/check");
+  await begin(page);
+  await answerAll(page, { ...H1.facts, publicSector: "unknown" });
+  await page.getByRole("button", { name: show }).click();
+
+  const waiting = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Add dates to calendar" }).click();
+  const download = await waiting;
+  expect(download.suggestedFilename()).toBe("ai-act-dates.ics");
+  const file = await readFile(await download.path(), "utf8");
+  expect(file).toContain("BEGIN:VEVENT\r\n");
+  expect(file).toContain("DTSTART;VALUE=DATE:20271202\r\n");
+
+  await page.getByText("Questions that would settle these").click();
+  const open = page.locator("details.keel-open-questions");
+  await expect(open).toContainText("One answer here can be enough to settle:");
+  const found = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag22aa"])
+    .analyze();
+  expect(found.violations.map((v) => v.id)).toEqual([]);
+  await open.getByRole("button", { name: "Answer it" }).first().click();
+  await expect(sheet(page).locator('input[value="authority"]')).toBeAttached();
 });

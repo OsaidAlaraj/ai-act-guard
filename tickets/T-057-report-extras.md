@@ -66,6 +66,33 @@ See Evidence.
 
 ## Evidence
 
+Red, before implementation:
+
+```
+$ npx vitest run effects.test.ts calendar.test.ts ReportScreen.test.tsx report-pdf.test.ts
+Error: Cannot find module './effects'
+Error: Cannot find module './calendar'
+AssertionError: H1: expected false to be true            (calendar button)
+AssertionError: ... to contain 'Questions that would settle these'
+AssertionError: ... to contain 'every other answer stayed the same'
+ Test Files  4 failed (4)
+```
+
+Green:
+
+```
+$ pnpm verify            (pre-commit hook)
+ Test Files  96 passed (96)
+      Tests  1112 passed | 1 skipped (1113)
+$ pnpm exec playwright test e2e/result.spec.ts
+ 3 passed, 1 failed (the new test expected a "yes" option the question does not have)
+$ pnpm exec playwright test e2e/result.spec.ts -g "calendar file"     (after the locator fix)
+ 1 passed (1.8m)
+```
+
+Not run: the rest of the e2e suite, mutation tests, reviewer seats, import of the `.ics` into a
+calendar program.
+
 ## Decisions
 
 - "Affected" means "a different choice would change the verdict", not "removing it changes it":
