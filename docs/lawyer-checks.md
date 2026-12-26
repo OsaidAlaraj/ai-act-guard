@@ -49,7 +49,7 @@ AI-lawyer stress test (a local model, not a lawyer), branch `claude/t-044-ai-law
 
 | # | Text | Where | Result |
 | --- | --- | --- | --- |
-| C1 | Privacy page: whole draft, including company details, legal basis per purpose and how long data is kept | `apps/web/src/site/defaults.ts` | |
+| C1 | Privacy page: whole draft, including company details, legal basis per purpose and how long data is kept, and the names, countries and safeguard for transfers outside the EU | `apps/web/src/site/defaults.ts` | |
 | C2 | Terms page: whole draft | `apps/web/src/site/defaults.ts` | |
 | C3 | "Not legal advice" and "How your details are used" notices | T-054 (notices) | |
 | C4 | Pricing: may Keel sell paid talks with a lawyer, and under what terms? | `apps/web/src/site/defaults.ts` | |
