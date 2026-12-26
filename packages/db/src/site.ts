@@ -4,7 +4,9 @@ import { count, desc, eq } from "drizzle-orm";
 import type { Db } from "./cases";
 import * as schema from "./schema";
 
-const { staff, messages, siteContent, siteImages } = schema;
+const { staff, messages, siteContent, siteImages, siteEdits } = schema;
+
+export type SiteEditAction = "published" | "undone" | "reset" | "picture uploaded";
 
 export type Role = "admin" | "expert";
 export const INVITE_DAYS = 7;
@@ -101,18 +103,41 @@ export function siteStore(db: Db) {
           set: { doc, updatedBy: by, updatedAt: new Date() },
         });
     },
-    async resetPage(page: string) {
-      await db.delete(siteContent).where(eq(siteContent.page, page));
+    /** Saves the page and records who did it, together or not at all. */
+    async publish(
+      page: string,
+      doc: unknown,
+      by: string,
+      action: SiteEditAction,
+      detail: string,
+    ): Promise<void> {
+      await db.transaction(async (tx) => {
+        await siteStore(tx as unknown as Db).savePage(page, doc, by);
+        await tx.insert(siteEdits).values({ page, action, author: by, detail });
+      });
     },
+    async resetPage(page: string, by: string) {
+      await db.transaction(async (tx) => {
+        await tx.delete(siteContent).where(eq(siteContent.page, page));
+        await tx.insert(siteEdits).values({ page, action: "reset", author: by });
+      });
+    },
+    /** Newest first. */
+    edits: (limit: number) => db.select().from(siteEdits).orderBy(desc(siteEdits.id)).limit(limit),
     /** The id is a hash of the bytes, so the same picture is stored once. False when full. */
     async addImage(mime: string, bytes: Buffer, by: string) {
       const id = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
       if (await this.image(id)) return id;
       const [row] = await db.select({ rows: count() }).from(siteImages);
       if (row!.rows >= MAX_IMAGES) return undefined;
-      await db
-        .insert(siteImages)
-        .values({ id, mime, bytes: bytes.length, data: bytes.toString("base64"), createdBy: by });
+      await db.transaction(async (tx) => {
+        await tx
+          .insert(siteImages)
+          .values({ id, mime, bytes: bytes.length, data: bytes.toString("base64"), createdBy: by });
+        await tx
+          .insert(siteEdits)
+          .values({ page: "", action: "picture uploaded", author: by, detail: id });
+      });
       return id;
     },
     async image(id: string) {

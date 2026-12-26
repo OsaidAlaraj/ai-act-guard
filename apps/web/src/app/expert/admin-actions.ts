@@ -2,7 +2,7 @@
 
 import { messageStore, MAX_IMAGE_BYTES, siteStore, staffStore, type Role } from "@aag/db";
 import { revalidatePath } from "next/cache";
-import { checkDoc, imagesIn } from "../../site/doc";
+import { checkDoc, imagesIn, overlay } from "../../site/doc";
 import { PAGES, type PageKey } from "../../site/defaults";
 import { pictureType } from "../../site/image";
 import { currentAdmin, database, expertSettings } from "../../server/expert";
@@ -117,8 +117,9 @@ export async function savePage(page: string, doc: unknown): Promise<SaveState> {
   const held = new Set(await site.imageIds());
   const missing = imagesIn(checked.doc).find((id) => !held.has(id));
   if (missing) return { problem: "A picture on the page is no longer there. Upload it again." };
-  await keep(site, page, me.email);
-  await site.savePage(page, checked.doc, me.email);
+  const changed = await keep(site, page, me.email, checked.doc);
+  await site.publish(page, checked.doc, me.email, "published", changed);
+  revalidatePath("/expert/website");
   revalidatePath("/");
   revalidatePath("/privacy");
   revalidatePath("/terms");
@@ -128,9 +129,21 @@ export async function savePage(page: string, doc: unknown): Promise<SaveState> {
 /** Where the version before the last change is kept, so it can be brought back. */
 const before = (page: PageKey) => `${page}:before`;
 
-async function keep(site: ReturnType<typeof siteStore>, page: PageKey, by: string) {
+/** Keeps the version being replaced, and names the parts of the page that `next` changes. */
+async function keep(
+  site: ReturnType<typeof siteStore>,
+  page: PageKey,
+  by: string,
+  next?: unknown,
+): Promise<string> {
   const current = (await site.page(page))?.doc ?? PAGES[page];
   await site.savePage(before(page), current, by);
+  if (next === undefined) return "";
+  const shown = (doc: unknown) => overlay(PAGES[page], doc) as Record<string, unknown>;
+  const [was, will] = [shown(current), shown(next)];
+  return Object.keys(will)
+    .filter((part) => JSON.stringify(was[part]) !== JSON.stringify(will[part]))
+    .join(", ");
 }
 
 /** Swaps the page with the version before the last change, so undoing twice redoes it. */
@@ -140,8 +153,9 @@ export async function undoPublish(page: string): Promise<SaveState> {
   const site = siteStore(await database());
   const earlier = await site.page(before(page));
   if (!earlier) return { problem: "There is no earlier version to go back to." };
-  await keep(site, page, me.email);
-  await site.savePage(page, earlier.doc, me.email);
+  const changed = await keep(site, page, me.email, earlier.doc);
+  await site.publish(page, earlier.doc, me.email, "undone", changed);
+  revalidatePath("/expert/website");
   revalidatePath("/");
   revalidatePath("/privacy");
   revalidatePath("/terms");
@@ -154,7 +168,8 @@ export async function resetPage(page: string): Promise<SaveState> {
   if (!isPage(page)) return { problem: "No such page." };
   const site = siteStore(await database());
   await keep(site, page, me.email);
-  await site.resetPage(page);
+  await site.resetPage(page, me.email);
+  revalidatePath("/expert/website");
   revalidatePath("/");
   revalidatePath("/privacy");
   revalidatePath("/terms");
@@ -172,5 +187,7 @@ export async function uploadImage(form: FormData): Promise<{ src?: string; probl
   const mime = pictureType(bytes);
   if (!mime) return { problem: "Use a PNG, JPEG, GIF or WebP picture." };
   const id = await siteStore(await database()).addImage(mime, bytes, me.email);
-  return id ? { src: `/media/${id}` } : { problem: "The picture library is full." };
+  if (!id) return { problem: "The picture library is full." };
+  revalidatePath("/expert/website");
+  return { src: `/media/${id}` };
 }

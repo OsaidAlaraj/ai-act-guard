@@ -87,3 +87,37 @@ describe("gloss", () => {
     expect(markup).toContain(`role="tooltip" id="${id}"`);
   });
 });
+
+describe("report screen extras (T-057)", () => {
+  it("offers the calendar file only when the report has a date", () => {
+    for (let i = 0; i < FULL_SCENARIOS.length; i += 1) {
+      const { markup, run } = render(i);
+      const dated = run.result.obligations.some(
+        (o) => o.ruleId !== "2-scope" && o.verdict === "applies" && o.appliesFrom,
+      );
+      expect(markup.includes("Add dates to calendar"), FULL_SCENARIOS[i]!.id).toBe(dated);
+    }
+  });
+
+  it("names the question that would settle the open rules", () => {
+    const facts = {
+      ...FULL_SCENARIOS.find((s) => s.id === "H1")!.facts,
+      publicSector: "unknown",
+    };
+    const run = runFull(facts);
+    const flow = restore(
+      JSON.stringify({ started: true, tool: "T", answers: facts, order: run.questionsAsked }),
+    );
+    const markup = renderToStaticMarkup(
+      <ReportScreen
+        flow={flow}
+        result={run.result}
+        onChange={() => {}}
+        heading={null}
+        below={null}
+      />,
+    );
+    expect(text(markup)).toContain("Questions that could settle some of these");
+    expect(text(markup)).toContain("One answer here can be enough to settle:");
+  });
+});

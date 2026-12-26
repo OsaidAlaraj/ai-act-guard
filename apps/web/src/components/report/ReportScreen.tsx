@@ -1,14 +1,18 @@
 "use client";
 
-import type {
-  ChecklistAnswer,
-  ChecklistAnswerMap,
-  FullAssessmentResult,
-  FullObligation,
-  FullRuleId,
+import {
+  openQuestionLines,
+  openQuestions,
+  type ChecklistAnswer,
+  type ChecklistAnswerMap,
+  type FullAssessmentResult,
+  type FullObligation,
+  type FullRuleId,
 } from "@aag/engine";
 import { useMemo, useState, type ReactNode, type Ref } from "react";
+import { calendarFile, saveCalendar } from "../../lib/calendar";
 import { ruleTitle, type Flow } from "../../lib/flow";
+import { reportSections } from "../../lib/report-input";
 import { downloadReport } from "../Report";
 import { Button } from "../keel/Button";
 import { FlowWindow } from "../FlowWindow";
@@ -34,11 +38,50 @@ import { GetHelp, useAccountStatus } from "./GetHelp";
 
 import "../../app/keel-report.css";
 
+/** Under "Can’t tell yet": which question to answer, and which rules it settles. */
+function OpenQuestions({ flow, onChange }: { flow: Flow; onChange: (factId: string) => void }) {
+  const groups = useMemo(() => openQuestions(flow.answers), [flow.answers]);
+  if (groups.length === 0) return null;
+  return (
+    <details className="keel-open-questions">
+      <summary>Questions that could settle some of these</summary>
+      <p className="keel-muted">The others need a lawyer or more facts; see each rule’s reason.</p>
+      <ul>
+        {groups.map((g) => (
+          <li key={g.factId}>
+            <p id={`open-${g.factId}`}>
+              <b>{g.question}</b>
+            </p>
+            {openQuestionLines(g, ruleTitle).map((line) => (
+              <p key={line} className="keel-muted">
+                {line}
+              </p>
+            ))}
+            {/* Only a question that was put to the person can be opened again. */}
+            {flow.order.includes(g.factId) && (
+              <Button
+                variant="secondary"
+                aria-describedby={`open-${g.factId}`}
+                onClick={() => onChange(g.factId)}
+              >
+                Answer it
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 function RuleList({
   rules,
   selected,
   onSelect,
+  openHelp,
 }: {
+  /** What sits under the "Can’t tell yet" heading. */
+  openHelp: ReactNode;
   rules: readonly FullObligation[];
   selected: FullRuleId | undefined;
   onSelect: (id: FullRuleId) => void;
@@ -59,6 +102,7 @@ function RuleList({
             <h3 className="keel-label" id={`rules-${verdict}`}>
               {VERDICT_WORD[verdict]} ({group.length})
             </h3>
+            {verdict === "cannot-tell" && openHelp}
             {verdict === "does-not-apply" && (
               <Button
                 variant="secondary"
@@ -188,6 +232,12 @@ export function ReportScreen({
   const rule = rules.find((o) => o.ruleId === selected);
   const tasks = useMemo(() => tasksOf(flow, result), [flow, result]);
   const vendor = useMemo(() => checklistOf(flow, result, checklist), [flow, result, checklist]);
+  // The calendar file is read off the report's own timeline; none when it shows no date.
+  const dates = useMemo(() => {
+    const today = new Date();
+    const sections = reportSections(flow, result, today.toISOString().slice(0, 10));
+    return calendarFile(sections, flow.tool, today);
+  }, [flow, result]);
   const [pdf, setPdf] = useState<"idle" | "making" | "failed">("idle");
   const hasOpen = rules.some((o) => o.verdict === "cannot-tell");
   function startPdf() {
@@ -228,6 +278,11 @@ export function ReportScreen({
             </h1>
             <p className="keel-muted">{SCOPE_WORDS[scope]}</p>
             <p className="keel-muted">Indicative assessment, not legal advice. AI-generated.</p>
+            {dates && (
+              <Button variant="secondary" onClick={() => saveCalendar(dates)}>
+                Add dates to calendar
+              </Button>
+            )}
           </div>
           <Tally verdicts={rules.map((o) => o.verdict)} />
         </header>
@@ -257,7 +312,12 @@ export function ReportScreen({
                       Skip to the evidence for the selected rule
                     </a>
                     <h2 className="keel-label">Rules</h2>
-                    <RuleList rules={rules} selected={selected} onSelect={setPicked} />
+                    <RuleList
+                      rules={rules}
+                      selected={selected}
+                      onSelect={setPicked}
+                      openHelp={<OpenQuestions flow={flow} onChange={onChange} />}
+                    />
                   </div>
                   {rule && (
                     <div className="keel-side">
