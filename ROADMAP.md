@@ -138,7 +138,7 @@ Rows 1 to 18 are the gap table in `docs/research/launch-gap-analysis.md`.
 | Publish PR 46 (home menu fix)                                            |      | user   | PR 46                            |
 | Brevo account, API key and verified sender (mail stays in test mode)     | 8    | user   | T-046 "Left"                     |
 | Name and design from the doctor (professor's domain; name parked)        | 9    | user   | `docs/brand/requirements.md`     |
-| Privacy text from a lawyer (draft today)                                 | 10   | lawyer | T-020, T-046                     |
+| Privacy text: written in the rebrand session; a lawyer reviews it later | 10 | rebrand session | T-020, T-046 |
 | Which missing rules the lawyer reviews before launch                     |      | user, lawyer | `docs/research/launch-gap-analysis.md` |
 | Share links: keep "no share links" or allow a dated read-only link       |      | user   | gap row 14                       |
 | Company accounts with several users: launch or later                     |      | user   | gap row 8                        |
@@ -160,3 +160,5 @@ Rows 1 to 18 are the gap table in `docs/research/launch-gap-analysis.md`.
 - PDF time limit: keep the 8 s test limit; the 5 s design limit is met when the PDF runs alone.
 - Attachment checker (O7): accepted as a known deny-list limit; a real scanner is the follow-up, and no more patterns are added.
 - The owner's name was replaced by "the owner" in 16 older docs.
+
+- Item 10 (privacy text) is written in the rebrand session together with the new layout; the lawyer reviews it later with the other legal texts. It no longer waits on its own.
