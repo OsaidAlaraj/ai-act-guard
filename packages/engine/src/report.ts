@@ -148,7 +148,7 @@ const STEP_TITLE: Record<LegalTestStep, string> = {
 const PLAIN_OPEN = "We can’t tell yet: we need to know more about this tool.";
 
 const EFFECTS_MEANING =
-  "Under each answer, “Affects” counts the rules that would get a different verdict if only that answer were different and every other answer stayed the same. “I don’t know” is not counted as a different choice.";
+  "Under each answer, the count is the number of rules whose verdict would change (including to “Can’t tell yet”) if only that answer were different and every other answer stayed the same. “I don’t know” is not counted as a different choice. An answer with 0 can still change a date, a fine or a reason.";
 
 const factOf = (id: string) => FULL_FACTS.find((f) => f.id === id);
 const questionOf = (id: string) => factOf(id)?.question ?? id;
@@ -404,7 +404,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
   const effects = answerEffects(answers);
   const affects = (factId: string) => {
     const n = effects.get(factId)!.length;
-    return `Affects ${n} ${n === 1 ? "rule" : "rules"}.`;
+    return `Changes the verdict of ${n} ${n === 1 ? "rule" : "rules"}.`;
   };
   const groups = openQuestions(answers);
   const asked = new Set(groups.map((g) => g.factId));
@@ -525,7 +525,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
     ),
     timeline: dated.map((o) =>
       item(o.appliesFrom!, [
-        `${ruleTitle(o.ruleId)}${o.appliesFrom! <= date ? " — already applies" : ""}`,
+        `${ruleTitle(o.ruleId)}${o.variant?.includes("date-open") ? " (a lawyer has to confirm this date; read literally it is 2 August 2026)" : ""}${o.appliesFrom! <= date ? " — already applies" : ""}`,
       ]),
     ),
     penalties: penaltyBlocks(
@@ -673,7 +673,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
           "Product safety and consumer protection rules stay as they are (Article 2(9)).",
           "National or collective rules can be more favourable to workers who face AI at work (Article 2(11)).",
           art26
-            ? "Where a data protection impact assessment under Article 35 of the GDPR is required, the deployer of a high-risk tool uses the information its provider gives under Article 13 to carry it out (Article 26(9))."
+            ? "If your tool is high-risk and you are its deployer, then once Article 26 applies to you, you must use the information the provider gives under Article 13 for any data protection impact assessment you have to carry out under Article 35 of the GDPR or, where it applies instead, Article 27 of Directive (EU) 2016/680 (Article 26(9))."
             : "",
           "How these fit your case is not decided here: a lawyer has to check it.",
         ],

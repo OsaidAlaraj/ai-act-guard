@@ -105,12 +105,17 @@ export async function runLawNotices(deps: {
   const today = await store.countSince("law-mail", new Date(now.getTime() - 86_400_000));
   const started = Date.now();
   for (const person of await store.subscribers()) {
+    // Out of time: stop before any claim, so nothing can be left claimed and unsent.
+    if (Date.now() - started > RUN_MS) {
+      result.capped = true;
+      break;
+    }
     try {
       const claims = await touched(db, person.id, lookup);
       if (claims.length === 0) continue;
       const attempts = result.sent + result.failed;
       const full = attempts >= perRun || today + result.sent >= perDay;
-      if (full || Date.now() - started > RUN_MS) {
+      if (full) {
         // Only worth reporting when there is something new for this person.
         const fresh = await store.claim(claims, now);
         await store.release(fresh);
@@ -126,6 +131,11 @@ export async function runLawNotices(deps: {
           await store.release(mine);
           result.capped = true;
           break;
+        }
+        // The list was read when the run began; the box may have been unticked since.
+        if (!(await store.consent(person.id))) {
+          await store.release(mine);
+          continue;
         }
         sent = await send(lawNoticeMail(person.email, mine.length, siteUrl(env), person.token));
       } catch {

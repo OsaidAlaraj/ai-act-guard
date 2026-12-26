@@ -83,6 +83,26 @@ describe("law-change notices", () => {
     });
   });
 
+  it("does not mail someone who turns notices off while the run is sending", async () => {
+    const db = await openLocalDb();
+    for (const id of ["a", "b"]) {
+      await customer(db, id);
+      await optIn(db, id, real);
+    }
+    const sent: string[] = [];
+    const send = async (mail: Mail) => {
+      sent.push(mail.to);
+      const other = mail.to.startsWith("a@") ? "b" : "a";
+      await noticeStore(db).turnOff(other);
+      return true;
+    };
+    expect(await runLawNotices({ db, env, send, lookup: reworded("(x)") })).toMatchObject({
+      sent: 1,
+      failed: 0,
+    });
+    expect(sent).toHaveLength(1);
+  });
+
   it("sends one mail when two runs overlap", async () => {
     const db = await openLocalDb();
     await customer(db, "a", 3);

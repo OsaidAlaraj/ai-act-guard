@@ -61,7 +61,7 @@ describe("the report PDF", () => {
     const { text } = await extractText(await getDocumentProxy(data));
     const words = text.join(" ").replace(/\s+/g, " ");
     expect(words).toContain("every other answer stayed the same");
-    expect(words).toMatch(/Affects \d+ rules?\./);
+    expect(words).toMatch(/Changes the verdict of \d+ rules?\./);
   });
 
   it("shows every line of a next step, and no dangling separator when a line is missing", async () => {

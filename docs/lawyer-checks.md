@@ -74,15 +74,15 @@ AI-lawyer stress test (a local model, not a lawyer), branch `claude/t-044-ai-law
 
 | # | Feature and wording to check | Status | Result |
 | --- | --- | --- | --- |
-| E1 | "Affects N rule(s)." and its explanation: "the rules that would get a different verdict if only that answer were different and every other answer stayed the same. 'I don't know' is not counted as a different choice." A rule counts even if the other choice only makes it "Can't tell yet". | Built | |
-| E2 | Open rules grouped by the missing answer: "One answer here can be enough to settle: ...", "Also needed, together with other answers, for: ...", "Questions that would settle these" | Built | |
-| E3 | Calendar file: event title "EU AI Act date: {tool name}", description "Indicative assessment, not legal advice. AI-generated." plus the report's own timeline lines | Built | |
-| E4 | "Where a data protection impact assessment under Article 35 of the GDPR is required, the deployer of a high-risk tool uses the information its provider gives under Article 13 to carry it out (Article 26(9))." A paraphrase; leaves out the law-enforcement alternative (Directive (EU) 2016/680, Art 27); also shows while Art 26 is still "cannot tell", whatever the tool's date. | Built | |
+| E1 | "Changes the verdict of N rules." and its explanation: verdicts only (including to "Can't tell yet"); an answer with 0 can still change a date, a fine or a reason. | Built | |
+| E2 | Open rules grouped by the missing answer, headed "Questions that could settle some of these" and "The others need a lawyer or more facts; see each rule's reason." | Built | |
+| E3 | Calendar file: title "EU AI Act date: {tool name}", "Indicative assessment, not legal advice. AI-generated.", the report's own timeline lines, "Dates can change; check your report again." and the legal content version. Disputed dates say "a lawyer has to confirm this date; read literally it is 2 August 2026". | Built | |
+| E4 | "If your tool is high-risk and you are its deployer, then once Article 26 applies to you, you must use the information the provider gives under Article 13 for any data protection impact assessment you have to carry out under Article 35 of the GDPR or, where it applies instead, Article 27 of Directive (EU) 2016/680 (Article 26(9))." | Built | |
 | E5 | Email to the owner when a contact message arrives: "A new message arrived through the contact form. Read it in the console:" plus "At most one of these emails is sent an hour, so more messages may be waiting." Not customer-facing | Built | |
 | E6 | Opt-in box: "Email me when a change in Keel's legal content touches one of my saved reports." and "We use your email address for this notice only if you tick the box. You can turn it off here or with the link in any notice." | Built | |
 | E7 | Law-change email: subject "A change in Keel's legal content touches a saved report"; body says how many saved reports are touched, links to the account and to turn the notices off, ends "Keel gives an indicative assessment, not legal advice." | Built | |
 | E8 | Privacy page section "Email notices about changes" and the changed lines under "What we keep" and "Who receives it". Is consent the right basis, and is the wording specific enough? | Built | |
-| E9 | What we keep about consent: withdrawing clears the date and wording version, so no history of consents is kept; the unsubscribe token is stored unhashed (it can only turn notices off) | Built | |
+| E9 | What we keep about consent: turning notices off clears the date and wording version, so no history of consents is kept; the turn-off code (stored unhashed) and the record of changes told or shown stay until the account is deleted. | Built | |
 | E10 | Page edit history keeps staff email addresses with no time limit, and "How long we keep it" does not mention it | Built | |
 
 ## F. Not built: needs a lawyer first

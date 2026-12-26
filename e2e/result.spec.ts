@@ -95,7 +95,7 @@ test("the dates download as a calendar file, and an open rule names its question
   expect(file).toContain("BEGIN:VEVENT\r\n");
   expect(file).toContain("DTSTART;VALUE=DATE:20271202\r\n");
 
-  await page.getByText("Questions that would settle these").click();
+  await page.getByText("Questions that could settle some of these").click();
   const open = page.locator("details.keel-open-questions");
   await expect(open).toContainText("One answer here can be enough to settle:");
   const found = await new AxeBuilder({ page })

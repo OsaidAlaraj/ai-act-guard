@@ -50,6 +50,11 @@ export function calendarFile(
     byDate.set(block.heading, [...(byDate.get(block.heading) ?? []), ...block.lines]);
   }
   if (byDate.size === 0) return undefined;
+  const version = sections
+    .find((s) => s.id === "smallprint")
+    ?.blocks.flatMap((b) => (b.type === "text" ? [b.text] : []))
+    .find((t) => t.startsWith("Legal content version"));
+  const caveat = ["Dates can change; check your report again.", ...(version ? [version] : [])];
   const stamp = `${now.toISOString().slice(0, 19).replace(/[-:]/g, "")}Z`;
   const events = [...byDate].flatMap(([date, lines]) => {
     const start = new Date(`${date}T00:00:00Z`);
@@ -62,7 +67,7 @@ export function calendarFile(
       `DTSTART;VALUE=DATE:${compact(start)}`,
       `DTEND;VALUE=DATE:${compact(end)}`,
       `SUMMARY:${escapeText(`EU AI Act date: ${tool}`)}`,
-      `DESCRIPTION:${escapeText([NOTICE, ...lines].join("\n"))}`,
+      `DESCRIPTION:${escapeText([NOTICE, ...lines, ...caveat].join("\n"))}`,
       "TRANSP:TRANSPARENT",
       "END:VEVENT",
     ];

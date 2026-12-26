@@ -117,7 +117,7 @@ describe("report screen extras (T-057)", () => {
         below={null}
       />,
     );
-    expect(text(markup)).toContain("Questions that would settle these");
+    expect(text(markup)).toContain("Questions that could settle some of these");
     expect(text(markup)).toContain("One answer here can be enough to settle:");
   });
 });

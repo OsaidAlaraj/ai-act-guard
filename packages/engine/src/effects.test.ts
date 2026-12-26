@@ -94,7 +94,9 @@ describe("what each answer affected", () => {
       const fact = FULL_FACTS.find((f) => f.id === factId)!;
       const at = lines.findIndex((l) => l.startsWith(`Your answer: ${fact.question}`));
       const n = rules.length;
-      expect(lines[at + 1], factId).toBe(`Affects ${n} ${n === 1 ? "rule" : "rules"}.`);
+      expect(lines[at + 1], factId).toBe(
+        `Changes the verdict of ${n} ${n === 1 ? "rule" : "rules"}.`,
+      );
     }
   });
 });
@@ -139,7 +141,7 @@ describe("open rules grouped by the missing answer", () => {
 });
 
 describe("the data protection impact assessment line (Article 26(9))", () => {
-  const LINE = "data protection impact assessment under Article 35 of the GDPR";
+  const LINE = "carry out under Article 35 of the GDPR";
 
   it("is there exactly when the Art26 rule is not does-not-apply, citing AIA-Art26", () => {
     const seen = new Set<string>();

@@ -15,7 +15,9 @@ export function LawNotices({ on }: { on: boolean }) {
             <input type="checkbox" name="notices" defaultChecked={on} /> {LAW_CONSENT.label}
           </label>
         </p>
-        <p className="keel-muted">{LAW_CONSENT.note}</p>
+        <p className="keel-muted">
+          {LAW_CONSENT.note} See the <a href="/privacy">privacy page</a>.
+        </p>
         <button type="submit" className="keel-btn keel-btn--secondary">
           Save choice
         </button>

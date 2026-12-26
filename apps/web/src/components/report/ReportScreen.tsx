@@ -44,7 +44,8 @@ function OpenQuestions({ flow, onChange }: { flow: Flow; onChange: (factId: stri
   if (groups.length === 0) return null;
   return (
     <details className="keel-open-questions">
-      <summary>Questions that would settle these</summary>
+      <summary>Questions that could settle some of these</summary>
+      <p className="keel-muted">The others need a lawyer or more facts; see each rule’s reason.</p>
       <ul>
         {groups.map((g) => (
           <li key={g.factId}>
