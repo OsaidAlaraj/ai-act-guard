@@ -162,3 +162,10 @@ Rows 1 to 18 are the gap table in `docs/research/launch-gap-analysis.md`.
 - The owner's name was replaced by "the owner" in 16 older docs.
 
 - Item 10 (privacy text) is written in the rebrand session together with the new layout; the lawyer reviews it later with the other legal texts. It no longer waits on its own.
+
+## Branches, 2026-12-26
+
+- Two long-lived branches: `main` (the live site, old design) and `dev` (main plus everything ready but not published: expert help case, tools list, to-do tracker, law-change tracking fixes).
+- All older ticket branches were merged and deleted on GitHub (58 branches) after checking each was contained in `dev`.
+- `claude/t-044-ai-lawyer-rounds-6876e1` stays local only (sim-expert tool, open legal questions 15 to 17) until the lawyer reviews it.
+- Before showing `dev` to anyone: run the additive migrations 0006 to 0008 on Neon, then promote.
