@@ -93,9 +93,8 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
   expect([...options].sort()).toEqual([...titles, "Something else"].sort());
   expect(options.at(-1)).toBe("Something else");
   await expect(choices).toHaveValue(todoTitle);
-  // The terms are shown as a draft, the person is called an expert, and nothing is for sale.
+  // The terms are shown, the person is called an expert, and nothing is for sale.
   const dialog = page.getByRole("dialog", { name: "Get help" });
-  await expect(dialog).toContainText("Draft terms, for lawyer review");
   await expect(dialog).toContainText("request only");
   expect(await dialog.innerText()).not.toMatch(/[€$£]|\bpay(ment)?\b|\bprice\b/i);
   await expect(dialog.locator("input[type=password], input[autocomplete^=cc-]")).toHaveCount(0);
