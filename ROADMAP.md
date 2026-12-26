@@ -59,7 +59,7 @@ Started 2026-12-26, none merged or published.
 
 | What                                                                 | Status                   | Where                              |
 | -------------------------------------------------------------------- | ------------------------ | ---------------------------------- |
-| "Your answer affected N rules"; "cannot tell" grouped by answer; calendar file; data protection line (Art 26(9)) | In progress | branch `t-057-report-extras` (T-057) |
+| "Your answer affected N rules"; "cannot tell" grouped by answer; calendar file; data protection line (Art 26(9)) | Built, not yet merged | branch `t-057-report-extras` (T-057) |
 | Email for a new contact message; email for a law change, with consent; page edit history | In progress | branch `t-058-mail-history` (T-058) |
 | Longer time limit for the mutation test's first run                  | In progress: committed, not yet run on GitHub | branch `t-056-lawyer-items` |
 | One list of everything a lawyer has to check (`docs/lawyer-checks.md`) | In progress: waits for the two rows above | branch `t-056-lawyer-items` |

@@ -72,14 +72,12 @@ AI-lawyer stress test (a local model, not a lawyer), branch `claude/t-044-ai-law
 
 ## E. Features built on 2026-12-26
 
-**In progress** (2026-12-26): the wording is added here when each one is built.
-
-| # | Feature | Status | Result |
+| # | Feature and wording to check | Status | Result |
 | --- | --- | --- | --- |
-| E1 | "Your answer affected N rules" | In progress | |
-| E2 | "Cannot tell yet" grouped by the missing answer | In progress | |
-| E3 | Calendar file of the law's dates | In progress | |
-| E4 | Data protection line for deployers of high-risk tools (Art 26(9)) | In progress | |
+| E1 | "Affects N rule(s)." and its explanation: "the rules that would get a different verdict if only that answer were different and every other answer stayed the same. 'I don't know' is not counted as a different choice." A rule counts even if the other choice only makes it "Can't tell yet". | Built | |
+| E2 | Open rules grouped by the missing answer: "One answer here can be enough to settle: ...", "Also needed, together with other answers, for: ...", "Questions that would settle these" | Built | |
+| E3 | Calendar file: event title "EU AI Act date: {tool name}", description "Indicative assessment, not legal advice. AI-generated." plus the report's own timeline lines | Built | |
+| E4 | "Where a data protection impact assessment under Article 35 of the GDPR is required, the deployer of a high-risk tool uses the information its provider gives under Article 13 to carry it out (Article 26(9))." A paraphrase; leaves out the law-enforcement alternative (Directive (EU) 2016/680, Art 27); also shows while Art 26 is still "cannot tell", whatever the tool's date. | Built | |
 | E5 | Email when a new contact message arrives | In progress | |
 | E6 | Email when a law change touches a saved report, with its consent wording | In progress | |
 | E7 | History of page edits | In progress | |
