@@ -88,7 +88,7 @@ export function HowTabs({
       <div className="kh-frame">
         <Glow />
         {steps.map((step, i) => {
-          const Picture = pictures[i % pictures.length]!;
+          const Picture = pictures[i];
           return (
             <section
               key={step.title}
@@ -103,7 +103,7 @@ export function HowTabs({
                   <b>{sample.subject}</b>
                 </p>
                 <div className="kh-win-body">
-                  <Picture sample={sample} />
+                  {Picture ? <Picture sample={sample} /> : <p>{step.text}</p>}
                 </div>
               </div>
             </section>
@@ -140,7 +140,9 @@ function ResultPicture({ sample }: { sample: StorySample }) {
   return (
     <>
       <h4 className="kh-win-title">{sample.headline}</h4>
-      <p className="kh-muted">{sample.scope} Indicative assessment, not legal advice.</p>
+      <p className="kh-muted">
+        {sample.scope} Indicative assessment, not legal advice. AI-generated.
+      </p>
       <Tally verdicts={sample.verdicts} />
       {rule && (
         <div className="kh-rule" data-selected="true">
@@ -181,6 +183,7 @@ function TasksPicture({ sample }: { sample: StorySample }) {
   return (
     <>
       <h4 className="kh-win-title">To do: {sample.tasks.length} steps from the report.</h4>
+      <p className="kh-muted">Indicative dates. A lawyer has to confirm some of them.</p>
       <div className="kh-board">
         {lanes.map(({ lane, tasks }) => (
           <div key={lane}>

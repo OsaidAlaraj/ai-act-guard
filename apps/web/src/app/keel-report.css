@@ -176,6 +176,7 @@
   line-height: 1.45;
 }
 .keel-rule[aria-current="true"] {
+  border-color: var(--keel-ink);
   background: #f7f7f8;
 }
 

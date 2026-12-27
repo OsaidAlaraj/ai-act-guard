@@ -73,6 +73,20 @@ test("the front page fits a phone without sideways scrolling, with its menu in r
   await expect(page.getByRole("navigation", { name: "Sections (menu)" })).toBeVisible();
 });
 
+test("at 320px the menu button is whole, and Escape shuts the menu", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  const summary = page.getByText("Menu", { exact: true });
+  const box = (await summary.boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(320);
+  await summary.click();
+  const menu = page.getByRole("navigation", { name: "Sections (menu)" });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(summary).toBeFocused();
+});
+
 test("the steps move on by themselves, can be held, and stay still for a visitor who asks for less motion", async ({
   browser,
 }) => {

@@ -7,7 +7,7 @@ import { VerdictMark } from "../components/keel/VerdictDisc";
 import { VERDICT_WORD } from "../components/keel/verdict";
 import { ContactForm } from "./ContactForm";
 import { HowTabs } from "./HowTabs";
-import { Counter, Marquee } from "./Motion";
+import { Counter, Marquee, LiveGlow, Menu } from "./Motion";
 import { SectionLink } from "./SectionLink";
 import type { HomeSamples } from "../server/home-samples";
 import type { HomeDoc } from "./defaults";
@@ -132,8 +132,7 @@ export function Home({ doc, samples }: { doc: HomeDoc; samples: HomeSamples }) {
           <To href={nav.cta.href} className="kh-btn kh-btn--ink kh-cta">
             {nav.cta.label}
           </To>
-          <details className="kh-menu">
-            <summary>Menu</summary>
+          <Menu>
             <nav aria-label="Sections (menu)">
               {/* The header has no room for it on a phone. */}
               <To href={nav.signIn.href}>{nav.signIn.label}</To>
@@ -143,14 +142,14 @@ export function Home({ doc, samples }: { doc: HomeDoc; samples: HomeSamples }) {
                 </To>
               ))}
             </nav>
-          </details>
+          </Menu>
         </div>
       </header>
 
       <main>
         {hero.show && (
           <section className="kh-hero" aria-labelledby="hero-title">
-            <Glow live />
+            <LiveGlow />
             <span className="kh-hero-mark" aria-hidden="true">
               {brand.logo ? <Pic src={brand.logo} className="kh-logo" /> : <span />}
             </span>
@@ -179,7 +178,7 @@ export function Home({ doc, samples }: { doc: HomeDoc; samples: HomeSamples }) {
 
         {facts.show && (
           <section className="kh-in kh-facts" aria-label="At a glance">
-            <ul>
+            <ul hidden={figures.length === 0}>
               {figures.map((f) => (
                 <li key={f.title} className="kh-rise">
                   <strong>
@@ -275,7 +274,9 @@ export function Home({ doc, samples }: { doc: HomeDoc; samples: HomeSamples }) {
                       <b>{hero.sampleTitle}</b>
                     </p>
                     <div className="kh-sample">
-                      <p className="kh-muted">Indicative assessment, not legal advice.</p>
+                      <p className="kh-muted">
+                        Indicative assessment, not legal advice. AI-generated.
+                      </p>
                       <Tally verdicts={samples.heroVerdicts} />
                       <ul className="kh-rules">
                         {rows.map((row, i) => (

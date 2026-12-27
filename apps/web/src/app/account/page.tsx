@@ -1,4 +1,4 @@
-import { customerStore } from "@aag/db";
+import { customerStore, helpStore } from "@aag/db";
 import Link from "next/link";
 import { COUNT_WORD } from "../../components/keel/verdict";
 import { AuthWindow } from "../../components/app/AuthWindow";
@@ -85,7 +85,10 @@ export default async function AccountPage({
     );
   }
 
-  const reports = await customerStore(await database()).reports(customer.id);
+  const db = await database();
+  // Expired help files are cleared whenever their owner comes by.
+  await helpStore(db).purgeExpiredFiles();
+  const reports = await customerStore(db).reports(customer.id);
   // What each report rests on, against today's legal content (T-051). Pure and quick: no reopening.
   const tracked: Tracking[] = reports.map((r) => trackingOf(r));
   const summary = pageLine(tracked);
@@ -101,6 +104,11 @@ export default async function AccountPage({
       {reports.length === 0 ? (
         <Card className="border-0 bg-muted px-6 py-10 text-center text-sm">
           <p>You have no saved reports yet. Finish a check, then choose “Save to my account”.</p>
+          <p>
+            <Link className="underline" href="/check">
+              Check a tool
+            </Link>
+          </p>
         </Card>
       ) : (
         <>

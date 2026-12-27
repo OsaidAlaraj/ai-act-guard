@@ -13,7 +13,8 @@ import {
   Wrench,
 } from "lucide-react";
 import Link from "next/link";
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Fragment, type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import "../../app/shadcn.css";
 import "../../app/skin.css";
 import {
@@ -28,6 +29,7 @@ import {
   SidebarProvider,
   SidebarSeparator,
   SidebarTrigger,
+  useSidebar,
 } from "../ui/sidebar";
 
 const ICONS = {
@@ -56,6 +58,22 @@ export interface AppPlace {
   divide?: boolean | undefined;
 }
 
+/** On a phone the list of places is a sheet over the page: arriving somewhere shuts it. */
+function CloseOnArrival() {
+  const path = usePathname();
+  const router = useRouter();
+  const last = useRef(path);
+  const { setOpenMobile } = useSidebar();
+  useEffect(() => {
+    if (last.current === path) return;
+    last.current = path;
+    setOpenMobile(false);
+    // The frame is a layout, which does not render again on its own: fetch its counts anew.
+    router.refresh();
+  }, [path, router, setOpenMobile]);
+  return null;
+}
+
 /** The one dashboard frame: the places in a sidebar, the account at its foot, the page beside it. */
 export function AppShell({
   area,
@@ -72,7 +90,8 @@ export function AppShell({
 }) {
   const here = places.find((p) => p.current)?.label ?? area;
   return (
-    <SidebarProvider className="shad" style={{ "--sidebar-width": "14rem" } as CSSProperties}>
+    <SidebarProvider open className="shad" style={{ "--sidebar-width": "14rem" } as CSSProperties}>
+      <CloseOnArrival />
       <Sidebar>
         <header>
           <SidebarHeader className="px-4 py-4">

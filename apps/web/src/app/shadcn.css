@@ -193,3 +193,16 @@
     transition: none !important;
   }
 }
+
+/* A focus ring that can be seen: the kit's half-strength one is too faint on white. */
+.shad [data-slot="button"]:focus-visible {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="sheet-content"],
+  [data-slot="sheet-overlay"] {
+    animation: none !important;
+    transition: none !important;
+  }
+}

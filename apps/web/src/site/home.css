@@ -1,5 +1,5 @@
 /* The front page (T-063): white pages, grey panels, one dark gradient, pill buttons, two weights.
-   Everything is `kh-` prefixed so the privacy page, which keeps its `site-` rules, is untouched.
+   Everything is `kh-` prefixed; the privacy, terms and not-found pages share these rules.
    Content is visible by default: movement is added on top, in CSS, only for a visitor who has not
    asked for less of it. */
 
@@ -93,7 +93,7 @@
   color: #fff;
 }
 .kh-btn--glass:hover {
-  background: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
 }
 .kh-btn--white {
   background: #fff;
@@ -1285,5 +1285,41 @@
   }
   .kh-brand + .kh-back + .kh-btn {
     margin-left: auto;
+  }
+}
+
+/* A link reached by keyboard must not end up under the sticky bar. */
+html:has(.kh-nav) {
+  scroll-padding-top: 80px;
+}
+
+/* 320px: brand, button and menu still fit on the bar. */
+@media (max-width: 370px) {
+  .kh-nav .kh-in {
+    gap: 6px;
+  }
+  .kh-cta,
+  .kh-menu summary {
+    padding-inline: 12px;
+  }
+}
+
+/* The one control over the moving background. */
+.kh-still {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font: 500 13px/1 var(--keel-sans);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-still {
+    display: none;
   }
 }

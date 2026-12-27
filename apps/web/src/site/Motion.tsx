@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Glow } from "../components/glow/Glow";
 
 /** A number that counts up the first time it is seen. It is printed in full before any script. */
 export function Counter({ value }: { value: number }) {
@@ -57,5 +58,40 @@ export function Marquee({ label, items }: { label: string; items: readonly strin
         {paused ? "Play" : "Pause"}
       </button>
     </div>
+  );
+}
+
+/** The hero's moving background, with a way to hold it still. */
+export function LiveGlow() {
+  const [still, setStill] = useState(false);
+  return (
+    <>
+      <Glow live={!still} />
+      <button type="button" className="kh-still" onClick={() => setStill(!still)}>
+        {still ? "Play background" : "Pause background"}
+      </button>
+    </>
+  );
+}
+
+/** The header's menu: it shuts once a place is chosen, or on Escape. */
+export function Menu({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  return (
+    <details
+      ref={ref}
+      className="kh-menu"
+      onClick={(event) => {
+        if ((event.target as Element).closest("a")) ref.current!.open = false;
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !ref.current!.open) return;
+        ref.current!.open = false;
+        ref.current!.querySelector("summary")!.focus();
+      }}
+    >
+      <summary>Menu</summary>
+      {children}
+    </details>
   );
 }

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { helpStore } from "@aag/db";
 import { notFound, redirect } from "next/navigation";
 
@@ -33,7 +34,7 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
     <AccountShell email={customer.email} plain={false}>
       <section className="keel-saved">
         <p>
-          <a href="/account">Back to your saved reports</a>
+          <Link href="/account/help">Back to your help requests</Link>
         </p>
         <h1>
           {found.tool}
@@ -103,7 +104,7 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
           <details>
             <summary>{HELP_COPY.withdraw}</summary>
             <p>{HELP_COPY.withdrawNote}</p>
-            <CallButton url={base} method="DELETE" secondary after="/account">
+            <CallButton url={base} method="DELETE" secondary after="/account/help">
               Yes, withdraw it
             </CallButton>
           </details>

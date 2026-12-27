@@ -2,6 +2,7 @@
 // (apps/web/src/app/expert/(console)/website); what they save is laid over these, so a field added
 // here later still shows up. Keys that end in "image" or "logo" hold a picture ("" for none).
 
+import { ESCALATION_RULES } from "@aag/engine";
 import { LINK_MINUTES, SESSION_DAYS } from "../lib/account-constants";
 import { HELP_FILE_DAYS, HELP_PRIVACY } from "../lib/help";
 
@@ -64,7 +65,7 @@ export const HOME_DEFAULTS = {
         text: "AI reads your page three times. Where the readings disagree, we suggest nothing.",
       },
       {
-        title: "12 rules for when a person should check",
+        title: `${ESCALATION_RULES.length} rules for when a person should check`,
         text: "A written rulebook decides when a case needs an expert. Talking to one is paid.",
       },
       {
@@ -125,7 +126,7 @@ export const HOME_DEFAULTS = {
   partners: {
     show: true,
     title: "From report to lawyer.",
-    text: "Twelve written rules flag the cases that need an expert. A partner gets the whole file with its sources, and our experts write the answers we test against.",
+    text: `${ESCALATION_RULES.length} written rules flag the cases that need an expert. A partner gets the whole file with its sources, and our experts write the answers we test against.`,
     cards: [
       {
         title: "Law firms",
@@ -182,8 +183,7 @@ export const HOME_DEFAULTS = {
     items: [
       {
         question: "Does it replace a lawyer?",
-        answer:
-          "No. It is an indicative first answer, not legal advice. Twelve written rules decide when an expert or a lawyer should check, and you can ask for an expert any time, as a paid service.",
+        answer: `No. It is an indicative first answer, not legal advice. ${ESCALATION_RULES.length} written rules decide when an expert or a lawyer should check, and you can ask for an expert any time, as a paid service.`,
       },
       {
         question: "What happens to my answers?",
@@ -292,6 +292,10 @@ export const PRIVACY_DEFAULTS = {
       text: "AI suggests answers and you confirm them. Fixed rules then produce the result. It is indicative, not legal advice.",
     },
     {
+      heading: "Why we use it",
+      text: "To run the check, to keep records that improve the tool and stop abuse, and to answer messages.",
+    },
+    {
       heading: "Who receives it and where",
       text: "Our hosting, database and AI providers work for us. We send sign-in links through Brevo, an email service based in the European Union: it gets your email address and the link, not your answers. We also send a notice when an expert replies to a help request; it does not contain the reply. If you turn on change notices, we send those through it too. When a contact form message arrives, we may send ourselves a notice through it; the notice does not contain your message, name or address. The database is intended to be hosted in the European Union. Some providers, including our AI provider, may handle data outside the European Union.",
     },
@@ -350,7 +354,7 @@ export const TERMS_DEFAULTS = {
     },
     {
       heading: "Contact",
-      text: "Questions about these terms go to the contact address on the front page.",
+      text: "Questions about these terms go through the contact form on the front page.",
     },
   ],
 };

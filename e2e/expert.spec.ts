@@ -195,6 +195,16 @@ test("the menu reaches every expert page, and each page tells the expert where t
   await expect(page.getByRole("row", { name: new RegExp(EMAIL) })).toContainText("Created");
 });
 
+test("on a phone, choosing a page shuts the list of places", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await signIn(page);
+  await expect(page).toHaveURL(/\/expert$/);
+  await page.getByRole("button", { name: /sidebar/i }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Test cases" }).click();
+  await expect(page).toHaveURL(/\/expert\/test-cases$/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
 test("every finished assessment is logged, and the expert can open it and download the data", async ({
   page,
   browser,
