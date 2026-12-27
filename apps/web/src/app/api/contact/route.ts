@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   };
   if (!entry.name || !entry.email || !EMAIL.test(entry.email) || !entry.body) {
     return Response.json(
-      { problem: "Please fill in your name, a valid email and a message." },
+      { problem: "Fill in your name, a valid email and a message." },
       { status: 400 },
     );
   }

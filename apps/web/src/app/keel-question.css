@@ -147,7 +147,7 @@
   max-width: 560px;
   margin: 14px 0 28px;
   color: var(--keel-muted);
-  font-size: 15.5px;
+  font-size: 16px;
 }
 .keel-modes {
   display: inline-flex;
@@ -192,7 +192,7 @@
   border-radius: 8px;
   background: #f7f7f8;
   color: var(--keel-ink);
-  font: 400 15px/1 var(--keel-sans);
+  font: 400 14px/1 var(--keel-sans);
 }
 .keel-field :is(input, select) {
   height: 44px;
@@ -213,7 +213,7 @@
   grid-template-columns: 1fr 1fr;
   align-items: start;
   gap: 16px;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 .keel-pick {
   display: flex;
@@ -450,7 +450,7 @@ input[type="checkbox"] ~ .keel-dot {
 }
 .keel-flow .law {
   max-width: 640px;
-  margin-top: 22px;
+  margin-top: 24px;
 }
 
 /* ---- Right column: why we ask, then what is answered ---- */
@@ -460,7 +460,7 @@ input[type="checkbox"] ~ .keel-dot {
 }
 .keel-flow .keel-answered h2 {
   margin: 0 0 10px;
-  font: 500 12px/1.4 var(--keel-sans);
+  font: 500 13px/1.4 var(--keel-sans);
   letter-spacing: 0.02em;
 }
 /* The box names itself in its own card, so this heading is for screen readers. */
@@ -523,13 +523,13 @@ input[type="checkbox"] ~ .keel-dot {
   background: #fff;
   box-shadow: 0 0 0 1px var(--keel-hairline);
   color: var(--keel-muted);
-  font: 400 12.5px/1.4 var(--keel-mono);
+  font: 400 13px/1.4 var(--keel-mono);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .keel-page blockquote {
   margin: 0;
-  padding: 26px 28px;
+  padding: 24px 28px;
 }
 .keel-page blockquote p {
   margin: 0;
@@ -539,7 +539,7 @@ input[type="checkbox"] ~ .keel-dot {
   overflow-wrap: anywhere;
 }
 .keel-page mark {
-  padding: 2px 3px;
+  padding: 2px 4px;
   border-radius: 4px;
   background: var(--keel-hl);
   box-shadow: 0 0 0 2px var(--keel-hl);
@@ -567,7 +567,7 @@ input[type="checkbox"] ~ .keel-dot {
 }
 .keel-note b {
   color: var(--keel-ink);
-  font-weight: 550;
+  font-weight: 500;
 }
 .keel-source {
   display: flex;
@@ -583,7 +583,7 @@ input[type="checkbox"] ~ .keel-dot {
 }
 .keel-chip {
   display: inline-flex;
-  padding: 3px 9px;
+  padding: 4px 8px;
   border-radius: 999px;
   background: var(--keel-ink);
   color: #fff;
@@ -621,7 +621,7 @@ input[type="checkbox"] ~ .keel-dot {
 .keel-answered-a {
   flex: none;
   color: var(--keel-ink);
-  font-weight: 550;
+  font-weight: 500;
   text-align: right;
 }
 .keel-answered .suggested {
@@ -633,7 +633,7 @@ input[type="checkbox"] ~ .keel-dot {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin-top: 18px;
+  margin-top: 16px;
 }
 .keel-linkecho {
   display: inline-block;
@@ -649,7 +649,7 @@ input[type="checkbox"] ~ .keel-dot {
   max-width: 560px;
   margin: 16px 0 8px;
   color: var(--keel-ink);
-  font-size: 15.5px;
+  font-size: 16px;
 }
 .keel-state .muted {
   max-width: 560px;
@@ -671,11 +671,11 @@ input[type="checkbox"] ~ .keel-dot {
     padding: 8px;
   }
   .flow-frame {
-    padding: 5px;
-    border-radius: 19px;
+    padding: 4px;
+    border-radius: 16px;
   }
   .flow-window {
-    border-radius: 14px;
+    border-radius: 12px;
   }
   .keel-flow--full.keel-stage,
   .keel-flow--full .flow-frame {
@@ -751,7 +751,7 @@ input[type="checkbox"] ~ .keel-dot {
 /* What the page said, marked the way the report marks it. */
 .keel-found-quote {
   margin: 10px 0 0;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.7;
 }
 .keel-found-quote mark {

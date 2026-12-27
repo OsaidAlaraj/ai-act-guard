@@ -26,7 +26,7 @@
   padding: 24px 56px 0;
   background: #fff;
   color: var(--keel-ink);
-  font: 400 15px/1.55 var(--keel-sans);
+  font: 400 14px/1.55 var(--keel-sans);
 }
 /* Dark only where the grain background is drawn: other stages keep dark text on white. */
 .keel-stage:has(> .glow) {
@@ -40,7 +40,7 @@
   display: flex;
   min-height: 640px;
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--keel-glass);
   box-shadow:
     0 0 0 0.5px rgba(10, 12, 28, 0.16),
@@ -81,7 +81,7 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--keel-muted);
 }
 .keel-rail a[aria-current="page"] {
@@ -114,7 +114,7 @@
 }
 .keel-bar b {
   color: var(--keel-ink);
-  font-weight: 550;
+  font-weight: 500;
 }
 .keel-bar-actions {
   display: flex;
@@ -124,28 +124,28 @@
 .keel-tabs {
   display: flex;
   flex: none;
-  gap: 30px;
+  gap: 32px;
   height: 48px;
   align-items: flex-end;
   padding: 0 28px;
   border-bottom: 1px solid var(--keel-hairline);
 }
 .keel-tab {
-  padding: 0 0 13px;
+  padding: 0 0 12px;
   border: 0;
   border-bottom: 2px solid transparent;
   background: none;
   color: var(--keel-muted);
-  font: 400 14.5px/1.4 var(--keel-sans);
+  font: 400 14px/1.4 var(--keel-sans);
 }
 .keel-tab[aria-selected="true"] {
   border-bottom-color: var(--keel-ink);
   color: var(--keel-ink);
-  font-weight: 550;
+  font-weight: 500;
 }
 .keel-tab small {
   margin-left: 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .keel-panel {
   flex: 1;
@@ -162,14 +162,14 @@
 
 /* Type */
 .keel-label {
-  font: 500 12px/1.4 var(--keel-mono);
+  font: 500 13px/1.4 var(--keel-mono);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--keel-muted);
 }
 .keel-headline {
   margin: 8px 0 0;
-  font: 550 34px/1.1 var(--keel-sans);
+  font: 500 34px/1.1 var(--keel-sans);
   letter-spacing: -0.035em;
 }
 
@@ -179,8 +179,8 @@
   align-items: center;
   gap: 8px;
   height: 36px;
-  padding: 0 15px;
-  border-radius: 10px;
+  padding: 0 16px;
+  border-radius: 999px;
   font: 500 14px/1 var(--keel-sans);
   text-decoration: none;
   cursor: pointer;
@@ -212,7 +212,7 @@
   align-items: center;
   gap: 8px;
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 500;
   white-space: nowrap;
 }
 .keel-verdict[data-verdict="cannot-tell"] {
@@ -262,7 +262,7 @@
 .keel-tally-counts {
   display: flex;
   justify-content: flex-end;
-  gap: 26px;
+  gap: 24px;
   margin: 12px 0 0;
   color: var(--keel-muted);
   font-size: 14px;
@@ -271,10 +271,10 @@
   display: inline-flex;
 }
 .keel-tally-counts b {
-  margin-right: 5px;
+  margin-right: 4px;
   color: var(--keel-ink);
-  font-size: 15px;
-  font-weight: 550;
+  font-size: 14px;
+  font-weight: 500;
 }
 
 /* Phones: the window loses its rail and most of its margins, so the content gets the width. */
@@ -284,7 +284,7 @@
   }
   .keel-window {
     flex-direction: column;
-    border-radius: 14px;
+    border-radius: 12px;
   }
   .keel-rail {
     flex-direction: row;

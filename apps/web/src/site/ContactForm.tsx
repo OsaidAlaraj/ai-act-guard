@@ -23,11 +23,11 @@ export function ContactForm({ words }: { words: HomeDoc["contact"] }) {
     setState("idle");
     setProblem(
       response?.status === 429
-        ? "You have written a few times already. Please try again later."
+        ? "You have written a few times already. Try again later."
         : response?.status === 400
           ? ((await response.json().catch(() => ({}))) as { problem?: string }).problem ||
             "Please check what you wrote."
-          : "The message could not be sent. Please try again.",
+          : "The message could not be sent. Try again in a moment.",
     );
   }
 

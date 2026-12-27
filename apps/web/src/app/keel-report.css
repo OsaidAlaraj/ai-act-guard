@@ -164,8 +164,8 @@
 }
 .keel-rule-text b {
   display: block;
-  font-size: 15px;
-  font-weight: 550;
+  font-size: 14px;
+  font-weight: 500;
   line-height: 1.3;
 }
 .keel-rule-text small {
@@ -210,8 +210,8 @@
   margin: 0 0 12px;
 }
 .keel-why {
-  margin: 8px 0 18px;
-  font-size: 15px;
+  margin: 8px 0 16px;
+  font-size: 14px;
 }
 .keel-two {
   position: relative;
@@ -229,7 +229,7 @@
 .keel-two .keel-page,
 .keel-law {
   min-width: 0;
-  padding: 18px 20px 20px;
+  padding: 16px 20px 20px;
 }
 .keel-two .keel-page {
   border: 0;
@@ -240,7 +240,7 @@
   border-radius: 0 12px 12px 0;
   border-left: 1px solid var(--keel-hairline);
   background: #f7f7f8;
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .keel-two ul {
@@ -256,7 +256,7 @@
 }
 .keel-two blockquote {
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.6;
 }
 .keel-two mark {
@@ -276,7 +276,7 @@
   }
 }
 .keel-chip {
-  padding: 3px 9px;
+  padding: 4px 8px;
   border-radius: 999px;
   background: var(--keel-ink);
   color: var(--keel-on-ink);
@@ -323,7 +323,7 @@
 .keel-gloss-tip small {
   display: block;
   margin-top: 6px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .keel-gloss:hover .keel-gloss-tip,
 .keel-gloss:focus-within .keel-gloss-tip {
@@ -337,7 +337,7 @@
 .keel-board {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 22px;
+  gap: 24px;
 }
 .keel-board ol {
   margin: 14px 0 0;
@@ -349,7 +349,7 @@
   flex-direction: column;
   gap: 6px;
   margin-bottom: 14px;
-  padding: 18px 20px;
+  padding: 16px 20px;
   border: 1px solid var(--keel-hairline);
   border-radius: 12px;
   background: #fff;
@@ -383,7 +383,7 @@
   justify-content: space-between;
   gap: 12px;
   color: var(--keel-accent);
-  font: 550 14px/1.3 var(--keel-sans);
+  font: 500 14px/1.3 var(--keel-sans);
   cursor: pointer;
 }
 .keel-guide > summary {
@@ -413,8 +413,8 @@
   font-weight: 400;
 }
 .keel-guide-body h4 {
-  margin: 18px 0 6px;
-  font: 550 14px/1.3 var(--keel-sans);
+  margin: 16px 0 6px;
+  font: 500 14px/1.3 var(--keel-sans);
 }
 .keel-guide-body ul,
 .keel-guide-body ol {
@@ -428,7 +428,7 @@
 }
 .keel-cite {
   color: var(--keel-accent);
-  font-size: 12.5px;
+  font-size: 13px;
   white-space: nowrap;
 }
 .keel-template {
@@ -438,7 +438,7 @@
 }
 .keel-template h5 {
   margin: 0 0 4px;
-  font: 550 14px/1.3 var(--keel-sans);
+  font: 500 14px/1.3 var(--keel-sans);
 }
 .keel-copy {
   max-height: 280px;
@@ -476,18 +476,18 @@
 }
 .keel-checklist h3 {
   margin: 0 0 6px;
-  font: 550 18px/1.3 var(--keel-sans);
+  font: 500 18px/1.3 var(--keel-sans);
 }
 .keel-check-item {
   margin: 14px 0 0;
-  padding: 16px 18px;
+  padding: 16px 16px;
   border: 1px solid var(--keel-hairline);
-  border-radius: 14px;
+  border-radius: 12px;
   background: #fff;
 }
 .keel-check-item legend {
   padding: 0 6px;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.45;
 }
 .keel-check-options {
@@ -505,7 +505,7 @@
   gap: 10px;
   padding: 10px 12px;
   border: 1px solid var(--keel-hairline);
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
 }
 .keel-check-options label:has(input:checked) {
@@ -520,7 +520,7 @@
 }
 .keel-check-options span {
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 500;
 }
 
 /* The tabs name the lists already; these headings stay for screen readers. */

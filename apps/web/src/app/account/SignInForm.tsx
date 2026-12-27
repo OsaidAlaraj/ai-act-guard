@@ -37,6 +37,8 @@ export function SignInForm() {
           type="email"
           required
           autoComplete="email"
+          aria-invalid={state === "failed" || undefined}
+          aria-describedby={state === "failed" ? `${field}-error` : undefined}
           maxLength={200}
           placeholder="you@company.example"
         />
@@ -45,7 +47,7 @@ export function SignInForm() {
         </Button>
       </div>
       {state === "failed" && (
-        <p className="error" role="alert">
+        <p id={`${field}-error`} className="error" role="alert">
           We could not send it. Check the address and try again in a moment.
         </p>
       )}

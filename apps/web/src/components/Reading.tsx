@@ -138,7 +138,7 @@ export function Notice({
   const title = !unread
     ? "No suggestions this time"
     : link
-      ? "We couldn’t read this page."
+      ? "We could not read this page."
       : "We couldn’t read that.";
   return (
     <section className="sheet keel-sheet keel-state swap">

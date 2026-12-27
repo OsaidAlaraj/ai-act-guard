@@ -28,7 +28,7 @@ body {
 }
 h1,
 h2 {
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.02em;
   text-wrap: balance;
   margin: 0;
@@ -39,7 +39,7 @@ h1 {
   overflow-wrap: anywhere;
 }
 h2 {
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 h1:focus {
   outline: none;
@@ -61,7 +61,7 @@ summary {
 }
 .small,
 .fine {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 .fine {
   color: var(--muted);
@@ -75,8 +75,15 @@ summary {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.error {
-  font-weight: 600;
+/* Every form message looks the same: danger colour, a mark and words. */
+.error,
+.kh-error {
+  padding-left: 1.5rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23b42318' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.5'/%3E%3Cpath d='M8 4.75v4M8 11.25v.01'/%3E%3C/svg%3E")
+    no-repeat 0 0.15em / 1rem;
+  color: #b42318;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 .alert {
   display: inline-flex;
@@ -84,9 +91,9 @@ summary {
   gap: 10px;
   margin: 8px 0;
   padding: 8px 16px 8px 8px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--accent-soft);
-  font-size: 0.95rem;
+  font-size: 1rem;
   animation: rise 0.4s var(--ease);
 }
 .alert > span {
@@ -98,7 +105,7 @@ summary {
   border-radius: 50%;
   background: var(--accent-strong);
   color: var(--paper);
-  font-weight: 600;
+  font-weight: 500;
 }
 
 /* Buttons */
@@ -118,7 +125,7 @@ button:active:enabled {
 .secondary,
 .quiet,
 .pill {
-  border-radius: 10px;
+  border-radius: 999px;
   min-height: 44px;
   padding: 0 20px;
 }
@@ -126,7 +133,7 @@ button:active:enabled {
   background: var(--accent);
   color: var(--paper);
   border: 0;
-  padding-inline: 30px;
+  padding-inline: 32px;
   font-weight: 500;
 }
 .primary:hover:enabled {
@@ -140,7 +147,7 @@ button:active:enabled {
 .primary.big {
   min-height: 54px;
   padding-inline: 48px;
-  font-size: 1.1rem;
+  font-size: 1.125rem;
 }
 .primary,
 .secondary,
@@ -174,13 +181,13 @@ button:active:enabled {
   display: inline-grid;
   place-items: center;
   min-width: 24px;
-  padding: 0 7px;
+  padding: 0 8px;
   margin-left: 6px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--bg);
   color: var(--ink);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 /* Frame */
@@ -196,8 +203,8 @@ button:active:enabled {
   align-items: center;
   gap: 10px;
   margin: 0;
-  font-weight: 600;
-  font-size: 1.05rem;
+  font-weight: 500;
+  font-size: 1rem;
 }
 .brand-home {
   display: flex;
@@ -215,12 +222,12 @@ button:active:enabled {
   margin-top: 32px;
   text-align: center;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 
 .foot.small {
   margin: 8px 0 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .mark {
@@ -272,10 +279,10 @@ button:active:enabled {
   align-items: center;
   gap: 8px;
   width: min(560px, 100%);
-  padding: 5px 5px 5px 26px;
+  padding: 4px 4px 4px 24px;
   background: var(--paper);
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .one:focus-within {
   border-color: var(--ink);
@@ -287,7 +294,7 @@ button:active:enabled {
   flex: 1;
   min-width: 0;
   font: inherit;
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   color: var(--ink);
   background: none;
   border: 0;
@@ -302,15 +309,15 @@ button:active:enabled {
   border-radius: 50%;
   background: var(--ink);
   color: var(--paper);
-  font-size: 1.3rem;
+  font-size: 1.375rem;
 }
 textarea {
   font: inherit;
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  padding: 10px 18px;
+  border-radius: 8px;
+  padding: 10px 16px;
   width: 100%;
 }
 .entry .steps {
@@ -320,7 +327,7 @@ textarea {
   min-height: 92px;
   align-content: start;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 .steps p {
   display: flex;
@@ -330,7 +337,7 @@ textarea {
 .steps i {
   width: 56px;
   height: 6px;
-  border-radius: 3px;
+  border-radius: 4px;
   background: var(--line-strong);
   opacity: 0.45;
 }
@@ -371,7 +378,7 @@ textarea {
   }
   .help {
     margin: 4px 0 8px;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
     line-height: 1.45;
   }
   .option {
@@ -503,7 +510,7 @@ dialog.drawer[open] {
   align-items: center;
   gap: 12px;
   margin: 0;
-  padding: 14px 18px;
+  padding: 14px 16px;
   border-radius: 20px;
   background: var(--bg);
   overflow-wrap: anywhere;
@@ -515,7 +522,7 @@ dialog.drawer[open] {
   margin: 16px 0 8px;
 }
 textarea {
-  border-radius: 18px;
+  border-radius: 16px;
   min-height: 100px;
   resize: vertical;
 }
@@ -538,7 +545,7 @@ textarea {
 }
 .bar {
   height: 6px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--line);
   overflow: hidden;
 }
@@ -599,7 +606,7 @@ textarea {
 }
 .progress li[data-state="current"] {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 .progress li[data-state="current"] i {
   border-color: var(--accent-strong);
@@ -632,8 +639,8 @@ textarea {
 }
 .section {
   margin: 0 0 6px;
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--accent-strong);
 }
 fieldset {
@@ -670,7 +677,7 @@ legend {
   gap: 14px;
   align-items: center;
   margin-top: 8px;
-  padding: 11px 16px;
+  padding: 12px 16px;
   border: 1px solid var(--line);
   border-radius: 16px;
   cursor: pointer;
@@ -705,29 +712,29 @@ legend {
 }
 .suggested {
   font-style: normal;
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 500;
   margin-left: 8px;
   padding: 1px 8px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--accent-soft);
 }
 .set {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 .set-title {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin: 0;
-  font-weight: 600;
+  font-weight: 500;
 }
 .unsure {
   display: flex;
   align-items: center;
   gap: 6px;
   font-weight: 400;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--muted);
   cursor: pointer;
 }
@@ -745,8 +752,8 @@ legend {
   margin: 2px 0;
 }
 .law {
-  margin-top: 18px;
-  font-size: 0.9rem;
+  margin-top: 16px;
+  font-size: 0.875rem;
 }
 .law summary {
   display: inline-flex;
@@ -755,7 +762,7 @@ legend {
   min-height: 36px;
   padding: 0 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 8px;
   color: var(--ink);
   cursor: pointer;
   list-style: none;
@@ -773,8 +780,8 @@ legend {
 }
 .law p {
   margin: 12px 0 0;
-  padding: 12px 18px;
-  border-radius: 14px;
+  padding: 12px 16px;
+  border-radius: 12px;
   background: #fff4f0;
   color: var(--ink);
 }
@@ -797,7 +804,7 @@ legend {
   background: var(--paper);
   border-radius: 24px;
   box-shadow: var(--shadow);
-  padding: 20px 22px;
+  padding: 20px 24px;
   overflow-wrap: anywhere;
 }
 /* At the checkpoint it is always there: under the answers where there is no room beside them. */
@@ -824,7 +831,7 @@ legend {
 }
 .profile h3 {
   margin: 14px 0 2px;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 500;
   color: var(--muted);
 }
@@ -841,7 +848,7 @@ legend {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: 8px;
-  padding: 7px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--line);
   animation: rise 0.4s var(--ease);
 }
@@ -850,13 +857,13 @@ legend {
 }
 .profile dt {
   grid-column: 1;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .profile dd {
   grid-column: 1;
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   line-height: 1.4;
 }
 .profile dd + dd {
@@ -873,9 +880,9 @@ legend {
   min-height: 28px;
   padding: 0 10px;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 8px;
   background: none;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .profile .edit:hover {
@@ -887,15 +894,15 @@ legend {
 .names {
   display: grid;
   gap: 4px;
-  font-size: 0.78rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .names input {
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--ink);
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 8px;
   padding: 6px 12px;
   width: 100%;
 }
@@ -921,7 +928,7 @@ legend {
   min-height: 40px;
   padding: 0 10px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: none;
   color: var(--muted);
   white-space: nowrap;
@@ -929,7 +936,7 @@ legend {
 .tabs button[aria-selected="true"] {
   background: var(--paper);
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
   box-shadow: 0 2px 8px -3px rgb(22 21 19 / 25%);
 }
 .facts,
@@ -950,7 +957,7 @@ legend {
 .facts li span {
   display: block;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 .facts li strong {
   display: block;
@@ -984,7 +991,7 @@ legend {
 .rows summary::after {
   content: "+";
   flex: none;
-  font-size: 1.3rem;
+  font-size: 1.375rem;
   color: var(--muted);
   transition: rotate 0.25s var(--ease);
 }
@@ -1028,7 +1035,7 @@ legend {
   border: 1px solid var(--accent);
 }
 .review ul {
-  padding-left: 18px;
+  padding-left: 16px;
 }
 .legend {
   display: flex;
@@ -1036,15 +1043,15 @@ legend {
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .verdict {
   margin: 0;
-  font-size: 0.8rem;
-  font-weight: 600;
-  padding: 3px 12px;
-  border-radius: 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 8px;
   border: 1px solid var(--line-strong);
   white-space: nowrap;
 }
@@ -1079,7 +1086,7 @@ legend {
   }
 }
 .sources {
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .report details {
@@ -1193,7 +1200,7 @@ legend {
   .tools .pill,
   .tools .quiet {
     padding-inline: 12px;
-    font-size: 0.9rem;
+    font-size: 0.875rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1244,7 +1251,7 @@ legend {
   flex-direction: column;
   gap: 4px;
   height: 100%;
-  padding: 18px 20px;
+  padding: 16px 20px;
   border-radius: 20px;
   background: var(--paper);
   color: inherit;
@@ -1278,7 +1285,7 @@ legend {
   border-top: 1px solid var(--line);
   color: inherit;
   text-decoration: none;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 .rows li:first-child a {
   border-top: 0;
@@ -1302,12 +1309,12 @@ legend {
   display: flex;
   gap: 4px;
   padding: 4px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--paper);
 }
 .filters a {
   padding: 6px 14px;
-  border-radius: 10px;
+  border-radius: 8px;
   color: inherit;
   text-decoration: none;
   font-size: 0.875rem;
@@ -1368,7 +1375,7 @@ legend {
   gap: 16px;
   padding: 10px 0;
   border-top: 1px solid var(--line);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 .facts > div:first-child {
   border-top: 0;
@@ -1401,7 +1408,7 @@ legend {
   display: flex;
   flex-direction: column;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   color: inherit;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -1462,7 +1469,7 @@ legend {
   color: var(--ink);
   background: var(--paper);
   border: 1px solid var(--line-strong);
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 10px 14px;
 }
 .expert textarea {
@@ -1511,7 +1518,7 @@ legend {
 }
 .bars th {
   width: 96px;
-  padding: 3px 12px 3px 0;
+  padding: 4px 12px 4px 0;
   text-align: left;
   font-weight: 400;
   color: var(--muted);
@@ -1627,7 +1634,7 @@ a.secondary.big,
 a.primary.big {
   min-height: 54px;
   padding: 0 36px;
-  font-size: 1.05rem;
+  font-size: 1rem;
 }
 a.secondary {
   background: var(--paper);
@@ -1672,8 +1679,8 @@ a.primary {
 }
 .code {
   font-family: ui-monospace, monospace;
-  font-size: 1.1rem;
-  font-weight: 600;
+  font-size: 1.125rem;
+  font-weight: 500;
   overflow-wrap: anywhere;
   user-select: all;
 }
@@ -1720,7 +1727,7 @@ a.primary {
   margin: 12px 0;
 }
 .editor legend {
-  font-weight: 600;
+  font-weight: 500;
   margin-bottom: 8px;
 }
 .editor .item {
@@ -1760,7 +1767,7 @@ a.primary {
   text-decoration: none;
   min-height: 44px;
   padding: 0 20px;
-  border-radius: 10px;
+  border-radius: 999px;
 }
 .picture {
   margin: 8px 0 16px;
@@ -1791,6 +1798,41 @@ a.primary {
   .site {
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
   }
+  @keyframes site-rise {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+  }
+  @keyframes site-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+  @keyframes site-slide {
+    from {
+      opacity: 0;
+      transform: translateX(36px) rotate(1.5deg);
+    }
+  }
+  @keyframes site-fill {
+    from {
+      border-color: var(--line-strong);
+    }
+  }
+  @keyframes site-draw {
+    from {
+      transform: scaleX(0);
+    }
+  }
+  @keyframes site-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-100%);
+    }
+  }
+
   .site .card {
     transition:
       transform 0.35s var(--ease),
@@ -1836,7 +1878,7 @@ a.primary {
   display: grid;
   gap: 2px;
   align-content: start;
-  padding-top: 26px;
+  padding-top: 24px;
 }
 .steps-done li::before {
   content: "";
@@ -1865,12 +1907,12 @@ a.primary {
   border-color: var(--accent);
 }
 .steps-done b {
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 500;
+  font-size: 1rem;
 }
 .steps-done span:not(.node):not(.sr-only) {
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 @media (max-width: 900px) {
   .steps-done {
@@ -1880,7 +1922,7 @@ a.primary {
     gap: 0;
   }
   .steps-done li {
-    padding: 0 0 18px 36px;
+    padding: 0 0 16px 36px;
   }
   .steps-done li::before {
     top: 24px;
@@ -1914,11 +1956,11 @@ a.primary {
 }
 .report .kicker {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-text);
-  font-weight: 600;
+  font-weight: 500;
 }
 .report .rail ol {
   list-style: none;
@@ -1935,18 +1977,18 @@ a.primary {
   min-height: 36px;
   padding: 4px 8px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 8px;
   background: none;
   text-align: left;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
 }
 .report .rail li button:hover {
   background: #f6f6f9;
 }
 .report .rail li button[aria-current] {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 .report .node {
   flex: none;
@@ -1992,11 +2034,11 @@ a.primary {
 }
 
 .not-apply {
-  margin-top: 18px;
+  margin-top: 16px;
 }
 .not-apply summary {
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
 }
 .not-apply ul {
   list-style: none;
@@ -2013,7 +2055,7 @@ a.primary {
 }
 .not-apply li span {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 
 /* The question card grows when the law text is opened, so it is never cut off. */
@@ -2062,11 +2104,11 @@ h1[tabindex="-1"]:focus-visible {
   width: 100%;
   padding: 10px 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 8px;
 }
 .ask p {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 .ask p:empty {
   display: none;
@@ -2091,11 +2133,11 @@ h1[tabindex="-1"]:focus-visible {
 }
 .callout header p {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
 }
 .callout h2 {
   margin: 2px 0 0;
-  font-size: 1.3rem;
+  font-size: 1.375rem;
 }
 .callout-more {
   border-top: 1px solid var(--line);
@@ -2110,28 +2152,28 @@ h1[tabindex="-1"]:focus-visible {
   list-style: none;
 }
 .callout .chips li {
-  padding: 5px 14px;
+  padding: 4px 14px;
   border: 1px solid var(--line);
-  border-radius: 10px;
-  font-size: 0.85rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
   font-weight: 500;
 }
 .callout-status {
   margin: 0;
   padding: 10px 16px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--bg);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 .callout .why summary {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 .callout .why ul {
   margin: 8px 0 0;
-  padding-left: 18px;
-  font-size: 0.9rem;
+  padding-left: 16px;
+  font-size: 0.875rem;
 }
 .callout .ask {
   max-width: 560px;
@@ -2172,10 +2214,10 @@ h1[tabindex="-1"]:focus-visible {
   justify-self: start;
   margin: 0;
   padding: 4px 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--bg);
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 .rule[data-met] {
   color: var(--ink);
@@ -2313,14 +2355,14 @@ h1[tabindex="-1"]:focus-visible {
 }
 .report .asked > span:first-child {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 .vtag {
   justify-self: end;
-  padding: 3px 12px;
+  padding: 4px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  font-size: 0.78rem;
+  border-radius: 8px;
+  font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
 }
@@ -2338,7 +2380,7 @@ h1[tabindex="-1"]:focus-visible {
   grid-template-columns: 110px minmax(0, 1fr);
   gap: 12px;
   margin: 4px 0;
-  font-size: 0.92rem;
+  font-size: 0.875rem;
 }
 .report .meta > span:first-child {
   color: var(--muted);
@@ -2355,21 +2397,21 @@ h1[tabindex="-1"]:focus-visible {
 .moved ul,
 .note ul {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 16px;
   display: grid;
   gap: 4px;
 }
 .note {
   margin: 10px 0;
-  padding: 14px 18px;
+  padding: 14px 16px;
   border-radius: 16px;
   background: var(--bg);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
 }
 .note h4 {
   margin: 0 0 6px;
-  font-size: 0.95rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 500;
 }
 .note p {
   margin: 0;
@@ -2380,12 +2422,12 @@ h1[tabindex="-1"]:focus-visible {
   gap: 6px;
   align-items: center;
   margin: 8px 0 0;
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .source-chips a {
-  padding: 3px 10px;
-  border-radius: 10px;
+  padding: 4px 10px;
+  border-radius: 8px;
   background: var(--bg);
   color: var(--ink);
   text-decoration: none;
@@ -2457,7 +2499,7 @@ h1[tabindex="-1"]:focus-visible {
 .sent-done p {
   margin: 0;
   color: var(--muted);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
 }
 
 /* Room between the password rule and the next field. */
@@ -2466,7 +2508,7 @@ h1[tabindex="-1"]:focus-visible {
 }
 
 .report .entry-block h3 {
-  font-size: 1.02rem;
+  font-size: 1rem;
   line-height: 1.35;
 }
 
@@ -2483,7 +2525,7 @@ h1[tabindex="-1"]:focus-visible {
 /* "What would change this": one box for each answer, the rules it moves as small tiles. */
 .what-if {
   margin-top: 14px;
-  padding: 18px 20px;
+  padding: 16px 20px;
   border: 1px solid var(--line);
   border-radius: 20px;
 }
@@ -2498,12 +2540,12 @@ h1[tabindex="-1"]:focus-visible {
 }
 .what-if h3 small {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
   font-weight: 400;
 }
 .what-if h3 em {
   padding: 4px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--accent-soft);
   font-style: normal;
 }
@@ -2512,7 +2554,7 @@ h1[tabindex="-1"]:focus-visible {
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 .moved {
   margin-top: 14px;
@@ -2528,21 +2570,21 @@ h1[tabindex="-1"]:focus-visible {
   padding: 8px 12px;
   border-radius: 12px;
   background: var(--bg);
-  font-size: 0.88rem;
+  font-size: 0.875rem;
 }
 
 /* Next steps: the warning first in its own box, then each task with its number. */
 .first-step {
   margin-top: 14px;
-  padding: 18px 20px;
+  padding: 16px 20px;
   border-radius: 20px;
   background: var(--accent-soft);
 }
 .report .first-step h3,
 .report .task h3 {
   margin: 0;
-  font-size: 1.02rem;
-  font-weight: 600;
+  font-size: 1rem;
+  font-weight: 500;
   line-height: 1.4;
 }
 .first-step h3 small {
@@ -2564,14 +2606,14 @@ h1[tabindex="-1"]:focus-visible {
   padding: 10px 14px;
   border-radius: 12px;
   background: var(--paper);
-  font-size: 0.9rem;
+  font-size: 0.875rem;
 }
 .task {
   display: grid;
   grid-template-columns: 32px minmax(0, 1fr);
   gap: 14px;
   margin-top: 12px;
-  padding: 18px 20px;
+  padding: 16px 20px;
   border: 1px solid var(--line);
   border-radius: 20px;
 }
@@ -2583,8 +2625,8 @@ h1[tabindex="-1"]:focus-visible {
   border-radius: 50%;
   background: var(--ink);
   color: var(--paper);
-  font-size: 0.85rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 .task .meta {
   margin-top: 6px;
@@ -2592,14 +2634,14 @@ h1[tabindex="-1"]:focus-visible {
 
 .task-actions {
   margin: 10px 0 0;
-  padding-left: 18px;
+  padding-left: 16px;
   display: grid;
   gap: 6px;
-  font-size: 0.92rem;
+  font-size: 0.875rem;
 }
 .task-one {
   margin: 8px 0 0;
-  font-size: 0.92rem;
+  font-size: 0.875rem;
 }
 .task-facts {
   display: flex;
@@ -2611,9 +2653,9 @@ h1[tabindex="-1"]:focus-visible {
   display: flex;
   gap: 6px;
   padding: 4px 12px;
-  border-radius: 10px;
+  border-radius: 8px;
   background: var(--bg);
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
 }
 .task-facts dt {
   color: var(--muted);
@@ -2635,7 +2677,7 @@ h1[tabindex="-1"]:focus-visible {
   white-space: normal;
   line-height: 1.45;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   padding: 6px 14px;
   background: var(--bg);
   color: var(--ink);
@@ -2648,7 +2690,7 @@ h1[tabindex="-1"]:focus-visible {
 .report article[data-section="reasoning"] .entry-block {
   counter-increment: step;
   margin-top: 14px;
-  padding: 18px 20px 8px;
+  padding: 16px 20px 8px;
   border: 1px solid var(--line);
   border-radius: 20px;
 }
@@ -2657,7 +2699,7 @@ h1[tabindex="-1"]:focus-visible {
   gap: 12px;
   align-items: center;
   margin: 0 0 6px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .report article[data-section="reasoning"] .entry-block h3::before {
   content: counter(step);
@@ -2669,10 +2711,10 @@ h1[tabindex="-1"]:focus-visible {
   border-radius: 50%;
   background: var(--ink);
   color: var(--paper);
-  font-size: 0.8rem;
+  font-size: 0.8125rem;
 }
 .report article[data-section="reasoning"] .asked .vtag {
-  font-weight: 600;
+  font-weight: 500;
 }
 /* The verdicts of a step read as its outcome, set apart from what was asked. */
 .report article[data-section="reasoning"] p.row:not(.asked) {
@@ -2711,9 +2753,9 @@ h1[tabindex="-1"]:focus-visible {
   gap: 10px;
   margin: 0 0 14px;
   padding: 10px 14px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--accent-soft);
-  font-size: 0.88rem;
+  font-size: 0.875rem;
 }
 .changing span {
   flex: none;
@@ -2724,7 +2766,7 @@ h1[tabindex="-1"]:focus-visible {
   border-radius: 50%;
   background: var(--accent);
   color: var(--ink);
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* The question card's two buttons sit the same distance from the sides as from the foot, so each
@@ -2781,7 +2823,7 @@ dialog::backdrop {
   width: 72px;
   padding: 2px 0;
   border: 1px solid var(--line-strong);
-  border-radius: 10px;
+  border-radius: 8px;
   text-align: center;
   text-transform: capitalize;
   font-size: 0.72rem;
@@ -2855,11 +2897,11 @@ dialog::backdrop {
     min-height: 48px;
     padding: 0 16px;
     border: 1px solid var(--line-strong);
-    border-radius: 10px;
+    border-radius: 8px;
     background: var(--paper);
     color: var(--ink);
     font: inherit;
-    font-weight: 600;
+    font-weight: 500;
   }
   .report article {
     scroll-margin-top: 12px;
@@ -2883,7 +2925,7 @@ dialog::backdrop {
     min-width: 0;
     padding: 4px 6px;
     line-height: 1.25;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
   }
   /* A period with nothing in it is not worth a screen's height. */
 }
@@ -2911,7 +2953,7 @@ dialog::backdrop {
 /* Nothing readable is smaller than 12px, and every link is a comfortable target. */
 .source-chips small[data-binding],
 .first-step h3 small {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 /* The logo link is a target in its own right, wide enough to hit with a thumb. */
@@ -2930,7 +2972,7 @@ dialog::backdrop {
   text-align: left;
   display: grid;
   gap: 6px;
-  font-size: 0.95rem;
+  font-size: 1rem;
   overflow-wrap: anywhere;
 }
 .read-steps li {
@@ -2944,7 +2986,7 @@ dialog::backdrop {
 .read-steps .mark {
   flex: none;
   width: 1.2em;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--accent-text);
 }
 .found {
@@ -2961,9 +3003,18 @@ dialog::backdrop {
   overflow-wrap: anywhere;
 }
 .found .found-answer {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
 .found blockquote {
   margin: 0;
+}
+
+/* The check's error box carries the same danger colour as every other form message. */
+.alert {
+  color: #b42318;
+}
+.alert > span {
+  background: #b42318;
+  color: #fff;
 }
