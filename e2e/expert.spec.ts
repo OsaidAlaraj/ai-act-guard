@@ -179,7 +179,7 @@ test("the menu reaches every expert page, and each page tells the expert where t
     .getByRole("navigation", { name: "Show" })
     .getByRole("link", { name: "Waiting" })
     .click();
-  await expect(page.getByText("No cases are waiting for you.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No cases are waiting for you." })).toBeVisible();
 
   // A case opened from the list keeps "Cases" lit in the menu and leads back to the list.
   await page.getByRole("navigation", { name: "Show" }).getByRole("link", { name: "All" }).click();
