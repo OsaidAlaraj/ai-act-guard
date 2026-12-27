@@ -14,7 +14,7 @@ const VERDICT_STYLE = {
   applies: { icon: Check, className: "border-primary bg-primary text-primary-foreground" },
   "cannot-tell": {
     icon: CircleHelp,
-    className: "border-dashed border-[#b54708] bg-[#fffaeb] text-[#b54708]",
+    className: "border-dashed border-foreground text-foreground",
   },
   "does-not-apply": { icon: Minus, className: "" },
 } as const;

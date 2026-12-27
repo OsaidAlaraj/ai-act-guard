@@ -371,3 +371,13 @@
 .skin .keel-evidence h4.keel-label {
   margin: 0 0 12px;
 }
+
+/* Inside a dialog the form sits on the dialog itself, and its two buttons side by side. */
+.skin .keel-account-form.keel-dialog-form {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+.skin .keel-dialog-form .keel-account-row {
+  flex-direction: row;
+}

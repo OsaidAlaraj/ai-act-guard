@@ -56,7 +56,7 @@ export default async function CasesPage({
   const group = (title: string, id: string, list: typeof rows) =>
     list.length > 0 && (
       <section aria-labelledby={id} key={id} className="flex flex-col gap-3">
-        <h2 id={id} className="text-[13px] font-medium text-muted-foreground uppercase">
+        <h2 id={id} className="mt-2 text-lg font-medium">
           {title} · {list.length}
         </h2>
         <ul className="rise flex flex-col gap-3">

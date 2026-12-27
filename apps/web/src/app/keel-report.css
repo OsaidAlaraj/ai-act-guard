@@ -392,11 +392,17 @@
   display: none;
 }
 .keel-guide > summary::after {
-  content: "▾";
-  font-size: 0.8em;
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin-right: 4px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
 }
 .keel-guide[open] > summary::after {
-  transform: rotate(180deg);
+  transform: translateY(2px) rotate(225deg);
 }
 .keel-size {
   color: var(--keel-muted);
