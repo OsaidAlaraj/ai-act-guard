@@ -12,6 +12,10 @@ const PLACES = [
   { href: "/account/settings", label: "Settings", icon: "settings" },
 ] as const;
 
+/** A page under a place keeps that place lit; "Saved reports" is only itself. */
+const isCurrent = (href: string, path: string) =>
+  path === href || (href !== "/account" && path.startsWith(`${href}/`));
+
 /** The signed-in customer's pages: the same frame as the expert console. */
 export function AccountShell({
   email,
@@ -27,7 +31,7 @@ export function AccountShell({
   return (
     <AppShell
       area="Your account"
-      places={PLACES.map((p) => ({ ...p, current: p.href === path }))}
+      places={PLACES.map((p) => ({ ...p, current: isCurrent(p.href, path) }))}
       foot={
         <>
           <p className="text-xs break-all text-muted-foreground">Signed in as {email}</p>

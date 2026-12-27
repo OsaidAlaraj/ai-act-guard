@@ -405,7 +405,9 @@
 .keel-guide[open] > summary::after {
   transform: translateY(2px) rotate(225deg);
 }
+/* The estimate sits beside its label; the arrow keeps the right edge. */
 .keel-size {
+  margin-right: auto;
   color: var(--keel-muted);
   font-size: 13px;
   font-weight: 400;

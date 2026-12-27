@@ -1269,8 +1269,9 @@ nav.filters {
   rotate: 225deg;
 }
 
-/* On a phone each person is a small block, so nothing hides off the side. */
-@media (max-width: 600px) {
+/* Beside the sidebar there is no room for four columns until the screen is wide: each person is a
+   small block, so nothing hides off the side. */
+@media (max-width: 1000px) {
   .data.team thead {
     position: absolute;
     width: 1px;

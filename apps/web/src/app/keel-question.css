@@ -81,6 +81,21 @@
   color: inherit;
   text-decoration: none;
 }
+/* The bar stays one line: a long tool name is cut short (the page heading has it in full). */
+.keel-flow .keel-bar nav {
+  min-width: 0;
+}
+.keel-crumbs li {
+  white-space: nowrap;
+}
+.keel-crumbs li:has(b) {
+  display: flex;
+  min-width: 0;
+}
+.keel-crumbs li b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .keel-flow .keel-bar b {
   color: inherit;
   font-weight: 400;
@@ -196,6 +211,7 @@
 .keel-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
+  align-items: start;
   gap: 16px;
   margin-top: 18px;
 }
@@ -235,10 +251,9 @@
 .keel-details a {
   color: inherit;
 }
+/* The disclaimer starts where the buttons start. */
 .keel-sheet-fine {
-  margin: 0;
-  padding: 0 14px 12px;
-  text-align: center;
+  margin: 12px 0 0;
   max-width: none;
 }
 

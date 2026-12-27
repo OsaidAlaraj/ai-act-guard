@@ -41,7 +41,9 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
           {found.company ? ` at ${found.company}` : ""}
         </h1>
         <p className="keel-muted">
-          {found.documentType} · asked {when(found.createdAt)} UTC
+          {found.documentType}
+          <br />
+          Asked {when(found.createdAt)} UTC
         </p>
         <p className="keel-help-status">Status: {STATUS_LABEL[status]}</p>
         <p>{STATUS_SAYS[status]}</p>

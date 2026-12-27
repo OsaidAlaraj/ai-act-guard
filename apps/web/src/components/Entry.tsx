@@ -164,13 +164,18 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
               autoComplete="off"
               maxLength={80}
               aria-invalid={problem.includes("tool") || undefined}
-              aria-describedby={problem ? "entry-error" : undefined}
+              aria-describedby={problem.includes("tool") ? "entry-error" : undefined}
               value={names.tool}
               onChange={(event) => {
                 setNames({ ...names, tool: event.target.value });
                 if (event.target.value.trim()) setProblem("");
               }}
             />
+            {problem.includes("tool") && (
+              <Alert key={attempt} id="entry-error">
+                {problem}
+              </Alert>
+            )}
           </div>
           <div className="keel-field">
             <label htmlFor="entry-company">Company name</label>
@@ -181,16 +186,21 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
               autoComplete="off"
               maxLength={80}
               aria-invalid={problem.includes("company") || undefined}
-              aria-describedby={problem ? "entry-error" : undefined}
+              aria-describedby={problem.includes("company") ? "entry-error" : undefined}
               value={names.company}
               onChange={(event) => {
                 setNames({ ...names, company: event.target.value });
                 if (event.target.value.trim()) setProblem("");
               }}
             />
+            {problem.includes("company") && (
+              <Alert key={attempt} id="entry-error">
+                {problem}
+              </Alert>
+            )}
           </div>
         </div>
-        {problem && (
+        {problem && !problem.includes("tool") && !problem.includes("company") && (
           <div key={attempt}>
             <Alert id="entry-error">{problem}</Alert>
           </div>

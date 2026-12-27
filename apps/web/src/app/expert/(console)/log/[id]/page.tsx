@@ -41,7 +41,7 @@ export default async function LoggedAssessmentPage({
         <dl className="facts">
           <div>
             <dt>Role</dt>
-            <dd>{found.role}</dd>
+            <dd>{found.role.replace(/^./, (first) => first.toUpperCase())}</dd>
           </div>
           <div>
             <dt>Result</dt>
