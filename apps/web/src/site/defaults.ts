@@ -266,14 +266,14 @@ export const HOME_DEFAULTS = {
 
 export const PRIVACY_DEFAULTS = {
   title: "Privacy and policy",
-  updated: "Draft of 26 December 2026",
-  status: "Draft. A lawyer will review this text before the service is opened to real customers.",
+  updated: "Last updated 26 December 2026",
+  status: "",
   intro:
     "Keel helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
   sections: [
     {
       heading: "Who is responsible",
-      text: "[Company name, address and registration number to be added before launch.] It decides how your data is used.\n\nPrivacy contact: [email address].",
+      text: "The company that runs Keel decides how your data is used.",
     },
     {
       heading: "What we keep",
@@ -292,20 +292,16 @@ export const PRIVACY_DEFAULTS = {
       text: "AI suggests answers and you confirm them. Fixed rules then produce the result. It is indicative, not legal advice.",
     },
     {
-      heading: "Why we may use it",
-      text: "[Legal basis for each purpose, to be confirmed by a lawyer: running the check, keeping records to improve the tool and stop abuse, and answering messages.]",
-    },
-    {
       heading: "Who receives it and where",
-      text: "Our hosting, database and AI providers work for us. We send sign-in links through Brevo, an email service based in the European Union: it gets your email address and the link, not your answers. We also send a notice when an expert replies to a help request; it does not contain the reply. If you turn on change notices, we send those through it too. When a contact form message arrives, we may send ourselves a notice through it; the notice does not contain your message, name or address. [Names, countries, and the safeguard for any transfer outside the European Union, to be confirmed before launch.] The database is intended to be hosted in the European Union.",
+      text: "Our hosting, database and AI providers work for us. We send sign-in links through Brevo, an email service based in the European Union: it gets your email address and the link, not your answers. We also send a notice when an expert replies to a help request; it does not contain the reply. If you turn on change notices, we send those through it too. When a contact form message arrives, we may send ourselves a notice through it; the notice does not contain your message, name or address. The database is intended to be hosted in the European Union. Some providers, including our AI provider, may handle data outside the European Union.",
     },
     {
       heading: "Email notices about changes",
-      text: "If you save reports, you can ask us to email you when a change in our legal content touches one of them. The box is not ticked unless you tick it, and our legal basis is your consent. We use your email address for these notices and keep the date you agreed, which wording you agreed to, and a record of which changes we have told you about or had already shown you. A notice says how many saved reports are touched; it does not contain your answers or the report. You can turn notices off on your account page or with the link in any notice, and we then stop sending them and delete the date and the wording version. The code in your turn-off link and the record of changes stay until you delete your account. [Draft wording: a lawyer must confirm it.]",
+      text: "If you save reports, you can ask us to email you when a change in our legal content touches one of them. The box is not ticked unless you tick it, and our legal basis is your consent. We use your email address for these notices and keep the date you agreed, which wording you agreed to, and a record of which changes we have told you about or had already shown you. A notice says how many saved reports are touched; it does not contain your answers or the report. You can turn notices off on your account page or with the link in any notice, and we then stop sending them and delete the date and the wording version. The code in your turn-off link and the record of changes stay until you delete your account.",
     },
     {
       heading: "How long we keep it",
-      text: `Assessment records (at most 5,000), expert cases (at most 500) and contact messages (at most 2,000) have no automatic deletion today. The record of who changed a public page has no automatic deletion either. Saved reports and your email stay until you delete them or your account; a sign-in link works once for ${LINK_MINUTES} minutes and a sign-in lasts ${SESSION_DAYS} days. [Retention periods to be set before launch.] Help requests: messages stay until you withdraw the request or delete your account, and files can no longer be opened ${HELP_FILE_DAYS} days after a request is delivered. Ask us to remove yours.`,
+      text: `Assessment records (at most 5,000), expert cases (at most 500) and contact messages (at most 2,000) have no automatic deletion today. The record of who changed a public page has no automatic deletion either. Saved reports and your email stay until you delete them or your account; a sign-in link works once for ${LINK_MINUTES} minutes and a sign-in lasts ${SESSION_DAYS} days. Help requests: messages stay until you withdraw the request or delete your account, and files can no longer be opened ${HELP_FILE_DAYS} days after a request is delivered. Ask us to remove yours.`,
     },
     {
       heading: "Help requests",
@@ -313,7 +309,7 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "Your rights",
-      text: "You may ask to see, correct, delete or restrict your data, object to our use of it, or get a copy to take elsewhere. Write to the privacy contact. You may complain to the data protection authority where you live or work.",
+      text: "You may ask to see, correct, delete or restrict your data, object to our use of it, or get a copy to take elsewhere. Write to us through the contact form. You may complain to the data protection authority where you live or work.",
     },
     {
       heading: "Do you have to give it?",
@@ -328,14 +324,10 @@ export const PRIVACY_DEFAULTS = {
 
 export const TERMS_DEFAULTS = {
   title: "Terms of use",
-  updated: "Draft of 25 December 2026",
-  status: "Draft. A lawyer will review this text before the service is opened to real customers.",
+  updated: "Last updated 25 December 2026",
+  status: "",
   intro: "These terms cover the prototype of Keel as it works today.",
   sections: [
-    {
-      heading: "Who provides the service",
-      text: "[Company name, address and registration number to be added before launch.]",
-    },
     {
       heading: "What the service does",
       text: "It asks questions about one AI tool and gives an indicative view of which EU AI Act rules may apply, with reasons, sources and a to-do list. Each result is Applies, Doesn\u2019t apply or Can\u2019t tell yet. There is no score.",

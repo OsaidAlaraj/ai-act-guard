@@ -90,15 +90,13 @@ describe("what the customer is told", () => {
     }
   });
 
-  it("says in the terms what the request is and is not, and is marked as a draft", () => {
-    expect(HELP_COPY.terms).toMatch(/draft/i);
+  it("says in the terms what the request is and is not, with no note to ourselves", () => {
     expect(HELP_COPY.terms).toMatch(/request only/i);
     expect(HELP_COPY.terms).toMatch(/client/i);
     expect(HELP_COPY.terms).toMatch(/not legal advice/i);
     expect(HELP_COPY.terms).toMatch(/invented/i);
     // What the expert can see is told before sending.
     expect(HELP_COPY.terms).toMatch(/copy of this report/i);
-    expect(HELP_PRIVACY).toMatch(/draft/i);
     expect(HELP_PRIVACY).toMatch(/90 days/);
   });
 
