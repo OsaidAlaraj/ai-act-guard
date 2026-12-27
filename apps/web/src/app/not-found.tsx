@@ -1,22 +1,25 @@
-import { Logo } from "../components/Logo";
 import Link from "next/link";
+import { Shell } from "../site/Shell";
 
 export default function NotFound() {
   return (
-    <main className="page">
-      <p className="brand">
-        <Link href="/" className="brand-home" aria-label="Keel, front page">
-          <Logo />
-          Keel
-        </Link>
-      </p>
-      <div className="lost">
+    <Shell
+      name="Keel"
+      cta={{ label: "Check your tool", href: "/check" }}
+      line="Indicative assessment, not legal advice."
+    >
+      <main className="kh-doc kh-doc--lost">
         <h1>This page does not exist</h1>
-        <p className="muted">The address may be wrong, or the case is no longer there.</p>
-        <p>
-          <Link href="/check">Check an AI tool</Link> · <Link href="/">Back to the front page</Link>
+        <p className="kh-muted">The address may be wrong, or the case is no longer there.</p>
+        <p className="kh-actions">
+          <Link href="/check" className="kh-btn kh-btn--ink">
+            Check an AI tool
+          </Link>
+          <Link href="/" className="kh-btn kh-btn--white">
+            Back to the front page
+          </Link>
         </p>
-      </div>
-    </main>
+      </main>
+    </Shell>
   );
 }

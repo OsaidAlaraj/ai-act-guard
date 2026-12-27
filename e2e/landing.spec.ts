@@ -73,41 +73,29 @@ test("the front page fits a phone without sideways scrolling, with its menu in r
   await expect(page.getByRole("navigation", { name: "Sections (menu)" })).toBeVisible();
 });
 
-test("the scroll story moves on a wide screen, and shows every finished scene for a visitor who asks for less motion", async ({
+test("the steps move on by themselves, can be held, and stay still for a visitor who asks for less motion", async ({
   browser,
 }) => {
-  const scenes = (page: import("@playwright/test").Page) =>
-    page.evaluate(() => ({
-      live: document.querySelector(".kh-story")!.getAttribute("data-live"),
-      // The opacity of each scene as the visitor sees it.
-      opacity: [...document.querySelectorAll(".kh-scene")].map((s) =>
-        Number(getComputedStyle(s).opacity),
-      ),
-    }));
+  const openStep = (page: import("@playwright/test").Page) =>
+    page
+      .locator(".kh-tabs button[aria-expanded]")
+      .evaluateAll((buttons) =>
+        buttons.findIndex((b) => b.getAttribute("aria-expanded") === "true"),
+      );
   const moving = await browser.newPage({
     reducedMotion: "no-preference",
     viewport: { width: 1440, height: 900 },
   });
   await moving.goto("/");
-  await moving.waitForSelector(".kh-story[data-live]");
-  const top = await moving.evaluate(
-    () => document.querySelector(".kh-story")!.getBoundingClientRect().top + scrollY,
-  );
-  const span = await moving.evaluate(
-    () => document.querySelector(".kh-story")!.clientHeight - innerHeight,
-  );
-  const at = async (p: number) => {
-    await moving.evaluate((y) => window.scrollTo(0, y), top + span * p);
-    await moving.waitForTimeout(150);
-    return scenes(moving);
-  };
-  // Each stretch of the scroll shows one scene; going back shows the earlier one again.
-  expect((await at(0.15)).opacity.map(Math.round)).toEqual([1, 0, 0]);
-  expect((await at(0.5)).opacity.map(Math.round)).toEqual([0, 1, 0]);
-  expect((await at(0.95)).opacity.map(Math.round)).toEqual([0, 0, 1]);
-  expect((await at(0.15)).opacity.map(Math.round)).toEqual([1, 0, 0]);
-  // Nothing on the page waits to be revealed: no element is hidden by a script before it is seen.
-  expect(await moving.evaluate(() => document.querySelectorAll(".rv").length)).toBe(0);
+  await moving.locator(".kh-tabs").scrollIntoViewIfNeeded();
+  await moving.mouse.move(2, 2);
+  await expect.poll(() => openStep(moving), { timeout: 12_000 }).toBe(1);
+  await moving.getByRole("button", { name: "Pause the steps" }).click();
+  await moving.mouse.move(2, 2);
+  await moving.evaluate(() => (document.activeElement as HTMLElement).blur());
+  const held = await openStep(moving);
+  await moving.waitForTimeout(7_000);
+  expect(await openStep(moving)).toBe(held);
   await moving.close();
 
   const still = await browser.newPage({
@@ -115,17 +103,14 @@ test("the scroll story moves on a wide screen, and shows every finished scene fo
     viewport: { width: 1440, height: 900 },
   });
   await still.goto("/");
-  await still.waitForLoadState("networkidle");
-  const s = await scenes(still);
-  expect(s.live).toBeNull();
-  expect(s.opacity).toEqual([1, 1, 1]);
-  await expect(
-    still.getByRole("heading", { level: 3, name: /Paste a link to the tool/ }),
-  ).toBeVisible();
-  await expect(
-    still.getByRole("heading", { level: 3, name: /rules apply to ScreenWise/ }),
-  ).toBeVisible();
-  await expect(still.getByRole("heading", { level: 3, name: /^To do: \d+ steps/ })).toBeVisible();
+  await still.locator(".kh-tabs").scrollIntoViewIfNeeded();
+  await expect(still.getByRole("button", { name: "Pause the steps" })).toBeHidden();
+  await still.waitForTimeout(7_000);
+  expect(await openStep(still)).toBe(0);
+  // Each step's picture is one press away.
+  await still.getByRole("button", { name: /Get your report/ }).click();
+  await expect(still.getByRole("heading", { level: 4, name: /^To do: \d+ steps/ })).toBeVisible();
+  await expect(still.getByText("Paste a link to the tool.", { exact: true })).toBeHidden();
   await still.close();
 });
 
@@ -258,14 +243,15 @@ test("the sample windows show only what a real report shows", async ({ page }) =
   await expect(page.locator(".kh-sample .keel-tally-counts")).toHaveText(
     new RegExp(`^${count("applies")}\\D+${count("cannot-tell")}\\D+${count("does-not-apply")}\\D`),
   );
-  await expect(page.getByRole("heading", { level: 3, name: story.headline })).toBeVisible();
+  await page.getByRole("button", { name: /Confirm short answers/ }).click();
+  await expect(page.getByRole("heading", { level: 4, name: story.headline })).toBeVisible();
   // The to-do list has the report's lanes and steps: no board, owners or progress.
   const lanes = [...new Set(story.tasks.map((t) => t.lane))];
   expect(await page.locator(".kh-board h4").allTextContents()).toEqual(
     ["Now", "Next 12 months", "Later"].filter((l) => lanes.includes(l as never)),
   );
   await expect(page.locator(".kh-board .keel-task")).toHaveCount(story.tasks.length);
-  expect(await page.locator(".kh-story").innerText()).not.toMatch(
+  expect((await page.locator(".kh-tabs").textContent())!).not.toMatch(
     /In progress|\bDone\b|Owner:|days ago|This month|Next round/i,
   );
 });
