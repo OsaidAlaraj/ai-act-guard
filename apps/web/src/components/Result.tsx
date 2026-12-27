@@ -135,6 +135,7 @@ export function Result({ flow, result, check, onChange, onAskExpert, actions }: 
         subject={flow.company ? `${tool} at ${flow.company}` : tool}
         where="Result"
         actions={actions}
+        full
       >
         <section className="result swap">
           <header>

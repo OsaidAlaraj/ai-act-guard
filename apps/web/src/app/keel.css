@@ -267,6 +267,9 @@
   color: var(--keel-muted);
   font-size: 14px;
 }
+.keel-tally-mark {
+  display: inline-flex;
+}
 .keel-tally-counts b {
   margin-right: 5px;
   color: var(--keel-ink);

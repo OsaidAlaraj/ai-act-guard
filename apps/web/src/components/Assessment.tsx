@@ -172,7 +172,10 @@ export function Assessment() {
   const shown = useRef<string | null>(null);
   useEffect(() => {
     if (!loaded) return;
-    if (shown.current !== null && shown.current !== screen) window.scrollTo({ top: 0 });
+    if (shown.current !== null && shown.current !== screen) {
+      window.scrollTo({ top: 0 });
+      document.querySelector("[data-flow-scroll]")?.scrollTo({ top: 0 });
+    }
     shown.current = screen;
   }, [screen, loaded]);
 

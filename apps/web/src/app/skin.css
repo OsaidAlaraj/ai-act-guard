@@ -353,3 +353,21 @@
 .skin .desk-signin-card .keel-btn--secondary {
   border-color: transparent;
 }
+
+/* Small section labels stay small, whatever heading level carries them. */
+.skin .keel-label {
+  margin: 0;
+  color: var(--muted);
+  font: 500 12px/1.4 var(--keel-sans);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.skin .keel-group h2.keel-label {
+  margin-bottom: 6px;
+}
+.skin .keel-rules h3.keel-label {
+  margin: 20px 0 10px;
+}
+.skin .keel-evidence h4.keel-label {
+  margin: 0 0 12px;
+}

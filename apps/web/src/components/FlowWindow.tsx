@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { GlassWindow } from "./keel/Shell";
+import "../app/skin.css";
 import { Glow } from "./glow/Glow";
 
 interface Props {
@@ -12,28 +12,26 @@ interface Props {
   where: string;
   /** Buttons at the right of the top bar. */
   actions?: ReactNode;
+  /** A report is read full screen, on plain white. */
+  full?: boolean;
   children: ReactNode;
 }
 
-/** The glass window every screen of the check sits in: one rail mark, one breadcrumb, one panel. */
-export function FlowWindow({ subject, where, actions, children }: Props) {
+/**
+ * The frame of the check: one white window on the grain background, the height of the screen, with
+ * its content scrolling inside. A report (`full`) fills the screen instead.
+ */
+export function FlowWindow({ subject, where, actions, full = false, children }: Props) {
   return (
-    <main className="keel-stage keel-flow">
-      <Glow />
-      <GlassWindow
-        rail={{
-          label: "Keel",
-          items: [
-            { id: "home", label: "Keel, front page", href: "/", icon: "home" },
-            { id: "check", label: "Check a tool", href: "/check", icon: "doc", current: true },
-          ],
-        }}
-        bar={
-          <>
+    <main className={`keel-stage keel-flow skin${full ? " keel-flow--full" : ""}`}>
+      {!full && <Glow />}
+      <div className="flow-frame">
+        <div className="flow-window">
+          <div className="keel-bar">
             <nav aria-label="Where you are">
               <ol className="keel-crumbs">
                 <li>
-                  <Link href="/" className="keel-crumb-link">
+                  <Link href="/" className="keel-crumb-link" aria-label="Keel, front page">
                     Keel
                   </Link>
                 </li>
@@ -46,11 +44,12 @@ export function FlowWindow({ subject, where, actions, children }: Props) {
               </ol>
             </nav>
             {actions && <div className="keel-bar-actions">{actions}</div>}
-          </>
-        }
-      >
-        {children}
-      </GlassWindow>
+          </div>
+          <div className="keel-panel" data-flow-scroll>
+            {children}
+          </div>
+        </div>
+      </div>
     </main>
   );
 }

@@ -254,21 +254,8 @@ export function ReportScreen({
     <FlowWindow
       subject={flow.company ? `${flow.tool} at ${flow.company}` : flow.tool}
       where="Result"
-      actions={
-        <>
-          {actions}
-          <Button
-            variant="primary"
-            aria-busy={pdf === "making"}
-            disabled={pdf === "making"}
-            onClick={() => {
-              if (!keep.intercept()) startPdf();
-            }}
-          >
-            Download PDF
-          </Button>
-        </>
-      }
+      full
+      actions={actions}
     >
       <div className="keel-report">
         <header className="keel-hd">
@@ -276,15 +263,28 @@ export function ReportScreen({
             <h1 className="keel-headline" ref={heading} tabIndex={-1}>
               {headline(rules, flow.tool)}
             </h1>
-            <p className="keel-muted">{SCOPE_WORDS[scope]}</p>
-            <p className="keel-muted">Indicative assessment, not legal advice. AI-generated.</p>
+            <p className="keel-muted">
+              {SCOPE_WORDS[scope]} Indicative assessment, not legal advice. AI-generated.
+            </p>
+          </div>
+          <Tally verdicts={rules.map((o) => o.verdict)} marks />
+          <div className="keel-hd-actions">
+            <Button
+              variant="primary"
+              aria-busy={pdf === "making"}
+              disabled={pdf === "making"}
+              onClick={() => {
+                if (!keep.intercept()) startPdf();
+              }}
+            >
+              Download PDF
+            </Button>
             {dates && (
               <Button variant="secondary" onClick={() => saveCalendar(dates)}>
                 Add dates to calendar
               </Button>
             )}
           </div>
-          <Tally verdicts={rules.map((o) => o.verdict)} />
         </header>
         {pdf === "failed" && (
           <p className="error" role="alert">

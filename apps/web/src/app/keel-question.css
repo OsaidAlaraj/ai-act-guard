@@ -1,27 +1,68 @@
 /* Keel: the check flow (start, question steps, the two missing states). Tokens come from keel.css.
    Everything is scoped under .keel-flow so the older screens (result, expert) are untouched. */
 
-/* The window fills the screen and runs off its foot, as the design draws it. */
+/* One white window on the grain background, as tall as the screen; only its content scrolls. */
 .keel-flow.keel-stage {
   display: flex;
   flex-direction: column;
+  height: 100dvh;
+  min-height: 0;
+  padding: clamp(8px, 4.4vh, 40px) clamp(8px, 2.8vw, 40px);
 }
-.keel-flow .keel-window {
+.flow-frame {
+  display: flex;
   flex: 1;
-  border-radius: 18px 18px 0 0;
+  min-height: 0;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.18);
 }
-.keel-flow {
-  caret-color: var(--keel-accent);
+.flow-window {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .keel-flow ::selection {
   background: var(--keel-hl);
   color: var(--keel-hl-text);
 }
-.keel-flow .keel-panel {
-  padding: 40px 40px 56px;
-}
 .keel-flow .keel-bar {
-  min-height: 60px;
+  min-height: 56px;
+  padding: 0 24px;
+}
+.keel-flow .keel-panel {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(24px, 6vh, 56px) 40px 56px;
+}
+
+/* A report: plain white, full screen, scrolled as a page. */
+.keel-flow--full.keel-stage {
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+  padding: 0;
+}
+.keel-flow--full .flow-frame {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.keel-flow--full .flow-window {
+  overflow: visible;
+  border-radius: 0;
+  animation: none;
+}
+.keel-flow--full .keel-panel {
+  overflow: visible;
 }
 .keel-crumbs {
   display: flex;
@@ -37,30 +78,35 @@
   color: var(--keel-muted);
 }
 .keel-crumb-link {
-  color: var(--keel-ink);
-  font-weight: 550;
+  color: inherit;
   text-decoration: none;
+}
+.keel-flow .keel-bar b {
+  color: inherit;
+  font-weight: 400;
+}
+.keel-crumbs li[aria-current="page"] {
+  color: var(--keel-ink);
 }
 .keel-crumb-link:hover {
   text-decoration: underline;
 }
-/* The older header buttons, flat and in the same family, inside the glass bar. */
+/* The header buttons: small outlined pills. */
 .keel-flow .keel-bar-actions button:not(.keel-btn) {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 36px;
-  padding: 0 15px;
+  height: 32px;
+  padding: 0 14px;
   border: 1px solid var(--keel-hairline);
-  border-radius: 10px;
+  border-radius: 999px;
   background: #fff;
   color: var(--keel-ink);
-  font: 500 14px/1 var(--keel-sans);
-  box-shadow: none;
+  font: 500 13px/1 var(--keel-sans);
   cursor: pointer;
 }
 .keel-flow .keel-bar-actions button:not(.keel-btn):hover {
-  background: #f6f6f9;
+  background: #f7f7f8;
 }
 .keel-btn--ghost {
   border: 1px solid transparent;
@@ -68,20 +114,18 @@
   color: var(--keel-ink);
 }
 .keel-btn--ghost:hover {
-  background: #f6f6f9;
+  background: #f7f7f8;
 }
 
 /* ---- Start: link first, one screen ---- */
 .keel-entry {
   max-width: 620px;
   margin: 0 auto;
-  padding-top: clamp(0px, 4vh, 48px);
 }
-.keel-entry-title {
+.keel-flow.skin h1.keel-entry-title {
   margin: 0;
   text-wrap: balance;
-  font-size: 38px;
-  line-height: 1.12;
+  font: 400 40px/1.12 var(--keel-sans);
   letter-spacing: -0.037em;
 }
 .keel-sub {
@@ -94,26 +138,25 @@
   display: inline-flex;
   gap: 4px;
   margin-bottom: 14px;
-  padding: 3px;
-  border-radius: 12px;
-  background: #f1f1f5;
+  padding: 4px;
+  border: 1px solid var(--keel-hairline);
+  border-radius: 999px;
+  background: #f7f7f8;
 }
 .keel-modes button {
-  min-height: 32px;
-  padding: 0 14px;
+  min-height: 34px;
+  padding: 0 16px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 999px;
   background: transparent;
-  color: var(--keel-muted);
-  font: 500 14px/1 var(--keel-sans);
+  color: var(--keel-ink);
+  font: 400 14px/1 var(--keel-sans);
   cursor: pointer;
+  transition: background-color 0.2s ease;
 }
 .keel-modes button[aria-pressed="true"] {
-  background: #fff;
-  color: var(--keel-ink);
-  box-shadow:
-    0 1px 3px rgba(0, 0, 0, 0.14),
-    0 0 0 0.5px var(--keel-hairline);
+  background: #0a0a0a;
+  color: #fff;
 }
 .keel-modes button[data-filled]:not([aria-pressed="true"])::after {
   content: " ·";
@@ -126,33 +169,29 @@
 .keel-field label {
   color: var(--keel-ink);
   font-size: 14px;
-  font-weight: 550;
+  font-weight: 500;
 }
 .keel-field :is(input, select, textarea) {
-  padding: 0 16px;
-  border: 1.5px solid rgba(10, 12, 28, 0.5);
-  border-radius: 14px;
-  background: #fff;
+  padding: 0 14px;
+  border: 1px solid #8f8f90;
+  border-radius: 8px;
+  background: #f7f7f8;
   color: var(--keel-ink);
   font: 400 15px/1 var(--keel-sans);
 }
 .keel-field :is(input, select) {
-  height: 52px;
+  height: 44px;
 }
 .keel-field textarea {
-  padding: 12px 16px;
+  padding: 12px 14px;
   resize: vertical;
 }
 .keel-field input::placeholder {
   color: var(--keel-muted);
 }
 .keel-field :is(input, select, textarea):focus-visible {
-  border-color: var(--keel-accent);
-  box-shadow: 0 0 0 5px rgba(184, 72, 31, 0.1);
-}
-.keel-field--lead input {
-  height: 58px;
-  font-size: 16px;
+  border-color: var(--keel-ink);
+  background: #fff;
 }
 .keel-pair {
   display: grid;
@@ -163,10 +202,10 @@
 .keel-pick {
   display: flex;
   align-items: center;
-  min-height: 58px;
-  padding: 0 16px;
-  border: 1.5px dashed rgba(10, 12, 28, 0.5);
-  border-radius: 14px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px dashed #8f8f90;
+  border-radius: 8px;
   background: #fff;
   cursor: pointer;
 }
@@ -182,15 +221,16 @@
 }
 .keel-fine {
   max-width: 560px;
-  margin: 28px 0 0;
+  margin: 16px 0 0;
   color: var(--keel-muted);
   font-size: 13px;
   line-height: 1.5;
 }
 .keel-details summary {
   min-height: 24px;
+  color: var(--keel-ink);
+  font-weight: 500;
   cursor: pointer;
-  text-decoration: underline;
 }
 .keel-details a {
   color: inherit;
@@ -205,50 +245,49 @@
 /* ---- Question step ---- */
 .keel-q {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 48px;
+  grid-template-columns: minmax(0, 640px) minmax(0, 320px);
+  justify-content: center;
+  gap: clamp(32px, 6vw, 88px);
   align-items: start;
 }
 .keel-q--single {
   display: block;
   max-width: 640px;
   margin: 0 auto;
-  padding-top: clamp(0px, 4vh, 48px);
 }
 .keel-q-main {
   min-width: 0;
 }
 .keel-progress {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
-  margin: 0 0 26px;
+  display: grid;
+  gap: 12px;
+  margin: 0 0 14px;
 }
 .keel-seg {
   display: flex;
-  gap: 5px;
-  width: 200px;
+  gap: 4px;
 }
 .keel-seg i {
   display: block;
   flex: 1;
-  height: 5px;
-  border-radius: 3px;
-  background: #e2e2e8;
+  height: 4px;
+  border-radius: 2px;
+  background: #ececed;
+  transition: background-color 0.4s ease;
 }
-.keel-seg i[data-state="done"] {
+.keel-seg i[data-state="done"],
+.keel-seg i[data-state="now"] {
   background: var(--keel-ink);
 }
-.keel-seg i[data-state="now"] {
-  background: var(--keel-accent);
-}
-.keel-count {
+.keel-progress .keel-count {
   margin: 0;
+  color: var(--keel-muted);
+  font: 400 13px/1.5 var(--keel-sans);
+  letter-spacing: 0;
+  text-transform: none;
 }
 .keel-count strong {
-  color: var(--keel-ink);
-  font-weight: 500;
+  font-weight: 400;
 }
 
 /* The old card, made flat: no fixed height, no shadow, no inner scrolling. */
@@ -270,38 +309,38 @@
 .keel-flow .sheet .sheet-body.centred {
   text-align: left;
 }
-.keel-flow .sheet > .actions .keel-btn--ghost:first-child {
-  margin-left: -15px;
-}
 .keel-flow .sheet > .actions {
   justify-content: flex-start;
   gap: 12px;
-  margin-top: 28px;
+  margin-top: 36px;
   padding: 0;
   border: 0;
 }
-.keel-flow h1.keel-question,
-.keel-flow .keel-q h1 {
-  margin: 0;
-  color: var(--keel-ink);
-  font: 550 38px/1.12 var(--keel-sans);
-  letter-spacing: -0.037em;
-  max-width: 640px;
+.keel-flow .sheet > .actions .keel-btn {
+  min-height: 44px;
+  padding: 0 20px;
 }
-.keel-flow .keel-q h1 {
+.keel-flow.skin h1.keel-question,
+.keel-flow.skin .keel-q h1 {
+  margin: 0;
+  max-width: 640px;
+  color: var(--keel-ink);
+  font: 400 40px/1.12 var(--keel-sans);
+  letter-spacing: -0.037em;
   text-wrap: balance;
 }
 .keel-flow .help {
-  max-width: 560px;
-  margin: 12px 0 8px;
+  max-width: 640px;
+  margin: 16px 0 0;
   color: var(--keel-muted);
-  font-size: 15.5px;
+  font-size: 16px;
+  line-height: 1.5;
 }
 .keel-options {
   display: grid;
   gap: 12px;
   max-width: 640px;
-  margin-top: 18px;
+  margin-top: 36px;
 }
 .keel-differs {
   margin: 0;
@@ -309,18 +348,20 @@
 .keel-flow .option {
   position: relative;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 12px;
   margin: 0;
-  padding: 17px 20px;
-  border: 1.5px solid var(--keel-hairline);
-  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid var(--keel-hairline);
+  border-radius: 12px;
   background: #fff;
   cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 .keel-flow .option:hover {
-  border-color: rgba(10, 12, 28, 0.3);
+  border-color: #8f8f90;
 }
 /* The real radio or checkbox covers the whole card: it stays the control, and stays clickable. */
 .keel-flow .option input {
@@ -333,14 +374,14 @@
   cursor: pointer;
 }
 .keel-flow .option strong {
-  font: 550 16.5px/1.35 var(--keel-sans);
+  font: 500 16px/1.4 var(--keel-sans);
   letter-spacing: -0.01em;
 }
 .keel-flow .option small {
   display: block;
-  margin-top: 2px;
+  margin-top: 6px;
   color: var(--keel-muted);
-  font-size: 13.5px;
+  font-size: 14px;
 }
 .keel-flow .option .suggested {
   margin-left: 8px;
@@ -348,26 +389,33 @@
   color: var(--keel-hl-text);
 }
 .keel-dot {
+  order: -1;
   flex: none;
-  width: 22px;
-  height: 22px;
-  border: 1.8px solid rgba(10, 12, 28, 0.55);
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  border: 1.5px solid #8f8f90;
   border-radius: 50%;
+  background: #fff;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 input[type="checkbox"] ~ .keel-dot {
   border-radius: 6px;
 }
 .keel-flow .option:has(:checked) {
-  border-color: var(--keel-accent);
-  background: var(--keel-tint);
-  box-shadow:
-    0 18px 36px -20px rgba(184, 72, 31, 0.45),
-    0 0 0 5px rgba(184, 72, 31, 0.06);
+  border-color: var(--keel-ink);
+  box-shadow: inset 0 0 0 1px var(--keel-ink);
 }
-.keel-flow .option:has(:checked) .keel-dot {
-  border-color: var(--keel-accent);
-  background: var(--keel-accent)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.5 3.5 6.5-8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+.keel-flow .option:has(input[type="radio"]:checked) .keel-dot {
+  border: 6px solid var(--keel-ink);
+}
+.keel-flow .option:has(input[type="checkbox"]:checked) .keel-dot {
+  border-color: var(--keel-ink);
+  background: var(--keel-ink)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.5 3.5 6.5-8' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    center / contain;
 }
 .keel-flow .option:has(:focus-visible) {
   outline: 2px solid var(--keel-ink);
@@ -377,10 +425,10 @@ input[type="checkbox"] ~ .keel-dot {
 .keel-flow .set {
   display: grid;
   gap: 12px;
-  margin-top: 22px;
+  margin-top: 28px;
 }
 .keel-flow .set-title {
-  font-weight: 550;
+  font-weight: 500;
 }
 .keel-flow .unsure {
   color: var(--keel-muted);
@@ -393,12 +441,34 @@ input[type="checkbox"] ~ .keel-dot {
 /* ---- Right column: why we ask, then what is answered ---- */
 .keel-q-side {
   display: grid;
-  gap: 22px;
-  padding-top: 4px;
+  gap: 24px;
 }
-.keel-why h2,
-.keel-answered h2 {
-  margin: 0 0 14px;
+.keel-flow .keel-answered h2 {
+  margin: 0 0 10px;
+  font: 500 12px/1.4 var(--keel-sans);
+  letter-spacing: 0.02em;
+}
+/* The box names itself in its own card, so this heading is for screen readers. */
+.keel-flow .keel-why > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.keel-why > .keel-note:last-child::before {
+  content: "Why we ask";
+  display: block;
+  margin-bottom: 12px;
+  color: var(--keel-ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+.keel-why > .keel-note:last-child {
+  padding: 20px;
+  border: 1px solid var(--keel-hairline);
+  background: #fff;
+  color: var(--keel-muted);
 }
 .keel-page {
   margin: 0;
@@ -467,10 +537,10 @@ input[type="checkbox"] ~ .keel-dot {
 }
 .keel-note {
   margin-top: 16px;
-  padding: 18px 20px;
-  border-radius: 14px;
-  background: #f6f6f9;
-  color: #3d3d46;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f7f7f8;
+  color: #3d3d3f;
   font-size: 14px;
   line-height: 1.6;
 }
@@ -498,11 +568,11 @@ input[type="checkbox"] ~ .keel-dot {
 }
 .keel-chip {
   display: inline-flex;
-  padding: 3px 8px;
-  border-radius: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
   background: var(--keel-ink);
   color: #fff;
-  font: 500 12px/1.3 var(--keel-mono);
+  font: 500 11px/1.4 var(--keel-sans);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -577,68 +647,45 @@ input[type="checkbox"] ~ .keel-dot {
 
 @media (max-width: 1100px) {
   .keel-q {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 640px);
     gap: 40px;
   }
 }
 @media (max-width: 700px) {
   .keel-flow.keel-stage {
-    padding: 12px 8px 0;
+    padding: 8px;
+  }
+  .flow-frame {
+    padding: 5px;
+    border-radius: 19px;
+  }
+  .flow-window {
+    border-radius: 14px;
+  }
+  .keel-flow--full.keel-stage,
+  .keel-flow--full .flow-frame {
+    padding: 0;
   }
   .keel-flow .keel-panel {
-    padding: 28px 20px 40px;
-  }
-  /* On a phone the rail costs a sixth of the width; the breadcrumb already leads home. */
-  .keel-flow .keel-rail {
-    display: none;
-  }
-  .keel-flow .keel-main {
-    margin: 8px 8px 0;
-  }
-  .keel-crumbs li:not(:first-child):not(:last-child) {
-    display: none;
+    padding: 24px 16px 40px;
   }
   .keel-pair {
     grid-template-columns: 1fr;
   }
-  .keel-seg {
-    width: 140px;
-  }
-  .keel-flow h1.keel-question,
-  .keel-flow .keel-q h1,
-  .keel-entry-title {
+  .keel-flow.skin h1.keel-question,
+  .keel-flow.skin .keel-q h1,
+  .keel-flow.skin h1.keel-entry-title {
     font-size: 28px;
   }
   .keel-flow .keel-bar {
-    padding: 0 16px;
     flex-wrap: wrap;
+    padding: 8px 16px;
   }
 }
-/* The older controls on the checkpoint, reading and found screens, in the flat family. */
-.keel-flow .primary,
-.keel-flow .secondary {
-  min-height: 36px;
-  padding: 0 15px;
-  border-radius: 10px;
-  font: 500 14px/1 var(--keel-sans);
-  box-shadow: none;
-}
-.keel-flow .primary {
-  border: 1px solid var(--keel-accent);
-  background: var(--keel-accent);
-  color: var(--keel-on-accent);
-}
-.keel-flow .primary:hover {
-  background: #a33f1a;
-}
-.keel-flow .secondary {
-  border: 1px solid rgba(10, 12, 28, 0.14);
-  background: #fff;
-  color: var(--keel-ink);
-}
+/* The older controls on the checkpoint, reading and found screens: the same pills. */
 .keel-flow .tabs,
 .keel-flow .tabs [role="tab"] {
-  border-radius: 10px;
+  border-radius: 999px;
   box-shadow: none;
 }
 .keel-flow .tabs [role="tab"][aria-selected="true"] {
@@ -647,12 +694,19 @@ input[type="checkbox"] ~ .keel-dot {
 }
 .keel-flow .profile,
 .keel-flow .profile[data-check] {
-  border: 1px solid var(--keel-hairline);
-  border-radius: 14px;
-  background: #f6f6f9;
+  border: 0;
+  border-radius: 12px;
+  background: #f7f7f8;
   box-shadow: none;
 }
 
+.keel-flow .keel-q-side .profile {
+  max-height: none;
+}
+.keel-flow.skin .keel-bar-actions button {
+  height: 32px;
+  min-height: 32px;
+}
 @media (prefers-reduced-motion: reduce) {
   .keel-flow .swap {
     animation: none;
@@ -664,14 +718,8 @@ input[type="checkbox"] ~ .keel-dot {
   font-size: 14px;
 }
 
-/* Phones: "Keel" in the breadcrumb leads home, so the two-icon rail and the long crumb go. */
+/* Phones: the long crumb goes; the first one leads home. */
 @media (max-width: 700px) {
-  .keel-flow .keel-rail {
-    display: none;
-  }
-  .keel-flow .keel-panel {
-    padding: 24px 16px 40px;
-  }
   .keel-flow .keel-crumbs li:has(b) {
     display: none;
   }

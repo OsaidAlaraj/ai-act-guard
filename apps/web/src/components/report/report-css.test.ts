@@ -33,6 +33,7 @@ const SURFACES: Record<string, Rgb> = {
   "#fff": [255, 255, 255],
   "#faf9f7": hex("#faf9f7"),
   "#f6f6f9": hex("#f6f6f9"),
+  "#f7f7f8": hex("#f7f7f8"),
 };
 
 describe("report css contrast", () => {
