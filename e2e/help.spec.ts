@@ -116,7 +116,8 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
   const evil = '<img src=x onerror="window.pwned=1"> hello';
   await page.getByLabel("Your message").fill(evil);
   await page.getByRole("button", { name: "Send message" }).click();
-  await expect(page.getByText(evil)).toBeVisible();
+  // Wait for the message in the thread: the typed text already sits inside the form's text box.
+  await expect(page.locator(".keel-help-msg").getByText(evil)).toBeVisible();
   expect(await page.evaluate(() => (window as { pwned?: number }).pwned)).toBeUndefined();
 
   // The expert, in another browser, accepts and replies with a file. The customer's address stays private.
@@ -133,7 +134,10 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
   await expert.getByLabel("Your reply").fill("Please send the vendor's data processing terms.");
   await expert.getByLabel("Attach a file (optional)").setInputFiles(pdf("draft"));
   await expert.getByRole("button", { name: "Send reply" }).click();
-  await expect(expert.getByText("Please send the vendor's data processing terms.")).toBeVisible();
+  // The mail goes out before the request answers, so the reply in the thread means it was sent.
+  await expect(
+    expert.locator(".keel-help-msg").getByText("Please send the vendor's data processing terms."),
+  ).toBeVisible();
 
   // The customer got the reply email: its own subject, a link to the dashboard, none of the words.
   const mail = await page.request.get(`/api/account/test-mail?to=${encodeURIComponent(email)}`);
