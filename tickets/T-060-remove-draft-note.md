@@ -45,3 +45,11 @@ Accepted by the owner as open before real customers: no lawyer has reviewed any 
 
 - A page already published from the page editor keeps its own saved `status` and `updated`; this
   change edits the defaults only.
+
+## CI flake fixed with this change
+
+`e2e/help.spec.ts` "the customer is told" failed once in CI (run 52001404953): the latest mail was
+still the sign-in link. Cause: `getByText` also matches the text inside the reply's text box, so the
+test could go on before the request had answered. Driven: with a 4 s delay before `notifyCustomer`
+the old test failed with the same two subjects, and the new one (waits for the message in the thread)
+passed. The delay was removed afterwards. No product code changed.
