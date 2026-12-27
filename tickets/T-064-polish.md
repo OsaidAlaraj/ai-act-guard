@@ -47,3 +47,12 @@ matching only; page-level rules did not run).
 - The website editor's publish button floats over fields on narrow screens while scrolling (it is
   sticky by design).
 - Not photographed: loading states, hover and pressed states, the expert error page.
+
+## Coverage and motion pass (added on request of the Keel ops session)
+
+- Every screen file and every animation is listed in `docs/screen-coverage.md`;
+  `apps/web/src/screen-coverage.test.ts` reads the app folder and fails on a screen without a row.
+- `apps/web/src/motion.test.ts` checks the root reduced-motion rule and that scripts which animate ask
+  for the setting; `e2e/motion.spec.ts` drives it and measures layout shift on load.
+- Fixed here: cream strip under the foot on short public pages; two lines that began in lower case.
+- Removed seven animation definitions nothing used. No visible animation removed.

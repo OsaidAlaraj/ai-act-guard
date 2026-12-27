@@ -1260,6 +1260,16 @@
 .kh-doc--lost .kh-actions {
   margin-top: 32px !important;
 }
+/* A short page still ends at the bottom of the screen, with nothing below its foot. */
+.kh:has(> .kh-foot--short) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.kh:has(> .kh-foot--short) > .kh-doc {
+  flex: 1 0 auto;
+  width: 100%;
+}
 .kh-foot--short {
   margin-top: 112px;
   padding: 32px 0;

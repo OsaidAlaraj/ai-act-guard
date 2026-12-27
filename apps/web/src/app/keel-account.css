@@ -290,3 +290,8 @@
 .keel-tracker .keel-board {
   grid-template-columns: 1fr;
 }
+
+/* The reason above a to-do comes from the rules as a fragment; it reads as a sentence here. */
+.keel-track-item > small::first-letter {
+  text-transform: uppercase;
+}

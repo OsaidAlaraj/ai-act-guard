@@ -459,11 +459,6 @@ strong.status.wait {
   .editor-section > summary::after {
     transition: transform 160ms var(--ease);
   }
-  @keyframes console-pulse {
-    50% {
-      opacity: 0.55;
-    }
-  }
 }
 
 @media (max-width: 800px) {
@@ -1545,4 +1540,8 @@ nav.filters {
   display: inline-block;
   min-height: 24px;
   line-height: 24px;
+}
+
+.expert p.error::first-letter {
+  text-transform: uppercase;
 }
