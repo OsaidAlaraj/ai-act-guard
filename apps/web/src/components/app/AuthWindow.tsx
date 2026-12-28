@@ -6,7 +6,7 @@ import "../../app/skin.css";
 /** A screen for someone who is not signed in: a white window over the grain background. */
 export function AuthWindow({ where, children }: { where: string; children: ReactNode }) {
   return (
-    <main className="keel-stage skin auth">
+    <main id="main" className="keel-stage skin auth">
       <Glow />
       <div className="auth-frame">
         <div className="auth-panel">

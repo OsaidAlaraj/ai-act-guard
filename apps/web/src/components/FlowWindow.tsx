@@ -23,7 +23,7 @@ interface Props {
  */
 export function FlowWindow({ subject, where, actions, full = false, children }: Props) {
   return (
-    <main className={`keel-stage keel-flow skin${full ? " keel-flow--full" : ""}`}>
+    <main id="main" className={`keel-stage keel-flow skin${full ? " keel-flow--full" : ""}`}>
       {!full && <Glow />}
       <div className="flow-frame">
         <div className="flow-window">

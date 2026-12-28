@@ -2627,3 +2627,17 @@ h1[tabindex="-1"]:focus-visible {
   background: #b42318;
   color: #fff;
 }
+
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: -9999px;
+  z-index: 100;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fff;
+  color: #0a0a0a;
+}
+.skip-link:focus {
+  left: 8px;
+}

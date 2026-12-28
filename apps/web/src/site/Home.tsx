@@ -146,7 +146,7 @@ export function Home({ doc, samples }: { doc: HomeDoc; samples: HomeSamples }) {
         </div>
       </header>
 
-      <main>
+      <main id="main">
         {hero.show && (
           <section className="kh-hero" aria-labelledby="hero-title">
             <LiveGlow />

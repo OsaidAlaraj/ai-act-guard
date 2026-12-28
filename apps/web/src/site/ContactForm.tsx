@@ -41,6 +41,7 @@ export function ContactForm({ words }: { words: HomeDoc["contact"] }) {
   }
   return (
     <form className="kh-form" onSubmit={(e) => void submit(e)}>
+      <p className="kh-muted kh-small">All fields are required.</p>
       <label className="kh-label">
         {words.nameLabel}
         <input name="name" required maxLength={120} autoComplete="name" />

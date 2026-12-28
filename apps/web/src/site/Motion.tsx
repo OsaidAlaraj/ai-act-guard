@@ -77,6 +77,14 @@ export function LiveGlow() {
 /** The header's menu: it shuts once a place is chosen, or on Escape. */
 export function Menu({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      const menu = ref.current;
+      if (menu?.open && !menu.contains(event.target as Node)) menu.open = false;
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, []);
   return (
     <details
       ref={ref}

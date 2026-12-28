@@ -30,7 +30,7 @@ export function Gallery({ rules }: { rules: readonly Rule[] }) {
     </ul>
   );
   return (
-    <main className="keel-stage">
+    <main id="main" className="keel-stage">
       <GlassWindow
         rail={{
           label: "Sections",

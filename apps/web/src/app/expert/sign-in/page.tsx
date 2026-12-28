@@ -48,15 +48,10 @@ export default function SignIn() {
   }
 
   return (
-    <main className="keel-stage desk-signin skin auth">
+    <main id="main" className="keel-stage desk-signin skin auth">
       <Glow />
       <div className="auth-frame">
         <div className="auth-panel desk-signin">
-          <p className="desk-signin-brand">
-            <Link href="/" className="brand-home" aria-label="Keel, front page">
-              Keel · Expert area
-            </Link>
-          </p>
           {/* Not action={...}: React clears an action form's fields after it runs, so a wrong code would
           wipe the email and password too. */}
           <form
@@ -66,6 +61,11 @@ export default function SignIn() {
               void submit(new FormData(event.currentTarget));
             }}
           >
+            <p className="desk-signin-brand">
+              <Link href="/" className="brand-home" aria-label="Keel, front page">
+                Keel · Expert area
+              </Link>
+            </p>
             <h1 className="keel-headline">{joining ? "Create your account" : "Sign in"}</h1>
             <p className="desk-sub">
               {joining

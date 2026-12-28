@@ -39,6 +39,7 @@
 }
 .keel-flow .keel-panel {
   overflow-y: auto;
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   padding: clamp(24px, 6vh, 56px) 40px 56px;
 }
@@ -63,6 +64,10 @@
 }
 .keel-flow--full .keel-panel {
   overflow: visible;
+  scrollbar-gutter: auto;
+}
+.keel-flow--full .keel-bar {
+  padding-inline: 40px;
 }
 .keel-crumbs {
   display: flex;

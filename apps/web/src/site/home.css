@@ -249,7 +249,7 @@
 .kh-hero h1 {
   max-width: 760px;
   font-size: clamp(36px, 4.6vw, 56px);
-  line-height: 1;
+  line-height: 1.08;
   letter-spacing: -0.045em;
   text-wrap: balance;
 }
@@ -1324,4 +1324,25 @@ html:has(.kh-nav) {
   .kh-still {
     display: none;
   }
+}
+
+.kh .kh-brand-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.kh-foot--short .kh-in {
+  align-items: baseline;
+}
+.kh-doc-toc {
+  margin: 24px 0 8px;
+  padding: 16px 20px;
+  border: 1px solid var(--keel-hairline);
+  border-radius: 12px;
+}
+.kh-doc-toc ul {
+  margin: 8px 0 0;
+}
+.kh-doc h2 {
+  scroll-margin-top: 96px;
 }
