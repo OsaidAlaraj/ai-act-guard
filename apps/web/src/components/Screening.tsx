@@ -67,7 +67,7 @@ export function Screening({ previous, hints, ticked, onAnswer, onBack }: Props) 
                   }
                 }}
               />
-              Not sure
+              I don’t know
             </label>
           </p>
           {group.rows.map(([value, label]) => {

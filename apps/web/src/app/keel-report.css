@@ -275,17 +275,13 @@
     border-left: 0;
   }
 }
-.keel-chip {
-  padding: 4px 8px;
-  border-radius: 999px;
-  background: var(--keel-ink);
-  color: var(--keel-on-ink);
-  font: 500 11px/1.4 var(--keel-sans);
-}
-.keel-chip:not([data-binding]) {
-  background: #fff;
-  color: var(--keel-ink);
-  box-shadow: inset 0 0 0 1px var(--keel-ink);
+.keel-law .keel-chip {
+  padding: 0;
+  background: none;
+  color: var(--keel-muted);
+  font: 500 13px/1.4 var(--keel-sans);
+  letter-spacing: 0;
+  text-transform: none;
 }
 .keel-law a {
   color: var(--keel-accent);

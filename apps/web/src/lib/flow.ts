@@ -191,7 +191,7 @@ const NOTES: Readonly<Record<string, string>> = {
   busy: "Too many pages are being read right now.",
   "too-many": "You have started many readings in a short time. Try again in a few minutes.",
   steered: "We took no suggestions from this page. Answer the questions instead.",
-  failed: "We couldn’t read it just now. Try again, or answer the questions instead.",
+  failed: "We could not read it just now. Try again, or answer the questions instead.",
 };
 
 const noteFor = (status = "") => (Object.hasOwn(NOTES, status) ? NOTES[status]! : NOTES.failed!);

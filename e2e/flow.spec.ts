@@ -279,7 +279,8 @@ test("an empty name stops the step, and typing clears the error", async ({ page 
   await page.goto("/check");
   await page.getByRole("button", { name: "Check this tool" }).click();
   const tool = page.getByLabel("Tool name");
-  await expect(page.locator("form [role=alert]")).toHaveText(/Enter a tool name\./);
+  await expect(page.locator("#entry-tool-error")).toHaveText(/Enter a tool name\./);
+  await expect(page.locator("#entry-company-error")).toHaveText(/Enter a company name\./);
   await expect(tool).toBeFocused();
   await expect(tool).toHaveAttribute("aria-invalid", "true");
   await tool.fill("Support Assistant");

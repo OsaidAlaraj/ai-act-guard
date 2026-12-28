@@ -33,23 +33,22 @@ export function Why({ fact, hint, host, read, chosen }: WhyProps) {
               <i />
               <i />
             </span>
-            <span className="keel-url">{host ?? "your page"}</span>
+            <span className="keel-url">{host ?? "what you added"}</span>
           </div>
           <blockquote>
             <p>
               <mark>“{hint.quote}”</mark>
             </p>
           </blockquote>
-          <figcaption>Found on your page. A suggestion only: you choose the answer.</figcaption>
+          <figcaption>
+            Found {host ? "on your page" : "in what you added"}. A suggestion only: you choose the
+            answer.
+          </figcaption>
         </figure>
       ) : (
         <div className="keel-note" data-state="you-told-us">
           <p>
-            <b>
-              {read
-                ? "Nothing we read mentions this."
-                : "No page was read, so there is nothing to quote."}
-            </b>
+            <b>{read ? "Nothing we read mentions this." : "Nothing to quote yet."}</b>
           </p>
           <p>
             Your answer is the only evidence. We write it down as “You told us”.

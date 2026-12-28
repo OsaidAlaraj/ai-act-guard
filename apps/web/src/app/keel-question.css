@@ -591,11 +591,14 @@ input[type="checkbox"] ~ .keel-dot {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-/* Guidance is a different word and a different outline, not a different colour alone. */
-.keel-chip[data-kind="guidance"] {
-  background: #fff;
-  color: var(--keel-ink);
-  box-shadow: inset 0 0 0 1.5px var(--keel-ink);
+/* The kind of source is a word in the line, not a badge. */
+.keel-chip[data-kind] {
+  padding: 0;
+  background: none;
+  color: var(--keel-muted);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 .keel-chip--ink {
   background: var(--keel-ink);

@@ -101,7 +101,7 @@ export const HOME_DEFAULTS = {
       {
         label: "Deployers",
         title: "You use an AI tool someone else built",
-        text: "Small and mid-sized EU firms. No compliance team needed.",
+        text: "Small and mid-sized EU firms. No legal team needed.",
         image: "",
         tags: ["Support chatbot", "CV screening", "AI writing tool", "Meeting notes"],
       },
@@ -134,7 +134,7 @@ export const HOME_DEFAULTS = {
         image: "",
       },
       {
-        title: "Compliance advisers",
+        title: "AI Act advisers",
         text: "Open an engagement with a report that has its sources attached.",
         image: "",
       },
@@ -225,7 +225,7 @@ export const HOME_DEFAULTS = {
       "A firm asking for a paid consultation",
       "A large company asking for a quote",
       "A law firm",
-      "A compliance adviser",
+      "An AI Act adviser",
       "Something else",
     ],
     messageLabel: "Message",

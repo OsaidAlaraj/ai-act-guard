@@ -64,7 +64,7 @@ function banned(flow: Flow): ProfileRow | undefined {
   const value = rows.length
     ? `${rows.length} to check`
     : unsure.length
-      ? "Not sure"
+      ? "I don’t know"
       : "None ticked";
   const state = unsure.length && !rows.length ? "unsure" : "answered";
   return { id, label: "Banned uses", value, state };

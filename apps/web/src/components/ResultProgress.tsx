@@ -5,7 +5,7 @@ import { Logo } from "./Logo";
 type Sent = "sending" | "sent" | "failed";
 
 const WHO: Record<Exclude<ReviewLevel, "automatic">, string> = {
-  "compliance-expert": "a compliance expert",
+  "compliance-expert": "an AI Act expert",
   lawyer: "a lawyer",
 };
 
@@ -70,7 +70,7 @@ function AskForm({ label, onAsk }: { label: string; onAsk: AskProps["onAskExpert
 
 const STATUS: Record<Sent, string> = {
   sending: "Sending this to an expert…",
-  sent: "Sent to an expert, with your answers, company and tool name, page address and quoted words.",
+  sent: "The review rules flag this result, so it is now in our experts’ queue with your answers, company and tool name, page address and quoted words. Nobody contacts you unless you ask.",
   failed: "This could not be sent to an expert. Download the report and share it yourself.",
 };
 

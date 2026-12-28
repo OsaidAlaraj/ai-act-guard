@@ -17,7 +17,7 @@ type Show = keyof typeof SHOW;
 const LEVELS = {
   all: "Any level",
   lawyer: "Lawyer",
-  "compliance-expert": "Compliance expert",
+  "compliance-expert": "AI Act expert",
 } as const;
 
 const href = (show: string, level: string) => {

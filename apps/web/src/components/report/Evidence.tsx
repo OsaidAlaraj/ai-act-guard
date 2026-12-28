@@ -90,7 +90,7 @@ export function Evidence({
             What the rule says
             {source && (
               <span className="keel-chip" data-binding={source.binding || undefined}>
-                {source.binding ? "BINDING" : "GUIDANCE"}
+                {source.binding ? "Binding source" : "Guidance"}
               </span>
             )}
           </h4>

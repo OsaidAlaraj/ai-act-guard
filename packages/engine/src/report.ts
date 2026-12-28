@@ -574,7 +574,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
         ? []
         : [
             item(
-              `First: have a ${result.review.level === "lawyer" ? "lawyer" : "compliance expert"} check this before you act`,
+              `First: have ${result.review.level === "lawyer" ? "a lawyer" : "an AI Act expert"} check this before you act`,
               result.review.fired.map((f) => f.reason),
             ),
           ]),
@@ -700,7 +700,7 @@ export function buildReport(input: ReportInput): readonly ReportSection[] {
       text(
         result.review.level === "automatic"
           ? "Talk to an expert if anything here is unclear to you."
-          : `Talk to a ${result.review.level === "lawyer" ? "lawyer" : "compliance expert"}: ${result.review.fired.map((f) => f.reason).join(" ")}`,
+          : `Talk to ${result.review.level === "lawyer" ? "a lawyer" : "an AI Act expert"}: ${result.review.fired.map((f) => f.reason).join(" ")}`,
       ),
     ],
   };

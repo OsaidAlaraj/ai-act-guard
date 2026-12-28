@@ -63,10 +63,10 @@ describe("report screen", () => {
     expect(words).toBeGreaterThanOrEqual(shown);
   });
 
-  it("opens the evidence block with both sides, the BINDING chip and a text alternative for the pivot", () => {
+  it("opens the evidence block with both sides, the source label and a text alternative for the pivot", () => {
     const { markup } = render(0);
     expect(markup).toContain("What the rule says");
-    expect(markup).toMatch(/BINDING|GUIDANCE/);
+    expect(markup).toMatch(/Binding source|Guidance/);
     expect(markup).toContain('class="keel-pivot" aria-hidden="true"');
     expect(markup).toContain("the provision it is read against");
   });

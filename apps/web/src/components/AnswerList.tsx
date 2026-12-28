@@ -10,7 +10,9 @@ function ticked(flow: Flow): string[] {
   const lines = GROUPS.flatMap((g) =>
     g.rows.filter(([v]) => rows.includes(`${g.factId}.${v}`)).map(([, label]) => label),
   );
-  const open = GROUPS.filter((g) => unsure.includes(g.factId)).map((g) => `Not sure: ${g.title}`);
+  const open = GROUPS.filter((g) => unsure.includes(g.factId)).map(
+    (g) => `I don’t know: ${g.title}`,
+  );
   return lines.length + open.length ? [...lines, ...open] : ["None of the banned uses"];
 }
 

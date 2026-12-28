@@ -199,7 +199,7 @@ describe("suggestions from a page", () => {
       "We can\u2019t read pages right now. Answer the questions instead; you still get a full report.",
     );
     expect(note("failed")).toBe(
-      "We couldn\u2019t read it just now. Try again, or answer the questions instead.",
+      "We could not read it just now. Try again, or answer the questions instead.",
     );
     expect(finishReading(reading, { status: "ok", hints: [], steered: true }).note).toBe(
       "We took no suggestions from this page. Answer the questions instead.",

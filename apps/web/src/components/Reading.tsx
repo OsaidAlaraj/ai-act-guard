@@ -27,7 +27,7 @@ export function Reading({ host, steps, onSkip }: Props) {
   const rows = stepRows(steps, host);
   return (
     <section className="sheet swap">
-      <div className="sheet-body centred">
+      <div className="sheet-body">
         <div className="scan" aria-hidden="true" />
         <p className="still">Reading…</p>
         <h1 ref={heading} tabIndex={-1}>
@@ -139,7 +139,7 @@ export function Notice({
     ? "No suggestions this time"
     : link
       ? "We could not read this page."
-      : "We couldn’t read that.";
+      : "We could not read that.";
   return (
     <section className="sheet keel-sheet keel-state swap">
       <div className="sheet-body">
