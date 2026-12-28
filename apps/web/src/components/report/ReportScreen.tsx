@@ -288,7 +288,7 @@ export function ReportScreen({
               Download PDF
             </Button>
             {dates && (
-              <Button variant="secondary" onClick={() => saveCalendar(dates)}>
+              <Button variant="secondary" onClick={() => saveCalendar(dates, flow.tool)}>
                 Add dates to calendar
               </Button>
             )}

@@ -346,7 +346,7 @@ test("the full report opens section by section and downloads as a PDF", async ({
   await accessible(page);
   const file = page.waitForEvent("download");
   await report.getByRole("button", { name: "Download PDF" }).click();
-  expect((await file).suggestedFilename()).toBe("ai-act-report.pdf");
+  expect((await file).suggestedFilename()).toMatch(/^keel-.+-report\.pdf$/);
 });
 
 test("a credit tool's report names its Annex III point, its ceilings and plain source labels", async ({

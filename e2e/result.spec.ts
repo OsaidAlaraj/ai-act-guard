@@ -90,7 +90,7 @@ test("the dates download as a calendar file, and an open rule names its question
   const waiting = page.waitForEvent("download");
   await page.getByRole("button", { name: "Add dates to calendar" }).click();
   const download = await waiting;
-  expect(download.suggestedFilename()).toBe("ai-act-dates.ics");
+  expect(download.suggestedFilename()).toMatch(/^keel-.+-dates\.ics$/);
   const file = await readFile(await download.path(), "utf8");
   expect(file).toContain("BEGIN:VEVENT\r\n");
   expect(file).toContain("DTSTART;VALUE=DATE:20271202\r\n");

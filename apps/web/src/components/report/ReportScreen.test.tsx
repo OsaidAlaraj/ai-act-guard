@@ -1,6 +1,6 @@
 import { FULL_SCENARIOS, findBannedWording, runFull } from "@aag/engine";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { restore } from "../../lib/flow";
 import { Gloss } from "./Gloss";
 import { glossFor } from "./model";
@@ -89,14 +89,20 @@ describe("gloss", () => {
 });
 
 describe("report screen extras (T-057)", () => {
-  it("offers the calendar file only when the report has a date", () => {
+  it("offers the calendar file only when the report has a date still to come", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-26T00:00:00Z"));
     for (let i = 0; i < FULL_SCENARIOS.length; i += 1) {
       const { markup, run } = render(i);
       const dated = run.result.obligations.some(
-        (o) => o.ruleId !== "2-scope" && o.verdict === "applies" && o.appliesFrom,
+        (o) =>
+          o.ruleId !== "2-scope" &&
+          o.verdict === "applies" &&
+          (o.appliesFrom ?? "") >= "2026-12-26",
       );
       expect(markup.includes("Add dates to calendar"), FULL_SCENARIOS[i]!.id).toBe(dated);
     }
+    vi.useRealTimers();
   });
 
   it("names the question that would settle the open rules", () => {

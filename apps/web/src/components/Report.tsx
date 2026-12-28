@@ -1,5 +1,6 @@
 "use client";
 
+import { exportName } from "../lib/file-name";
 import { type Block, type ChecklistAnswerMap, type FullAssessmentResult } from "@aag/engine";
 import { useMemo, useRef, useState } from "react";
 import type { Flow } from "../lib/flow";
@@ -22,7 +23,7 @@ export async function downloadReport(flow: Flow, checklist: ChecklistAnswerMap =
   const url = URL.createObjectURL(await response.blob());
   const link = document.createElement("a");
   link.href = url;
-  link.download = "ai-act-report.pdf";
+  link.download = exportName(flow.tool, "report", "pdf");
   link.click();
   // Some browsers start the download a moment after the click.
   setTimeout(() => URL.revokeObjectURL(url), 1_000);

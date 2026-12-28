@@ -288,8 +288,8 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
         { style: styles.coverCounts },
         ...[
           [nApply, "apply"],
-          [nOpen, "still open"],
-          [nNo, "do not apply"],
+          [nOpen, "can’t tell yet"],
+          [nNo, "don’t apply"],
         ].map(([n, label]) =>
           h(
             View,
@@ -348,7 +348,7 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
       h(
         Text,
         { style: styles.summaryLine },
-        `Rules: ${nApply} apply · ${nOpen} open · ${nNo} do not apply`,
+        `Rules: ${nApply} apply · ${nOpen} can’t tell yet · ${nNo} don’t apply`,
       ),
     ),
     title(titleOf("next"), "DO THIS NEXT"),
