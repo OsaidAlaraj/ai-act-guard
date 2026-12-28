@@ -1,3 +1,4 @@
+import { EMPTY_FLOW, finishReading } from "../lib/flow";
 import { BANNED_WORDING, findBannedWording, type ModelPort } from "@aag/engine";
 import { describe, expect, it, vi } from "vitest";
 import type { FetchFailure, FetchedPage } from "./fetch-page";
@@ -409,5 +410,21 @@ describe("limits", () => {
     const post = (body: string) => new Request("http://x/", { method: "POST", body });
     expect(await readLimited(post("abc"), 3)).toBe("abc");
     expect(await readLimited(post("abcd"), 3)).toBeUndefined();
+  });
+});
+
+// F-35: a reading stopped by the deadline says so, not "something went wrong".
+describe("a reading that runs out of time", () => {
+  it("is reported as a timeout, with advice that works", async () => {
+    const signal = AbortSignal.abort(new DOMException("deadline", "TimeoutError"));
+    const stopped: ModelPort = {
+      complete: async () => {
+        throw signal.reason;
+      },
+    };
+    const result = await readPage({ description: TEXT }, { model: stopped, fetch, signal });
+    expect(result).toEqual({ status: "timeout" });
+    const started = { ...EMPTY_FLOW, started: true, reading: true };
+    expect(finishReading(started, result).note).toMatch(/took too long.*Answer the questions/);
   });
 });

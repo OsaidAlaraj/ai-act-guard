@@ -21,6 +21,15 @@ type Outcome =
   | { kind: "failed"; text: string };
 
 const DECLINED = "aag-no-account";
+/** The answers of a report opened from the account: already saved until one of them changes. */
+const HELD = "aag-saved";
+const held = (flow: Flow) => {
+  try {
+    return sessionStorage.getItem(HELD) === JSON.stringify(flow.answers);
+  } catch {
+    return false;
+  }
+};
 /** Said no for this check only: a new check is offered saving again. */
 const read = () => {
   try {
@@ -40,6 +49,7 @@ export function useSaveReport(flow: Flow, download: () => void) {
   const [waitingPdf, setWaitingPdf] = useState(false);
   const [panel, setPanel] = useState<Panel>("none");
   const [declined, setDeclined] = useState(false);
+  const [kept, setKept] = useState(false);
   const [outcome, setOutcome] = useState<Outcome>({ kind: "none" });
   const [busy, setBusy] = useState(false);
   const field = useId();
@@ -50,6 +60,7 @@ export function useSaveReport(flow: Flow, download: () => void) {
   useEffect(() => {
     setOutcome({ kind: "none" });
     setDeclined(read());
+    setKept(held(flow));
   }, [flow]);
 
   useEffect(() => {
@@ -87,7 +98,7 @@ export function useSaveReport(flow: Flow, download: () => void) {
   const open = status?.open === true;
   const signedIn = open && status?.email != null;
   /** Whether the Download button should ask for an address first. */
-  const asksFirst = open && !signedIn && outcome.kind === "none" && !declined;
+  const asksFirst = open && !signedIn && outcome.kind === "none" && !declined && !kept;
 
   async function save(email?: string): Promise<boolean> {
     setBusy(true);
@@ -215,7 +226,7 @@ export function useSaveReport(flow: Flow, download: () => void) {
     );
   } else if (panel !== "none") {
     node = <div className="keel-account-card">{form}</div>;
-  } else if (open && !declined) {
+  } else if (open && !declined && !kept) {
     node = (
       <div className="keel-account-card">
         {outcome.kind === "failed" && (
@@ -233,7 +244,7 @@ export function useSaveReport(flow: Flow, download: () => void) {
         </p>
         <div className="keel-account-row">
           <Button
-            variant="primary"
+            variant="secondary"
             aria-disabled={busy}
             onClick={() => {
               if (busy) return;

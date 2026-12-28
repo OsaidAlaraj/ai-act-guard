@@ -330,12 +330,16 @@
 }
 
 /* To do */
+/* One lane under another: side by side, a short lane left a long blank under it. */
 .keel-board {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 24px;
 }
 .keel-board ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  align-items: start;
+  column-gap: 14px;
   margin: 14px 0 0;
   padding: 0;
   list-style: none;

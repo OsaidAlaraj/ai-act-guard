@@ -28,6 +28,10 @@ export function SavedActions({
         onClick={() => {
           try {
             sessionStorage.setItem("aag-flow", input);
+            const { answers } = JSON.parse(input) as { answers?: unknown };
+            // "Check again" is a new run to be saved; "Open" shows one that already is.
+            if (again) sessionStorage.removeItem("aag-saved");
+            else sessionStorage.setItem("aag-saved", JSON.stringify(answers));
           } catch {
             return;
           }

@@ -18,6 +18,7 @@ import {
   headline,
   laneOf,
   openingRule,
+  sharedOpening,
   sortRules,
   sourceOf,
   splitGlossed,
@@ -193,5 +194,16 @@ describe("the evidence opened first for a covered tool", () => {
   it("is the first counted rule", () => {
     const obligations = evaluateFullRules({ usesAi: "yes", euLink: "yes" });
     expect(openingRule({ obligations })).toBe(firstSelected(countedRules({ obligations })));
+  });
+});
+
+// F-50: a sentence many open rules share is said once, above them.
+describe("sharedOpening", () => {
+  const rule = (reason: string) => ({ reason }) as never;
+
+  it("is the first sentence three or more reasons start with, and how many", () => {
+    const reasons = ["Wait. A.", "Wait. B.", "Wait. C.", "Other. D."];
+    expect(sharedOpening(reasons.map(rule))).toEqual({ sentence: "Wait.", count: 3 });
+    expect(sharedOpening(reasons.slice(2).map(rule))).toBeUndefined();
   });
 });

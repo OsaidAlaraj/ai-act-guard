@@ -25,6 +25,15 @@ interface Props {
 export function Reading({ host, steps, onSkip }: Props) {
   const heading = useHeadingFocus();
   const rows = stepRows(steps, host);
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const started = Date.now();
+    const id = window.setInterval(
+      () => setSeconds(Math.floor((Date.now() - started) / 1_000)),
+      1_000,
+    );
+    return () => window.clearInterval(id);
+  }, []);
   return (
     <section className="sheet swap">
       <div className="sheet-body">
@@ -36,6 +45,15 @@ export function Reading({ host, steps, onSkip }: Props) {
         <p className="muted">
           An AI model looks for facts that can save you time. This can take a minute. What it finds
           is only a suggestion: you choose every answer yourself.
+        </p>
+        <p className="muted">
+          Waiting for {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}
+        </p>
+        {/* Said once, so a screen reader is not read a clock. */}
+        <p className="muted" role="status">
+          {seconds >= 20
+            ? "This is taking longer than usual. You can skip and answer the questions yourself."
+            : ""}
         </p>
         {host && (
           <ol className="read-steps" aria-live="polite" aria-label="What has been read so far">

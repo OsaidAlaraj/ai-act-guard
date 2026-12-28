@@ -69,7 +69,7 @@ export type ReadResult =
       readonly message: string;
     }
   | { readonly status: "bad-file"; readonly reason: DocumentFailure }
-  | { readonly status: "unavailable" | "capped" | "busy" | "failed" };
+  | { readonly status: "unavailable" | "capped" | "busy" | "failed" | "timeout" };
 
 export interface ReadInput {
   readonly url?: string | undefined;
@@ -294,7 +294,13 @@ export async function readPage(input: ReadInput, deps: ReadDeps): Promise<ReadRe
       ...(truncated ? { truncated: true as const } : {}),
     };
   } catch (error) {
-    const status = error instanceof CallCapError ? "capped" : "failed";
+    const ran = deps.signal as AbortSignal | undefined;
+    const status =
+      error instanceof CallCapError
+        ? "capped"
+        : ran?.reason?.name === "TimeoutError"
+          ? "timeout"
+          : "failed";
     // The status and the error's name only: a message can carry page text.
     console.error(`Page reading ${status}:`, (error as Error).constructor.name);
     return { status };

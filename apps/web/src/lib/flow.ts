@@ -191,6 +191,8 @@ const NOTES: Readonly<Record<string, string>> = {
   busy: "Too many pages are being read right now.",
   "too-many": "You have started many readings in a short time. Try again in a few minutes.",
   steered: "We took no suggestions from this page. Answer the questions instead.",
+  timeout:
+    "Reading took too long, so we stopped. Answer the questions instead; you still get a full report.",
   failed: "We could not read it just now. Try again, or answer the questions instead.",
 };
 

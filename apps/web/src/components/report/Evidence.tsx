@@ -46,6 +46,9 @@ export function Evidence({
         <VerdictDisc verdict={rule.verdict} />
       </header>
       {side && <p className="keel-muted">{SIDE[side]}</p>}
+      {rule.verdict === "cannot-tell" && /\bAs its \w+\b/.test(rule.reason) && (
+        <p className="keel-muted">Read any duty below as: if the rule covers you.</p>
+      )}
       <p className="keel-why">
         <Glossed text={rule.reason} />
       </p>

@@ -29,6 +29,7 @@ import {
   checklistOf,
   countedRules,
   openingRule,
+  sharedOpening,
   headline,
   oneLine,
   tasksOf,
@@ -86,8 +87,10 @@ function RuleList({
   selected: FullRuleId | undefined;
   onSelect: (id: FullRuleId) => void;
 }) {
-  const [showNo, setShowNo] = useState(false);
+  // With nothing but rules that don’t apply, folding them would leave the column empty.
+  const [showNo, setShowNo] = useState(() => rules.every((o) => o.verdict === "does-not-apply"));
   const [touched, setTouched] = useState(false);
+  const shared = sharedOpening(rules.filter((o) => o.verdict === "cannot-tell"));
   return (
     <div className="keel-rules">
       {VERDICT_ORDER.map((verdict) => {
@@ -103,6 +106,11 @@ function RuleList({
               {VERDICT_WORD[verdict]} ({group.length})
             </h3>
             {verdict === "cannot-tell" && openHelp}
+            {verdict === "cannot-tell" && shared && (
+              <p className="keel-muted">
+                {shared.count} of these wait on the same point: {shared.sentence}
+              </p>
+            )}
             {verdict === "does-not-apply" && (
               <Button
                 variant="secondary"
