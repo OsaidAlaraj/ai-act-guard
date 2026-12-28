@@ -109,7 +109,7 @@ export default async function LogPage({
         <li>
           <Link href={link({ level: "expert" })}>
             <strong>{sentToExpert.length}</strong>
-            <span>Sent to an expert</span>
+            <span>Expert check recommended</span>
           </Link>
         </li>
       </ul>

@@ -39,9 +39,28 @@ describe("notices", () => {
   it("says before the customer asks that talking to an expert is paid", () => {
     const result = { review: { level: "automatic", fired: [] } } as never;
     const markup = renderToStaticMarkup(
-      <ExpertAsk result={result} sent="sent" onAskExpert={() => Promise.resolve(true)} />,
+      <ExpertAsk
+        result={result}
+        sent="idle"
+        onSend={nothing}
+        onAskExpert={() => Promise.resolve(true)}
+      />,
     );
     expect(markup).toContain("Talking to an expert or a lawyer is paid.");
+  });
+
+  it("asks before a flagged result goes to an expert", () => {
+    const result = { review: { level: "lawyer", fired: [] } } as never;
+    const markup = renderToStaticMarkup(
+      <ExpertAsk
+        result={result}
+        sent="idle"
+        onSend={nothing}
+        onAskExpert={() => Promise.resolve(true)}
+      />,
+    );
+    expect(markup).toContain("Nothing has been sent to an expert.");
+    expect(markup).toContain("Send it to be checked");
   });
 
   it("lists every editable page where visitors and search engines look", () => {

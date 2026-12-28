@@ -19,7 +19,9 @@ interface Props {
 
 interface AskProps {
   result: FullAssessmentResult;
-  sent: Sent;
+  /** "idle" until the person sends the case. */
+  sent: "idle" | Sent;
+  onSend: () => void;
   onAskExpert: (email: string) => Promise<boolean>;
 }
 
@@ -68,10 +70,13 @@ function AskForm({ label, onAsk }: { label: string; onAsk: AskProps["onAskExpert
   );
 }
 
-const STATUS: Record<Sent, string> = {
+const SEEN = "your answers, company and tool name, page address and quoted words";
+
+const STATUS: Record<"idle" | Sent, string> = {
+  idle: `Nothing has been sent to an expert. If you send it, they see ${SEEN}, and later changes to your answers. Sending it does not ask anyone to contact you.`,
   sending: "Sending this to an expert…",
-  sent: "Sent to an expert to check, because the review rules flag this result. They see your answers, company and tool name, page address and quoted words. Nobody contacts you unless you ask.",
-  failed: "This could not be sent to an expert. Download the report and share it yourself.",
+  sent: `Sent to an expert to check. They see ${SEEN}. Nobody contacts you unless you ask.`,
+  failed: "This could not be sent to an expert. Try again, or download the report.",
 };
 
 /** What has happened so far. */
@@ -92,7 +97,7 @@ export function ResultProgress({ result, answers, fromPage }: Props) {
       true,
     ],
     [
-      level === "automatic" ? "An expert can look" : "An expert looks at it",
+      level === "automatic" ? "An expert can look" : "An expert should look",
       level === "automatic"
         ? "Optional"
         : `Recommended: ${result.review.fired.length} ${result.review.fired.length === 1 ? "reason" : "reasons"}`,
@@ -116,7 +121,7 @@ export function ResultProgress({ result, answers, fromPage }: Props) {
 }
 
 /** The one next step: a lawyer or expert looking at it. */
-export function ExpertAsk({ result, sent, onAskExpert }: AskProps) {
+export function ExpertAsk({ result, sent, onSend, onAskExpert }: AskProps) {
   const level = result.review.level;
   const needed = level !== "automatic";
   const reasons: ReactNode = needed ? (
@@ -142,6 +147,11 @@ export function ExpertAsk({ result, sent, onAskExpert }: AskProps) {
         <p className="callout-status" role="status" data-state={sent}>
           {STATUS[sent]}
         </p>
+      )}
+      {needed && (sent === "idle" || sent === "failed") && (
+        <button type="button" className="secondary callout-send" onClick={onSend}>
+          Send it to be checked
+        </button>
       )}
       {reasons}
       <div className="callout-more">

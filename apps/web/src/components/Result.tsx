@@ -32,23 +32,28 @@ const post = (url: string, body: object, signal?: AbortSignal) =>
     signal: signal ?? null,
   });
 
-/** Sends a result that needs an expert to their queue, and says whether it arrived. */
-function useExpertQueue(flow: Flow, check: string, needed: boolean) {
-  const [sent, setSent] = useState<"sending" | "sent" | "failed">("sending");
+/** Sends the result to the experts when the person says so, and keeps a sent case up to date. */
+function useExpertQueue(flow: Flow, check: string) {
+  const [sent, setSent] = useState<"idle" | "sending" | "sent" | "failed">(() =>
+    wasSent(check) ? "sending" : "idle",
+  );
   useEffect(() => {
-    // A case sent earlier is brought up to date even when it no longer needs an expert.
-    if (!needed && !wasSent(check)) return;
+    if (!wasSent(check)) return;
     const abort = new AbortController();
     void post("/api/cases", { ...flow, check }, abort.signal).then(
-      (response) => {
-        if (response.ok) markSent(check);
-        setSent(response.ok ? "sent" : "failed");
-      },
+      (response) => setSent(response.ok ? "sent" : "failed"),
       () => !abort.signal.aborted && setSent("failed"),
     );
     return () => abort.abort();
-  }, [flow, check, needed]);
-  return sent;
+  }, [flow, check]);
+  const send = async (extra: object) => {
+    setSent("sending");
+    const response = await post("/api/cases", { ...flow, check, ...extra }).catch(() => undefined);
+    if (response?.ok) markSent(check);
+    setSent(response?.ok ? "sent" : "failed");
+    return Boolean(response?.ok);
+  };
+  return [sent, send] as const;
 }
 
 /** Adds every finished result to the log the experts read; it never blocks the screen. */
@@ -100,14 +105,10 @@ function Blocked({ flow, onChange }: { flow: Flow; onChange: (id: string) => voi
 
 export function Result({ flow, result, check, onChange, onAskExpert, actions }: Props) {
   const { tool, order: answered } = flow;
-  const level = result.review.level;
-  const sent = useExpertQueue(flow, check, level !== "automatic");
+  const [sent, send] = useExpertQueue(flow, check);
   useAssessmentLog(flow, check);
   const askExpert = async (email: string) => {
-    const body = { ...flow, expertRequested: true, check, email };
-    const response = await post("/api/cases", body).catch(() => undefined);
-    if (!response?.ok) return false;
-    markSent(check);
+    if (!(await send({ expertRequested: true, email }))) return false;
     onAskExpert();
     return true;
   };
@@ -127,7 +128,14 @@ export function Result({ flow, result, check, onChange, onAskExpert, actions }: 
       fromPage={flow.link !== ""}
     />
   );
-  const ask = <ExpertAsk result={result} sent={sent} onAskExpert={askExpert} />;
+  const ask = (
+    <ExpertAsk
+      result={result}
+      sent={sent}
+      onSend={() => void send({ send: true })}
+      onAskExpert={askExpert}
+    />
+  );
 
   if (notAi) {
     return (

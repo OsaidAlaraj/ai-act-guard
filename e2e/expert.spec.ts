@@ -61,6 +61,9 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   await begin(customer, "TalentCo", "TalentRank");
   await answerAll(customer, H2.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
+  // Nothing goes to the experts until they say so.
+  await expect(customer.getByText("Nothing has been sent", { exact: false })).toBeVisible();
+  await customer.getByRole("button", { name: "Send it to be checked" }).click();
   await expect(customer.getByText("Sent to an expert", { exact: false })).toBeVisible();
   // They ask for a person: one address, one click, and the button says it is done.
   await customer.getByLabel("Your email").fill("talent@example.test");

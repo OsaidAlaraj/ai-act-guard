@@ -401,3 +401,9 @@
   display: inline-block;
   min-height: 24px;
 }
+
+.skin .callout .callout-send {
+  justify-self: start;
+  align-self: flex-start;
+  width: auto;
+}

@@ -74,7 +74,7 @@ A colour and font starting idea exists at `design-system/ai-act-guard/MASTER.md`
 1. **Decisive, not vague.** Say what applies and why; hedge only where evidence is truly missing, and say what would settle it.
 2. **Evidence or it didn't happen.** Every finding traces to a page quote, an answer or a document, and to a source in the knowledge base.
 3. **Ask only what changes the answer.** The conversation follows the legal test; it never pads with questions that can't change a verdict.
-4. **Humans own the hard calls.** Possible prohibited or high-risk results always reach an expert, however confident the AI is.
+4. **Humans own the hard calls.** Possible prohibited or high-risk results are always marked for an expert, however confident the AI is. They reach one only when the person sends them (owner, 2026-12-29).
 5. **Never over-claim.** The product informs; it never certifies.
 
 ## Accessibility & Inclusion

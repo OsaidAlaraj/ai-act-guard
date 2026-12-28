@@ -55,7 +55,7 @@ the running build at 375, 768 and 1280; **code** = changed, not driven in a brow
 | F-34 | Fixed | Headline line height 1.08 | shot |
 | F-35 | Partly | Elapsed time, a note after 20 seconds and an honest timeout message. The 240-second limit stays: the local model needs over two minutes | test |
 | F-36 | Fixed | Experts and customers count the same rules | test |
-| F-37 | Fixed, owner to confirm | Sending flagged results to experts is decision D13, so it stays; the start page and the result now say exactly what is sent. An opt-in would change D13 | test |
+| F-37 | Fixed | Owner chose opt-in on 2026-12-29 (changes D13): no case is opened until the person sends it. The log of finished checks is unchanged | test |
 | F-38 | Partly | The result opens on the scope rule. A military-only tool still goes through the later questions, because the lawyer's review reads them | test |
 | F-39 | Fixed | See F-04 | test |
 | F-40 | Fixed | A report opened from the account is not offered for saving again | code |
@@ -81,7 +81,7 @@ the running build at 375, 768 and 1280; **code** = changed, not driven in a brow
 
 - F-29 fill the company name, address and contact at `/expert/website`.
 - F-14 write the price or range for an expert at `/expert/website`.
-- F-37 keep the automatic send (D13) or change to opt-in.
+- F-37 decided: opt-in. Still open: should the log of finished checks, which experts can read, also need consent?
 - F-08, F-47 the logo mark.
 - F-38, F-49 whether the engine should stop or re-order questions (legal review).
 - F-11, F-13 front page length and one invented company.

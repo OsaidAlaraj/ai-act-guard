@@ -48,7 +48,7 @@ export default async function LoggedAssessmentPage({
             <dd>
               {found.level === "automatic"
                 ? "No expert needed"
-                : `Sent to an expert: ${LEVEL_LABELS[found.level] ?? found.level}`}
+                : `Expert check recommended: ${LEVEL_LABELS[found.level] ?? found.level}`}
             </dd>
           </div>
           <div>
