@@ -54,7 +54,8 @@ export default async function LoggedAssessmentPage({
           <div>
             <dt>Rules</dt>
             <dd>
-              {found.applies} apply, {found.cannotTell} open, {found.doesNotApply} do not apply
+              {found.applies} apply, {found.cannotTell} can’t tell yet, {found.doesNotApply} don’t
+              apply
             </dd>
           </div>
           <div>

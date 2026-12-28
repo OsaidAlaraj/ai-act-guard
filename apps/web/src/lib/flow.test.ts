@@ -5,7 +5,6 @@ import {
   answer,
   edit,
   goBack,
-  estimateRemaining,
   finishReading,
   restore,
   ruleTitle,
@@ -121,11 +120,6 @@ describe("question flow", () => {
     for (const bad of [null, "", "{", "[]", '{"answers":{"usesAi":"maybe"},"order":["usesAi"]}']) {
       expect(restore(bad)).toEqual(EMPTY_FLOW);
     }
-  });
-
-  it("estimates the remaining questions, reaching zero at the end", () => {
-    expect(estimateRemaining(start.answers)).toBeGreaterThan(0);
-    expect(estimateRemaining(play(H7.facts).flow.answers)).toBe(0);
   });
 
   it("has a title for every rule, and facts for the card come from the engine", () => {

@@ -4,10 +4,10 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import {
   EMPTY_FLOW,
+  factById,
   answer,
   answerScreen,
   edit,
-  estimateRemaining,
   finishReading,
   goBack,
   hintFor,
@@ -241,8 +241,6 @@ export function Assessment() {
   const answered = at >= 0 ? at : list.length;
   if (screen !== move.screen)
     setMove({ screen, answered, back: move.screen !== "" && answered < move.answered });
-  // Screens still to come, plus those already behind.
-  const total = list.length + estimateRemaining(flow.answers);
   const host = URL.canParse(flow.link) ? new URL(flow.link).hostname : flow.link || undefined;
   const startOver = (
     <StartOver
@@ -401,8 +399,7 @@ export function Assessment() {
           {((current.kind === "question" && !found) || current.kind === "check") && (
             <Progress
               current={current.kind === "question" ? current.fact.step : undefined}
-              answered={answered}
-              total={current.kind === "check" ? list.length : Math.max(total, answered + 1)}
+              asked={flow.order.map((id) => factById(id)!.step)}
             />
           )}
           {screenBody}

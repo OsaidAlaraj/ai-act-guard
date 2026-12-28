@@ -297,23 +297,6 @@ export function reviewLevelOf(saved: string): ReviewLevel | undefined {
   }
 }
 
-/**
- * Roughly how many screens are left, assuming "no" where it is offered, except at the start,
- * where "no" ends the questions at once. Never a score.
- */
-export function estimateRemaining(answers: Answers): number {
-  let assumed = { ...answers };
-  const left = new Set<string>();
-  for (let next = nextFullStep(assumed); next.kind === "question"; next = nextFullStep(assumed)) {
-    const { id, options } = next.fact;
-    const likely = next.fact.step === "start" ? "yes" : "no";
-    const value = options.find((o) => o.value === likely)?.value ?? options[0]!.value;
-    assumed = { ...assumed, [id]: value };
-    left.add(screenOf(id));
-  }
-  return left.size;
-}
-
 /** The sections a person sees, in the order of the legal test. */
 export const STEP_NAMES: Readonly<Record<LegalTestStep, string>> = {
   start: "Basics",

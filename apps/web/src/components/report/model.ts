@@ -51,6 +51,17 @@ export function firstSelected(rules: readonly FullObligation[]): FullRuleId | un
   return sortRules(rules)[0]?.ruleId;
 }
 
+/**
+ * The finding whose evidence is shown first. For a tool the Act does not cover, that is the reason
+ * it does not, not whichever rule happens to head the list.
+ */
+export function openingRule(
+  result: Pick<FullAssessmentResult, "obligations">,
+): FullRuleId | undefined {
+  const scope = result.obligations.find((o) => o.ruleId === "2-scope");
+  return scope?.verdict === "does-not-apply" ? scope.ruleId : firstSelected(countedRules(result));
+}
+
 /** The first sentence of a reason: the one line shown under a selected rule. */
 export const oneLine = (reason: string): string => sentences(reason)[0] ?? reason;
 

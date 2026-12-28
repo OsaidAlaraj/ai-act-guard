@@ -17,6 +17,7 @@ import {
   glossFor,
   headline,
   laneOf,
+  openingRule,
   sortRules,
   sourceOf,
   splitGlossed,
@@ -167,5 +168,30 @@ describe("to do", () => {
     expect(tasks.length).toBeGreaterThan(0);
     for (const t of tasks) expect(t.title.length).toBeGreaterThan(0);
     expect(findBannedWording(tasks.map((t) => t.title + t.because).join(" "))).toEqual([]);
+  });
+});
+
+// F-01, F-38: a tool the Act does not cover opens on the reason why, not on an unrelated rule.
+describe.each([
+  ["no EU link", { usesAi: "yes", euLink: "no" }, "no link to the EU"],
+  [
+    "military use only",
+    { usesAi: "yes", euLink: "yes", scopeExclusion: "military" },
+    "Article 2(3)",
+  ],
+])("the evidence opened first with %s", (_name, answers, why) => {
+  const obligations = evaluateFullRules(answers);
+
+  it("is the scope finding, with its own reason", () => {
+    const opened = obligations.find((o) => o.ruleId === openingRule({ obligations }))!;
+    expect(opened.ruleId).toBe("2-scope");
+    expect(opened.reason).toContain(why);
+  });
+});
+
+describe("the evidence opened first for a covered tool", () => {
+  it("is the first counted rule", () => {
+    const obligations = evaluateFullRules({ usesAi: "yes", euLink: "yes" });
+    expect(openingRule({ obligations })).toBe(firstSelected(countedRules({ obligations })));
   });
 });

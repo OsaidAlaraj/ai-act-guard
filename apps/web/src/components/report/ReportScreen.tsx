@@ -28,7 +28,7 @@ import {
   SCOPE_WORDS,
   checklistOf,
   countedRules,
-  firstSelected,
+  openingRule,
   headline,
   oneLine,
   tasksOf,
@@ -228,8 +228,8 @@ export function ReportScreen({
   const scope = result.obligations.find((o) => o.ruleId === "2-scope")!.verdict;
   const [tab, setTab] = useState("rules");
   const [picked, setPicked] = useState<FullRuleId>();
-  const selected = picked ?? firstSelected(rules);
-  const rule = rules.find((o) => o.ruleId === selected);
+  const selected = picked ?? openingRule(result);
+  const rule = result.obligations.find((o) => o.ruleId === selected);
   const tasks = useMemo(() => tasksOf(flow, result), [flow, result]);
   const vendor = useMemo(() => checklistOf(flow, result, checklist), [flow, result, checklist]);
   // The calendar file is read off the report's own timeline; none when it shows no date.
