@@ -157,7 +157,8 @@ export const FULL_FACTS: readonly Fact[] = [
   {
     id: "otherAnnexIII",
     step: "high-risk",
-    question: "Is it used in another sensitive area, or as a safety part of a product?",
+    question:
+      "Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product?",
     help: "The law lists more high-risk areas, and products with their own safety rules can be high-risk too.",
     why: "Other areas listed in Annex III, and tools that are a safety part of a regulated product, can also be high-risk (Article 6(1) and (2)).",
     options: options(

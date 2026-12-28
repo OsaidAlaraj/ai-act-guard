@@ -164,6 +164,8 @@ export function GetHelp({
                 </option>
               ))}
             </select>
+            {/* The list cuts a long to-do short; the whole sentence stands here. */}
+            {choice.length > 60 && <p className="keel-muted">{choice}</p>}
             <label htmlFor={ids.note}>
               {choice === HELP_OTHER ? HELP_COPY.noteRequired : HELP_COPY.note}
             </label>

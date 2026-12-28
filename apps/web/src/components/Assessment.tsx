@@ -75,9 +75,13 @@ export function Assessment() {
   const [flow, setFlow] = useState<Flow>(EMPTY_FLOW);
   const [loaded, setLoaded] = useState(false);
   const [returned, setReturned] = useState(false);
+  // An unfinished check found in this tab: said once, on the screen it comes back to.
+  const [resumed, setResumed] = useState(false);
 
   useEffect(() => {
-    setFlow(restore(stored()));
+    const found = restore(stored());
+    setResumed(found.started && !found.confirmed && !!found.tool);
+    setFlow(found);
     setLoaded(true);
   }, []);
   useEffect(() => {
@@ -173,6 +177,7 @@ export function Assessment() {
   useEffect(() => {
     if (!loaded) return;
     if (shown.current !== null && shown.current !== screen) {
+      setResumed(false);
       window.scrollTo({ top: 0 });
       document.querySelector("[data-flow-scroll]")?.scrollTo({ top: 0 });
     }
@@ -395,6 +400,11 @@ export function Assessment() {
         data-back={move.back || undefined}
       >
         <div className="keel-q-main">
+          {resumed && (
+            <p className="keel-resumed" role="status">
+              Picking up your check of {flow.tool}. Use “Start over” above to clear it.
+            </p>
+          )}
           {/* Reading, its findings and its failure are not questions: nothing to count yet. */}
           {((current.kind === "question" && !found) || current.kind === "check") && (
             <Progress

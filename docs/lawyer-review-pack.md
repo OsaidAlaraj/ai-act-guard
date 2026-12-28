@@ -31,7 +31,7 @@ Answers given:
 | Can the tool create or alter sexually explicit or intimate images, video or audio of real people, or of children? | No |
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | Someone else made it, and we use it without substantially changing it |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | Have you made this tool your own in any of these ways? | None of these |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
@@ -76,7 +76,7 @@ Answers given:
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | We made it, or had it made or substantially changed, and only offer it to others |
 | Do you offer an AI model that can do many different tasks, for others to build on? | No, we use other companies’ models, or none |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
 | Does the tool create new content? | No, it only picks from answers people wrote |
@@ -135,7 +135,7 @@ Answers given:
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | We made it, or had it made or substantially changed, and we also use it ourselves |
 | Do you offer an AI model that can do many different tasks, for others to build on? | No, we use other companies’ models, or none |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Both hiring and managing staff |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
 | Does the tool create new content? | No, it only picks from answers people wrote |
@@ -203,7 +203,7 @@ Answers given:
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | We made it, or had it made or substantially changed, and only offer it to others |
 | Do you offer an AI model that can do many different tasks, for others to build on? | No, we use other companies’ models, or none |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | How much does the tool influence decisions about people? | Only a narrow procedural task, such as sorting files or changing format |
 | Does it use personal data to judge people? | No |
@@ -244,7 +244,7 @@ Answers given:
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | We made it, or had it made or substantially changed, and only offer it to others |
 | Do you offer an AI model that can do many different tasks, for others to build on? | No, we use other companies’ models, or none |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | How much does the tool influence decisions about people? | Only a narrow procedural task, such as sorting files or changing format |
 | Does it use personal data to judge people? | Yes |
@@ -304,7 +304,7 @@ Answers given:
 | Can the tool create or alter sexually explicit or intimate images, video or audio of real people, or of children? | No |
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | Someone else made it, and we use it without substantially changing it |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | Have you made this tool your own in any of these ways? | None of these |
 | How much does the tool influence decisions about people? | I don’t know |
@@ -350,7 +350,7 @@ Answers given:
 | Can the tool create or alter sexually explicit or intimate images, video or audio of real people, or of children? | No |
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | Someone else made it, and we use it without substantially changing it |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Neither |
 | Does the tool read people’s feelings or intentions, or sort people into groups, from their face, voice, body or other biometric data? | No, or it only reads typed text |
 | Can it make or change pictures, audio or video that resembles existing persons, objects, places, entities or events and would falsely appear to be real? | No |
@@ -388,7 +388,7 @@ Answers given:
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | Yes |
 | Who made the tool, and who uses it? | Someone else made it, and we use it without substantially changing it |
 | Have you made this tool your own in any of these ways? | None of these |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
 | Does the tool read people’s feelings or intentions, or sort people into groups, from their face, voice, body or other biometric data? | Yes |
@@ -454,7 +454,7 @@ Answers given:
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | We made it, or had it made or substantially changed, and only offer it to others |
 | Do you offer an AI model that can do many different tasks, for others to build on? | No, we use other companies’ models, or none |
-| Is it used in another sensitive area, or as a safety part of a product? | Yes: biometrics, critical infrastructure, education, essential services (such as credit or benefits), law enforcement, migration, the justice system or elections |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | Yes: biometrics, critical infrastructure, education, essential services (such as credit or benefits), law enforcement, migration, the justice system or elections |
 | Which of these areas is it used in? | Judging people’s creditworthiness or credit score (not detecting fraud) |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
 | Does the tool create new content? | Yes, it writes or creates new content |
@@ -517,7 +517,7 @@ Answers given:
 | Who made the tool, and who uses it? | We made it, or had it made or substantially changed, and only offer it to others |
 | Do you offer an AI model that can do many different tasks, for others to build on? | Yes, we provide such a model |
 | Was that model trained with more than 10^25 floating point operations of computing? | Yes, more than that, or the Commission named it |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Neither |
 | Does the tool create new content? | Yes, it writes or creates new content |
 | Who talks to the tool directly? | Customers or the public talk to it |
@@ -559,7 +559,7 @@ Answers given:
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | We made it, or had it made or substantially changed, and only offer it to others |
 | Do you offer an AI model that can do many different tasks, for others to build on? | No, we use other companies’ models, or none |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
 | Does the tool create new content? | No, it only picks from answers people wrote |
@@ -620,7 +620,7 @@ Answers given:
 | Can the tool create or alter sexually explicit or intimate images, video or audio of real people, or of children? | No |
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | Someone else made it, and we use it without substantially changing it |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | Have you made this tool your own in any of these ways? | None of these |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
@@ -665,7 +665,7 @@ Answers given:
 | Can the tool create or alter sexually explicit or intimate images, video or audio of real people, or of children? | No |
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | Someone else made it, and we use it without substantially changing it |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | Have you made this tool your own in any of these ways? | None of these |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
@@ -712,7 +712,7 @@ Answers given:
 | Who made the tool, and who uses it? | We made it, or had it made or substantially changed, and only offer it to others |
 | Do you offer an AI model that can do many different tasks, for others to build on? | Yes, we provide such a model |
 | Was that model trained with more than 10^25 floating point operations of computing? | No, less than that |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Neither |
 | Does the tool create new content? | Yes, it writes or creates new content |
 | Who talks to the tool directly? | Customers or the public talk to it |
@@ -754,7 +754,7 @@ Answers given:
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | We made it, or had it made or substantially changed, and only offer it to others |
 | Do you offer an AI model that can do many different tasks, for others to build on? | No, we use other companies’ models, or none |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | How much does the tool influence decisions about people? | Only a narrow procedural task, such as sorting files or changing format |
 | Does it use personal data to judge people? | No |
@@ -795,7 +795,7 @@ Answers given:
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | We made it, or had it made or substantially changed, and only offer it to others |
 | Do you offer an AI model that can do many different tasks, for others to build on? | No, we use other companies’ models, or none |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
 | Does the tool create new content? | No, it only picks from answers people wrote |
@@ -853,7 +853,7 @@ Answers given:
 | Can the tool create or alter sexually explicit or intimate images, video or audio of real people, or of children? | No |
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | Someone else made it, and we use it without substantially changing it |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | Have you made this tool your own in any of these ways? | None of these |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
@@ -898,7 +898,7 @@ Answers given:
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | Yes |
 | Who made the tool, and who uses it? | Someone else made it, and we use it without substantially changing it |
 | Have you made this tool your own in any of these ways? | None of these |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | How much does the tool influence decisions about people? | It scores, ranks, filters, recommends or decides |
 | Does the tool read people’s feelings or intentions, or sort people into groups, from their face, voice, body or other biometric data? | Yes |
@@ -963,7 +963,7 @@ Answers given:
 | Can the tool create or alter sexually explicit or intimate images, video or audio of real people, or of children? | No |
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | Someone else made it, and we use it without substantially changing it |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Neither |
 | Does the tool read people’s feelings or intentions, or sort people into groups, from their face, voice, body or other biometric data? | No, or it only reads typed text |
 | Can it make or change pictures, audio or video that resembles existing persons, objects, places, entities or events and would falsely appear to be real? | No |
@@ -1000,7 +1000,7 @@ Answers given:
 | Can the tool create or alter sexually explicit or intimate images, video or audio of real people, or of children? | No |
 | Does the tool infer the emotions of workers, job applicants or students from their face, voice or other biometric data? | No |
 | Who made the tool, and who uses it? | Someone else made it, and we use it without substantially changing it |
-| Is it used in another sensitive area, or as a safety part of a product? | No |
+| Is it used in a sensitive area other than hiring and managing staff, or as a safety part of a product? | No |
 | Is the tool used to hire people or to manage them at work? | Hiring: targeting job ads, sorting applications, assessing candidates |
 | Have you made this tool your own in any of these ways? | None of these |
 | How much does the tool influence decisions about people? | I don’t know |

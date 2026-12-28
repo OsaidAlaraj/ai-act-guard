@@ -1,7 +1,7 @@
 # Screen coverage of the polish pass (T-064)
 
 One row for every screen file under `apps/web/src/app`. `screen-coverage.test.ts` reads that folder and fails
-when a file has no row. No `loading.tsx` exists.
+when a file has no row.
 
 Widths are screenshots. "focus" means Tab through up to 70 stops at 1440 and every stop showed a change;
 it does not judge how strong the ring is. Hover and pressed looks were not checked on any screen.
@@ -13,6 +13,8 @@ it does not judge how strong the ring is. Hover and pressed looks were not check
 | `terms/page.tsx` | checked, nothing to fix | 375, 768, 1440 | focus. Static page |
 | `not-found.tsx` | polished | 375, 768, 1440 | focus. Fixed: cream strip under the foot |
 | `keel/page.tsx` | checked, nothing to fix | 375, 768, 1440 | focus. Parts page |
+| `error.tsx` | checked, nothing to fix | 375, 768, 1440 | Added in T-065. Not driven: no page fails on demand |
+| `loading.tsx` | checked, nothing to fix | 375, 768, 1440 | Added in T-065. Not driven: pages render too fast to see it |
 | `check/page.tsx` | polished | 375, 768, 1440 | focus (start, question, result); validation (start); error (bad input). Loading (reading a link) not looked at |
 | `account/page.tsx` | checked, nothing to fix | 375, 768, 1440 | focus; empty (no reports); signed out and signed in; delete dialog |
 | `account/open/page.tsx` | checked, nothing to fix | 375, 768, 1440 | focus. Expired-link error not looked at |

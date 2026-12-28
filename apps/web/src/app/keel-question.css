@@ -775,3 +775,10 @@ input[type="checkbox"] ~ .keel-dot {
   min-width: 36px;
   min-height: 24px;
 }
+
+.keel-resumed {
+  margin: 0 auto 20px;
+  color: var(--keel-muted);
+  font-size: 14px;
+  text-align: center;
+}
