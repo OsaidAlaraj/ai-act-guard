@@ -34,7 +34,7 @@ export function AccountShell({
       places={PLACES.map((p) => ({ ...p, current: isCurrent(p.href, path) }))}
       foot={
         <>
-          <p className="text-xs break-all text-muted-foreground">Signed in as {email}</p>
+          <p className="text-xs wrap-anywhere text-muted-foreground">Signed in as {email}</p>
           <form action="/api/account/sign-out" method="post">
             <Button type="submit" variant="outline" size="sm">
               Sign out

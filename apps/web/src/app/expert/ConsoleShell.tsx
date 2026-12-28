@@ -103,7 +103,7 @@ export function ConsoleShell({
       places={items}
       foot={
         <>
-          <p className="text-xs break-all text-muted-foreground">Signed in as {email}</p>
+          <p className="text-xs wrap-anywhere text-muted-foreground">Signed in as {email}</p>
           <Button variant="outline" size="sm" className="self-start" onClick={() => void leave()}>
             Sign out
           </Button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { fieldIdOf } from "./field-id";
 import { resetPage, savePage, undoPublish, uploadImage } from "./admin-actions";
 import { useLeaveWarning } from "./Unsaved";
 
@@ -86,13 +87,29 @@ export function ContentEditor({
   };
   const shapeAt = (path: Path) => at(shape, path);
 
-  const save = () =>
+  /** Takes the person to the field a refusal is about, and marks it until it is edited. */
+  const mark = (problem: string) => {
+    const id = fieldIdOf(problem);
+    const element = id ? document.getElementById(id) : null;
+    if (!element) return;
+    element.closest("details")?.setAttribute("open", "");
+    element.setAttribute("aria-invalid", "true");
+    element.addEventListener("input", () => element.removeAttribute("aria-invalid"), {
+      once: true,
+    });
+    element.focus();
+  };
+
+  const save = () => {
+    if (!window.confirm("Publish these words? Visitors see them at once.")) return;
     start(async () => {
       const sent = edits.current;
       const result = await savePage(page, doc);
       setMessage(result.problem ?? "Saved. The page is live.");
+      if (result.problem) mark(result.problem);
       if (result.saved && edits.current === sent) setDirty(false);
     });
+  };
   const reset = () => {
     if (!window.confirm("Put every word and picture on this page back to what it shipped with?")) {
       return;

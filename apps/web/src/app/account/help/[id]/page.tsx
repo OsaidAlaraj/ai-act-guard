@@ -37,7 +37,7 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
           <Link href="/account/help">Back to your help requests</Link>
         </p>
         <h1>
-          {found.tool}
+          Help request: {found.tool}
           {found.company ? ` at ${found.company}` : ""}
         </h1>
         <p className="keel-muted">

@@ -17,7 +17,14 @@ export default async function HelpRequestsPage() {
   if (!customer) redirect("/account");
   const help = helpStore(await database());
   await help.purgeExpiredFiles();
-  const cases = await help.forCustomer(customer.id);
+  const found = await help.forCustomer(customer.id);
+  // Whether the last word was ours: a reply is easy to miss when the e-mail leaves it out.
+  const cases = await Promise.all(
+    found.map(async (c) => ({
+      ...c,
+      last: (await help.messagesForCustomer(customer.id, c.id))?.at(-1),
+    })),
+  );
 
   return (
     <AccountShell email={customer.email}>
@@ -40,7 +47,13 @@ export default async function HelpRequestsPage() {
                   {c.company ? ` at ${c.company}` : ""}: {c.documentType}
                 </Link>
                 <span className="text-sm text-muted-foreground">
-                  Status: {STATUS_LABEL[c.status as keyof typeof STATUS_LABEL]}
+                  {c.last && c.last.author !== "customer" && (
+                    <strong className="font-medium text-foreground">
+                      Reply from us on {c.last.createdAt.toISOString().slice(0, 10)} ·{" "}
+                    </strong>
+                  )}
+                  Status: {STATUS_LABEL[c.status as keyof typeof STATUS_LABEL]} · asked{" "}
+                  {c.createdAt.toISOString().slice(0, 10)}
                 </span>
               </Card>
             </li>

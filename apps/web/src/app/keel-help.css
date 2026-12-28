@@ -131,3 +131,7 @@ ul.keel-help-files {
 .keel-help-call {
   margin: 8px 0 16px;
 }
+
+.keel-saved > h2 {
+  margin-top: 24px;
+}

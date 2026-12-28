@@ -19,7 +19,8 @@ export default async function UnsubscribePage({
         <h1>Email notices about changes</h1>
         {done ? (
           <p className="keel-account-card" role="status">
-            These notices are now off. We will not send more.
+            If that link was current, these notices are now off. You can check in your account
+            settings.
           </p>
         ) : token ? (
           <>
@@ -32,10 +33,10 @@ export default async function UnsubscribePage({
             </form>
           </>
         ) : (
-          <p>Use the link in a notice email, or turn notices off on your account page.</p>
+          <p>Use the link in a notice email, or sign in and turn notices off in Settings.</p>
         )}
         <p>
-          <Link href="/account">Your saved reports</Link>
+          <Link href="/account/settings">Account settings</Link>
         </p>
       </section>
     </AuthWindow>

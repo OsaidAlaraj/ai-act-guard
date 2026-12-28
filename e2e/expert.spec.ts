@@ -361,6 +361,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
     has: page.getByRole("heading", { name: "Hero" }),
   });
   await hero.getByLabel("Title", { exact: true }).fill("A headline the admin wrote");
+  page.once("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: "Save and publish" }).click();
   await expect(page.getByText("Saved. The page is live.")).toBeVisible();
   await visitor.goto("/");
@@ -368,6 +369,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
 
   // Wording the product never uses is refused, and the page stays as it was.
   await hero.locator("#f-hero-text").fill("Your tool will be certified and compliant.");
+  page.once("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: "Save and publish" }).click();
   await expect(page.getByRole("status")).toContainText("hero › text");
   await visitor.reload();
@@ -388,6 +390,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await expect(brand.getByRole("alert")).toContainText("PNG, JPEG, GIF or WebP");
   await upload.setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG });
   await expect(brand.locator("img.picture-preview")).toBeVisible();
+  page.once("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: "Save and publish" }).click();
   await expect(page.getByText("Saved. The page is live.")).toBeVisible();
   await visitor.goto("/");

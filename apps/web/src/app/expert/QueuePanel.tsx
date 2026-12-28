@@ -14,7 +14,11 @@ const subscribe = (done: () => void) => {
 export function QueuePanel({ count, children }: { count: number; children: ReactNode }) {
   const closed = useSyncExternalStore(
     subscribe,
-    () => window.localStorage.getItem(KEY) === "yes",
+    () => {
+      const stored = window.localStorage.getItem(KEY);
+      // Until someone chooses, a screen too narrow for three columns starts with the list folded.
+      return stored === null ? window.matchMedia("(max-width: 1400px)").matches : stored === "yes";
+    },
     () => false,
   );
   return (
