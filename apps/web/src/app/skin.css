@@ -407,3 +407,19 @@
   align-self: flex-start;
   width: auto;
 }
+
+.skin .keep-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  min-height: 24px;
+  cursor: pointer;
+}
+.skin .keep-copy input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: currentColor;
+}

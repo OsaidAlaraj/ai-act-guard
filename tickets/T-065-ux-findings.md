@@ -55,7 +55,7 @@ the running build at 375, 768 and 1280; **code** = changed, not driven in a brow
 | F-34 | Fixed | Headline line height 1.08 | shot |
 | F-35 | Partly | Elapsed time, a note after 20 seconds and an honest timeout message. The 240-second limit stays: the local model needs over two minutes | test |
 | F-36 | Fixed | Experts and customers count the same rules | test |
-| F-37 | Fixed | Owner chose opt-in on 2026-12-29 (changes D13): no case is opened until the person sends it. The log of finished checks is unchanged | test |
+| F-37 | Fixed | Owner chose opt-in on 2026-12-29 (changes D13): no case is opened until the person sends it. The log of finished checks can be turned off, on by default | test |
 | F-38 | Partly | The result opens on the scope rule. A military-only tool still goes through the later questions, because the lawyer's review reads them | test |
 | F-39 | Fixed | See F-04 | test |
 | F-40 | Fixed | A report opened from the account is not offered for saving again | code |
@@ -81,7 +81,7 @@ the running build at 375, 768 and 1280; **code** = changed, not driven in a brow
 
 - F-29 fill the company name, address and contact at `/expert/website`.
 - F-14 write the price or range for an expert at `/expert/website`.
-- F-37 decided: opt-in. Still open: should the log of finished checks, which experts can read, also need consent?
+- F-37 decided: opt-in for the queue; the log is on by default with a box to turn it off. A pre-ticked box is not consent under GDPR, so a lawyer should confirm the basis for the log.
 - F-08, F-47 the logo mark.
 - F-38, F-49 whether the engine should stop or re-order questions (legal review).
 - F-11, F-13 front page length and one invented company.

@@ -3,7 +3,7 @@
 import { evaluateFullRules, type FullAssessmentResult } from "@aag/engine";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { factById, ruleTitle, screens, type Flow } from "../lib/flow";
-import { markSent, wasSent } from "../lib/check-id";
+import { keepsCopy, markSent, wasSent } from "../lib/check-id";
 import { FlowWindow } from "./FlowWindow";
 import { Logo } from "./Logo";
 import { ExpertAsk, ResultProgress } from "./ResultProgress";
@@ -56,9 +56,10 @@ function useExpertQueue(flow: Flow, check: string) {
   return [sent, send] as const;
 }
 
-/** Adds every finished result to the log the experts read; it never blocks the screen. */
+/** Adds a finished result to the log the experts read, unless the person turned that off. */
 function useAssessmentLog(flow: Flow, check: string) {
   useEffect(() => {
+    if (!keepsCopy()) return;
     const abort = new AbortController();
     void post("/api/log", { ...flow, check }, abort.signal).catch(() => undefined);
     return () => abort.abort();

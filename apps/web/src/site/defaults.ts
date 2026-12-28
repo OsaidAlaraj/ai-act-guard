@@ -188,7 +188,7 @@ export const HOME_DEFAULTS = {
       {
         question: "What happens to my answers?",
         answer:
-          "Your browser holds them while you answer. When a result is shown, we keep a copy that our experts can read.",
+          "Your browser holds them while you answer. When a result is shown, we keep a copy that our experts can read, unless you untick that on the page before.",
       },
       {
         question: "How do you decide which rules apply?",
@@ -279,7 +279,7 @@ export const PRIVACY_DEFAULTS = {
     },
     {
       heading: "What we keep",
-      text: "- When a result is shown: the company and tool names you typed, the link, your answers, the verdicts, why a review was suggested, and short sentences quoted from the page, file or description you gave. Our experts can read them. We also keep the date and how often the result was shown.\n- If you send a result to an expert, it goes into their queue, and later changes to your answers follow it. If you ask for an expert, we keep your email address with that case, with the experts\u2019 notes and any AI-written summary.\n- Messages sent through the contact form: your name, email, what you say you are and your message.\n- If you ask for help on a to-do: your request, a copy of the report as it was, your messages and files, and our experts\u2019 replies and files (see \u201cHelp requests\u201d below).\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: name, email, a password stored as a hash, sign-in sessions with IP address and browser type, and a record of who changed a public page or added a picture, and when.\n- To stop abuse we count requests by IP address in the server\u2019s memory.",
+      text: "- When a result is shown, unless you untick the box before it: the company and tool names you typed, the link, your answers, the verdicts, why a review was suggested, and short sentences quoted from the page, file or description you gave. Our experts can read them. We also keep the date and how often the result was shown.\n- If you send a result to an expert, it goes into their queue, and later changes to your answers follow it. If you ask for an expert, we keep your email address with that case, with the experts\u2019 notes and any AI-written summary.\n- Messages sent through the contact form: your name, email, what you say you are and your message.\n- If you ask for help on a to-do: your request, a copy of the report as it was, your messages and files, and our experts\u2019 replies and files (see \u201cHelp requests\u201d below).\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: name, email, a password stored as a hash, sign-in sessions with IP address and browser type, and a record of who changed a public page or added a picture, and when.\n- To stop abuse we count requests by IP address in the server\u2019s memory.",
     },
     {
       heading: "In your browser",

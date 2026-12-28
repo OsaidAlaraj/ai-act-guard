@@ -35,6 +35,16 @@ export function resumeCheck(id: string) {
 export function newCheck() {
   held = "";
   write(ID, "");
+  setKeepCopy(true);
+}
+
+const NO_COPY = "aag-no-copy";
+let turnedOff = false;
+/** The experts' copy of a result: on unless the person turns it off for this check. */
+export const keepsCopy = () => !turnedOff && read(NO_COPY) !== "1";
+export function setKeepCopy(keep: boolean) {
+  turnedOff = !keep;
+  write(NO_COPY, keep ? "" : "1");
 }
 
 export const wasSent = (id: string) => read(SENT) === id;

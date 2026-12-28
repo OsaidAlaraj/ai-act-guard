@@ -1,7 +1,8 @@
 "use client";
 
 import { LEGAL_TEST_STEPS, type LegalTestStep } from "@aag/engine";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { keepsCopy, setKeepCopy } from "../lib/check-id";
 import { factById, type Flow } from "../lib/flow";
 import { AnswerList } from "./AnswerList";
 import { Button } from "./keel/Button";
@@ -27,6 +28,7 @@ interface Props {
 export function CheckPanel({ flow, onChange, onConfirm }: Props) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+  const [keep, setKeep] = useState(keepsCopy);
   const names = [...new Set(LEGAL_TEST_STEPS.map((step) => SECTION[step]))];
   const groups = names.flatMap((name) => {
     const ids = flow.order.filter((id) => SECTION[factById(id)!.step] === name);
@@ -45,6 +47,20 @@ export function CheckPanel({ flow, onChange, onConfirm }: Props) {
             <AnswerList flow={flow} ids={ids} onChange={onChange} />
           </section>
         ))}
+        <label className="keep-copy">
+          <input
+            type="checkbox"
+            checked={keep}
+            onChange={(event) => {
+              setKeep(event.target.checked);
+              setKeepCopy(event.target.checked);
+            }}
+          />
+          <span>
+            Let our experts keep a copy of this result: your answers, company and tool name, page
+            address and quoted words.
+          </span>
+        </label>
       </div>
       <div className="actions">
         <Button variant="primary" onClick={onConfirm}>

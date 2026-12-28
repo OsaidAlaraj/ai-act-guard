@@ -235,9 +235,9 @@ export function Entry({ onStart, initial, returned, ready }: Props) {
         </div>
       </form>
       <p className="keel-fine">
-        AI-generated indicative assessment. Not legal advice. What you add is read by AI, and
-        finished results are saved for our experts to read. This is a prototype: please use invented
-        company details.
+        AI-generated indicative assessment. Not legal advice. What you add is read by AI. Our
+        experts can read a copy of your result unless you untick that before you see it. This is a
+        prototype: please use invented company details.
       </p>
       <details className="keel-fine keel-details">
         <summary>How your details are used</summary>

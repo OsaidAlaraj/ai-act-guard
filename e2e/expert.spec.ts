@@ -212,6 +212,7 @@ test("every finished assessment is logged, and the expert can open it and downlo
   page,
   browser,
 }) => {
+  test.slow(); // two whole checks, then the expert's pages
   const quiet = FULL_SCENARIOS.find((s) => runFull(s.facts).result.review.level === "automatic")!;
   const customer = await (await browser.newContext()).newPage();
   await customer.goto("/check");
@@ -220,6 +221,15 @@ test("every finished assessment is logged, and the expert can open it and downlo
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
   await expect(customer.getByRole("heading", { name: /rules apply to LogTool/ })).toBeVisible();
   await expect(customer.getByText("Sent to an expert", { exact: false })).toHaveCount(0);
+
+  // A person who unticks the box leaves no copy.
+  const private_ = await (await browser.newContext()).newPage();
+  await private_.goto("/check");
+  await begin(private_, "Hushco", "HushTool");
+  await answerAll(private_, quiet.facts);
+  await private_.getByLabel("Let our experts keep a copy", { exact: false }).uncheck();
+  await private_.getByRole("button", { name: "Looks right, show my result" }).click();
+  await expect(private_.getByRole("heading", { name: /rules apply to HushTool/ })).toBeVisible();
 
   // Strangers get nothing from the log or its downloads.
   expect((await page.request.get("/expert/log/export?format=csv")).status()).toBe(404);
@@ -235,6 +245,7 @@ test("every finished assessment is logged, and the expert can open it and downlo
   const csv = await (await page.request.get("/expert/log/export?format=csv")).text();
   expect(csv.split("\r\n")[0]).toContain("company,tool");
   expect(csv).toContain("LogTool,");
+  expect(csv).not.toContain("HushTool");
   const json = await (await page.request.get("/expert/log/export?format=json")).json();
   expect(json.find((r: { tool: string }) => r.tool === "LogTool").input).toContain("answers");
   // The filter reaches the download: this result needed no expert.
