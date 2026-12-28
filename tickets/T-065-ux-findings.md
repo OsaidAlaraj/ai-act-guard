@@ -4,7 +4,7 @@
 
 | Started    | Completed |
 | ---------- | --------- |
-| 2026-12-27 |           |
+| 2026-12-27 | 2026-12-28 |
 
 ## Goal
 
@@ -70,7 +70,7 @@ the running build at 375, 768 and 1280; **code** = changed, not driven in a brow
 | F-49 | Partly | The question no longer says "another". That a Yes skips the hiring question is engine logic and needs a legal review | test |
 | F-50 | Fixed | A sentence many open rules share is said once; "read any duty below as: if the rule covers you" | test, shot |
 | F-51 | Partly | One column of groups with cards side by side. Each to-do keeps its own "Get help" | shot |
-| F-52 | Checked | Focus on the email field: see the run below | e2e |
+| F-52 | No change | Focus already moves to the email field, seen at all three widths | e2e |
 | F-53 | Partly | The chosen to-do is shown in full under the list. The notice is the agreed terms text | code |
 | F-54 | Fixed | "Help request: <tool>" and space above the headings | code |
 | F-55 | Fixed | The case list starts folded below 1400px | code |
@@ -88,4 +88,10 @@ the running build at 375, 768 and 1280; **code** = changed, not driven in a brow
 
 ## Evidence
 
-(filled from the runs)
+- `pnpm verify`: 114 files, 1193 tests passed, 1 skipped.
+- `env -u DATABASE_URL E2E_PORT=3100 npx playwright test`: 96 passed (20.4m), including a temporary
+  drive of the changed pages at 375, 768 and 1280, whose screenshots were looked at and which was
+  then deleted. After that run, two spacing rules in `skin.css` changed (sign-in label, unsubscribe
+  notice); they were not driven again.
+- Not seen in a browser: the error page, the phone menu closing on an outside press, the website
+  editor's marked field, the help list's reply marker, the case list at 1280.

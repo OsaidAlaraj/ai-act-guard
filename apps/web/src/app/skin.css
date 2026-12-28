@@ -204,7 +204,7 @@
   padding: 32px 16px;
 }
 .skin .desk-signin-brand {
-  justify-self: center;
+  justify-self: start;
 }
 .skin .desk-signin-card {
   border: 1px solid var(--line);
@@ -394,6 +394,9 @@
   flex-direction: row;
 }
 
+.auth-body .keel-saved h1 + .keel-account-card {
+  margin-top: 16px;
+}
 .auth-body .keel-saved p > a:only-child {
   display: inline-block;
   min-height: 24px;
