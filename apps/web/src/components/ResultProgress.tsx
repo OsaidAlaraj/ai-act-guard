@@ -70,7 +70,7 @@ function AskForm({ label, onAsk }: { label: string; onAsk: AskProps["onAskExpert
 
 const STATUS: Record<Sent, string> = {
   sending: "Sending this to an expert…",
-  sent: "The review rules flag this result, so it is now in our experts’ queue with your answers, company and tool name, page address and quoted words. Nobody contacts you unless you ask.",
+  sent: "Sent to an expert to check, because the review rules flag this result. They see your answers, company and tool name, page address and quoted words. Nobody contacts you unless you ask.",
   failed: "This could not be sent to an expert. Download the report and share it yourself.",
 };
 

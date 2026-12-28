@@ -42,7 +42,7 @@ the running build at 375, 768 and 1280; **code** = changed, not driven in a brow
 | F-21 | Fixed | An unfinished check that comes back says so and points to "Start over" | e2e, shot |
 | F-22 | Fixed | "Nothing to quote yet." | code |
 | F-23 | Fixed | Source labels are plain text, not pills | test, shot |
-| F-24 | Fixed | A root error page and a loading line. Neither was driven: no page fails or waits on demand | code |
+| F-24 | Partly | A root error page (not driven: no page fails on demand). No loading page: a root one made protected pages answer 200 before redirecting or refusing, and blanked the check between steps | code, e2e |
 | F-25 | Fixed | The rule list opens when nothing applies | test |
 | F-26 | Fixed | One primary button on the result | shot |
 | F-27 | No change | `/keel` already tells search engines not to index it | code |

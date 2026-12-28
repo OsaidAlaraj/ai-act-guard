@@ -2641,10 +2641,3 @@ h1[tabindex="-1"]:focus-visible {
 .skip-link:focus {
   left: 8px;
 }
-
-.page-loading {
-  display: grid;
-  min-height: 60vh;
-  place-content: center;
-  color: #6b6b72;
-}

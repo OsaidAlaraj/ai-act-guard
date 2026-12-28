@@ -14,7 +14,6 @@ it does not judge how strong the ring is. Hover and pressed looks were not check
 | `not-found.tsx` | polished | 375, 768, 1440 | focus. Fixed: cream strip under the foot |
 | `keel/page.tsx` | checked, nothing to fix | 375, 768, 1440 | focus. Parts page |
 | `error.tsx` | checked, nothing to fix | 375, 768, 1440 | Added in T-065. Not driven: no page fails on demand |
-| `loading.tsx` | checked, nothing to fix | 375, 768, 1440 | Added in T-065. Not driven: pages render too fast to see it |
 | `check/page.tsx` | polished | 375, 768, 1440 | focus (start, question, result); validation (start); error (bad input). Loading (reading a link) not looked at |
 | `account/page.tsx` | checked, nothing to fix | 375, 768, 1440 | focus; empty (no reports); signed out and signed in; delete dialog |
 | `account/open/page.tsx` | checked, nothing to fix | 375, 768, 1440 | focus. Expired-link error not looked at |
