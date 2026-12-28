@@ -10,7 +10,7 @@ export default async function PrivacyPage() {
   const home = await loadPage("home");
   return (
     <Shell name={home.brand.name} cta={home.nav.cta} line={home.footer.line}>
-      <ReadingPage doc={doc} />
+      <ReadingPage doc={doc} company={doc.company} />
     </Shell>
   );
 }

@@ -8,9 +8,10 @@ export const metadata = { title: "Terms of use" };
 export default async function TermsPage() {
   const doc = await loadPage("terms");
   const home = await loadPage("home");
+  const { company } = await loadPage("privacy");
   return (
     <Shell name={home.brand.name} cta={home.nav.cta} line={home.footer.line}>
-      <ReadingPage doc={doc} />
+      <ReadingPage doc={doc} company={company} />
     </Shell>
   );
 }

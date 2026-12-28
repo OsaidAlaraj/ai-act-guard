@@ -270,6 +270,8 @@ export const PRIVACY_DEFAULTS = {
   status: "",
   intro:
     "Keel helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
+  // Filled by the owner in the website editor; shown on the privacy and terms pages once named.
+  company: { name: "", address: "", contact: "" },
   sections: [
     {
       heading: "Who is responsible",
