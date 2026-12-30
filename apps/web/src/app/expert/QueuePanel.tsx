@@ -22,21 +22,19 @@ export function QueuePanel({ count, children }: { count: number; children: React
     () => false,
   );
   return (
-    <nav className="queue" aria-label="Cases" data-closed={closed || undefined}>
-      <div className="queue-head">
-        <button
-          type="button"
-          className="queue-toggle"
-          aria-expanded={!closed}
-          onClick={() => {
-            window.localStorage.setItem(KEY, closed ? "" : "yes");
-            window.dispatchEvent(new Event(CHANGE));
-          }}
-        >
-          <span>Cases ({count})</span>
-          <i aria-hidden="true" />
-        </button>
-      </div>
+    <nav className="cases-nav" aria-label="Cases" data-closed={closed || undefined}>
+      <button
+        type="button"
+        className="queue-toggle"
+        aria-expanded={!closed}
+        onClick={() => {
+          window.localStorage.setItem(KEY, closed ? "" : "yes");
+          window.dispatchEvent(new Event(CHANGE));
+        }}
+      >
+        <span>Cases ({count})</span>
+        <i aria-hidden="true" />
+      </button>
       {!closed && children}
     </nav>
   );

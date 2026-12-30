@@ -1,16 +1,36 @@
 import { LEGAL_TEST_STEPS, type FullAssessmentResult, type FullObligation } from "@aag/engine";
-import { factById, ruleTitle, STEP_NAMES } from "../../lib/flow";
+import { Counts, Says } from "../../brightline/ui";
+import { factById, provision, ruleTitle, STEP_NAMES } from "../../lib/flow";
 import { own, shared } from "../../lib/shared";
-import { Sources } from "../../components/ReportBlock";
-import { Tally } from "../../components/keel/Tally";
-import { VerdictDisc } from "../../components/keel/VerdictDisc";
+import { sourceLabel } from "../../lib/source-label";
 
 /** The engine's sentence when it only knows that something is unanswered. */
 const GENERIC = "We can’t tell yet: we need to know more";
 
 const question = (id: string) => factById(id)?.question ?? id;
 
-/** One rule: the title and verdict on one line, the reasoning and sources behind a click. */
+/** The provisions a line rests on, each labelled binding or guidance. */
+function Sources({ ids, label = "Sources" }: { ids: readonly string[]; label?: string }) {
+  return (
+    <p className="cites">
+      <span>{label}:</span>
+      {ids.map((id) => {
+        const found = provision(id);
+        return found ? (
+          <a key={id} className="cite" href={found.sourceUrl} target="_blank" rel="noreferrer">
+            {sourceLabel(found.title)} ({found.binding ? "binding" : "guidance"})
+          </a>
+        ) : (
+          <span key={id} className="cite">
+            {sourceLabel(id)}
+          </span>
+        );
+      })}
+    </p>
+  );
+}
+
+/** One rule: the verdict and title on one line, the reasoning and sources behind a click. */
 function Rule({
   o,
   tail,
@@ -23,18 +43,18 @@ function Rule({
   const reason = o.verdict === "cannot-tell" ? own(o.reason, tail) : o.reason;
   // An open rule names every question it waits for, shared ones included.
   const missing = o.missingFacts;
+  const own_cites = o.citations.filter((id) => !commonCites.includes(id));
   return (
     <li>
       <details>
         <summary>
-          <span>{ruleTitle(o.ruleId)}</span>
-          <VerdictDisc verdict={o.verdict} />
+          <Says verdict={o.verdict} /> {ruleTitle(o.ruleId)}
         </summary>
         {!(missing.length > 0 && reason.startsWith(GENERIC)) && <p>{reason}</p>}
         {missing.length > 0 && (
           <>
             <p>
-              <strong>To decide this we still need an answer to:</strong>
+              <b>To decide this we still need an answer to:</b>
             </p>
             <ul className="need">
               {missing.map((id) => (
@@ -43,9 +63,7 @@ function Rule({
             </ul>
           </>
         )}
-        {o.citations.some((id) => !commonCites.includes(id)) && (
-          <Sources ids={o.citations.filter((id) => !commonCites.includes(id))} />
-        )}
+        {own_cites.length > 0 && <Sources ids={own_cites} />}
       </details>
     </li>
   );
@@ -61,7 +79,7 @@ function Dropped({ titles }: { titles: readonly string[] }) {
     ["Other rules", titles.filter((t) => !t.startsWith(BANNED))],
   ];
   return (
-    <div className="dropped">
+    <div className="stack">
       {groups.map(
         ([heading, list]) =>
           list.length > 0 && (
@@ -102,20 +120,28 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
   })).filter((s) => s.facts.length > 0);
 
   return (
-    <>
-      <section className="card">
+    <div className="judge">
+      <section>
         <h2>The position</h2>
-        <Tally verdicts={result.obligations.map((o) => o.verdict)} />
+        <Counts
+          of={{
+            applies: applying.length,
+            cannotTell: open.length,
+            doesNotApply: out.length,
+          }}
+        />
       </section>
 
       {open.length > 0 && (
-        <section className="card">
-          <h2>Needs your judgment</h2>
+        <section>
+          <h2>
+            Needs your judgment <b className="n">{open.length}</b>
+          </h2>
           {(common.tail.length > 0 || common.missing.length > 0 || commonCites.length > 0) && (
-            <div className="common">
+            <div className="stack">
               {common.tail.length > 0 && (
                 <p>
-                  <strong>Same for all {open.length}:</strong> {common.tail.join(" ")}
+                  <b>Same for all {open.length}:</b> {common.tail.join(" ")}
                 </p>
               )}
               {commonCites.length > 0 && (
@@ -124,7 +150,7 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
               {common.missing.length > 0 && (
                 <>
                   <p>
-                    <strong>Facts missing for all {open.length}:</strong>
+                    <b>Facts missing for all {open.length}:</b>
                   </p>
                   <ul className="need">
                     {common.missing.map((id) => (
@@ -135,7 +161,7 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
               )}
             </div>
           )}
-          <ul className="rules">
+          <ul>
             {open.map((o) => (
               <Rule key={o.ruleId} o={o} tail={common.tail} commonCites={commonCites} />
             ))}
@@ -144,9 +170,11 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
       )}
 
       {applying.length > 0 && (
-        <section className="card">
-          <h2>Rules that apply</h2>
-          <ul className="rules">
+        <section>
+          <h2>
+            Rules that apply <b className="n">{applying.length}</b>
+          </h2>
+          <ul>
             {applying.map((o) => (
               <Rule key={o.ruleId} o={o} tail={[]} commonCites={[]} />
             ))}
@@ -155,25 +183,25 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
       )}
 
       {out.length > 0 && (
-        <section className="card">
+        <section>
           <details>
-            <summary className="plain">
-              <h2>Rules that don’t apply ({out.length})</h2>
+            <summary>
+              <h2 style={{ display: "inline" }}>Rules that don’t apply ({out.length})</h2>
             </summary>
             <Dropped titles={out.map((o) => ruleTitle(o.ruleId))} />
           </details>
         </section>
       )}
 
-      <section className="card">
+      <section>
         <details>
-          <summary className="plain">
-            <h2>What the customer told us</h2>
+          <summary>
+            <h2 style={{ display: "inline" }}>What the customer told us</h2>
           </summary>
           {answered.map(({ step, facts }) => (
             <div key={step}>
               <h3>{STEP_NAMES[step]}</h3>
-              <dl className="facts told">
+              <dl className="facts2">
                 {facts.map((f) => (
                   <div key={f.factId}>
                     <dt>{f.question}</dt>
@@ -185,6 +213,6 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
           ))}
         </details>
       </section>
-    </>
+    </div>
   );
 }

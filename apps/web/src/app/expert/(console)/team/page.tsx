@@ -8,6 +8,7 @@ import { InvitePerson } from "../../InvitePerson";
 import { ConfirmButton } from "../../ConfirmButton";
 import { READINGS_PER_VISITOR } from "../../../../server/limit";
 import { day } from "../../Queue";
+import { Top } from "../../desk-parts";
 
 export const metadata = { title: "Team and system" };
 
@@ -46,37 +47,39 @@ export default async function TeamPage() {
     ["Escalation rulebook version", RULEBOOK_VERSION],
   ];
 
-  return (
-    <div className="expert">
-      <h1>Team and system</h1>
-      <p className="muted">Who can sign in, how the tool is set up, and what it holds.</p>
+  const rowsOf = [
+    ...hosted.map((email) => ({ email, role: "admin", fixed: true as const })),
+    ...staff,
+  ].filter((p, i, all) => all.findIndex((q) => q.email === p.email) === i);
 
-      <section className="card" aria-labelledby="people">
-        <h2 id="people">People</h2>
-        <p className="muted">
-          You are signed in as {me.email} ({me.role}).{" "}
-          {isAdmin
-            ? "Admins run the site; experts work on cases and test cases."
-            : "Only an admin can add or remove people."}
-        </p>
-        <div className="table-wrap">
-          <table className="data team">
-            <caption className="sr-only">People who can sign in</caption>
-            <thead>
-              <tr>
-                <th scope="col">Address</th>
-                <th scope="col">Role</th>
-                <th scope="col">Account</th>
-                {isAdmin && <th scope="col">Change</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {[
-                ...hosted.map((email) => ({ email, role: "admin", fixed: true as const })),
-                ...staff,
-              ]
-                .filter((p, i, all) => all.findIndex((q) => q.email === p.email) === i)
-                .map((p) => {
+  return (
+    <>
+      <Top
+        title={isAdmin ? "Team and system" : "System"}
+        lead="Who can sign in, how the tool is set up, and what it holds."
+      />
+      <div className="dsections">
+        <section aria-labelledby="people">
+          <h2 id="people">People</h2>
+          <p>
+            You are signed in as {me.email} ({me.role}).{" "}
+            {isAdmin
+              ? "Admins run the site; experts work on cases and test cases."
+              : "Only an admin can add or remove people."}
+          </p>
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="People table">
+            <table className="dtable">
+              <caption className="sr">People who can sign in</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Address</th>
+                  <th scope="col">Role</th>
+                  <th scope="col">Account</th>
+                  {isAdmin && <th scope="col">Change</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {rowsOf.map((p) => {
                   const account = joined.find((u) => u.email.toLowerCase() === p.email);
                   const fixed = "fixed" in p || p.email === me.email;
                   const waiting =
@@ -88,20 +91,18 @@ export default async function TeamPage() {
                   return (
                     <tr key={p.email}>
                       <th scope="row">{p.email}</th>
-                      <td>
-                        <span className={`role ${p.role}`}>
-                          {p.role === "admin" ? "Admin" : "Expert"}
-                        </span>
+                      <td data-label="Role">{p.role === "admin" ? "Admin" : "Expert"}</td>
+                      <td data-label="Account">
+                        {account ? `Created ${day.format(account.createdAt)}` : waiting}
                       </td>
-                      <td>{account ? `Created ${day.format(account.createdAt)}` : waiting}</td>
                       {isAdmin && (
-                        <td>
+                        <td data-label="Change">
                           {fixed ? (
-                            <span className="muted small">
-                              {"fixed" in p ? "Owner · can’t be removed" : "—"}
-                            </span>
+                            <small>
+                              {"fixed" in p ? "Owner, can’t be removed" : "This is you"}
+                            </small>
                           ) : (
-                            <span className="people-actions">
+                            <span className="acts">
                               <form action={changeRole}>
                                 <input type="hidden" name="email" value={p.email} />
                                 <input
@@ -110,19 +111,23 @@ export default async function TeamPage() {
                                   value={p.role === "admin" ? "expert" : "admin"}
                                 />
                                 <ConfirmButton
-                                  className="quiet swap-role"
-                                  ask={`Make ${p.email} ${p.role === "admin" ? "an expert" : "an admin"}?`}
+                                  title="Change this role?"
+                                  question={`Make ${p.email} ${p.role === "admin" ? "an expert" : "an admin"}?`}
+                                  yes="Change role"
                                 >
                                   Make {p.role === "admin" ? "expert" : "admin"}
+                                  <span className="sr">: {p.email}</span>
                                 </ConfirmButton>
                               </form>
                               <form action={removePerson}>
                                 <input type="hidden" name="email" value={p.email} />
                                 <ConfirmButton
-                                  className="quiet remove"
-                                  ask={`Remove ${p.email}? They can no longer sign in.`}
+                                  title="Remove this person?"
+                                  question={`${p.email} can no longer sign in.`}
+                                  yes="Remove"
+                                  className="btn btn-quiet btn-small"
                                 >
-                                  Remove
+                                  Remove<span className="sr"> {p.email}</span>
                                 </ConfirmButton>
                               </form>
                             </span>
@@ -132,65 +137,61 @@ export default async function TeamPage() {
                     </tr>
                   );
                 })}
-              {joined
-                .filter(
-                  (u) =>
-                    !hosted.includes(u.email.toLowerCase()) &&
-                    !staff.some((p) => p.email === u.email.toLowerCase()),
-                )
-                .map((u) => (
-                  <tr key={u.id}>
-                    <th scope="row">{u.email}</th>
-                    <td>—</td>
-                    <td>Has an account, no longer allowed in</td>
-                    {isAdmin && <td />}
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-        {isAdmin && <InvitePerson />}
-      </section>
+                {joined
+                  .filter(
+                    (u) =>
+                      !hosted.includes(u.email.toLowerCase()) &&
+                      !staff.some((p) => p.email === u.email.toLowerCase()),
+                  )
+                  .map((u) => (
+                    <tr key={u.id}>
+                      <th scope="row">{u.email}</th>
+                      <td data-label="Role">—</td>
+                      <td data-label="Account">Has an account, no longer allowed in</td>
+                      {isAdmin && <td />}
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+          {isAdmin && <InvitePerson />}
+        </section>
 
-      <section className="card" aria-labelledby="system">
-        <h2 id="system">System</h2>
-        <dl className="facts">
-          {settings.map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>{value}</dd>
+        <section aria-labelledby="system">
+          <h2 id="system">System</h2>
+          <dl className="facts2">
+            {settings.map(([name, value]) => (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section aria-labelledby="data">
+          <h2 id="data">Data</h2>
+          <dl className="facts2">
+            <div>
+              <dt>Cases sent to experts</dt>
+              <dd>{cases.length}</dd>
             </div>
-          ))}
-        </dl>
-      </section>
-
-      <section className="card" aria-labelledby="data">
-        <h2 id="data">Data</h2>
-        <dl className="facts">
-          <div>
-            <dt>Cases sent to experts</dt>
-            <dd>{cases.length}</dd>
+            <div>
+              <dt>Test cases written</dt>
+              <dd>{tests.length}</dd>
+            </div>
+          </dl>
+          <p>The download holds the test cases and the experts’ corrections.</p>
+          <div className="acts">
+            <Link href="/expert/test-cases" className="btn btn-line">
+              Open test cases
+            </Link>
+            <a href="/expert/export" download className="btn btn-line">
+              Download for the test runner
+            </a>
           </div>
-          <div>
-            <dt>Test cases written</dt>
-            <dd>{tests.length}</dd>
-          </div>
-        </dl>
-        <p className="data-actions">
-          <Link href="/expert/test-cases" className="primary">
-            Open test cases
-          </Link>
-          <a href="/expert/export" download className="secondary">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 4v11m0 0-5-5m5 5 5-5M5 20h14" />
-            </svg>
-            Download for the test runner
-          </a>
-        </p>
-        <p className="muted small">
-          The download holds the test cases and the experts’ corrections.
-        </p>
-      </section>
-    </div>
+        </section>
+      </div>
+    </>
   );
 }

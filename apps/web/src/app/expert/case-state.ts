@@ -23,14 +23,6 @@ export async function inState(store: ReturnType<typeof caseStore>) {
       parts: c.answers - mine.length,
       changed: part(CHANGED),
       contact: part(CONTACT),
-      /** The experts who wrote on this case, newest first; the customer's own entries are not people here. */
-      authors: [
-        ...new Set(
-          written
-            .filter((a) => a.caseId === c.id && !NOT_REFERENCE.has(a.part))
-            .map((a) => a.author),
-        ),
-      ],
     };
   });
 }

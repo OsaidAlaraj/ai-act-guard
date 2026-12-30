@@ -1,14 +1,12 @@
 import { caseStore } from "@aag/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Inbox } from "lucide-react";
-import { Button } from "../../../../components/ui/button";
-import { Card } from "../../../../components/ui/card";
+import { Empty } from "../../../../brightline/ui";
 import { currentExpert, database } from "../../../../server/expert";
-import { caseVerdicts, headline, stepOf } from "../../case-standing";
+import { caseVerdicts, stepOf } from "../../case-standing";
 import { inState } from "../../case-state";
-import { DeskRow } from "../../DeskRow";
-import { moment } from "../../Queue";
+import { CaseRow, Top, Views } from "../../desk-parts";
+import { many } from "../../../../brightline/words";
 
 export const metadata = { title: "Cases" };
 
@@ -42,8 +40,7 @@ export default async function CasesPage({
   const given = await searchParams;
   const show: Show = given.show && Object.hasOwn(SHOW, given.show) ? (given.show as Show) : "all";
   const level = given.level && Object.hasOwn(LEVELS, given.level) ? given.level : "all";
-  const store = caseStore(await database());
-  const all = await inState(store);
+  const all = await inState(caseStore(await database()));
   const byLevel = all.filter((c) => level === "all" || c.level === level);
   const counts: Record<Show, number> = {
     all: byLevel.length,
@@ -55,94 +52,74 @@ export default async function CasesPage({
 
   const group = (title: string, id: string, list: typeof rows) =>
     list.length > 0 && (
-      <section aria-labelledby={id} key={id} className="flex flex-col gap-3">
-        <h2 id={id} className="mt-2 text-lg font-medium">
+      <section aria-labelledby={id} key={id}>
+        <h2 id={id}>
           {title} · {list.length}
         </h2>
-        <ul className="rise flex flex-col gap-3">
-          {list.map((c) => {
-            const found = caseVerdicts(c.input);
-            return (
-              <DeskRow
-                key={c.id}
-                id={c.id}
-                tool={c.tool}
-                company={c.company}
-                role={c.role}
-                level={c.level}
-                highStakes={c.highStakes}
-                date={`${moment.format(c.createdAt)} UTC`}
-                reason={c.reasons[0] ?? ""}
-                verdict={found && headline(found)}
-                counts={found}
-                step={stepOf(c)}
-                people={c.authors}
-                note={
-                  c.contact
-                    ? `Asks for a reply: ${c.contact}`
-                    : c.changed
-                      ? c.changed.includes(" · ")
-                        ? `${c.changed.split(" · ").length} answers changed`
-                        : `Changed: ${c.changed}`
-                      : undefined
-                }
-              />
-            );
-          })}
+        <ul>
+          {list.map((c) => (
+            <CaseRow
+              key={c.id}
+              id={c.id}
+              tool={c.tool}
+              company={c.company}
+              level={c.level}
+              highStakes={c.highStakes}
+              at={c.createdAt}
+              reason={c.reasons[0] ?? ""}
+              counts={caseVerdicts(c.input)}
+              step={stepOf(c)}
+              contact={c.contact}
+              changed={c.changed}
+            />
+          ))}
         </ul>
       </section>
     );
 
   return (
-    <div className="shad-page rise flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-[2rem] leading-tight">
-          {level === "all" && show !== "answered" ? sentence(waitingAll) : "Cases"}
-        </h1>
-        <p className="text-muted-foreground">
-          Results sent to an expert. Lawyer cases come first, then the newest. The bar shows how far
-          each case has come.
-        </p>
+    <>
+      <Top
+        title={level === "all" && show !== "answered" ? sentence(waitingAll) : "Cases"}
+        lead={`Results sent to an expert. Lawyer cases come first, then the newest. ${many(waitingAll, "case")} waiting, ${all.length - waitingAll} answered.`}
+      />
+      <div className="filters">
+        <Views
+          label="Show"
+          items={(Object.keys(SHOW) as Show[]).map((key) => ({
+            href: href(key, level),
+            text: SHOW[key],
+            on: key === show,
+            count: counts[key],
+          }))}
+        />
+        <Views
+          label="Review level"
+          items={Object.entries(LEVELS).map(([key, text]) => ({
+            href: href(show, key),
+            text,
+            on: key === level,
+          }))}
+        />
       </div>
-
-      <nav className="flex gap-5" aria-label="Show">
-        {(Object.keys(SHOW) as Show[]).map((key) => (
-          <Link
-            key={key}
-            className="flex gap-2 text-muted-foreground transition-colors duration-200 hover:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground"
-            href={href(key, level)}
-            aria-current={key === show ? "page" : undefined}
-          >
-            {SHOW[key]}
-            <span>{counts[key]}</span>
-          </Link>
-        ))}
-      </nav>
-      <nav className="flex flex-wrap gap-2" aria-label="Review level">
-        {Object.entries(LEVELS).map(([key, label]) => (
-          <Button key={key} size="sm" variant={key === level ? "default" : "outline"} asChild>
-            <Link href={href(show, key)} aria-current={key === level ? "page" : undefined}>
-              {label}
-            </Link>
-          </Button>
-        ))}
-      </nav>
-
       {rows.length === 0 ? (
         show !== "answered" && level === "all" && counts.waiting === 0 ? (
-          <Card className="items-center gap-3 border-0 bg-muted px-6 py-10 text-center">
-            <Inbox aria-hidden="true" className="size-6 text-muted-foreground" />
-            <h2 className="text-xl">Your desk is clear.</h2>
-            <p className="max-w-prose text-sm text-muted-foreground">
+          <Empty title="Your desk is clear.">
+            <p>
               New cases show up here when a company sends a result for review. Cases you have
               answered stay under “Answered”.
             </p>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/expert/cases?show=answered">See answered cases</Link>
-            </Button>
-          </Card>
+            <Link className="btn btn-line" href="/expert/cases?show=answered">
+              See answered cases
+            </Link>
+          </Empty>
         ) : (
-          <p className="text-muted-foreground">No cases match. Try another filter.</p>
+          <Empty title="No cases match.">
+            <p>Try another filter.</p>
+            <Link className="btn btn-line" href="/expert/cases">
+              Clear filters
+            </Link>
+          </Empty>
         )
       ) : (
         <>
@@ -158,6 +135,6 @@ export default async function CasesPage({
           )}
         </>
       )}
-    </div>
+    </>
   );
 }

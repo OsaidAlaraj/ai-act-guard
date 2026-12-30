@@ -22,14 +22,14 @@ const what = ({ action, detail }: Edit) => {
 /** Who changed the public pages and when, newest first. */
 export function EditHistory({ edits }: { edits: readonly Edit[] }) {
   return (
-    <section aria-labelledby="edit-history">
+    <section className="history" aria-labelledby="edit-history">
       <h2 id="edit-history">Edit history</h2>
       {edits.length === 0 ? (
-        <p className="muted">No changes recorded yet.</p>
+        <p>No changes recorded yet.</p>
       ) : (
         <div className="table-wrap" tabIndex={0} role="region" aria-label="Edit history table">
-          <table className="data stack">
-            <caption className="sr-only">The latest changes to the public pages</caption>
+          <table className="dtable">
+            <caption className="sr">The latest changes to the public pages</caption>
             <thead>
               <tr>
                 <th scope="col">When</th>

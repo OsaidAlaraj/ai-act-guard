@@ -1,18 +1,19 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { Btn } from "../../brightline/ui";
 import { polishNote } from "./actions";
 
 /** A free-text answer with a button that offers a tidied version; the expert chooses to use it. */
 export function NoteField({
+  id,
   name,
-  label,
   defaultValue,
   canPolish,
 }: {
+  /** The id the field's visible label points at. */
+  id: string;
   name: string;
-  /** The field's name, kept to the textarea so the buttons beside it do not become part of it. */
-  label: string;
   defaultValue: string;
   canPolish: boolean;
 }) {
@@ -38,33 +39,31 @@ export function NoteField({
     <>
       <textarea
         ref={box}
+        id={id}
         name={name}
-        aria-label={label}
+        rows={3}
         maxLength={4000}
         defaultValue={defaultValue}
         onChange={(event) => setEmpty(!event.target.value.trim())}
       />
       {canPolish && (
         <span className="polish">
-          <button type="button" className="ai-fix" onClick={ask} disabled={busy || empty}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2 2-6ZM19 15l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3Z" />
-            </svg>
+          <Btn small kind="quiet" onClick={ask} disabled={busy || empty} busy={busy} icon="spark">
             {busy ? "Working…" : "Fix with AI"}
-          </button>
-          <span role="status" className="muted small">
+          </Btn>
+          <span role="status" className="hint">
             {message}
           </span>
         </span>
       )}
       {offer !== undefined && (
         <span className="offer">
-          <span className="muted small">AI version, check it before you use it</span>
+          <span className="hint">AI version, check it before you use it</span>
           <span className="offer-text">{offer}</span>
           <span className="polish">
-            <button
-              type="button"
-              className="primary"
+            <Btn
+              small
+              kind="main"
               onClick={() => {
                 if (box.current) {
                   box.current.value = offer;
@@ -75,10 +74,10 @@ export function NoteField({
               }}
             >
               Use this
-            </button>
-            <button type="button" className="secondary" onClick={() => setOffer(undefined)}>
+            </Btn>
+            <Btn small kind="quiet" onClick={() => setOffer(undefined)}>
               Keep mine
-            </button>
+            </Btn>
           </span>
         </span>
       )}

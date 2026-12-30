@@ -1,42 +1,80 @@
 import { helpStore } from "@aag/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Empty } from "../../../../brightline/ui";
+import { many } from "../../../../brightline/words";
 import { STATUS_LABEL } from "../../../../lib/help";
 import { currentExpert, database } from "../../../../server/expert";
-import "../../../keel-help.css";
+import { Top, Views } from "../../desk-parts";
+import { day } from "../../Queue";
 
 export const metadata = { title: "Help requests" };
 
-const day = (date: Date) => date.toISOString().slice(0, 10);
+const SHOW = { open: "Open", delivered: "Delivered", all: "All" } as const;
+type Show = keyof typeof SHOW;
+const ORDER = ["new", "accepted", "in-progress", "delivered"];
 
-export default async function HelpListPage() {
+export default async function HelpListPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ show?: string }>;
+}) {
   if (!(await currentExpert())) redirect("/expert/sign-in");
+  const given = (await searchParams).show;
+  const show: Show = given && Object.hasOwn(SHOW, given) ? (given as Show) : "open";
   const store = helpStore(await database());
   await store.purgeExpiredFiles();
-  const cases = await store.listForExperts();
+  const all = await store.listForExperts();
+  const list = all
+    .filter((c) => show === "all" || (c.status === "delivered") === (show === "delivered"))
+    .sort(
+      (a, b) =>
+        ORDER.indexOf(a.status) - ORDER.indexOf(b.status) ||
+        a.createdAt.getTime() - b.createdAt.getTime(),
+    );
   return (
-    <div className="expert desk">
-      <h1 className="keel-headline">Help requests</h1>
-      <p className="desk-sub">
-        Requests customers sent from a to-do. Replies are general information, not legal advice.
-      </p>
-      {cases.length === 0 ? (
-        <p>No help requests yet.</p>
+    <>
+      <Top
+        title="Help requests"
+        lead="Requests customers sent from a to-do. Replies are general information, not legal advice."
+      />
+      <div className="filters">
+        <Views
+          label="Show"
+          items={(Object.keys(SHOW) as Show[]).map((k) => ({
+            href: k === "open" ? "/expert/help" : `/expert/help?show=${k}`,
+            text: SHOW[k],
+            on: k === show,
+          }))}
+        />
+      </div>
+      {list.length === 0 ? (
+        <Empty title={show === "open" ? "No open requests." : "Nothing here."}>
+          <p>Requests appear here when a customer chooses “Get help” on a to-do.</p>
+        </Empty>
       ) : (
-        <ul className="keel-help-cases">
-          {cases.map((c) => (
-            <li key={c.id} className="keel-help-case">
-              <Link href={`/expert/help/${c.id}`}>
-                {c.company} · {c.tool}: {c.documentType}
+        <ol className="asks">
+          {list.map((c) => (
+            <li key={c.id}>
+              <Link href={`/expert/help/${c.id}`} data-live={c.status !== "delivered" || undefined}>
+                <span className="asks-s">
+                  {STATUS_LABEL[c.status as keyof typeof STATUS_LABEL]}
+                </span>
+                <span>
+                  <b>
+                    {c.company} · {c.tool}: {c.documentType}
+                  </b>
+                  <small>
+                    {day.format(c.createdAt)}
+                    {c.lastAuthor === "customer" ? ", customer replied" : ""}
+                  </small>
+                </span>
               </Link>
-              <span className="keel-help-meta">
-                Status: {STATUS_LABEL[c.status as keyof typeof STATUS_LABEL]} · {day(c.createdAt)}
-                {c.lastAuthor === "customer" ? " · customer replied" : ""}
-              </span>
             </li>
           ))}
-        </ul>
+        </ol>
       )}
-    </div>
+      <p className="hint">{many(all.length, "request")} in all.</p>
+    </>
   );
 }

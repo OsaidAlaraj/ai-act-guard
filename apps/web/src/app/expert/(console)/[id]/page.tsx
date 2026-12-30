@@ -1,18 +1,18 @@
 import { caseStore } from "@aag/db";
 import { notFound, redirect } from "next/navigation";
 import { restore, view } from "../../../../lib/flow";
+import { configuredModel } from "../../../../server/model";
 import { currentExpert, database } from "../../../../server/expert";
 import { markAnswered, saveAnswers } from "../../actions";
 import { ANSWERED, CHANGED, CONTACT } from "../../case-state";
+import { Top } from "../../desk-parts";
 import { DescribeForm } from "../../DescribeForm";
-import { SavedNote, UnsavedGuard } from "../../Unsaved";
-import { configuredModel } from "../../../../server/model";
+import { expertReason, REVIEW_LABELS, ROLE_LABELS } from "../../labels";
 import { NoteField } from "../../NoteField";
 import { REFERENCE_LABELS, REFERENCE_PARTS } from "../../parts";
 import { day, Queue } from "../../Queue";
 import { Reasoning } from "../../Reasoning";
-import { expertReason, REVIEW_LABELS, ROLE_LABELS } from "../../labels";
-import { Button } from "../../../../components/keel/Button";
+import { SavedNote, UnsavedGuard } from "../../Unsaved";
 
 export const metadata = { title: "Case" };
 
@@ -47,111 +47,126 @@ export default async function CasePage({ params }: { params: Promise<{ id: strin
   const saved = new Map((await store.answers(id)).map((a) => [a.part, a]));
 
   return (
-    <div className="expert desk desk-case">
-      <div className="desk-case-grid">
-        <Queue open={id} />
-        <article className="desk-case-main">
-          <h1 className="keel-headline desk-case-title">
-            {found.tool} · {found.company}
-          </h1>
-          <p className="desk-sub">
-            Role: <span className="cap">{found.role}</span>. Sent {day.format(found.createdAt)}.
-            Legal content version {result.legalContentVersion}.
+    <>
+      <Top
+        title={`${found.tool} · ${found.company}`}
+        lead={
+          <>
+            Role: <span style={{ textTransform: "capitalize" }}>{found.role}</span>. Sent{" "}
+            {day.format(found.createdAt)}. Legal content version {result.legalContentVersion}.
             {flow.link && ` Page given: ${flow.link}`}
-          </p>
-          {saved.has(CONTACT) && (
-            <p>
-              The customer asks to hear from an expert:{" "}
-              <a href={mailto(saved.get(CONTACT)!.answer)}>{saved.get(CONTACT)!.answer}</a>
-            </p>
-          )}
-          {saved.has(CHANGED) && (
-            <p>
-              Updated {time.format(saved.get(CHANGED)!.updatedAt)} UTC · changed:{" "}
-              {saved.get(CHANGED)!.answer}
-            </p>
-          )}
-          <section className="card">
-            <h2>Why it was sent</h2>
-            <ul>
+          </>
+        }
+      />
+      {saved.has(CONTACT) && (
+        <p className="case-alert">
+          <b>The customer asks to hear from an expert:</b>{" "}
+          <a href={mailto(saved.get(CONTACT)!.answer)}>{saved.get(CONTACT)!.answer}</a>
+        </p>
+      )}
+      {saved.has(CHANGED) && (
+        <p className="case-alert">
+          <b>Updated {time.format(saved.get(CHANGED)!.updatedAt)} UTC · changed: </b>
+          {saved.get(CHANGED)!.answer}
+        </p>
+      )}
+      <div className="cgrid">
+        <Queue open={id} />
+        <div className="case-main">
+          <section aria-labelledby="why">
+            <h2 id="why">Why it was sent</h2>
+            <ul className="reasons2">
               {found.reasons.map((reason) => (
                 <li key={reason}>{expertReason(reason)}</li>
               ))}
             </ul>
           </section>
-          <section className="card">
-            <h2>Description</h2>
+          <section aria-labelledby="desc">
+            <h2 id="desc">Description</h2>
             {found.description ? (
-              <p>
-                {found.description} <span className="muted">(AI-written, check it)</span>
-              </p>
+              <>
+                <p>{found.description}</p>
+                <p className="hint">AI-written, check it.</p>
+              </>
             ) : (
               <DescribeForm id={id} />
             )}
           </section>
           <Reasoning result={result} />
-        </article>
-        <aside className="desk-answer" aria-labelledby="your-answer">
-          <form action={saveAnswers} className="card" id="reference">
+        </div>
+        <aside className="refform" aria-labelledby="your-answer">
+          <h2 id="your-answer">Your reference answer</h2>
+          <p className="hint">
+            What a careful expert would say. Fill in only what you are sure of.
+          </p>
+          <form action={saveAnswers} className="stack" id="reference">
             <UnsavedGuard form="reference" />
-            <h2 id="your-answer">Your reference answer</h2>
             <input type="hidden" name="case" value={id} />
-            {REFERENCE_PARTS.map((part) => (
-              <label key={part} className="field">
-                {REFERENCE_LABELS[part]}
-                {PICKS[part] ? (
-                  // Keyed on the saved value: a select keeps its first default otherwise.
-                  <select
-                    key={saved.get(part)?.answer ?? ""}
-                    name={part}
-                    defaultValue={saved.get(part)?.answer ?? ""}
-                  >
-                    <option value="">Not given</option>
-                    {Object.entries(choices(part, saved.get(part)?.answer)).map(([value, text]) => (
-                      <option key={value} value={value}>
-                        {text}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <NoteField
-                    key={saved.get(part)?.answer ?? ""}
-                    name={part}
-                    label={REFERENCE_LABELS[part]!}
-                    defaultValue={saved.get(part)?.answer ?? ""}
-                    canPolish={part !== "articles" && canPolish}
-                  />
-                )}
-                {saved.get(part) && (
-                  <span className="muted small">
-                    Saved by {saved.get(part)!.author}, {day.format(saved.get(part)!.updatedAt)}
-                  </span>
-                )}
-              </label>
-            ))}
-            <div className="desk-actions">
-              <Button variant="secondary" type="submit">
+            {REFERENCE_PARTS.map((part) => {
+              const fieldId = `part-${part}`;
+              return (
+                <div key={part} className="field">
+                  <label htmlFor={fieldId}>{REFERENCE_LABELS[part]}</label>
+                  {PICKS[part] ? (
+                    // Keyed on the saved value: a select keeps its first default otherwise.
+                    <select
+                      key={saved.get(part)?.answer ?? ""}
+                      id={fieldId}
+                      name={part}
+                      defaultValue={saved.get(part)?.answer ?? ""}
+                    >
+                      <option value="">Not given</option>
+                      {Object.entries(choices(part, saved.get(part)?.answer)).map(
+                        ([value, text]) => (
+                          <option key={value} value={value}>
+                            {text}
+                          </option>
+                        ),
+                      )}
+                    </select>
+                  ) : (
+                    <NoteField
+                      key={saved.get(part)?.answer ?? ""}
+                      id={fieldId}
+                      name={part}
+                      defaultValue={saved.get(part)?.answer ?? ""}
+                      canPolish={part !== "articles" && canPolish}
+                    />
+                  )}
+                  {saved.get(part) && (
+                    <span className="hint">
+                      Saved by {saved.get(part)!.author}, {day.format(saved.get(part)!.updatedAt)}
+                    </span>
+                  )}
+                </div>
+              );
+            })}
+            <div className="acts">
+              <button type="submit" className="btn btn-line">
                 Save
-              </Button>
+              </button>
               <SavedNote />
             </div>
           </form>
-          <form action={markAnswered} className="card desk-finish">
+          <form action={markAnswered} className="stack">
             <input type="hidden" name="case" value={id} />
             <input type="hidden" name="done" value={saved.has(ANSWERED) ? "" : "yes"} />
             {/* What the button does, truthfully: there is no send to the company yet, so nothing
                 here says the company will see anything. Taking it back is the same form. */}
-            <p className="desk-consequence">
+            <button
+              type="submit"
+              className={`btn ${saved.has(ANSWERED) ? "btn-line" : "btn-main"}`}
+            >
+              {saved.has(ANSWERED) ? "Move back to waiting" : "Mark as answered"}
+            </button>
+            <p className="hint">
               {saved.has(ANSWERED)
                 ? "Marked as answered. You can move it back to waiting at any time."
                 : `Nothing is sent to ${found.company}. The case leaves Waiting here, and you can move it back at any time. Save your text first.`}
             </p>
-            <Button variant={saved.has(ANSWERED) ? "secondary" : "primary"} type="submit">
-              {saved.has(ANSWERED) ? "Move back to waiting" : "Mark as answered"}
-            </Button>
           </form>
         </aside>
       </div>
-    </div>
+    </>
   );
 }

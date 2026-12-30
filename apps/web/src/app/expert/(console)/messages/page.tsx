@@ -1,5 +1,6 @@
 import { messageStore } from "@aag/db";
 import { redirect } from "next/navigation";
+import { Empty } from "../../../../brightline/ui";
 import { currentAdmin, currentExpert, database } from "../../../../server/expert";
 import {
   archiveMessages,
@@ -8,8 +9,9 @@ import {
   readMessages,
   setMessageStatus,
 } from "../../admin-actions";
-import { SelectAll } from "../../SelectAll";
 import { ConfirmButton } from "../../ConfirmButton";
+import { Top, Views } from "../../desk-parts";
+import { SelectAll } from "../../SelectAll";
 
 export const metadata = { title: "Messages" };
 
@@ -21,22 +23,18 @@ const time = new Intl.DateTimeFormat("en-GB", {
 
 const mail = (email: string) => `mailto:${encodeURIComponent(email).replace("%40", "@")}`;
 
-const ICONS = {
-  read: "M4 12.5l5 5L20 6.5",
-  archive: "M4 7h16M6 7v12h12V7M10 11h4",
-  back: "M9 7l-5 5 5 5M4 12h16",
-  delete: "M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13",
-};
+const SMALL = "btn btn-line btn-small";
 
-/** A button's picture, with its words for a screen reader and for the pointer resting on it. */
-function Icon({ name, label }: { name: keyof typeof ICONS; label: string }) {
+/** A one-button form that changes a message's status. */
+function Move({ id, status, children }: { id: string; status: string; children: string }) {
   return (
-    <span className="icon-face" title={label}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d={ICONS[name]} />
-      </svg>
-      <span className="sr-only">{label}</span>
-    </span>
+    <form action={setMessageStatus}>
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="status" value={status} />
+      <button type="submit" className={SMALL}>
+        {children}
+      </button>
+    </form>
   );
 }
 
@@ -60,105 +58,101 @@ export default async function MessagesPage({
   const unread = all.filter((m) => m.status === "new").length;
 
   return (
-    <div className="expert">
-      <h1>Messages</h1>
-      <p className="muted">
-        What visitors wrote in the contact form on the front page. {unread} unread.
-      </p>
+    <>
+      <Top
+        title="Messages"
+        lead={`What visitors wrote in the contact form on the front page. ${unread} unread.`}
+      />
       <div className="filters">
-        <nav aria-label="Show">
-          {(
+        <Views
+          label="Show"
+          items={(
             [
               ["open", "Inbox", "/expert/messages"],
               ["archived", "Archived", "/expert/messages?show=archived"],
               ["all", "All", "/expert/messages?show=all"],
             ] as const
-          ).map(([id, label, href]) => (
-            <a key={id} href={href} aria-current={filter === id ? "page" : undefined}>
-              {label}
-            </a>
-          ))}
-        </nav>
+          ).map(([id, text, href]) => ({ href, text, on: filter === id }))}
+        />
       </div>
       {rows.length === 0 && (
-        <p className="empty">No messages here. The contact form on the front page sends them.</p>
+        <Empty title="No messages here.">
+          <p>The contact form on the front page sends them.</p>
+        </Empty>
       )}
       {rows.length > 0 && (
         // Keyed by the view, so ticks do not carry over to another list.
         <form id="bulk" key={filter} className="bulk">
           <SelectAll form="bulk" />
-          <button type="submit" className="quiet" formAction={readMessages}>
-            <Icon name="read" label="Mark selected as read" />
+          <button type="submit" className={SMALL} formAction={readMessages}>
+            Mark selected as read
           </button>
-          <button type="submit" className="quiet" formAction={archiveMessages}>
-            <Icon name="archive" label="Archive selected" />
+          <button type="submit" className={SMALL} formAction={archiveMessages}>
+            Archive selected
           </button>
           <ConfirmButton
-            className="quiet"
-            ask="Delete the selected messages? This cannot be undone."
+            title="Delete the selected messages?"
+            question="Delete the selected messages for good? This cannot be undone."
+            yes="Delete"
             action={deleteMessages}
           >
-            <Icon name="delete" label="Delete selected" />
+            Delete selected
           </ConfirmButton>
         </form>
       )}
-      {rows.map((m) => (
-        <article key={m.id} className="card message" data-status={m.status}>
-          <header className="message-head">
-            <input
-              type="checkbox"
-              name="id"
-              value={m.id}
-              form="bulk"
-              aria-label={`Select the message from ${m.name}`}
-            />
-            <h2>{m.name}</h2>
-            {m.status === "new" && <strong className="status wait">New</strong>}
-            <span className="muted small">{time.format(m.createdAt)} UTC</span>
-          </header>
-          <p className="muted small">
-            <a href={mail(m.email)}>{m.email}</a> · {m.kind}
-          </p>
-          <p className="message-body">{m.body}</p>
-          <div className="people-actions">
-            {m.status === "new" && (
-              <form action={setMessageStatus}>
+      <ul>
+        {rows.map((m) => (
+          <li key={m.id} className="msg" data-status={m.status}>
+            <label className="tick">
+              <input
+                type="checkbox"
+                name="id"
+                value={m.id}
+                form="bulk"
+                aria-label={`Select the message from ${m.name}`}
+              />
+              <i aria-hidden="true" />
+            </label>
+            <div>
+              <h2>
+                {m.status === "new" && <span>New: </span>}
+                {m.name}
+              </h2>
+              <p className="hint">
+                <a href={mail(m.email)}>{m.email}</a>, {m.kind}, {time.format(m.createdAt)} UTC
+              </p>
+              <p className="msg-t">{m.body}</p>
+            </div>
+            <div className="acts">
+              {m.status === "new" && (
+                <Move id={m.id} status="read">
+                  Mark as read
+                </Move>
+              )}
+              {m.status !== "archived" ? (
+                <Move id={m.id} status="archived">
+                  Archive
+                </Move>
+              ) : (
+                <Move id={m.id} status="new">
+                  Move back to inbox
+                </Move>
+              )}
+              <form action={deleteMessage}>
                 <input type="hidden" name="id" value={m.id} />
-                <input type="hidden" name="status" value="read" />
-                <button type="submit" className="quiet">
-                  <Icon name="read" label="Mark as read" />
-                </button>
+                <ConfirmButton
+                  title="Delete this message?"
+                  question={`Delete the message from ${m.name} for good? This cannot be undone.`}
+                  yes="Delete"
+                  className="btn btn-quiet btn-small"
+                >
+                  Delete
+                </ConfirmButton>
               </form>
-            )}
-            {m.status !== "archived" ? (
-              <form action={setMessageStatus}>
-                <input type="hidden" name="id" value={m.id} />
-                <input type="hidden" name="status" value="archived" />
-                <button type="submit" className="quiet">
-                  <Icon name="archive" label="Archive" />
-                </button>
-              </form>
-            ) : (
-              <form action={setMessageStatus}>
-                <input type="hidden" name="id" value={m.id} />
-                <input type="hidden" name="status" value="new" />
-                <button type="submit" className="quiet">
-                  <Icon name="back" label="Move back to inbox" />
-                </button>
-              </form>
-            )}
-            <form action={deleteMessage}>
-              <input type="hidden" name="id" value={m.id} />
-              <ConfirmButton
-                className="quiet"
-                ask={`Delete the message from ${m.name}? This cannot be undone.`}
-              >
-                <Icon name="delete" label="Delete for good" />
-              </ConfirmButton>
-            </form>
-          </div>
-        </article>
-      ))}
-    </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

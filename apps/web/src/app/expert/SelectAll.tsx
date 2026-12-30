@@ -3,7 +3,7 @@
 /** Ticks or clears every box that belongs to the given form. */
 export function SelectAll({ form }: { form: string }) {
   return (
-    <label className="select-all">
+    <label className="tick">
       <input
         type="checkbox"
         onChange={(event) => {
@@ -13,7 +13,8 @@ export function SelectAll({ form }: { form: string }) {
           boxes.forEach((box) => (box.checked = event.target.checked));
         }}
       />
-      Select all
+      <i aria-hidden="true" />
+      <span>Select all</span>
     </label>
   );
 }

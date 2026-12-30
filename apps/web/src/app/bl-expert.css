@@ -1,0 +1,185 @@
+/* The expert area: only what the design's work.css does not already hold. */
+
+/* a choice between views, as links */
+.seg-links {
+  display: flex;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  padding: 4px;
+  background: var(--tint-2);
+  border-radius: 22px;
+}
+.seg-links a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 15px;
+  border-radius: 99px;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--ink);
+}
+.seg-links a:hover {
+  background: var(--fill-2);
+}
+.seg-links a[aria-current] {
+  background: var(--bright);
+  color: var(--night);
+}
+.seg-links small {
+  color: var(--soft);
+  font-size: 13px;
+}
+.filters > .filter-name {
+  display: grid;
+  gap: 6px;
+}
+.filter-name > span {
+  font-size: 14px;
+  color: var(--soft);
+}
+
+/* a case: the list of cases, the case, the answer. Below 1400px the list starts folded (F-55). */
+.cgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+@media (min-width: 1161px) {
+  .cgrid {
+    grid-template-columns: auto minmax(0, 1fr) minmax(320px, 34%);
+  }
+}
+.cgrid > .case-main {
+  display: grid;
+  gap: 34px;
+  min-width: 0;
+}
+.cases-nav {
+  min-width: 0;
+}
+@media (min-width: 1161px) {
+  .cases-nav {
+    width: 280px;
+  }
+  .cases-nav[data-closed] {
+    width: 150px;
+  }
+}
+.cases-nav .queue-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 14px;
+  border-radius: var(--r-m);
+  background: var(--tint);
+  font-weight: 500;
+}
+.cases-nav .queue-toggle i {
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.cases-nav .queue-toggle[aria-expanded="false"] i {
+  transform: rotate(-45deg);
+}
+.cases-nav ul {
+  margin-top: 8px;
+  display: grid;
+  gap: 2px;
+}
+.cases-nav a {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: var(--r-s);
+  text-decoration: none;
+}
+.cases-nav a:hover,
+.cases-nav a[aria-current] {
+  background: var(--tint);
+}
+.cases-nav a small {
+  color: var(--soft);
+}
+
+/* wide tables scroll inside their own box */
+.table-wrap {
+  overflow-x: auto;
+}
+.table-wrap:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* what the old editor and forms still need */
+
+.picture-preview {
+  max-width: 220px;
+  max-height: 120px;
+  border-radius: var(--r-s);
+  border: 1px solid var(--line);
+}
+.site-fields fieldset,
+fieldset.list {
+  border: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+.site-item > header,
+.item-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+}
+.code {
+  font-family: var(--mono, ui-monospace, monospace);
+  font-size: 22px;
+  letter-spacing: 0.08em;
+}
+.offer-text {
+  display: block;
+  margin: 6px 0;
+}
+.polish {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.desk-foot {
+  margin-top: 40px;
+  color: var(--soft);
+  font-size: 14px;
+}
+
+/* sections of a case read as one block each, and the counts stay on one line */
+.case-main > section,
+.judge > section {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.judge .counts {
+  flex-wrap: nowrap;
+  gap: 14px 28px;
+}
+.judge .counts dd {
+  font-size: 36px;
+}
+.judge .n {
+  color: var(--accent-text);
+  font-weight: 500;
+}

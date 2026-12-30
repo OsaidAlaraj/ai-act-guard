@@ -1,8 +1,12 @@
 "use client";
+// The website editor: pick a section, change its words and pictures, publish. Publishing asks first,
+// and a refused word marks its field and takes the person to it.
 
-import { useRef, useState, useTransition } from "react";
-import { fieldIdOf } from "./field-id";
+import { useRef, useState, useTransition, type ReactNode } from "react";
+import { Btn, Fault, Field, Tick, ask } from "../../brightline/ui";
+import { toast } from "../../brightline/ui";
 import { resetPage, savePage, undoPublish, uploadImage } from "./admin-actions";
+import { fieldIdOf } from "./field-id";
 import { useLeaveWarning } from "./Unsaved";
 
 type Node = string | boolean | Node[] | { [key: string]: Node };
@@ -64,18 +68,22 @@ export function ContentEditor({
   initial,
   shape,
   viewHref,
+  canUndo,
 }: {
   page: string;
   initial: Node;
   shape: Node;
   viewHref: string;
+  /** Whether a publish before the last one can be brought back. */
+  canUndo?: boolean;
 }) {
   const [doc, setDoc] = useState<Node>(initial);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState("");
-  const [barOpen, setBarOpen] = useState(false);
   const [busy, start] = useTransition();
   const edits = useRef(0);
+  const top = typeof doc === "object" && !Array.isArray(doc) ? Object.keys(doc) : [];
+  const [part, setPart] = useState(top.includes("hero") ? "hero" : (top[0] ?? ""));
 
   useLeaveWarning(dirty);
 
@@ -90,28 +98,49 @@ export function ContentEditor({
   /** Takes the person to the field a refusal is about, and marks it until it is edited. */
   const mark = (problem: string) => {
     const id = fieldIdOf(problem);
-    const element = id ? document.getElementById(id) : null;
-    if (!element) return;
-    element.closest("details")?.setAttribute("open", "");
-    element.setAttribute("aria-invalid", "true");
-    element.addEventListener("input", () => element.removeAttribute("aria-invalid"), {
-      once: true,
-    });
-    element.focus();
+    if (!id) return;
+    const section = id.split("-")[1];
+    if (section && top.includes(section)) setPart(section);
+    // The section must be on screen before its field can be found.
+    setTimeout(() => {
+      const element = document.getElementById(id);
+      if (!element) return;
+      element.setAttribute("aria-invalid", "true");
+      element.addEventListener("input", () => element.removeAttribute("aria-invalid"), {
+        once: true,
+      });
+      element.focus();
+    }, 30);
   };
 
-  const save = () => {
-    if (!window.confirm("Publish these words? Visitors see them at once.")) return;
+  const save = async () => {
+    if (
+      !(await ask({
+        title: "Publish these words?",
+        text: "Visitors see them at once.",
+        yes: "Publish",
+      }))
+    ) {
+      return;
+    }
     start(async () => {
       const sent = edits.current;
       const result = await savePage(page, doc);
       setMessage(result.problem ?? "Saved. The page is live.");
       if (result.problem) mark(result.problem);
+      else toast("Published. The page is live.");
       if (result.saved && edits.current === sent) setDirty(false);
     });
   };
-  const reset = () => {
-    if (!window.confirm("Put every word and picture on this page back to what it shipped with?")) {
+  const reset = async () => {
+    if (
+      !(await ask({
+        title: "Reset this page?",
+        text: "Every word and picture goes back to what it shipped with.",
+        yes: "Reset page",
+        stop: true,
+      }))
+    ) {
       return;
     }
     start(async () => {
@@ -120,9 +149,16 @@ export function ContentEditor({
       else setMessage(result.problem ?? "Could not reset.");
     });
   };
-
-  const undo = () => {
-    if (!window.confirm("Put the page back to how it was before the last publish?")) return;
+  const undo = async () => {
+    if (
+      !(await ask({
+        title: "Undo the last publish?",
+        text: "The page goes back to how it was before.",
+        yes: "Undo last publish",
+      }))
+    ) {
+      return;
+    }
     start(async () => {
       const result = await undoPublish(page);
       if (result.saved) window.location.reload();
@@ -130,14 +166,16 @@ export function ContentEditor({
     });
   };
 
-  function field(path: Path, value: Node, key: string, label: string): React.ReactNode {
+  function field(path: Path, value: Node, key: string, label: string): ReactNode {
     const id = `f-${path.join("-")}`;
     if (typeof value === "boolean") {
       return (
-        <label key={id} className="check">
-          <input type="checkbox" checked={value} onChange={(e) => change(path, e.target.checked)} />{" "}
-          {key === "show" ? "Show this section on the page" : label}
-        </label>
+        <Tick
+          key={id}
+          checked={value}
+          onChange={(e) => change(path, e.currentTarget.checked)}
+          label={key === "show" ? "Show this section on the page" : label}
+        />
       );
     }
     if (typeof value === "string") {
@@ -148,28 +186,25 @@ export function ContentEditor({
       }
       const long = LONG_KEYS.has(key) || value.length > 90 || value.includes("\n");
       return (
-        <label key={id} className="field" htmlFor={id}>
-          {label}
-          {long ? (
-            <textarea
-              id={id}
-              rows={Math.min(
-                12,
-                Math.max(3, Math.ceil(value.length / 80) + value.split("\n").length - 1),
-              )}
-              maxLength={4000}
-              value={value}
-              onChange={(e) => change(path, e.target.value)}
-            />
-          ) : (
-            <input
-              id={id}
-              maxLength={4000}
-              value={value}
-              onChange={(e) => change(path, e.target.value)}
-            />
-          )}
-        </label>
+        <Field
+          key={id}
+          id={id}
+          as={long ? "textarea" : "input"}
+          label={label}
+          maxLength={4000}
+          value={value}
+          {...(long
+            ? {
+                rows: Math.min(
+                  12,
+                  Math.max(3, Math.ceil(value.length / 80) + value.split("\n").length - 1),
+                ),
+              }
+            : {})}
+          onChange={(e: { currentTarget: { value: string } }) =>
+            change(path, e.currentTarget.value)
+          }
+        />
       );
     }
     if (Array.isArray(value)) {
@@ -180,44 +215,39 @@ export function ContentEditor({
         next.splice(to, 0, next.splice(from, 1)[0]!);
         change(path, next);
       };
-      const one = humanize(key).replace(/s$/, "");
+      const one = humanize(key).replace(/ies$/, "y").replace(/s$/, "");
       return (
-        <fieldset key={id} className="list">
-          <legend>{label}</legend>
+        <div key={id} className="site-fields" role="group" aria-label={label}>
+          <h3>{label}</h3>
           {value.map((item, i) => (
-            <div key={i} className="item" role="group" aria-label={`${one} ${i + 1}`}>
-              <div className="item-bar">
-                <strong>
+            <div key={i} className="site-item" role="group" aria-label={`${one} ${i + 1}`}>
+              <header>
+                <b>
                   {one} {i + 1}
-                </strong>
-                <span>
-                  <button
-                    type="button"
-                    className="quiet"
-                    onClick={() => move(i, i - 1)}
-                    disabled={i === 0}
-                  >
+                </b>
+                <span className="acts">
+                  <Btn small kind="quiet" disabled={i === 0} onClick={() => move(i, i - 1)}>
                     Move up
-                    <span className="sr-only">
+                    <span className="sr">
                       {" "}
                       {one} {i + 1}
                     </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="quiet"
-                    onClick={() => move(i, i + 1)}
+                  </Btn>
+                  <Btn
+                    small
+                    kind="quiet"
                     disabled={i === value.length - 1}
+                    onClick={() => move(i, i + 1)}
                   >
                     Move down
-                    <span className="sr-only">
+                    <span className="sr">
                       {" "}
                       {one} {i + 1}
                     </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="quiet"
+                  </Btn>
+                  <Btn
+                    small
+                    kind="quiet"
                     onClick={() =>
                       change(
                         path,
@@ -226,24 +256,22 @@ export function ContentEditor({
                     }
                   >
                     Remove
-                    <span className="sr-only">
+                    <span className="sr">
                       {" "}
                       {one} {i + 1}
                     </span>
-                  </button>
+                  </Btn>
                 </span>
-              </div>
+              </header>
               {field([...path, i], item, key, `${one} ${i + 1}`)}
             </div>
           ))}
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => change(path, [...value, blank(sample[0]!)])}
-          >
-            Add {one.toLowerCase()}
-          </button>
-        </fieldset>
+          <p>
+            <Btn small onClick={() => change(path, [...value, blank(sample[0]!)])}>
+              Add {one.toLowerCase()}
+            </Btn>
+          </p>
+        </div>
       );
     }
     // An object: its own fields, in the order the page shows them. One inside a section is named,
@@ -252,55 +280,67 @@ export function ContentEditor({
     return (
       <div
         key={id}
-        className="group"
+        className={named ? "site-group" : "site-fields"}
         role={named ? "group" : undefined}
         aria-label={named ? label : undefined}
       >
-        {named && <p className="group-title">{label}</p>}
+        {named && <h3>{label}</h3>}
         {Object.entries(value).map(([k, v]) => field([...path, k], v, k, humanize(k)))}
       </div>
     );
   }
 
-  const top = typeof doc === "object" && !Array.isArray(doc) ? Object.entries(doc) : [];
+  const current =
+    typeof doc === "object" && !Array.isArray(doc)
+      ? (doc as Record<string, Node>)[part]
+      : undefined;
+  const changed = (k: string) =>
+    JSON.stringify((doc as Record<string, Node>)[k]) !==
+    JSON.stringify((initial as Record<string, Node>)[k]);
   return (
-    <div className="editor">
-      {top.map(([k, v]) => (
-        <details key={k} className="card editor-section" open={k === "hero" || k === "title"}>
-          <summary>
-            <h2>{humanize(k)}</h2>
-          </summary>
-          {typeof v === "object" && !Array.isArray(v)
-            ? Object.entries(v).map(([k2, v2]) => field([k, k2], v2, k2, humanize(k2)))
-            : field([k], v, k, humanize(k))}
-        </details>
-      ))}
-      <div className="editor-bar" data-open={barOpen || undefined}>
-        {/* Phones only: the actions float as one button until asked for. */}
-        <button
-          type="button"
-          className="bar-toggle"
-          aria-expanded={barOpen}
-          onClick={() => setBarOpen(!barOpen)}
-        >
-          {barOpen ? "Close" : dirty ? "Publish · not saved" : "Publish"}
-        </button>
-        <button type="button" className="primary" onClick={save} disabled={busy}>
-          {busy ? "Working…" : "Save and publish"}
-        </button>
-        <a href={viewHref} target="_blank" rel="noreferrer" className="secondary">
-          View the page
-        </a>
-        <button type="button" className="quiet" onClick={undo} disabled={busy || dirty}>
-          Undo last publish
-        </button>
-        <button type="button" className="quiet" onClick={reset} disabled={busy}>
-          Reset to shipped words
-        </button>
-        <span role="status" className={message.startsWith("Saved") ? "muted" : "error"}>
-          {message}
-        </span>
-        {dirty && !message && <span className="muted">Not saved yet</span>}
+    <div className="site-ed">
+      <nav aria-label="Sections">
+        {top.map((k) => (
+          <button
+            type="button"
+            key={k}
+            aria-current={k === part ? "true" : undefined}
+            onClick={() => setPart(k)}
+          >
+            {humanize(k)}
+            {dirty && changed(k) && " (changed)"}
+          </button>
+        ))}
+      </nav>
+      <div>
+        <h2>{humanize(part)}</h2>
+        <div className="site-fields">
+          {current !== undefined &&
+            (typeof current === "object" && !Array.isArray(current)
+              ? Object.entries(current).map(([k, v]) => field([part, k], v, k, humanize(k)))
+              : field([part], current, part, humanize(part)))}
+        </div>
+        <div className="site-save">
+          <Btn kind="main" busy={busy} onClick={() => void save()}>
+            Publish
+          </Btn>
+          <a className="btn btn-line" href={viewHref} target="_blank" rel="noreferrer">
+            View the page
+          </a>
+          <Btn
+            kind="quiet"
+            disabled={busy || dirty || canUndo === false}
+            onClick={() => void undo()}
+          >
+            Undo last publish
+          </Btn>
+          <Btn kind="quiet" disabled={busy} onClick={() => void reset()}>
+            Reset page
+          </Btn>
+          <p role="status" className={message && !message.startsWith("Saved") ? "fault" : "hint"}>
+            {message || (dirty ? "Not published yet" : "")}
+          </p>
+        </div>
       </div>
     </div>
   );
@@ -318,44 +358,38 @@ function ImageField({
   const [problem, setProblem] = useState("");
   const [busy, start] = useTransition();
   return (
-    <div className="picture">
-      <p className="label">{label}</p>
+    <div className="pic">
       {value ? (
         // eslint-disable-next-line @next/next/no-img-element -- a preview of an uploaded picture
         <img src={value} alt="" className="picture-preview" />
       ) : (
-        <p className="muted small">No picture. The page uses its own drawing.</p>
+        <p className="hint">No picture. The page uses its own drawing.</p>
       )}
-      <label className="field">
-        Choose a picture (PNG, JPEG, GIF or WebP, up to 1.5 MB)
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/gif,image/webp"
-          disabled={busy}
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const form = new FormData();
-            form.set("file", file);
-            setProblem("");
-            start(async () => {
-              const result = await uploadImage(form);
-              if (result.src) onChange(result.src);
-              else setProblem(result.problem ?? "The picture could not be uploaded.");
-            });
-          }}
-        />
-      </label>
+      <Field
+        label={`${label}: choose a picture`}
+        hint="PNG, JPEG, GIF or WebP, up to 1.5 MB"
+        type="file"
+        accept="image/png,image/jpeg,image/gif,image/webp"
+        disabled={busy}
+        onChange={(event: { currentTarget: HTMLInputElement }) => {
+          const file = event.currentTarget.files?.[0];
+          if (!file) return;
+          const form = new FormData();
+          form.set("file", file);
+          setProblem("");
+          start(async () => {
+            const result = await uploadImage(form);
+            if (result.src) onChange(result.src);
+            else setProblem(result.problem ?? "The picture could not be uploaded.");
+          });
+        }}
+      />
       {value && (
-        <button type="button" className="quiet" onClick={() => onChange("")}>
+        <Btn small onClick={() => onChange("")}>
           Remove picture
-        </button>
+        </Btn>
       )}
-      {problem && (
-        <p className="error" role="alert">
-          {problem}
-        </p>
-      )}
+      <Fault>{problem}</Fault>
     </div>
   );
 }
