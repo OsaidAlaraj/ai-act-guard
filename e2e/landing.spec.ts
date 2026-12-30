@@ -185,3 +185,48 @@ for (const path of ["/terms", "/privacy", "/changelog"]) {
     await checked(page);
   });
 }
+
+test("both sign-in pages offer the other one, and mark the one you are on", async ({ page }) => {
+  const picker = page.getByRole("navigation", { name: "Who is signing in" });
+  await page.goto("/account");
+  await expect(picker.getByRole("link", { name: "Your account" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(picker.getByRole("link", { name: "Expert sign in" })).not.toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await picker.getByRole("link", { name: "Expert sign in" }).click();
+  await expect(page).toHaveURL(/\/expert\/sign-in$/);
+  await expect(picker.getByRole("link", { name: "Expert sign in" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await picker.getByRole("link", { name: "Your account" }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(picker.getByRole("link", { name: "Your account" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});
+
+test("after asking for a link the page is one state: its heading, the address, the time limit", async ({
+  page,
+}) => {
+  await page.goto("/account");
+  await expect(async () => {
+    await page.getByLabel("Email").fill("someone@company.example");
+    await expect(page.getByLabel("Email")).toHaveValue("someone@company.example");
+  }).toPass();
+  await page.getByRole("button", { name: "Send me a link" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email.");
+  const state = page.getByRole("status").filter({ hasText: "Check your email." });
+  await expect(state).toContainText(
+    "A one-time sign-in link is on its way to someone@company.example.",
+  );
+  await expect(state).toContainText(/It works once, for \d+ minutes\./);
+  await expect(page.getByText("Your reports, your tools, one link.")).toHaveCount(0);
+  await state.getByRole("button", { name: "Use another address" }).click();
+  await expect(page.getByLabel("Email")).toBeVisible();
+});

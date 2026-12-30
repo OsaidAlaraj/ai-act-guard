@@ -12,7 +12,7 @@ export default async function OpenPage({
 }) {
   const { token } = await searchParams;
   return (
-    <Auth who="customer" pick={false}>
+    <Auth who="customer">
       {token ? (
         <>
           <h1>Open your reports</h1>

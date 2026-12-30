@@ -2056,3 +2056,28 @@ h2 .n {
     grid-template-columns: 1fr 1fr;
   }
 }
+/* the "check your email" state: one heading, the address plain, the time limit quiet, the button on the text column */
+.auth-sent {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.auth-sent h1:focus {
+  outline: none;
+}
+.auth-sent .lead {
+  margin: 0;
+}
+.auth-to {
+  color: var(--ink);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.auth-note {
+  margin: 0;
+  color: var(--soft);
+  font-size: 15px;
+}
+.auth-sent .btn {
+  margin-top: 10px;
+}

@@ -11,7 +11,7 @@ export default async function UnsubscribePage({
 }) {
   const { token, done } = await searchParams;
   return (
-    <Auth who="customer" pick={false}>
+    <Auth who="customer">
       {done ? (
         <>
           <h1>Notices are off.</h1>
