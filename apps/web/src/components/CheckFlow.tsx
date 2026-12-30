@@ -781,7 +781,7 @@ function Why({
         )}
       </header>
       <p>{fact.why}</p>
-      {!hint && read && <p>Nothing we read mentions this.</p>}
+      {!hint && <p>{read ? "Nothing we read mentions this." : "Nothing to quote yet."}</p>}
       {hint && (
         <blockquote>
           <small>{host ? "Found on your page" : "Found in what you added"}</small>“{hint.quote}”

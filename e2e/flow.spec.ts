@@ -181,6 +181,8 @@ test("going back keeps every answer, and so does the start page", async ({ page 
   await answerOne(page, CHATBOT.facts);
   await page.getByRole("button", { name: "Back" }).click();
   await expect(title(page)).toHaveText(FACTS[0]!.question);
+  // Nothing was added to be read, so the side panel has nothing to quote.
+  await expect(page.getByText("Nothing to quote yet.")).toBeVisible();
   await expect(sheet(page).locator(`input[value="${CHATBOT.facts.usesAi}"]`)).toBeChecked();
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Company name")).toHaveValue("Northstar Support Ltd");
