@@ -41,3 +41,4 @@ export {
 } from "./help";
 export { noticeStore, type NoticeClaim } from "./notices";
 export { todoStore, type StoredTodo } from "./todos";
+export { connectRemoteDb, tableCounts } from "./inspect";
