@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Btn, Field } from "../../brightline/ui";
 import { LINK_MINUTES } from "../../lib/account-constants";
 
 /** Asks for an address and says the same thing whether or not it has an account. */
-export function SignInForm() {
+export function SignInForm({ notices }: { notices?: ReactNode }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [fault, setFault] = useState("");
   const [to, setTo] = useState("");
@@ -33,40 +33,46 @@ export function SignInForm() {
     setState(response?.ok ? "sent" : "failed");
   }
   if (state === "sent") {
+    // One state: the heading says it, the address stays plain, the time limit is a quiet second line.
     return (
-      <div role="status">
-        <h2 ref={heading} tabIndex={-1}>
+      <div className="auth-sent" role="status">
+        <h1 ref={heading} tabIndex={-1}>
           Check your email.
-        </h2>
+        </h1>
         <p className="lead">
-          If <b>{to}</b> has saved reports, a sign-in link is on its way. It works once, for{" "}
-          {LINK_MINUTES} minutes.
+          If <span className="auth-to">{to}</span> has saved reports, a sign-in link is on its way.
         </p>
-        <Btn kind="quiet" onClick={() => setState("idle")}>
+        <p className="auth-note">It works once, for {LINK_MINUTES} minutes.</p>
+        <Btn kind="line" onClick={() => setState("idle")}>
           Use another address
         </Btn>
       </div>
     );
   }
   return (
-    <form className="stack" onSubmit={submit} noValidate>
-      <Field
-        label="Email"
-        name="email"
-        type="email"
-        autoComplete="email"
-        maxLength={200}
-        placeholder="you@company.example"
-        fault={
-          fault ||
-          (state === "failed"
-            ? "We could not send it. Check the address and try again in a moment."
-            : undefined)
-        }
-      />
-      <Btn kind="main" type="submit" busy={state === "sending"}>
-        Send me a link
-      </Btn>
-    </form>
+    <>
+      <h1>Your reports, your tools, one link.</h1>
+      <p className="lead">We email you a link. No password.</p>
+      {notices}
+      <form className="stack" onSubmit={submit} noValidate>
+        <Field
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          maxLength={200}
+          placeholder="you@company.example"
+          fault={
+            fault ||
+            (state === "failed"
+              ? "We could not send it. Check the address and try again in a moment."
+              : undefined)
+          }
+        />
+        <Btn kind="main" type="submit" busy={state === "sending"}>
+          Send me a link
+        </Btn>
+      </form>
+    </>
   );
 }

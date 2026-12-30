@@ -63,10 +63,8 @@ export default async function AccountPage({
   const customer = closed ? undefined : await currentCustomer();
 
   if (!customer) {
-    return (
-      <Auth who="customer">
-        <h1>Your reports, your tools, one link.</h1>
-        <p className="lead">We email you a link. No password.</p>
+    const notices = (
+      <>
         {closed && <p className="notice-bar">Accounts are not open on this site yet.</p>}
         {deleted && (
           <p className="notice-bar" role="status">
@@ -78,7 +76,19 @@ export default async function AccountPage({
             That link has been used or has run out. Ask for a new one below.
           </p>
         )}
-        {!closed && <SignInForm />}
+      </>
+    );
+    return (
+      <Auth who="customer">
+        {closed ? (
+          <>
+            <h1>Your reports, your tools, one link.</h1>
+            <p className="lead">We email you a link. No password.</p>
+            {notices}
+          </>
+        ) : (
+          <SignInForm notices={notices} />
+        )}
         <p className="auth-more">
           <Link href="/check">Check a tool</Link>
           <Link href="/privacy">Privacy policy</Link>

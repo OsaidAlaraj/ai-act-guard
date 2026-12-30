@@ -210,3 +210,23 @@ test("both sign-in pages offer the other one, and mark the one you are on", asyn
     "page",
   );
 });
+
+test("after asking for a link the page is one state: its heading, the address, the time limit", async ({
+  page,
+}) => {
+  await page.goto("/account");
+  await expect(async () => {
+    await page.getByLabel("Email").fill("someone@company.example");
+    await expect(page.getByLabel("Email")).toHaveValue("someone@company.example");
+  }).toPass();
+  await page.getByRole("button", { name: "Send me a link" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email.");
+  const state = page.getByRole("status").filter({ hasText: "Check your email." });
+  await expect(state).toContainText(
+    "If someone@company.example has saved reports, a sign-in link is on its way.",
+  );
+  await expect(state).toContainText(/It works once, for \d+ minutes\./);
+  await expect(page.getByText("Your reports, your tools, one link.")).toHaveCount(0);
+  await state.getByRole("button", { name: "Use another address" }).click();
+  await expect(page.getByLabel("Email")).toBeVisible();
+});
