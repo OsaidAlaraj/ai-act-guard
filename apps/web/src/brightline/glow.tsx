@@ -1,5 +1,5 @@
 "use client";
-// The background of the dark panels: 47 blades of light (see blades.ts). Before it can draw, the style sheet shows the same blades standing still.
+// The background of the dark panels: moving black and orange silk (see blades.ts). Until it can draw, the style sheet shows still folds in the same colors.
 import { useEffect, useRef } from "react";
 
 /** The moving picture is only for computers that draw it on a graphics chip; without one it would slow the whole page, so there it is drawn once. */

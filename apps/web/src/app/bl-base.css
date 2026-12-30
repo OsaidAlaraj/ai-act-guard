@@ -394,9 +394,21 @@ caption {
   overflow: hidden;
   border-radius: inherit;
   background:
-    linear-gradient(var(--night) 40%, rgb(10 10 10 / 0.35)),
-    linear-gradient(90deg, var(--night) 4%, #1e1e20 45%, var(--night) 96%) 0 0 / calc(100% / 47)
-      100%,
+    linear-gradient(
+      102deg,
+      var(--night) 6%,
+      #4a1a08 11%,
+      var(--night) 17%,
+      #1a1a1b 27%,
+      var(--night) 33%,
+      #171718 47%,
+      var(--night) 53%,
+      #1a1a1b 63%,
+      var(--night) 69%,
+      #6e2c08 84%,
+      var(--night) 89%,
+      #52200a 98%
+    ),
     var(--night);
 }
 .glow canvas {
