@@ -105,3 +105,23 @@ test("a saved report appears only after the emailed link is opened, and can be d
   await page.getByRole("button", { name: "Delete everything" }).click();
   await expect(page.getByText("Your account and its reports are deleted.")).toBeVisible();
 });
+
+test("an address nobody used before gets an account from the sign-in page, and it starts empty", async ({
+  page,
+}) => {
+  const email = `newcomer-${Date.now()}@example.test`;
+  await page.goto("/account");
+  await expect(async () => {
+    await page.getByLabel("Email").fill(email);
+    await expect(page.getByLabel("Email")).toHaveValue(email);
+  }).toPass();
+  await page.getByRole("button", { name: "Send me a link" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email.");
+  const mail = await page.request.get(`/api/account/test-mail?to=${encodeURIComponent(email)}`);
+  const link = /http:\/\/localhost:\d+\/account\/open\?token=\S+/.exec(
+    ((await mail.json()) as { text: string }).text,
+  )![0];
+  await page.goto(link);
+  await page.getByRole("button", { name: "Open my saved reports" }).click();
+  await expect(page.getByText("You have no saved reports yet.")).toBeVisible();
+});

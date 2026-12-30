@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import { Btn, Field } from "../../brightline/ui";
 import { LINK_MINUTES } from "../../lib/account-constants";
 
-/** Asks for an address and says the same thing whether or not it has an account. */
+/** Asks for an address; any valid one gets an account and a one-time link. */
 export function SignInForm({ notices }: { notices?: ReactNode }) {
   const [state, setState] = useState<"idle" | "sending" | "sent" | "failed">("idle");
   const [fault, setFault] = useState("");
@@ -40,7 +40,7 @@ export function SignInForm({ notices }: { notices?: ReactNode }) {
           Check your email.
         </h1>
         <p className="lead">
-          If <span className="auth-to">{to}</span> has saved reports, a sign-in link is on its way.
+          A one-time sign-in link is on its way to <span className="auth-to">{to}</span>.
         </p>
         <p className="auth-note">It works once, for {LINK_MINUTES} minutes.</p>
         <Btn kind="line" onClick={() => setState("idle")}>

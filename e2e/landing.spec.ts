@@ -223,7 +223,7 @@ test("after asking for a link the page is one state: its heading, the address, t
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email.");
   const state = page.getByRole("status").filter({ hasText: "Check your email." });
   await expect(state).toContainText(
-    "If someone@company.example has saved reports, a sign-in link is on its way.",
+    "A one-time sign-in link is on its way to someone@company.example.",
   );
   await expect(state).toContainText(/It works once, for \d+ minutes\./);
   await expect(page.getByText("Your reports, your tools, one link.")).toHaveCount(0);
