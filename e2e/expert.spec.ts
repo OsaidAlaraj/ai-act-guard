@@ -96,8 +96,13 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   await customer.locator("form.ask").getByRole("button", { name: "Continue" }).click();
   await customer.getByRole("tab", { name: /^Ask (a lawyer|an expert)/ }).click();
   await expect(customer.getByText("Sent to be checked.")).toBeVisible();
-  await page.reload();
-  await expect(page.getByText(`changed: ${question}`, { exact: false })).toBeVisible();
+  // The update travels in the background, so reload until the expert's page shows it.
+  await expect(async () => {
+    await page.reload();
+    await expect(page.getByText(`changed: ${question}`, { exact: false })).toBeVisible({
+      timeout: 2000,
+    });
+  }).toPass({ timeout: 20000 });
   await accessible(page);
   await page.getByLabel("Expected role").selectOption("provider");
   await page.getByRole("button", { name: "Save answer" }).click();
