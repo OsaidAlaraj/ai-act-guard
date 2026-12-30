@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { keepsCopy, newCheck, setKeepCopy } from "../lib/check-id";
-import { CheckPanel } from "./CheckPanel";
+import { Review } from "./CheckFlow";
 
 const nothing = () => undefined;
 
@@ -18,9 +18,16 @@ describe("the experts' copy of a result", () => {
 
   it("is offered, ticked, before the result is shown", () => {
     const markup = renderToStaticMarkup(
-      <CheckPanel flow={{ order: [] } as never} onChange={nothing} onConfirm={nothing} />,
+      <Review
+        flow={{ order: [], answers: {} } as never}
+        onChange={nothing}
+        onConfirm={nothing}
+        onBack={nothing}
+      />,
     );
-    expect(markup).toMatch(/<input type="checkbox"[^>]*checked=""/);
+    expect(markup).toMatch(
+      /<input[^>]*type="checkbox"[^>]*checked=""|<input[^>]*checked=""[^>]*type="checkbox"/,
+    );
     expect(markup).toContain("Let our experts keep a copy of this result");
   });
 });

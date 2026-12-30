@@ -1110,6 +1110,9 @@
 .gloss::details-content {
   display: inline;
 }
+.gloss:not([open]) > span {
+  display: none;
+}
 .gloss > span {
   background: var(--tint-2);
   border-radius: 6px;

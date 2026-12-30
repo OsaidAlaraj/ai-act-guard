@@ -61,7 +61,7 @@ import { sourceLabel } from "../lib/source-label";
 import { sourceKind, whySource } from "../lib/why-source";
 import type { Progress as Step } from "../server/read-page";
 import { countedRules } from "./report/model";
-import { Result } from "./Result";
+import { Result } from "./ResultScreen";
 
 interface Material {
   description: string;
@@ -1426,9 +1426,9 @@ export function Check() {
         flow={flow}
         result={at.result}
         check={checkId()}
-        actions={null}
         onChange={change}
-        onAskExpert={() => setFlow({ ...flow, expertRequested: true })}
+        onBack={back}
+        onAsked={() => setFlow({ ...flow, expertRequested: true })}
       />
     );
   const walking = (at.kind === "question" && !found) || at.kind === "check";

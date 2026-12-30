@@ -1,7 +1,7 @@
 import { LEGAL_TEST_STEPS, type FullAssessmentResult, type FullObligation } from "@aag/engine";
 import { factById, ruleTitle, STEP_NAMES } from "../../lib/flow";
 import { own, shared } from "../../lib/shared";
-import { Sources } from "../../components/ReportBlock";
+import { Sources } from "../../components/Sources";
 import { Tally } from "../../components/keel/Tally";
 import { VerdictDisc } from "../../components/keel/VerdictDisc";
 

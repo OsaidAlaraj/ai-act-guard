@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { resumeCheck, newCheck } from "../../lib/check-id";
 import { restore } from "../../lib/flow";
-import { downloadReport } from "../../components/Report";
+import { downloadPdf } from "../../lib/result-transport";
 import { Button } from "../../components/ui/button";
 
 /** Open this report again in the check, or download its PDF. `input` is the saved answers. */
@@ -51,7 +51,7 @@ export function SavedActions({
         aria-busy={pdf === "making"}
         onClick={() => {
           setPdf("making");
-          downloadReport(restore(input)).then(
+          downloadPdf(restore(input)).then(
             () => setPdf("idle"),
             () => setPdf("failed"),
           );

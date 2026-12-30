@@ -2,7 +2,6 @@ import { FULL_SCENARIOS, findBannedWording, runFull, type StepVerdict } from "@a
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Button, buttonClass } from "./Button";
-import { GlassWindow, ShellTabs } from "./Shell";
 import { Tally } from "./Tally";
 import { VerdictDisc, VerdictMark } from "./VerdictDisc";
 import { VERDICT_ORDER, VERDICT_WORD } from "./verdict";
@@ -70,53 +69,6 @@ describe("buttons", () => {
     expect(secondary).toContain("keel-btn--secondary");
     expect(secondary).toContain('type="button"');
     expect(buttonClass("primary")).toContain("keel-btn");
-  });
-});
-
-describe("glass window", () => {
-  const markup = html(
-    <GlassWindow
-      rail={{
-        label: "Sections",
-        items: [
-          { id: "home", label: "Home", href: "/", icon: "home" },
-          { id: "report", label: "Report", href: "/keel", icon: "doc", current: true },
-        ],
-      }}
-      bar={<b>Assessments</b>}
-      tabs={
-        <ShellTabs
-          label="Report views"
-          tabs={[
-            { id: "a", label: "Rules", content: "one" },
-            { id: "b", label: "To-do", count: 4, content: "two" },
-          ]}
-          active="a"
-          onSelect={() => undefined}
-        />
-      }
-    >
-      Body
-    </GlassWindow>,
-  );
-
-  it("has a labelled rail, a top bar, tabs and the inner panel", () => {
-    expect(markup).toContain('aria-label="Sections"');
-    expect(markup).toContain("keel-rail");
-    expect(markup).toContain("keel-bar");
-    expect(markup).toContain("keel-panel");
-    expect(markup).toContain('role="tablist"');
-  });
-
-  it("marks the current rail item and gives icon links a name", () => {
-    expect(markup).toMatch(/<a[^>]*aria-current="page"[^>]*>/);
-    expect(markup).toContain('aria-label="Report"');
-  });
-
-  it("selects one tab and shows only its panel", () => {
-    expect(markup.match(/aria-selected="true"/g)).toHaveLength(1);
-    expect(markup).toContain("one");
-    expect(markup).not.toContain(">two<");
   });
 });
 

@@ -12,8 +12,8 @@ const files = readdirSync(SRC, { recursive: true, encoding: "utf8" })
 
 /** These ask for a frame only to scroll once the page is drawn; how it scrolls is CSS's choice. */
 const SCROLL_ONLY = [
-  "components/Report.tsx",
-  "site/SectionLink.tsx",
+  "components/ResultScreen.tsx",
+  "components/CheckFlow.tsx",
   // Asks for a frame only to add a class; the sliding marker is CSS, which the root rule stills.
   "brightline/ui.tsx",
 ];
