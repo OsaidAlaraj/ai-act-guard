@@ -185,3 +185,28 @@ for (const path of ["/terms", "/privacy", "/changelog"]) {
     await checked(page);
   });
 }
+
+test("both sign-in pages offer the other one, and mark the one you are on", async ({ page }) => {
+  const picker = page.getByRole("navigation", { name: "Who is signing in" });
+  await page.goto("/account");
+  await expect(picker.getByRole("link", { name: "Your account" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(picker.getByRole("link", { name: "Expert sign in" })).not.toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await picker.getByRole("link", { name: "Expert sign in" }).click();
+  await expect(page).toHaveURL(/\/expert\/sign-in$/);
+  await expect(picker.getByRole("link", { name: "Expert sign in" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await picker.getByRole("link", { name: "Your account" }).click();
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(picker.getByRole("link", { name: "Your account" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+});

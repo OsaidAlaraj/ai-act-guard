@@ -64,7 +64,7 @@ export default async function AccountPage({
 
   if (!customer) {
     return (
-      <Auth who="customer" pick={false}>
+      <Auth who="customer">
         <h1>Your reports, your tools, one link.</h1>
         <p className="lead">We email you a link. No password.</p>
         {closed && <p className="notice-bar">Accounts are not open on this site yet.</p>}
