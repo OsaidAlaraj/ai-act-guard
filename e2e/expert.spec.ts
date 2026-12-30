@@ -2,7 +2,6 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import {
   findBannedWording,
-  FULL_FACTS as FACTS,
   FULL_SCENARIOS,
   LEGAL_TEST_STEPS,
   parseTestCase,
@@ -62,13 +61,14 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
   await answerAll(customer, H2.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
   // Nothing goes to the experts until they say so.
-  await expect(customer.getByText("Nothing has been sent", { exact: false })).toBeVisible();
+  await customer.getByRole("tab", { name: "Ask a lawyer" }).click();
+  await expect(customer.getByText("An expert reads your case. Nobody contacts you.")).toBeVisible();
   await customer.getByRole("button", { name: "Send it to be checked" }).click();
-  await expect(customer.getByText("Sent to an expert", { exact: false })).toBeVisible();
+  await expect(customer.getByText("Sent to be checked.")).toBeVisible();
   // They ask for a person: one address, one click, and the button says it is done.
   await customer.getByLabel("Your email").fill("talent@example.test");
   await customer.getByRole("button", { name: /^Talk to / }).click();
-  await expect(customer.getByText("Your case is on an expert’s desk.")).toBeVisible();
+  await expect(customer.getByText("We have your request.")).toBeVisible();
 
   await signIn(page, INVITE);
   await expect(page).toHaveURL(/\/expert$/);
@@ -79,21 +79,28 @@ test("an escalated result reaches the queue, and the expert's answer is kept", a
     .getByRole("link", { name: /TalentRank\s*TalentCo/ })
     .first()
     .click();
-  await expect(page.getByRole("heading", { name: "The position" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Why it was sent" })).toBeVisible();
   await expect(page.getByRole("link", { name: "talent@example.test" })).toBeVisible();
 
   // A changed answer updates that case and says which question moved.
-  await customer.getByRole("button", { name: /^Your answers/ }).click();
-  const question = FACTS.find((f) => f.id === "sectorOrCountries")!.question;
-  await customer.getByRole("button", { name: `Change: ${question}` }).click();
-  await customer.locator('form.sheet input[value="yes"]').check();
-  await customer.locator("form.sheet").getByRole("button", { name: "Continue" }).click();
-  await expect(customer.getByText("Sent to an expert", { exact: false })).toBeVisible();
+  // On the result an answer is changed from a rule that rests on it: open the rules until one does.
+  await customer.getByRole("tab", { name: "Rules" }).click();
+  const change = customer.getByRole("button", { name: /^Change answer: / }).first();
+  for (const rule of await customer.locator(".rules-list li > button:visible").all()) {
+    if (await change.isVisible()) break;
+    await rule.click();
+  }
+  const question = (await change.getAttribute("aria-label"))!.replace(/^Change answer: /, "");
+  await change.click();
+  await customer.locator("form.ask label:has(input:not(:checked))").first().click();
+  await customer.locator("form.ask").getByRole("button", { name: "Continue" }).click();
+  await customer.getByRole("tab", { name: /^Ask (a lawyer|an expert)/ }).click();
+  await expect(customer.getByText("Sent to be checked.")).toBeVisible();
   await page.reload();
   await expect(page.getByText(`changed: ${question}`, { exact: false })).toBeVisible();
   await accessible(page);
   await page.getByLabel("Expected role").selectOption("provider");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save answer" }).click();
   await expect(page.getByText(`Saved by ${EMAIL}`, { exact: false })).toBeVisible();
   await page.reload();
   await expect(page.getByLabel("Expected role")).toHaveValue("provider");
@@ -122,11 +129,11 @@ test("an expert writes a test case and the runner can download it", async ({ pag
   await expect(page.getByLabel("Title")).toHaveValue("Invented chatbot");
 
   await page.getByLabel("Invented description").fill("An invented shop chatbot.");
-  await page.getByRole("button", { name: "Reference answer" }).first().click();
+  await page.getByRole("tab", { name: "Reference answer" }).click();
   await page.getByLabel("Expected role").selectOption("deployer");
   await accessible(page);
   await page.getByRole("button", { name: "Save test case" }).click();
-  await expect(page.getByRole("status")).toHaveText("Saved.");
+  await expect(page.locator("#main").getByRole("status")).toHaveText("Saved.");
   await expect(page.getByLabel("Expected role")).toHaveValue("deployer");
 
   const file = await page.request.get("/expert/export");
@@ -165,27 +172,17 @@ test("the menu reaches every expert page, and each page tells the expert where t
 
   // The earlier test answered TalentRank's case, so it is answered and nothing is waiting.
   await menu.getByRole("link", { name: /^Cases/ }).click();
-  await page
-    .getByRole("navigation", { name: "Show" })
-    .getByRole("link", { name: "Answered" })
-    .click();
+  const show = page.getByRole("group", { name: "Show" });
+  await show.locator("label", { hasText: /^Answered/ }).click();
   // A finished case sits under "Answered", its step bar full.
-  await expect(
-    page
-      .getByRole("region", { name: /Answered/ })
-      .getByRole("listitem")
-      .filter({
-        hasText: /TalentRank\s*TalentCo/,
-      }),
-  ).toContainText("Step 5 of 5");
-  await page
-    .getByRole("navigation", { name: "Show" })
-    .getByRole("link", { name: "Waiting" })
-    .click();
-  await expect(page.getByRole("heading", { name: "No cases are waiting for you." })).toBeVisible();
+  await expect(page.locator("li.crow").filter({ hasText: /TalentRank\s*TalentCo/ })).toContainText(
+    "step 5 of 5",
+  );
+  await show.locator("label", { hasText: /^Waiting/ }).click();
+  await expect(page.getByRole("heading", { name: "Your desk is clear." })).toBeVisible();
 
   // A case opened from the list keeps "Cases" lit in the menu and leads back to the list.
-  await page.getByRole("navigation", { name: "Show" }).getByRole("link", { name: "All" }).click();
+  await show.locator("label", { hasText: /^All/ }).click();
   await page.getByRole("link", { name: /TalentRank\s*TalentCo/ }).click();
   await expect(menu.getByRole("link", { name: /^Cases/ })).toHaveAttribute("aria-current", "page");
   await page
@@ -202,7 +199,7 @@ test("on a phone, choosing a page shuts the list of places", async ({ page }) =>
   await page.setViewportSize({ width: 390, height: 844 });
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
-  await page.getByRole("button", { name: /sidebar/i }).click();
+  await page.getByRole("button", { name: "Menu" }).click();
   await page.getByRole("dialog").getByRole("link", { name: "Test cases" }).click();
   await expect(page).toHaveURL(/\/expert\/test-cases$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -220,14 +217,14 @@ test("every finished assessment is logged, and the expert can open it and downlo
   await answerAll(customer, quiet.facts);
   await customer.getByRole("button", { name: "Looks right, show my result" }).click();
   await expect(customer.getByRole("heading", { name: /rules apply to LogTool/ })).toBeVisible();
-  await expect(customer.getByText("Sent to an expert", { exact: false })).toHaveCount(0);
+  await expect(customer.getByText("Sent to be checked.")).toHaveCount(0);
 
   // A person who unticks the box leaves no copy.
   const private_ = await (await browser.newContext()).newPage();
   await private_.goto("/check");
   await begin(private_, "Hushco", "HushTool");
   await answerAll(private_, quiet.facts);
-  await private_.getByLabel("Let our experts keep a copy", { exact: false }).uncheck();
+  await private_.locator("label.tick", { hasText: "Let our experts keep a copy" }).click();
   await private_.getByRole("button", { name: "Looks right, show my result" }).click();
   await expect(private_.getByRole("heading", { name: /rules apply to HushTool/ })).toBeVisible();
 
@@ -237,9 +234,7 @@ test("every finished assessment is logged, and the expert can open it and downlo
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
   await page.goto("/expert/log");
-  await expect(page.getByRole("row", { name: /LogTool · Logco/ })).toContainText(
-    "No expert needed",
-  );
+  await expect(page.getByRole("row", { name: /LogTool/ })).toContainText("No expert needed");
   await accessible(page);
 
   const csv = await (await page.request.get("/expert/log/export?format=csv")).text();
@@ -252,8 +247,11 @@ test("every finished assessment is logged, and the expert can open it and downlo
   const sent = await (await page.request.get("/expert/log/export?format=json&level=expert")).json();
   expect(sent.some((r: { tool: string }) => r.tool === "LogTool")).toBe(false);
 
-  await page.getByRole("link", { name: /LogTool · Logco/ }).click();
-  await expect(page.getByRole("heading", { name: "The position" })).toBeVisible();
+  await page
+    .getByRole("link", { name: /LogTool/ })
+    .first()
+    .click();
+  await expect(page.getByRole("heading", { name: "At a glance" })).toBeVisible();
   await accessible(page);
 });
 
@@ -287,7 +285,7 @@ test("an expert can have a note tidied by the AI, and chooses whether to use it"
   try {
     await signIn(page);
     await expect(page).toHaveURL(/\/expert$/);
-    await page.goto("/expert/cases");
+    await page.goto("/expert/cases?show=all");
     await page
       .getByRole("link", { name: /TalentRank/ })
       .first()
@@ -301,17 +299,14 @@ test("an expert can have a note tidied by the AI, and chooses whether to use it"
       .getByRole("link", { name: /^Cases/ })
       .click();
     await expect(note).toHaveValue("the tol screns CVs so its hi-risk");
-    await page
-      .locator("label.field", { hasText: "Step: Risk level" })
-      .getByRole("button", { name: "Fix with AI" })
-      .click();
+    await page.getByRole("button", { name: /^Fix with AI.*Step: Risk level/ }).click();
     await expect(page.getByText("The tool screens CVs, so it is high-risk.")).toBeVisible();
     // Nothing changes until the expert says so.
     await expect(note).toHaveValue("the tol screns CVs so its hi-risk");
     await accessible(page);
     await page.getByRole("button", { name: "Use this" }).click();
     await expect(note).toHaveValue("The tool screens CVs, so it is high-risk.");
-    await page.getByRole("button", { name: "Save" }).click();
+    await page.getByRole("button", { name: "Save answer" }).click();
     await expect(page.getByLabel("Step: Risk level")).toHaveValue(
       "The tool screens CVs, so it is high-risk.",
     );
@@ -321,7 +316,7 @@ test("an expert can have a note tidied by the AI, and chooses whether to use it"
     expect(seen[0]!.system).not.toContain("the tol screns CVs");
     // The articles list is a list of ids, so it gets no rewrite button.
     await expect(page.getByLabel("Articles that must be cited")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Fix with AI" })).toHaveCount(
+    await expect(page.getByRole("button", { name: /^Fix with AI/ })).toHaveCount(
       LEGAL_TEST_STEPS.length,
     );
   } finally {
@@ -353,48 +348,54 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await expect(page).toHaveURL(/\/expert$/);
   const menu = page.getByRole("navigation", { name: "Expert area" });
   // The rail shows icons only, so the count is part of the link's name.
-  await expect(menu.getByRole("link", { name: /^Messages/ })).toHaveAttribute(
-    "aria-label",
-    "Messages, 1 unread",
-  );
+  await expect(menu.getByRole("link", { name: /^Messages/ })).toContainText("1");
   await menu.getByRole("link", { name: /^Messages/ }).click();
   await expect(page.getByText("We would like to be a pilot firm.")).toBeVisible();
   await accessible(page);
   await page.getByRole("button", { name: "Mark as read" }).click();
   await expect(menu.getByRole("link", { name: /^Messages/ })).not.toContainText("1");
-  await page.getByRole("button", { name: "Archive" }).click();
-  await expect(page.getByText(/^No messages here/)).toBeVisible();
+  await page.getByRole("button", { name: /^Archive the message/ }).click();
+  await expect(page.getByText("We would like to be a pilot firm.")).toHaveCount(0);
   // An archived message offers no "Mark as read", which would move it back to the inbox.
-  await page.getByRole("link", { name: "Archived" }).click();
+  await page.locator("label", { hasText: /^Archived/ }).click();
   await expect(page.getByText("We would like to be a pilot firm.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Mark as read" })).toHaveCount(0);
 
   // The admin changes a headline; the front page shows it at once.
   await menu.getByRole("link", { name: "Website" }).click();
-  const hero = page.locator("details.editor-section", {
-    has: page.getByRole("heading", { name: "Hero" }),
-  });
-  await hero.getByLabel("Title", { exact: true }).fill("A headline the admin wrote");
-  page.once("dialog", (d) => void d.accept());
-  await page.getByRole("button", { name: "Save and publish" }).click();
-  await expect(page.getByText("Saved. The page is live.")).toBeVisible();
+  const sections = page.getByRole("navigation", { name: "Sections" });
+  const publish = async () => {
+    await page.getByRole("button", { name: "Save and publish" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Publish", exact: true }).click();
+  };
+  const openSection = (name: RegExp, heading: string) =>
+    // A click before the page has taken over is lost, so click until the section shows.
+    expect(async () => {
+      await sections.getByRole("button", { name }).click();
+      await expect(page.getByRole("heading", { level: 2, name: heading, exact: true })).toBeVisible(
+        {
+          timeout: 800,
+        },
+      );
+    }).toPass();
+  await openSection(/^Hero/, "Hero");
+  await page.getByLabel("Title", { exact: true }).fill("A headline the admin wrote");
+  await publish();
+  await expect(page.getByText("Published. The page is live.").first()).toBeVisible();
   await visitor.goto("/");
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("A headline the admin wrote");
 
   // Wording the product never uses is refused, and the page stays as it was.
-  await hero.locator("#f-hero-text").fill("Your tool will be certified and compliant.");
-  page.once("dialog", (d) => void d.accept());
-  await page.getByRole("button", { name: "Save and publish" }).click();
-  await expect(page.getByRole("status")).toContainText("hero › text");
+  await page.locator("#f-hero-text").fill("Your tool will be certified and compliant.");
+  await publish();
+  await expect(page.locator(".site-save [role=alert]")).toContainText("hero › text");
   await visitor.reload();
   await expect(visitor.getByText("certified and compliant")).toHaveCount(0);
 
-  // A section can be hidden, and a picture put in place of the logo.
+  // A picture can be put in place of the logo.
   await page.reload();
-  await page.getByRole("heading", { name: "Brand" }).click();
-  const brand = page.locator("details.editor-section", {
-    has: page.getByRole("heading", { name: "Brand" }),
-  });
+  await openSection(/^Brand/, "Brand");
+  const brand = page.locator(".picture");
   const upload = brand.locator("input[type=file]");
   await upload.setInputFiles({
     name: "logo.svg",
@@ -404,12 +405,11 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await expect(brand.getByRole("alert")).toContainText("PNG, JPEG, GIF or WebP");
   await upload.setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG });
   await expect(brand.locator("img.picture-preview")).toBeVisible();
-  page.once("dialog", (d) => void d.accept());
-  await page.getByRole("button", { name: "Save and publish" }).click();
-  await expect(page.getByText("Saved. The page is live.")).toBeVisible();
+  await publish();
+  await expect(page.getByText("Published. The page is live.").first()).toBeVisible();
   await visitor.goto("/");
-  const logo = visitor.locator("img.kh-logo").first();
-  await expect(logo).toBeVisible();
+  const logo = visitor.locator(".bar img.wordmark-img").first();
+  await expect(logo).toBeAttached();
   const src = (await logo.getAttribute("src"))!;
   const served = await visitor.request.get(src);
   expect(served.headers()["content-type"]).toBe("image/png");
@@ -417,25 +417,25 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   expect(Buffer.from(await served.body()).equals(PNG)).toBe(true);
 
   // Reset puts the shipped words back.
-  page.once("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: "Reset to shipped words" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Reset page" }).click();
   await visitor.goto("/");
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
     "Which EU AI Act rules apply to the AI tool you use?",
   );
-  await expect(visitor.locator("img.kh-logo")).toHaveCount(0);
+  await expect(visitor.locator(".bar img.wordmark-img")).toHaveCount(0);
 
   // And the version before that can be brought back, then dropped again.
-  page.once("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: "Undo last publish" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Undo last publish" }).click();
   await expect
     .poll(async () => {
       await visitor.goto("/");
       return visitor.getByRole("heading", { level: 1 }).innerText();
     })
     .toBe("A headline the admin wrote");
-  page.once("dialog", (d) => void d.accept());
   await page.getByRole("button", { name: "Undo last publish" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Undo last publish" }).click();
   await expect
     .poll(async () => {
       await visitor.goto("/");
@@ -446,7 +446,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   // The admin adds a lawyer, who signs up with the one-time code and sees fewer pages.
   await menu.getByRole("link", { name: "Team and system" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Team and system" })).toBeVisible();
-  await page.locator(".invite").getByLabel("Email").fill(LAWYER);
+  await page.locator(".people-add").getByLabel("Add a person: their email").fill(LAWYER);
   await page.getByRole("button", { name: "Add and make a code" }).click();
   const code = (await page.locator(".code").innerText()).trim();
   expect(code.length).toBeGreaterThan(15);

@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { createServer, type Server } from "node:http";
 import { FULL_FACTS as FACTS, findBannedWording } from "../packages/engine/src/index";
-import { begin } from "./answering";
+import { begin, tick } from "./answering";
 
 const QUOTE = "It writes a new answer to every question with a large language model.";
 const PAGE = `<html><head><title>Northstar Reply</title></head><body><main><h1>Northstar Reply</h1>
@@ -87,11 +87,12 @@ test("a page gives a suggestion with its quote, and never an answer", async ({ p
   expect(violations.map((v) => v.id)).toEqual([]);
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
 
-  await page.locator('input[value="no"]').check();
+  await tick(page, 'input[value="no"]');
   await expect(page.getByText("Your text points to another answer.")).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "Check your answers" })).toBeVisible();
-  await expect(page.getByText(/AI suggestion: /)).toBeVisible();
+  // The page said yes and the person said no: the answer stays theirs, and nothing claims the page agreed.
+  await expect(page.getByText("Your page says so too")).toHaveCount(0);
 });
 
 test("a page that tells software what to answer gives no suggestion", async ({ page }) => {
@@ -124,12 +125,24 @@ test("another site cannot use the reader", async ({ request }) => {
 
 async function startWithFile(page: Page, buffer: Buffer) {
   await page.goto("/check");
-  await page.getByLabel("Tool name").fill("Northstar Reply");
-  await page.getByLabel("Company name").fill("Northstar");
-  await page.getByRole("button", { name: "File", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Which AI tool do you use?" }),
+  ).toBeVisible();
+  await page.locator("details.extra > summary").click();
+  await tick(page, 'input[name="mode"]:not(:checked) ~ span:text-is("File")');
   const file = { name: "notes.pdf", mimeType: "application/pdf", buffer };
   await page.getByLabel("Choose a PDF or Word file").setInputFiles(file);
+  for (const [label, text] of [
+    ["Tool name", "Northstar Reply"],
+    ["Company name", "Northstar"],
+  ] as const) {
+    await expect(async () => {
+      await page.getByLabel(label).fill(text);
+      await expect(page.getByLabel(label)).toHaveValue(text, { timeout: 500 });
+    }).toPass();
+  }
   if (buffer.length > 2_000_000) return;
+  await tick(page, "input[name=agreed]");
   await page.getByRole("button", { name: "Check this tool" }).click();
 }
 

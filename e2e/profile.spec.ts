@@ -7,25 +7,38 @@ import { answerAll, answerOne, begin, sheet } from "./answering";
 
 const CHATBOT = FULL_SCENARIOS.find((s) => s.id === "H7")!;
 
-test("the profile card fills in, and is corrected at the checkpoint", async ({ page }) => {
+test("the answers panel fills in as answers land, and a corrected name starts a new check", async ({
+  page,
+}) => {
   await page.goto("/check");
   await begin(page);
-  const card = page.getByRole("complementary", { name: "Your profile" });
-  await expect(card).toContainText("Fills in as you answer.");
   await expect(sheet(page)).toBeVisible();
+  const panel = page.getByRole("dialog", { name: "Your answers" });
+  await page.getByRole("button", { name: /^Your answers/ }).click();
+  await expect(panel).toContainText("Fills in as you answer.");
+  await expect(panel).toContainText("Northstar Support Ltd");
+  await page.keyboard.press("Escape");
   await answerOne(page, CHATBOT.facts);
-  await expect(card.getByText("Uses AI", { exact: true })).toBeVisible();
-  await expect(card.getByRole("button")).toHaveCount(0);
+  await page.getByRole("button", { name: /^Your answers/ }).click();
+  await expect(panel.getByText("Uses AI", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
 
   await answerAll(page, CHATBOT.facts);
-  await expect(card.getByRole("heading", { name: "Your profile" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Check your answers" })).toBeVisible();
   await page.waitForTimeout(900);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
-  await card.getByRole("button", { name: "Edit names" }).click();
-  await card.getByLabel("Company").fill("Northstar Care Ltd");
-  await card.getByRole("button", { name: "Save names" }).click();
-  await expect(card).toContainText("Northstar Care Ltd");
-  await expect(page.getByRole("heading", { name: "Check your answers" })).toBeVisible();
+
+  // A name is corrected on the start screen.
+  for (let i = 0; i < 40 && !(await page.getByLabel("Company name").isVisible()); i += 1) {
+    await page.getByRole("button", { name: "Back" }).click();
+  }
+  await page.getByLabel("Company name").fill("Northstar Care Ltd");
+  await page.getByRole("button", { name: "Check this tool" }).click();
+  await expect(sheet(page)).toBeVisible();
+  await page.getByRole("button", { name: /^Your answers/ }).click();
+  await expect(panel).toContainText("Northstar Care Ltd");
+  // Another company name is another check: it starts empty.
+  await expect(panel).toContainText("Fills in as you answer.");
 });

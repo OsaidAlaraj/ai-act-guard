@@ -6,7 +6,6 @@ import { answerAll, begin } from "./answering";
 
 // Stays automatic, so no expert case is left behind for the expert tests.
 const QUIET = FULL_SCENARIOS.find((s) => runFull(s.facts).result.review.level === "automatic")!;
-const NAME = "Support Assistant at Northstar Support Ltd";
 
 /** A signed-in account holding one saved report, made the way a customer makes it. */
 async function accountWithReport(page: Page, who: string) {
@@ -19,22 +18,20 @@ async function accountWithReport(page: Page, who: string) {
   await page.getByRole("button", { name: "Save to my account" }).click();
   await page.getByLabel("Your email, to open your reports later").fill(email);
   await page.getByRole("button", { name: "Save to my account" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "We sent a sign-in link" }),
-  ).toBeVisible();
+  await expect(page.locator(".keep").filter({ hasText: "We sent a sign-in link" })).toBeVisible();
   const mail = await page.request.get(`/api/account/test-mail?to=${encodeURIComponent(email)}`);
   const link = /http:\/\/localhost:\d+\/account\/open\?token=\S+/.exec(
     ((await mail.json()) as { text: string }).text,
   )![0];
   await page.goto(link);
   await page.getByRole("button", { name: "Open my saved reports" }).click();
-  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await expect(page.getByText(`Signed in as ${email}`)).toBeAttached();
 }
 
 async function openTracker(page: Page) {
   await page.goto("/account");
   await page.getByRole("link", { name: /^To-do tracker for/ }).click();
-  await expect(page.getByRole("heading", { name: "To-do tracker" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^To do for / })).toBeVisible();
 }
 
 /** No axe violations and no banned wording on what is shown. */
@@ -45,7 +42,13 @@ async function accessible(page: Page) {
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
 }
 
-const item = (page: Page, n: number) => page.locator(".keel-track-item").nth(n);
+/** The nth to-do, opened: they are folded until asked for. */
+async function item(page: Page, n: number) {
+  const one = page.locator("li.todo").nth(n);
+  const head = one.getByRole("button", { expanded: false }).first();
+  if (await head.count()) await head.click();
+  return one;
+}
 
 async function otherAccount(browser: Browser) {
   const context = await browser.newContext({
@@ -60,25 +63,27 @@ test("add, edit, mark done and see what is overdue", async ({ page }) => {
   test.setTimeout(90_000);
   await accountWithReport(page, "ada");
   await openTracker(page);
-  await expect(page.getByText(NAME).first()).toBeVisible();
-  const first = item(page, 0);
-  const total = await page.locator(".keel-track-item").count();
+  await expect(page.getByText("Support Assistant at Northstar Support Ltd")).toBeVisible();
+  const total = await page.locator("li.todo").count();
   expect(total).toBeGreaterThan(0);
   await expect(
-    page.getByRole("status").filter({ hasText: `${total} open · 0 in progress` }),
+    page
+      .getByRole("status")
+      .filter({ hasText: `0 of ${total} done, 0 in progress, ${total} open` }),
   ).toBeVisible();
+  const first = await item(page, 0);
 
   // Add owner, a past due date, a status and a note.
   await first.getByLabel("Owner").fill("Ada Lovelace");
   await first.getByLabel("Due date").fill("2020-01-15");
-  await first.getByLabel("Status").selectOption("in-progress");
+  await first.locator("label").filter({ hasText: "In progress" }).click();
   await first.getByLabel("Note").fill("Waiting for the vendor <b>not bold</b>");
   await first.getByRole("button", { name: "Save" }).click();
   await expect(first.getByText("Saved.")).toBeVisible();
   // Late is said in words, with the day.
-  await expect(first.getByText("Overdue since 2020-01-15")).toBeVisible();
+  await expect(first.locator("h2")).toContainText("Late: 2020-01-15");
   await expect(page.getByRole("status").filter({ hasText: "1 in progress" })).toContainText(
-    "1 overdue",
+    "1 late",
   );
 
   // Desktop and phone width both pass axe, with a late to-do on the page.
@@ -91,27 +96,28 @@ test("add, edit, mark done and see what is overdue", async ({ page }) => {
   await page.reload();
   // Fields are live only once the page has loaded its scripts.
   await page.waitForLoadState("networkidle");
-  await expect(first.getByLabel("Owner")).toHaveValue("Ada Lovelace");
-  await expect(first.getByLabel("Note")).toHaveValue("Waiting for the vendor <b>not bold</b>");
-  await expect(first.locator("b b")).toHaveCount(0);
-  await expect(first.getByText("Overdue since 2020-01-15")).toBeVisible();
+  const again = await item(page, 0);
+  await expect(again.getByLabel("Owner")).toHaveValue("Ada Lovelace");
+  await expect(again.getByLabel("Note")).toHaveValue("Waiting for the vendor <b>not bold</b>");
+  await expect(again.locator("b b")).toHaveCount(0);
+  await expect(again.locator("h2")).toContainText("Late: 2020-01-15");
 
   // Saving by keyboard keeps focus on the Save button, and saving nothing new says so.
-  await first.getByRole("button", { name: "Save" }).focus();
+  await again.getByRole("button", { name: "Save" }).focus();
   await page.keyboard.press("Enter");
-  await expect(first.getByText("Nothing new to save.")).toBeVisible();
-  await expect(first.getByRole("button", { name: "Save" })).toBeFocused();
+  await expect(again.getByText("Nothing new to save.")).toBeVisible();
+  await expect(again.getByRole("button", { name: "Save" })).toBeFocused();
 
   // Edit, then mark done: no longer overdue.
-  await first.getByLabel("Owner").fill("Grace");
-  await first.getByRole("button", { name: "Save" }).click();
-  await expect(first.getByText("Saved.")).toBeVisible();
-  await first.getByLabel("Status").selectOption("done");
+  await again.getByLabel("Owner").fill("Grace");
+  await again.getByRole("button", { name: "Save" }).click();
+  await expect(again.getByText("Saved.")).toBeVisible();
+  await again.locator("label").filter({ hasText: "Done" }).click();
   await first.getByRole("button", { name: "Save" }).click();
   await expect(first.getByText("Saved.")).toBeVisible();
   await expect(first.getByRole("button", { name: "Save" })).toBeFocused();
   await expect(first.getByText(/Overdue since/)).toHaveCount(0);
-  await expect(page.getByRole("status").filter({ hasText: "1 done" })).not.toContainText("overdue");
+  await expect(page.getByRole("status").filter({ hasText: "1 of" })).not.toContainText("late");
 });
 
 test("another account cannot read or change it", async ({ page, browser }) => {
@@ -119,7 +125,7 @@ test("another account cannot read or change it", async ({ page, browser }) => {
   await accountWithReport(page, "ada");
   await openTracker(page);
   const reportId = decodeURIComponent(new URL(page.url()).pathname.split("/").pop()!);
-  const first = item(page, 0);
+  const first = await item(page, 0);
   await first.getByLabel("Owner").fill("Ada Lovelace");
   await first.getByRole("button", { name: "Save" }).click();
   await expect(first.getByText("Saved.")).toBeVisible();
@@ -152,7 +158,7 @@ test("another account cannot read or change it", async ({ page, browser }) => {
 
   // Ada's note is untouched.
   await page.reload();
-  await expect(item(page, 0).getByLabel("Owner")).toHaveValue("Ada Lovelace");
+  await expect((await item(page, 0)).getByLabel("Owner")).toHaveValue("Ada Lovelace");
 });
 
 test("a malformed body gets 400, not a server error", async ({ page }) => {

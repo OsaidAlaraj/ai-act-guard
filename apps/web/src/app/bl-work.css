@@ -1463,7 +1463,7 @@
   min-height: 44px;
   width: 100%;
 }
-.dialog-in > header h2,
+.dialog-in > .dialog-head h2,
 .home .dialog h2 {
   font-size: 24px;
   letter-spacing: -0.03em;

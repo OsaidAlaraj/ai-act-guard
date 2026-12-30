@@ -255,6 +255,12 @@ caption {
 .wordmark:hover .logo {
   transform: rotate(90deg);
 }
+.wordmark-img {
+  height: 28px;
+  width: auto;
+  max-width: 160px;
+  object-fit: contain;
+}
 .ring {
   width: 100%;
   overflow: visible;
@@ -903,7 +909,7 @@ details[open] > summary::after {
   background: rgb(10 10 11 / 0.5);
   backdrop-filter: blur(3px);
 }
-.dialog-in > header {
+.dialog-in > .dialog-head {
   display: flex;
   justify-content: space-between;
   align-items: center;

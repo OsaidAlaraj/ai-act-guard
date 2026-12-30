@@ -157,9 +157,23 @@ export function Toasts() {
   );
 }
 
-export const Wordmark = ({ href = "/", name = "Keel" }: { href?: string; name?: string }) => (
+/** The owner's own picture (set at /expert/website) stands in for the drawn logo. */
+export const Wordmark = ({
+  href = "/",
+  name = "Keel",
+  logo = "",
+}: {
+  href?: string;
+  name?: string;
+  logo?: string;
+}) => (
   <Link className="wordmark" href={href} aria-label={`${name}, front page`}>
-    <Logo />
+    {logo ? (
+      // eslint-disable-next-line @next/next/no-img-element -- an uploaded picture, served by /media
+      <img className="wordmark-img" src={logo} alt="" />
+    ) : (
+      <Logo />
+    )}
     <span aria-hidden="true">{name}</span>
   </Link>
 );
@@ -315,12 +329,12 @@ export function Dialog({
     >
       {(open || there) && (
         <div className="dialog-in">
-          <header>
+          <div className="dialog-head">
             <h2 id={id}>{kept.current.title}</h2>
             <button type="button" className="close" onClick={onClose} aria-label="Close">
               <Icon name="close" />
             </button>
-          </header>
+          </div>
           <div className="dialog-body">{kept.current.children}</div>
         </div>
       )}

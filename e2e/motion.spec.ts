@@ -18,7 +18,9 @@ const H1 = FULL_SCENARIOS.find((s) => s.id === "H1")!;
 /** Every element (and its ::before and ::after) that would still animate or ease. */
 const moving = (page: Page) =>
   page.evaluate(() => {
-    const seconds = (list: string) => Math.max(...list.split(",").map((one) => parseFloat(one)));
+    // The root rule stills motion to 0.01 ms, not to nothing; anything above a thousandth of a second still moves.
+    const seconds = (list: string) =>
+      Math.max(...list.split(",").map((one) => parseFloat(one))) > 0.001 ? 1 : 0;
     const found: string[] = [];
     for (const element of document.querySelectorAll("*")) {
       for (const pseudo of [undefined, "::before", "::after"]) {

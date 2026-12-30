@@ -27,7 +27,7 @@ export function Bar({
   return (
     <header className="bar" data-small={small || undefined}>
       <div className="bar-in">
-        <Wordmark name={brand.name} />
+        <Wordmark name={brand.name} logo={brand.logo} />
         <nav className="bar-links" aria-label="Main">
           {nav.links
             .filter((l) => !["#customers", "#partners"].includes(l.href))

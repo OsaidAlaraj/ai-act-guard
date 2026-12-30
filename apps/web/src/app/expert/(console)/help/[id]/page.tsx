@@ -2,7 +2,7 @@ import { helpStore, HELP_STATUSES } from "@aag/db";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Top } from "../../../../../brightline/shell";
-import { CallButton } from "../../../../../components/help/HelpForms";
+import { MoveOn } from "../../../../../components/help/MoveOn";
 import { Thread, type Stage } from "../../../../../components/help/Thread";
 import { tasksOf } from "../../../../../components/report/model";
 import { restore, view } from "../../../../../lib/flow";
@@ -51,9 +51,9 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
           next &&
           next !== "new" && (
             <div className="acts">
-              <CallButton url={`${base}/status`} method="POST" body={{ status: next }}>
+              <MoveOn url={`${base}/status`} to={next as keyof typeof STEP_WORDS}>
                 {STEP_WORDS[next as keyof typeof STEP_WORDS]}
-              </CallButton>
+              </MoveOn>
             </div>
           )
         }

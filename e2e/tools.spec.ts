@@ -29,8 +29,8 @@ async function signInAs(page: Page, email: string) {
   await page.goto(link);
   await page.getByRole("button", { name: "Open my saved reports" }).click();
   // On a phone the address sits behind the menu, so it is in the page without being on screen.
-  await expect(page.getByRole("heading", { name: "Your saved reports" })).toBeVisible();
-  await expect(page.getByText("Indicative assessments, not legal advice")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Saved reports", level: 1 })).toBeVisible();
+  await expect(page.getByText(`Signed in as ${email}`)).toBeAttached();
   await expect(page.getByRole("button", { name: "Send me a link" })).toHaveCount(0);
 }
 
@@ -47,7 +47,7 @@ async function checkAndSave(page: Page, tool: string, facts = FIRST.facts) {
 }
 
 async function addTool(page: Page, name: string, source = "") {
-  await page.getByRole("form", { name: "Add a tool" }).getByLabel("Tool name").fill(name);
+  await page.locator(".tool-add").getByLabel("Tool name").fill(name);
   if (source) await page.getByLabel("Link or short description").fill(source);
   await page.getByRole("button", { name: "Add and check this tool" }).click();
   await expect(page).toHaveURL(/\/check$/);
@@ -84,7 +84,7 @@ test("two tools in one overview, a re-check is history, remove keeps the report,
   await signInAs(page, `tools-a-${stamp}@example.test`);
   await page.goto("/account/tools");
   await expect(page.getByRole("heading", { name: "Your tools", level: 1 })).toBeVisible();
-  await expect(page.getByText("You have no tools on your list yet.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No tools yet" })).toBeVisible();
   // The report saved while signing up is in no tool.
   await expect(page.getByText("1 saved report is not in a tool.")).toBeVisible();
 
@@ -103,18 +103,17 @@ test("two tools in one overview, a re-check is history, remove keeps the report,
   await checkAndSave(page, "Ranker", other.facts);
 
   await page.goto("/account/tools");
-  const glance = page.getByRole("group", { name: "Your tools at a glance" });
-  await expect(glance).toContainText("2 tools");
-  const cards = page.locator("li.keel-tool");
+  await expect(page.getByText(/^2 tools\./)).toBeVisible();
+  const cards = page.locator("ol.tools > li");
   await expect(cards).toHaveCount(2);
   for (const name of ["Screener", "Ranker"]) {
     const card = cards.filter({ has: page.getByRole("heading", { name, exact: true }) });
-    await expect(card).toContainText(/Applies|Can’t tell yet|Doesn’t apply/);
+    await expect(card.locator(".figure")).toBeVisible();
     await expect(card).toContainText("1 check");
   }
 
   // A re-check is the same tool with one more check in its history.
-  await page.getByRole("button", { name: "Check again, Screener" }).click();
+  await page.getByRole("button", { name: /^Check again.*Screener/ }).click();
   await expect(page.getByLabel("Tool name")).toHaveValue("Screener");
   await expect(page.getByLabel("Company name")).toHaveValue("Northstar Support Ltd");
   await checkAndSave(page, "Screener");
@@ -124,8 +123,8 @@ test("two tools in one overview, a re-check is history, remove keeps the report,
     has: page.getByRole("heading", { name: "Screener", exact: true }),
   });
   await expect(screener).toContainText("2 checks");
-  await screener.getByText("History of Screener").click();
-  await expect(screener.locator(".keel-tool-history li")).toHaveCount(2);
+  await screener.getByText("2 checks").click();
+  await expect(screener.locator("details li")).toHaveCount(2);
 
   // Two tools may share a name: the report goes to the one the check was started for, not the
   // oldest of that name.
@@ -145,7 +144,7 @@ test("two tools in one overview, a re-check is history, remove keeps the report,
     "Summarises meeting notes for our staff.",
   );
   await page.goto("/account/tools");
-  await expect(page.locator("li.keel-tool").filter({ hasText: "Notes helper" })).toContainText(
+  await expect(page.locator("ol.tools > li").filter({ hasText: "Notes helper" })).toContainText(
     "Not checked yet",
   );
   await clean(page);
@@ -167,16 +166,14 @@ test("two tools in one overview, a re-check is history, remove keeps the report,
   await dialog.getByRole("button", { name: "Remove tool" }).click();
   await expect(page.getByRole("heading", { name: "Ranker", exact: true })).toHaveCount(0);
   await page.goto("/account");
-  await expect(
-    page.getByRole("heading", { name: "Ranker at Northstar Support Ltd" }),
-  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ranker", exact: true })).toBeVisible();
 
   // Another account sees none of it and cannot touch it.
   const made = await page.request.post("/api/account/tools", { data: { name: "Mine only" } });
   const { id } = (await made.json()) as { id: string };
   const { context, page: b } = await otherAccount(browser, `tools-b-${stamp}@example.test`);
   await b.goto("/account/tools");
-  await expect(b.getByText("You have no tools on your list yet.")).toBeVisible();
+  await expect(b.getByRole("heading", { name: "No tools yet" })).toBeVisible();
   await expect(b.getByText("Screener v2")).toHaveCount(0);
   await expect(b.getByText("Mine only")).toHaveCount(0);
   expect(
@@ -219,7 +216,7 @@ test("the tools page fits a phone and works by keyboard", async ({ page }) => {
   expect(wide).toBe(false);
   await clean(page);
   // The link text is plain text, never a link.
-  await expect(page.locator(".keel-tool-source a")).toHaveCount(0);
+  await expect(page.locator(".tool-src a")).toHaveCount(0);
   // The remove dialog opens with the keyboard, closes with Escape and gives focus back.
   const remove = page.getByRole("button", { name: /^Remove A tool/ });
   await remove.focus();

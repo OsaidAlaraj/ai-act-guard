@@ -1059,7 +1059,8 @@ function useKeep(flow: Flow, getPdf: () => void) {
     [declined, setDeclined] = useState(false),
     [kept, setKept] = useState(false),
     [outcome, setOutcome] = useState<SaveOutcome>(),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [pending, setPending] = useState(false);
   // A changed answer is a different report: what was said about the last one no longer holds.
   useEffect(() => {
     setOutcome(undefined);
@@ -1178,10 +1179,19 @@ function useKeep(flow: Flow, getPdf: () => void) {
       </Dialog>
     </div>
   );
+  // A PDF asked for before the account status has arrived waits for it: whether to ask for an
+  // address first depends on it.
+  useEffect(() => {
+    if (!pending || status === undefined) return;
+    setPending(false);
+    if (asksFirst) setPanel("pdf");
+    else getPdf();
+  }, [pending, status, asksFirst, getPdf]);
   return {
     node,
     pdf: () => {
-      if (asksFirst) setPanel("pdf");
+      if (status === undefined) setPending(true);
+      else if (asksFirst) setPanel("pdf");
       else getPdf();
     },
   };

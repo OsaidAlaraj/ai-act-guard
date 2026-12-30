@@ -23,16 +23,14 @@ test("a customer asks for notices, gets one, and turns them off from the mail", 
   await page.getByRole("button", { name: "Save to my account" }).click();
   await page.getByLabel("Your email, to open your reports later").fill(email);
   await page.getByRole("button", { name: "Save to my account" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "We sent a sign-in link" }),
-  ).toBeVisible();
+  await expect(page.locator(".keep").filter({ hasText: "We sent a sign-in link" })).toBeVisible();
   await page.goto(/https?:\/\/\S+\/account\/open\?token=\S+/.exec(await mail(email))![0]);
   await page.getByRole("button", { name: "Open my saved reports" }).click();
 
   await page.goto("/account/settings");
   const box = page.getByRole("checkbox", { name: /Email me when a change/ });
   await expect(box).not.toBeChecked();
-  await box.check();
+  await page.locator("label.tick", { hasText: /Email me when a change/ }).click();
   await page.getByRole("button", { name: "Save choice" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Email notices are on." })).toBeVisible();
 

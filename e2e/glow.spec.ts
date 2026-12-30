@@ -16,17 +16,20 @@ const draws = (page: Page) => page.evaluate(() => (window as unknown as { draws:
 test("the front page glow moves", async ({ page }) => {
   await countDraws(page);
   await page.goto("/");
-  await expect(page.locator(".kh-hero .glow canvas")).toBeAttached();
+  await expect(page.locator(".hero .glow canvas")).toBeAttached();
   await page.waitForTimeout(1000);
   const before = await draws(page);
   await page.waitForTimeout(1000);
   expect(await draws(page)).toBeGreaterThan(before + 10);
 });
 
-test("the check screen glow stops drawing, also while the pointer moves", async ({ page }) => {
+test("for a visitor who asks for less motion the glow is drawn and then stays still", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await countDraws(page);
-  await page.goto("/check");
-  await expect(page.locator(".keel-stage .glow canvas")).toBeAttached();
+  await page.goto("/");
+  await expect(page.locator(".hero .glow canvas")).toBeAttached();
   await page.waitForTimeout(1500);
   const before = await draws(page);
   expect(before).toBeGreaterThan(0);
@@ -35,7 +38,14 @@ test("the check screen glow stops drawing, also while the pointer moves", async 
   expect(await draws(page)).toBe(before);
 });
 
+test("the check start screen has its glow", async ({ page }) => {
+  await page.goto("/check");
+  await expect(page.locator(".check-glow canvas")).toBeAttached();
+});
+
 test("the whole front page heading is white on the glow", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".kh-hero h1 em")).toHaveCSS("color", "rgb(255, 255, 255)");
+  for (const word of await page.locator(".hero h1 span").all()) {
+    await expect(word).toHaveCSS("color", "rgb(255, 255, 255)");
+  }
 });
