@@ -358,7 +358,7 @@ test("the full report opens section by section and downloads as a PDF", async ({
   await page.getByRole("button", { name: "Download PDF" }).first().click();
   // Accounts are open here, so the PDF asks for an address first; this answer skips it.
   await page.getByRole("button", { name: "Just download" }).click();
-  expect((await file).suggestedFilename()).toMatch(/^keel-.+-report\.pdf$/);
+  expect((await file).suggestedFilename()).toMatch(/^brightline-.+-report\.pdf$/);
 });
 
 test("a credit tool's report names its Annex III point, its ceilings and plain source labels", async ({

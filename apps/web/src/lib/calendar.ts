@@ -1,5 +1,6 @@
 // The report's dates as a calendar file (RFC 5545), made in the browser from the report's own
 // "Your deadlines" section, so it cannot hold a date the report does not show.
+import { PRODUCT_NAME } from "./brand";
 import { exportName } from "./file-name";
 import type { ReportSection } from "@aag/engine";
 
@@ -85,7 +86,7 @@ export function calendarFile(
   const calendar = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Keel//Report dates//EN",
+    `PRODID:-//${PRODUCT_NAME}//Report dates//EN`,
     ...events,
     "END:VCALENDAR",
   ];

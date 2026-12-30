@@ -1,3 +1,4 @@
+import { PRODUCT_NAME } from "../lib/brand";
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import type { ReactNode } from "react";
@@ -14,7 +15,7 @@ const base = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PROD
 
 export const metadata: Metadata = {
   ...(base ? { metadataBase: new URL(/^https?:\/\//.test(base) ? base : `https://${base}`) } : {}),
-  applicationName: "Keel",
+  applicationName: `${PRODUCT_NAME}`,
   category: "business software",
   keywords: [
     "EU AI Act",
@@ -28,13 +29,13 @@ export const metadata: Metadata = {
   ],
   robots: { index: true, follow: true },
   title: {
-    default: "Keel: which EU AI Act rules apply to your AI tool",
-    template: "%s · Keel",
+    default: `${PRODUCT_NAME}: which EU AI Act rules apply to your AI tool`,
+    template: `%s · ${PRODUCT_NAME}`,
   },
   description:
     "Find out which EU AI Act rules apply to your AI tool. Answer a few short questions and get a verdict, a reason, a source and a to-do list. Not legal advice.",
   openGraph: {
-    title: "Keel: which EU AI Act rules apply to your AI tool",
+    title: `${PRODUCT_NAME}: which EU AI Act rules apply to your AI tool`,
     description:
       "Find out which EU AI Act rules apply to your AI tool. Answer a few short questions and get a verdict, a reason, a source and a to-do list. Not legal advice.",
     type: "website",

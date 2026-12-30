@@ -149,7 +149,7 @@ test("agents can read the site: structured data, a plain-text summary and crawl 
   const llms = await page.request.get("/llms.txt");
   expect(llms.headers()["content-type"]).toContain("text/plain");
   const text = await llms.text();
-  expect(text).toMatch(/^# Keel\n/);
+  expect(text).toMatch(/^# Brightline\n/);
   expect(findBannedWording(text)).toEqual([]);
   const robots = await (await page.request.get("/robots.txt")).text();
   expect(robots).toContain("Disallow: /expert");
@@ -158,7 +158,7 @@ test("agents can read the site: structured data, a plain-text summary and crawl 
 test("the logo leads to the front page from every public page", async ({ page }) => {
   for (const path of ["/privacy", "/check", "/expert/sign-in", "/no-such-page"]) {
     await page.goto(path);
-    await page.getByRole("link", { name: "Keel, front page" }).first().click();
+    await page.getByRole("link", { name: "Brightline, front page" }).first().click();
     await expect(page).toHaveURL(/localhost:\d+\/$/);
   }
 });

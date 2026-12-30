@@ -89,7 +89,7 @@ test("the dates download as a calendar file, and an open rule names its question
   const waiting = page.waitForEvent("download");
   await page.getByRole("button", { name: "Add dates to calendar" }).click();
   const download = await waiting;
-  expect(download.suggestedFilename()).toMatch(/^keel-.+-dates\.ics$/);
+  expect(download.suggestedFilename()).toMatch(/^brightline-.+-dates\.ics$/);
   const file = await readFile(await download.path(), "utf8");
   expect(file).toContain("BEGIN:VEVENT\r\n");
   expect(file).toContain("DTSTART;VALUE=DATE:20271202\r\n");
@@ -105,4 +105,37 @@ test("the dates download as a calendar file, and an open rule names its question
     .first()
     .click();
   await expect(sheet(page).locator('input[value="authority"]')).toBeAttached();
+});
+
+test("every answer can be changed from the result, even one no rule rests on", async ({ page }) => {
+  await page.goto("/check");
+  await begin(page);
+  await answerAll(page, H1.facts);
+  await page.getByRole("button", { name: show }).click();
+  const heading = page.getByRole("heading", { level: 1 });
+  await expect(heading).toHaveText(/^\d+ of \d+ rules apply to Support Assistant\.$/);
+  await page.getByText(/^All your answers \(\d+\)$/).click();
+  const given = Object.keys(H1.facts).length;
+  const changers = page.locator(".all-answers").getByRole("button", { name: /^Change answer: / });
+  // One button for every answer given (derived from the scenario, not typed).
+  await expect(changers).toHaveCount(given);
+  const label = (await changers.last().getAttribute("aria-label"))!.replace(/^Change answer: /, "");
+  await changers.last().click();
+  await expect(sheet(page).getByRole("heading", { name: label })).toBeVisible();
+  await sheet(page).getByRole("button", { name: "Continue" }).click();
+  await expect(heading).toHaveText(/^\d+ of \d+ rules apply to Support Assistant\.$/);
+});
+
+test("progress is one count by section, and a section that is not needed says so (F-01, F-04)", async ({
+  page,
+}) => {
+  await page.goto("/check");
+  await begin(page);
+  const progress = page.getByRole("navigation", { name: "Progress" });
+  await expect(progress).toHaveText(/Section \d+ of \d+/);
+  // The bar carries that one count and no second "n of m".
+  expect((((await progress.textContent()) ?? "").match(/\d+ of \d+/g) ?? []).length).toBe(1);
+  await tick(sheet(page), 'input[value="no"]');
+  await sheet(page).getByRole("button", { name: "Continue" }).click();
+  await expect(progress.getByText("not needed").first()).toBeVisible();
 });

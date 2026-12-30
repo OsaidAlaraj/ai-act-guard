@@ -1,4 +1,5 @@
 // What a customer may ask for, and the mail that tells them of a reply.
+import { PRODUCT_NAME } from "../lib/brand";
 import { tasksOf } from "../components/report/model";
 import { restore, view } from "../lib/flow";
 import { HELP_OTHER } from "../lib/help";
@@ -57,7 +58,7 @@ export function helpRequestFrom(body: string): HelpRequest | undefined {
 /** The mail for a reply: a link and no words from the case. */
 export const helpReplyMail = (to: string, site: string) => ({
   to,
-  subject: "New reply to your Keel help request",
+  subject: `New reply to your ${PRODUCT_NAME} help request`,
   text: [
     "There is a new reply to your help request.",
     "",
@@ -65,6 +66,6 @@ export const helpReplyMail = (to: string, site: string) => ({
     "",
     "For your privacy, this email does not include the reply.",
     "",
-    "Keel gives an indicative assessment, not legal advice. A reply to a help request does not make you a client of Keel or of a lawyer.",
+    `${PRODUCT_NAME} gives an indicative assessment, not legal advice. A reply to a help request does not make you a client of ${PRODUCT_NAME} or of a lawyer.`,
   ].join("\n"),
 });

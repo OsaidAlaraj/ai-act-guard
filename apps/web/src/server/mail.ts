@@ -1,5 +1,6 @@
 // Sends the sign-in email. Brevo (EU) when a key and a verified sender are set; a test mode keeps
 // the mail in memory for the e2e run; otherwise accounts stay closed.
+import { PRODUCT_NAME } from "../lib/brand";
 import { siteUrl } from "./account-tokens";
 
 export interface Mail {
@@ -50,7 +51,7 @@ export async function sendMail(
       method: "POST",
       headers: { "api-key": env.BREVO_API_KEY!, "content-type": "application/json" },
       body: JSON.stringify({
-        sender: { email: env.BREVO_SENDER_EMAIL, name: "Keel" },
+        sender: { email: env.BREVO_SENDER_EMAIL, name: `${PRODUCT_NAME}` },
         to: [{ email: mail.to }],
         subject: mail.subject,
         textContent: mail.text,

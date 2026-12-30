@@ -1197,6 +1197,46 @@ function useKeep(flow: Flow, getPdf: () => void) {
   };
 }
 
+/** Every answer given, so any one can be changed, including those no single rule rests on. */
+function AllAnswers({ flow, onChange }: { flow: Flow; onChange: (id: string) => void }) {
+  const given = Object.entries(flow.answers).flatMap(([id, value]) => {
+    const fact = factById(id);
+    return fact
+      ? [
+          {
+            id,
+            question: fact.question,
+            answer: fact.options.find((o) => o.value === value)?.label ?? value,
+          },
+        ]
+      : [];
+  });
+  if (given.length === 0) return null;
+  return (
+    <details className="all-answers">
+      <summary>All your answers ({given.length})</summary>
+      <ul>
+        {given.map((a) => (
+          <li key={a.id}>
+            <p>{a.question}</p>
+            <p>
+              <b>{a.answer}</b>
+            </p>
+            <Btn
+              small
+              kind="quiet"
+              aria-label={`Change answer: ${a.question}`}
+              onClick={() => onChange(a.id)}
+            >
+              Change answer
+            </Btn>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
 /* ---------- the page ---------- */
 type View = "rules" | "todo" | "vendor" | "report" | "person";
 export function Result({
@@ -1472,6 +1512,7 @@ export function Result({
             />
           )}
         </div>
+        <AllAnswers flow={flow} onChange={onChange} />
         <p className="result-back">
           <Btn back onClick={onBack}>
             Back to your answers

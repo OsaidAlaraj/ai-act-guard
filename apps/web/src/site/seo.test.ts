@@ -19,7 +19,7 @@ describe("what agents read", () => {
     const app = data["@graph"][0];
     expect(app?.name).toBe(HOME_DEFAULTS.brand.name);
     expect(app?.potentialAction?.target).toBe("https://keel.example/check");
-    expect(llmsText(HOME_DEFAULTS)).toMatch(/^# Keel\n/);
+    expect(llmsText(HOME_DEFAULTS)).toMatch(/^# Brightline\n/);
   });
 
   it("leaves a full address the admin typed as it is", () => {

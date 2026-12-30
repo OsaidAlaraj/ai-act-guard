@@ -21,16 +21,16 @@ the case goes to an expert.
 
 ## Numbers
 
-| | Azure `gpt-5-mini` | Ollama `qwen2.5:7b` | Mistral small |
-|---|---|---|---|
-| Cases completed | 7 of 7 | 7 of 7 | 0 of 7 |
-| Suggestions made | 23 | 28 | — |
-| Wrong (on questions asked) | 2 | 2 | — |
-| Facts the three readings disagreed on | 8 | 0 | — |
-| Cases sent to an expert | 7 | 5 | — |
-| Differs from the reference answer | 2 (both sent to a lawyer for no need) | 0 | — |
-| Average time per case | 34 s | 34 s | — |
-| Cost of the run | about $0.07 (list price) | $0 | $0 |
+|                                       | Azure `gpt-5-mini`                    | Ollama `qwen2.5:7b` | Mistral small |
+| ------------------------------------- | ------------------------------------- | ------------------- | ------------- |
+| Cases completed                       | 7 of 7                                | 7 of 7              | 0 of 7        |
+| Suggestions made                      | 23                                    | 28                  | —             |
+| Wrong (on questions asked)            | 2                                     | 2                   | —             |
+| Facts the three readings disagreed on | 8                                     | 0                   | —             |
+| Cases sent to an expert               | 7                                     | 5                   | —             |
+| Differs from the reference answer     | 2 (both sent to a lawyer for no need) | 0                   | —             |
+| Average time per case                 | 34 s                                  | 34 s                | —             |
+| Cost of the run                       | about $0.07 (list price)              | $0                  | $0            |
 
 Calls used for this ticket, against a cap of 100 per model: Azure 24, Mistral 24 (all refused),
 Ollama 21.

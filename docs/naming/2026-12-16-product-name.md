@@ -20,23 +20,23 @@ Neither is a trademark search; an EUIPO search is needed before launch.
 
 ## Names with a story
 
-| Name | The something it refers to | Tagline idea | Search | Handles |
-| ---- | -------------------------- | ------------ | ------ | ------- |
-| Fingerpost | The crossroads signpost with one arm per road. | Point your AI tool the right way. | clean | fingerpost.eu and .com: no DNS record |
-| Glossa | Medieval margin notes that explained hard law. | The AI Act, in plain margin notes. | clean | glossa.eu taken; getgloss.eu, glosslaw.eu free |
-| Pharos | The lighthouse of Alexandria, lighting only the rocks on your route. | See which AI rules are on your route. | clean | pharos.eu taken; getpharos.eu free |
-| Plimsoll | The load line on a ship's hull that made a safety rule visible. | One line that shows what applies. | clean | plimsoll.eu taken. A "mark" risks looking like a seal. |
-| Clew | The thread through the labyrinth (and the root of "clue"). | A thread through the AI Act. | clean | clew.eu, .com, .ai taken |
+| Name       | The something it refers to                                           | Tagline idea                          | Search | Handles                                                |
+| ---------- | -------------------------------------------------------------------- | ------------------------------------- | ------ | ------------------------------------------------------ |
+| Fingerpost | The crossroads signpost with one arm per road.                       | Point your AI tool the right way.     | clean  | fingerpost.eu and .com: no DNS record                  |
+| Glossa     | Medieval margin notes that explained hard law.                       | The AI Act, in plain margin notes.    | clean  | glossa.eu taken; getgloss.eu, glosslaw.eu free         |
+| Pharos     | The lighthouse of Alexandria, lighting only the rocks on your route. | See which AI rules are on your route. | clean  | pharos.eu taken; getpharos.eu free                     |
+| Plimsoll   | The load line on a ship's hull that made a safety rule visible.      | One line that shows what applies.     | clean  | plimsoll.eu taken. A "mark" risks looking like a seal. |
+| Clew       | The thread through the labyrinth (and the root of "clue").           | A thread through the AI Act.          | clean  | clew.eu, .com, .ai taken                               |
 
 ## Plain names
 
-| Name | Idea | Search | Handles |
-| ---- | ---- | ------ | ------- |
-| Rulelight | A light on the rules. | clean | rulelight.eu free, .com taken |
-| Plainact | Plain words plus "Act". | clean | plainact.eu free |
-| Ruleway | A way through the rules. | clean | ruleway.eu taken |
-| Actnote | A short note on the Act. | not searched | actnote.eu free |
-| Verdikt | Built on the three verdicts. | clean | verdikt.eu taken |
+| Name      | Idea                         | Search       | Handles                       |
+| --------- | ---------------------------- | ------------ | ----------------------------- |
+| Rulelight | A light on the rules.        | clean        | rulelight.eu free, .com taken |
+| Plainact  | Plain words plus "Act".      | clean        | plainact.eu free              |
+| Ruleway   | A way through the rules.     | clean        | ruleway.eu taken              |
+| Actnote   | A short note on the Act.     | not searched | actnote.eu free               |
+| Verdikt   | Built on the three verdicts. | clean        | verdikt.eu taken              |
 
 ## Rejected after a web search (existing brand in the same space)
 

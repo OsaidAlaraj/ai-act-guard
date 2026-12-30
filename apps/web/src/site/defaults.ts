@@ -2,6 +2,7 @@
 // (apps/web/src/app/expert/(console)/website); what they save is laid over these, so a field added
 // here later still shows up. Keys that end in "image" or "logo" hold a picture ("" for none).
 
+import { PRODUCT_NAME } from "../lib/brand";
 import { ESCALATION_RULES } from "@aag/engine";
 import { LINK_MINUTES, SESSION_DAYS } from "../lib/account-constants";
 import { HELP_FILE_DAYS, HELP_PRIVACY } from "../lib/help";
@@ -9,7 +10,7 @@ import { HELP_FILE_DAYS, HELP_PRIVACY } from "../lib/help";
 const link = (label: string, href: string) => ({ label, href });
 
 export const HOME_DEFAULTS = {
-  brand: { name: "Keel", logo: "" },
+  brand: { name: `${PRODUCT_NAME}`, logo: "" },
   nav: {
     links: [
       link("How it works", "#how"),
@@ -279,7 +280,7 @@ export const HOME_DEFAULTS = {
     thanks: "Thank you. We have your message and will reply within two working days.",
   },
   footer: {
-    text: "Keel shows which EU AI Act rules apply to one AI tool, with reasons and sources.",
+    text: `${PRODUCT_NAME} shows which EU AI Act rules apply to one AI tool, with reasons and sources.`,
     columns: [
       {
         title: "Product",
@@ -312,14 +313,13 @@ export const PRIVACY_DEFAULTS = {
   title: "Privacy and policy",
   updated: "Last updated 29 December 2026",
   status: "",
-  intro:
-    "Keel helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
+  intro: `${PRODUCT_NAME} helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.`,
   // Filled by the owner in the website editor; shown on the privacy and terms pages once named.
   company: { name: "", address: "", contact: "" },
   sections: [
     {
       heading: "Who is responsible",
-      text: "The company that runs Keel decides how your data is used.",
+      text: `The company that runs ${PRODUCT_NAME} decides how your data is used.`,
     },
     {
       heading: "What we keep",
@@ -376,7 +376,7 @@ export const TERMS_DEFAULTS = {
   title: "Terms of use",
   updated: "Last updated 25 December 2026",
   status: "",
-  intro: "These terms cover the prototype of Keel as it works today.",
+  intro: `These terms cover the prototype of ${PRODUCT_NAME} as it works today.`,
   sections: [
     {
       heading: "What the service does",
@@ -389,6 +389,10 @@ export const TERMS_DEFAULTS = {
     {
       heading: "What you give us",
       text: "During the prototype, use invented company names and public pages only. Do not enter personal data or anything confidential, and do not add a file you have no right to share.",
+    },
+    {
+      heading: "Copies for our experts",
+      text: "When a result is shown, we keep a copy that our experts can read, unless you untick that on the page before. It goes into their queue only if you send it.",
     },
     {
       heading: "Availability",

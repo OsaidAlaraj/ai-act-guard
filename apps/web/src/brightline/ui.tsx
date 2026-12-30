@@ -1,5 +1,6 @@
 "use client";
 // The shared parts: verdict discs, buttons, fields, dialogs, tabs. Used by every page.
+import { PRODUCT_NAME } from "../lib/brand";
 import Link from "next/link";
 import type { ComponentProps, ElementType, ReactNode, RefObject } from "react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
@@ -160,7 +161,7 @@ export function Toasts() {
 /** The owner's own picture (set at /expert/website) stands in for the drawn logo. */
 export const Wordmark = ({
   href = "/",
-  name = "Keel",
+  name = PRODUCT_NAME,
   logo = "",
 }: {
   href?: string;

@@ -1940,3 +1940,23 @@
     display: none;
   }
 }
+.all-answers {
+  margin-top: 36px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.all-answers summary {
+  cursor: pointer;
+  min-height: 24px;
+  font-weight: 600;
+}
+.all-answers ul {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 18px;
+}
+.all-answers li p {
+  margin: 0 0 4px;
+}

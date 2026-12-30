@@ -346,8 +346,7 @@ export function Entry({
                   <a href="/privacy" target="_blank">
                     privacy policy
                   </a>
-                  : AI reads what I add, our experts can keep a copy of my result unless I untick
-                  that before I see it, and I use invented company details (prototype).
+                  : AI reads what I add, and I use invented company details (prototype).
                 </>
               }
             />

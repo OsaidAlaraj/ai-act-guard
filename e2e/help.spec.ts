@@ -72,7 +72,7 @@ const pdf = (text: string) => ({
   buffer: Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n% ${text}\n%%EOF`),
 });
 
-const REPLY_SUBJECT = "New reply to your Keel help request";
+const REPLY_SUBJECT = "New reply to your Brightline help request";
 
 test("a customer asks for help on a to-do; the expert replies; the customer is told", async ({
   page,

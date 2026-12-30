@@ -1,5 +1,6 @@
 // Reads one public page a stranger typed in. The address and the page are both untrusted:
 // http(s) only, no private addresses (checked on every hop), size and time limits, HTML only.
+import { PRODUCT_NAME } from "../lib/brand";
 import { Agent as HttpAgent, get as httpGet, type IncomingMessage } from "node:http";
 import { get as httpsGet } from "node:https";
 import { Readable } from "node:stream";
@@ -13,7 +14,7 @@ const TIMEOUT_MS = 10_000;
 const MAX_REDIRECTS = 3;
 /** Parsing is synchronous and its cost grows with nesting, so deeply nested pages are refused. */
 const MAX_DEPTH = 500;
-const USER_AGENT = "Keel/0.1 (reads up to four pages on request)";
+const USER_AGENT = `${PRODUCT_NAME}/0.1 (reads up to four pages on request)`;
 
 /**
  * Why a page was not read. "not-allowed" is robots.txt, "refused" is the site turning visitors

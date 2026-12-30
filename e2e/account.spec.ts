@@ -24,7 +24,7 @@ test("the report shows first; going on without an account asks nothing more", as
   // The PDF now downloads at once.
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download PDF" }).click();
-  expect((await download).suggestedFilename()).toMatch(/^keel-.+-report\.pdf$/);
+  expect((await download).suggestedFilename()).toMatch(/^brightline-.+-report\.pdf$/);
 });
 
 test("the PDF asks for an email and can be had without one", async ({ page }) => {
@@ -33,7 +33,7 @@ test("the PDF asks for an email and can be had without one", async ({ page }) =>
   await expect(page.getByLabel("Your email, so we can keep this report for you")).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Just download" }).click();
-  expect((await download).suggestedFilename()).toMatch(/^keel-.+-report\.pdf$/);
+  expect((await download).suggestedFilename()).toMatch(/^brightline-.+-report\.pdf$/);
 });
 
 test("a PDF asked for before the account status arrives still asks for the email first", async ({

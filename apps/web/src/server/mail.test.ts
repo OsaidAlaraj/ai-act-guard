@@ -13,7 +13,7 @@ describe("mail", () => {
 
   it("never shows mail to visitors on Vercel or with a public link", () => {
     expect(mailMode({ AAG_MAIL_TEST: "1", VERCEL: "1" })).toBe("closed");
-    expect(mailMode({ AAG_MAIL_TEST: "1", AAG_SITE_URL: "https://keel-eu.vercel.app" })).toBe(
+    expect(mailMode({ AAG_MAIL_TEST: "1", AAG_SITE_URL: "https://brightline-eu.vercel.app" })).toBe(
       "closed",
     );
     expect(mailMode({ AAG_MAIL_TEST: "1", AAG_SITE_URL: "http://localhost:3100" })).toBe("test");

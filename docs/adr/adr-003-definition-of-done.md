@@ -37,15 +37,15 @@ retrospective lands the fixture, rule, gate or harness step that catches its cla
 
 ### Done means, per dimension
 
-| Dimension | Done means | Held afterwards by |
-|---|---|---|
+| Dimension         | Done means                                                                                  | Held afterwards by                                                  |
+| ----------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | Legal correctness | Verdicts follow the D13 order, cite only knowledge-base provisions, carry no banned wording | legal-claims-reviewer; `findBannedWording` tests; Stage B test runs |
-| Bugs | Red regression test → green; class-level guard landed | the test suite; Phase 9 retrospective |
-| Security | Untrusted input never steers the engine; expert routes need a session; no secrets in code | security-reviewer; `.claude/rules/untrusted-input.md` |
-| Accessibility | WCAG 2.2 AA on changed screens; the decision path reads as an ordered list | a11y-reviewer; `.claude/rules/accessibility.md` |
-| Architecture | `pnpm arch` green; no new boundary without an ADR | dependency-cruiser in the gate; ticket-planner |
-| Performance | The surface's benchmark is under its adr-001 threshold | the `bench/` scripts, pre-merge |
-| Design | UI matches the Decision Path brief; no chat styling, seals or scores | design-reviewer |
+| Bugs              | Red regression test → green; class-level guard landed                                       | the test suite; Phase 9 retrospective                               |
+| Security          | Untrusted input never steers the engine; expert routes need a session; no secrets in code   | security-reviewer; `.claude/rules/untrusted-input.md`               |
+| Accessibility     | WCAG 2.2 AA on changed screens; the decision path reads as an ordered list                  | a11y-reviewer; `.claude/rules/accessibility.md`                     |
+| Architecture      | `pnpm arch` green; no new boundary without an ADR                                           | dependency-cruiser in the gate; ticket-planner                      |
+| Performance       | The surface's benchmark is under its adr-001 threshold                                      | the `bench/` scripts, pre-merge                                     |
+| Design            | UI matches the Decision Path brief; no chat styling, seals or scores                        | design-reviewer                                                     |
 
 ## Consequences
 
