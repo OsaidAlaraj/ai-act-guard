@@ -2000,6 +2000,13 @@ h2 .n {
 .people-add {
   align-items: start;
 }
+/* a hint goes under its field, so the inputs of one row stay on one line */
+.tool-form .field .hint {
+  order: 2;
+}
+.tool-form .field .fault {
+  order: 3;
+}
 :is(.tool-form, .people-add) > .btn,
 .tool-form > .acts {
   margin-top: 30px;
