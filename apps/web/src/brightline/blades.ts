@@ -1,10 +1,9 @@
-// The background of the dark panels: 47 upright blades, as many as there are rules. Dim silver light rolls slowly across them, and three orange lights wander from blade to blade. Drawn on a canvas by the graphics chip.
+// The background of the dark panels: black silk that moves slowly, with one orange fold on the right and a fainter one on the left. Drawn on a canvas by the graphics chip.
 export interface Look {
-  /** Boxes behind which the blades stay dark, so words can be read. */ calm: () => number[][];
-  /** The blades rise once at the start. */ rise: boolean;
+  /** Boxes behind which the cloth stays dark, so words can be read. */ calm: () => number[][];
+  /** The cloth fades in once at the start. */ rise: boolean;
   /** One picture, no movement. */ still: boolean;
-  /** The blades hang from the top, and the orange sinks away behind words instead of ending below them. */ hang?:
-    boolean | undefined;
+  /** Not used by the silk; kept so callers need no change. */ hang?: boolean | undefined;
   /** Called after the first picture. */ ready: () => void;
 }
 
@@ -12,39 +11,35 @@ const VERTEX = `#version 300 es
 in vec2 p; void main() { gl_Position = vec4(p, 0.0, 1.0); }`;
 const FRAGMENT = `#version 300 es
 precision highp float;
-uniform vec2 size; uniform float ratio, time, count, start; uniform vec2 pointer; uniform float near; uniform vec4 calm[6]; uniform float roof[64], hang;
+uniform vec2 size; uniform float ratio, time, start; uniform vec2 pointer; uniform float near; uniform vec4 calm[6]; uniform float hang;
 out vec4 color;
 const vec3 NIGHT = vec3(0.0392);
 float noise(vec2 q) { vec3 r = fract(vec3(q.xyx) * 0.1031); r += dot(r, r.yzx + 33.33); return fract((r.x + r.y) * r.z); }
-// How far a blade is turned: three slow swells of different length, so the light never repeats visibly.
-float turn(float i) { return 0.62 * sin(i * 0.17 - time * 0.33) + 0.36 * sin(i * 0.071 + time * 0.21) + 0.2 * sin(i * 0.39 - time * 0.47); }
-// How near blade i is to a wandering orange light: one keeps to the left, one to the right, one crosses the middle.
-float lamp(float i, float place) { float d = (i + 0.5 - place * count) / 0.85; return exp(-d * d); }
+// How far along the folds this point is: long folds that lean, bend each other and never repeat visibly.
+float along(vec2 q, float t) {
+  q.x += 0.46 * sin(q.y * 1.05 + t * 0.21) + 0.15 * sin(q.y * 2.2 - t * 0.16 + q.x * 1.1);
+  q.x += 0.16 * sin(q.x * 2.1 + q.y * 0.8 + t * 0.17);
+  return q.x * 1.55 + q.y * 0.38 + 0.30 * sin(q.x * 1.3 - q.y * 0.7 - t * 0.11);
+}
+// One fold: light grows slowly over its back and falls off quickly at the crease.
+float fold(float f, float soft) { f = fract(f); return pow(smoothstep(0.0, 1.0 - soft, f), 1.7) * (1.0 - smoothstep(1.0 - soft, 1.0, f)); }
 void main() {
-  vec2 at = gl_FragCoord.xy / size;
-  if (hang > 0.5) at.y = 1.0 - at.y;
-  float x = at.x * count, i = min(floor(x), count - 1.0), u = x - i, px = count / size.x, n = (i + 0.5) / count;
-  float side = abs(n - 0.5) * 2.0, reach = near * exp(-pow((n - pointer.x) * 9.0, 2.0));
-  // The light stands higher at the sides than in the middle, so the blades frame the words.
-  float up = 0.3 + 0.36 * smoothstep(0.1, 1.0, side) + 0.09 * turn(i + 3.0) + 0.12 * reach;
-  float grown = mix(0.4, 1.0, smoothstep(0.0, 1.0, clamp((start - n * 0.8) / 1.2, 0.0, 1.0)));
-  up *= grown;
-  float body = pow(clamp(1.0 - at.y / max(up, 0.001), 0.0, 1.0), 1.35);
-  // Each blade is slightly rounded: the light falls on one side of it and slides over as it turns.
-  float a = (u - 0.5) * 1.7 + turn(i) * 1.15 + reach * (pointer.x - n) * 6.0;
-  float satin = pow(max(cos(a), 0.0), 2.2), shine = pow(max(cos(a - 0.25), 0.0), 26.0);
-  float edge = smoothstep(0.0, max(0.05, px * 1.2), u) * smoothstep(0.0, max(0.05, px * 1.2), 1.0 - u);
+  vec2 at = gl_FragCoord.xy / size, q = (gl_FragCoord.xy - 0.5 * size) / (max(620.0, min(size.y / ratio, 900.0)) * ratio) * 2.0;
+  q.x += near * 0.10 * (pointer.x - 0.5) * exp(-pow((at.x - pointer.x) * 2.5, 2.0));
+  float t = time * 0.9, f = along(q, t), soft = 0.13 + 0.06 * sin(q.y * 1.4 + t * 0.12);
+  // Wide folds with finer ones lying on them.
+  float wide = fold(f, soft), fine = fold(f * 2.0 + 0.35 + 0.12 * sin(q.y * 1.7 + t * 0.14), 0.3), silk = wide * (0.72 + 0.28 * fine) + 0.10 * fine;
   float quiet = 1.0;
-  for (int k = 0; k < 6; k++) { if (calm[k].z <= 0.0) continue; quiet *= smoothstep(-0.1, 1.0, length(max(abs(gl_FragCoord.xy - calm[k].xy) - calm[k].zw, 0.0)) / (120.0 * ratio)); }
-  float light = (0.014 + 0.115 * satin + 0.035 * shine) * body * edge * mix(0.42, 1.0, quiet);
-  vec3 silver = vec3(0.93, 0.935, 0.95) * light;
-  // An orange blade carries its own light: deep at the top, bright at the foot. It never mixes with the silver, and it ends below the words above it.
-  float on = lamp(i, 0.17 + 0.13 * sin(time * 0.13 + 0.4)) + lamp(i, 0.83 + 0.13 * sin(time * 0.11 + 5.6)) + 0.85 * lamp(i, 0.5 + 0.3 * sin(time * 0.083 + 3.9));
-  on = min(on, 1.0) * mix(1.0, mix(0.12, 1.0, smoothstep(0.0, 0.6, quiet)), hang) * smoothstep(1.0, 2.6, start) * smoothstep(0.07, 0.14, roof[int(i)]);
-  float tall = pow(clamp(1.0 - at.y / max(min(up * 1.35 + 0.06, roof[int(i)]), 0.001), 0.0, 1.0), 0.85), warm = clamp(tall * (0.44 + 0.24 * satin + 0.08 * shine) * on, 0.0, 0.58);
-  vec3 orange = mix(vec3(0.0), vec3(0.62, 0.13, 0.0), smoothstep(0.0, 0.35, warm)); orange = mix(orange, vec3(0.96, 0.38, 0.05), smoothstep(0.25, 0.75, warm)); orange = mix(orange, vec3(1.0, 0.62, 0.3), smoothstep(0.75, 1.15, warm));
-  vec3 c = NIGHT + silver * (1.0 - smoothstep(0.0, 0.3, on)) + orange * 0.76 * edge;
-  color = vec4(c + (noise(gl_FragCoord.xy) + noise(gl_FragCoord.yx + 9.0) - 1.0) / 255.0, 1.0);
+  for (int k = 0; k < 6; k++) { if (calm[k].z <= 0.0) continue; quiet *= smoothstep(-0.1, 1.0, length(max(abs(gl_FragCoord.xy - calm[k].xy) - calm[k].zw, 0.0)) / (min(300.0, size.x / ratio * 0.22) * ratio)); }
+  float come = smoothstep(0.0, 2.4, start - at.x * 0.7);
+  // Two slow places where the cloth is orange; everywhere else it is black silk.
+  vec2 m = vec2(q.x / (size.x / size.y), q.y);
+  float one = exp(-pow((m.x - 0.74 - 0.16 * sin(time * 0.11) + 0.22 * m.y) * 3.1, 2.0)), two = exp(-pow((m.x + 0.80 - 0.14 * sin(time * 0.09 + 2.0) + 0.18 * m.y) * 2.9, 2.0));
+  float on = min(one + 0.42 * two, 1.0) * mix(0.16, 1.0, quiet) * come;
+  float warm = clamp(silk * smoothstep(0.0, 1.0, on), 0.0, 1.0);
+  vec3 orange = mix(vec3(0.0), vec3(0.62, 0.165, 0.0), smoothstep(0.03, 0.45, warm)); orange = mix(orange, vec3(0.98, 0.42, 0.08), smoothstep(0.40, 1.0, warm));
+  vec3 silver = vec3(0.93, 0.935, 0.95) * silk * 0.115 * mix(0.35, 1.0, quiet) * (1.0 - smoothstep(0.05, 0.6, on)) * come;
+  color = vec4(NIGHT + silver + orange * 0.70 + (noise(gl_FragCoord.xy) + noise(gl_FragCoord.yx + 9.0) - 1.0) / 255.0, 1.0);
 }`;
 
 /** Draws on the canvas until the returned function is called. Returns nothing when this browser cannot draw it. */
