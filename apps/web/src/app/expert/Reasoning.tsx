@@ -2,8 +2,8 @@ import { LEGAL_TEST_STEPS, type FullAssessmentResult, type FullObligation } from
 import { factById, ruleTitle, STEP_NAMES } from "../../lib/flow";
 import { own, shared } from "../../lib/shared";
 import { Sources } from "../../components/Sources";
-import { Tally } from "../../components/keel/Tally";
-import { VerdictDisc } from "../../components/keel/VerdictDisc";
+import { Counts, Says } from "../../brightline/ui";
+import { countedRules } from "../../components/report/model";
 
 /** The engine's sentence when it only knows that something is unanswered. */
 const GENERIC = "We can’t tell yet: we need to know more";
@@ -27,8 +27,7 @@ function Rule({
     <li>
       <details>
         <summary>
-          <span>{ruleTitle(o.ruleId)}</span>
-          <VerdictDisc verdict={o.verdict} />
+          <Says verdict={o.verdict} /> {ruleTitle(o.ruleId)}
         </summary>
         {!(missing.length > 0 && reason.startsWith(GENERIC)) && <p>{reason}</p>}
         {missing.length > 0 && (
@@ -89,8 +88,9 @@ const commonCitations = (group: readonly FullObligation[]) =>
 
 /** The result as an expert reads it: the position first, then what needs judgment, then the detail. */
 export function Reasoning({ result }: { result: FullAssessmentResult }) {
+  const counted = countedRules(result);
   const rules = (verdict: FullObligation["verdict"]) =>
-    result.obligations.filter((o) => o.verdict === verdict);
+    counted.filter((o) => o.verdict === verdict);
   const open = rules("cannot-tell");
   const applying = rules("applies");
   const out = rules("does-not-apply");
@@ -103,88 +103,89 @@ export function Reasoning({ result }: { result: FullAssessmentResult }) {
 
   return (
     <>
-      <section className="card">
-        <h2>The position</h2>
-        <Tally verdicts={result.obligations.map((o) => o.verdict)} />
+      <section>
+        <Counts
+          of={{
+            applies: applying.length,
+            cannotTell: open.length,
+            doesNotApply: out.length,
+          }}
+        />
       </section>
-
-      {open.length > 0 && (
-        <section className="card">
-          <h2>Needs your judgment</h2>
-          {(common.tail.length > 0 || common.missing.length > 0 || commonCites.length > 0) && (
-            <div className="common">
-              {common.tail.length > 0 && (
-                <p>
-                  <strong>Same for all {open.length}:</strong> {common.tail.join(" ")}
-                </p>
-              )}
-              {commonCites.length > 0 && (
-                <Sources ids={commonCites} label={`Sources for all ${open.length}`} />
-              )}
-              {common.missing.length > 0 && (
-                <>
+      <div className="judge">
+        {open.length > 0 && (
+          <section>
+            <h2>
+              Needs your judgment <b className="n">{open.length}</b>
+            </h2>
+            {(common.tail.length > 0 || common.missing.length > 0 || commonCites.length > 0) && (
+              <div className="common">
+                {common.tail.length > 0 && (
                   <p>
-                    <strong>Facts missing for all {open.length}:</strong>
+                    <strong>Same for all {open.length}:</strong> {common.tail.join(" ")}
                   </p>
-                  <ul className="need">
-                    {common.missing.map((id) => (
-                      <li key={id}>{question(id)}</li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </div>
-          )}
-          <ul className="rules">
-            {open.map((o) => (
-              <Rule key={o.ruleId} o={o} tail={common.tail} commonCites={commonCites} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {applying.length > 0 && (
-        <section className="card">
-          <h2>Rules that apply</h2>
-          <ul className="rules">
-            {applying.map((o) => (
-              <Rule key={o.ruleId} o={o} tail={[]} commonCites={[]} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {out.length > 0 && (
-        <section className="card">
+                )}
+                {commonCites.length > 0 && (
+                  <Sources ids={commonCites} label={`Sources for all ${open.length}`} />
+                )}
+                {common.missing.length > 0 && (
+                  <>
+                    <p>
+                      <strong>Facts missing for all {open.length}:</strong>
+                    </p>
+                    <ul className="need">
+                      {common.missing.map((id) => (
+                        <li key={id}>{question(id)}</li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+            <ul>
+              {open.map((o) => (
+                <Rule key={o.ruleId} o={o} tail={common.tail} commonCites={commonCites} />
+              ))}
+            </ul>
+          </section>
+        )}
+        {applying.length > 0 && (
+          <section>
+            <h2>
+              Applies <b className="n">{applying.length}</b>
+            </h2>
+            <ul>
+              {applying.map((o) => (
+                <Rule key={o.ruleId} o={o} tail={[]} commonCites={[]} />
+              ))}
+            </ul>
+          </section>
+        )}
+        {out.length > 0 && (
           <details>
-            <summary className="plain">
-              <h2>Rules that don’t apply ({out.length})</h2>
+            <summary>
+              {out.length} {out.length === 1 ? "rule doesn’t" : "rules don’t"} apply
             </summary>
             <Dropped titles={out.map((o) => ruleTitle(o.ruleId))} />
           </details>
-        </section>
-      )}
-
-      <section className="card">
-        <details>
-          <summary className="plain">
-            <h2>What the customer told us</h2>
-          </summary>
-          {answered.map(({ step, facts }) => (
-            <div key={step}>
-              <h3>{STEP_NAMES[step]}</h3>
-              <dl className="facts told">
-                {facts.map((f) => (
-                  <div key={f.factId}>
-                    <dt>{f.question}</dt>
-                    <dd>{f.answer}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          ))}
-        </details>
-      </section>
+        )}
+      </div>
+      <details className="told-all">
+        <summary>What the customer told us</summary>
+        {answered.map(({ step, facts }) => (
+          <div key={step}>
+            <h3>{STEP_NAMES[step]}</h3>
+            <dl className="facts2 told">
+              {facts.map((f) => (
+                <div key={f.factId}>
+                  <dt>{f.question}</dt>
+                  <dd>{f.answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </details>
     </>
   );
 }

@@ -3,8 +3,8 @@
 import { LEGAL_CONTENT_VERSION } from "@aag/engine";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { AppShell, type AppPlace } from "../../components/app/AppShell";
-import { Button } from "../../components/ui/button";
+import { Shell, type Place as ShellPlace } from "../../brightline/shell";
+import { toast } from "../../brightline/ui";
 
 type Place = "overview" | "cases" | "help" | "log" | "test-cases" | "messages" | "website" | "team";
 
@@ -25,7 +25,7 @@ function where(pathname: string): Place {
   return "cases";
 }
 
-const ICONS: Readonly<Record<Place, AppPlace["icon"]>> = {
+const ICONS: Readonly<Record<Place, ShellPlace["icon"]>> = {
   overview: "home",
   cases: "doc",
   help: "inbox",
@@ -75,15 +75,13 @@ export function ConsoleShell({
       : []),
     { id: "team", href: "/expert/team", label: role === "admin" ? "Team and system" : "System" },
   ] as const;
-  const items: AppPlace[] = places.map((p) => ({
+  const items: ShellPlace[] = places.map((p) => ({
     href: p.href,
     label: p.label,
     icon: ICONS[p.id],
     current: here === p.id,
     divide: p.id === "messages",
-    count: "badge" in p ? p.badge : undefined,
-    // The count is part of the name, so it is read and never colour alone.
-    name: "badge" in p && p.badge > 0 ? `${p.label}, ${p.badge} ${p.word}` : undefined,
+    ...("badge" in p ? { count: p.badge, word: p.word } : {}),
   }));
 
   async function leave() {
@@ -94,26 +92,18 @@ export function ConsoleShell({
     }).catch(() => undefined);
     // Only a confirmed sign-out leaves the page: otherwise the session is still live.
     if (response?.ok) window.location.assign("/expert/sign-in");
-    else window.alert("Sign out did not work. Try again.");
+    else toast("Sign out did not work. Try again.");
   }
 
   return (
-    <AppShell
+    <Shell
       area="Expert area"
       places={items}
-      foot={
-        <>
-          <p className="text-xs wrap-anywhere text-muted-foreground">Signed in as {email}</p>
-          <Button variant="outline" size="sm" className="self-start" onClick={() => void leave()}>
-            Sign out
-          </Button>
-        </>
-      }
+      who={email}
+      onOut={() => void leave()}
+      foot={<span>Legal content version {LEGAL_CONTENT_VERSION}</span>}
     >
-      <main id="main" className="desk-main skin">
-        {children}
-        <p className="desk-foot">Legal content version {LEGAL_CONTENT_VERSION}</p>
-      </main>
-    </AppShell>
+      {children}
+    </Shell>
   );
 }

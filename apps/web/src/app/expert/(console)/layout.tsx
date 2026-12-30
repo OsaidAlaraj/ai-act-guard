@@ -4,8 +4,6 @@ import type { ReactNode } from "react";
 import { currentExpert, database } from "../../../server/expert";
 import { inState } from "../case-state";
 import { ConsoleShell } from "../ConsoleShell";
-import "../console.css";
-import "../desk.css";
 
 export const metadata = { title: "Expert area", robots: { index: false, follow: false } };
 

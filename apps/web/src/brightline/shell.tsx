@@ -37,7 +37,7 @@ export function Shell({
   places: readonly Place[];
   who: string;
   onOut: () => void;
-  title: ReactNode;
+  title?: ReactNode;
   lead?: ReactNode;
   side?: ReactNode;
   foot?: ReactNode;
@@ -127,16 +127,31 @@ export function Shell({
         </Dialog>
       </header>
       <main id="main" tabIndex={-1}>
-        <div className="top">
-          <div>
-            <h1>{title}</h1>
-            {lead && <p>{lead}</p>}
-          </div>
-          {side && <div className="top-side">{side}</div>}
-        </div>
+        {title && <Top title={title} lead={lead} side={side} />}
         {children}
       </main>
       {foot && <footer className="shell-foot">{foot}</footer>}
+    </div>
+  );
+}
+
+/** The heading of a page inside the shell: its title, a line under it, and what sits at the side. */
+export function Top({
+  title,
+  lead,
+  side,
+}: {
+  title: ReactNode;
+  lead?: ReactNode;
+  side?: ReactNode;
+}) {
+  return (
+    <div className="top">
+      <div>
+        <h1>{title}</h1>
+        {lead && <p>{lead}</p>}
+      </div>
+      {side && <div className="top-side">{side}</div>}
     </div>
   );
 }

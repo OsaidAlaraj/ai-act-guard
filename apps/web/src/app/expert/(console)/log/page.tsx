@@ -1,17 +1,16 @@
 import { logStore } from "@aag/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Choose } from "../../../../brightline/choose";
+import { Top } from "../../../../brightline/shell";
+import { Empty, Figure } from "../../../../brightline/ui";
+import { many } from "../../../../brightline/words";
 import { currentExpert, database } from "../../../../server/expert";
+import { moment } from "../../format";
 import { LEVEL_LABELS } from "../../labels";
 import { byDay, filterLog, LEVEL_FILTERS, PERIODS } from "../../log-data";
 
 export const metadata = { title: "Assessment log" };
-
-const time = new Intl.DateTimeFormat("en-GB", {
-  dateStyle: "medium",
-  timeStyle: "short",
-  timeZone: "UTC",
-});
 
 const ROLES = {
   all: "Any role",
@@ -24,42 +23,12 @@ const ROLES = {
 const pick = <T extends object>(table: T, given: string | undefined, fallback: keyof T) =>
   given && Object.hasOwn(table, given) ? given : String(fallback);
 
-const href = (f: Record<"period" | "level" | "role", string>) => {
-  const query = new URLSearchParams();
-  for (const [key, value] of Object.entries(f)) if (value !== "all") query.set(key, value);
-  return `/expert/log${query.size ? `?${query}` : ""}`;
-};
-
-/** One filter as a small menu: it shows what is chosen, and closes once something else is. */
-function Filter({
-  label,
-  options,
-  chosen,
-  to,
-}: {
-  label: string;
-  options: Record<string, string>;
-  chosen: string;
-  to: (key: string) => string;
-}) {
-  return (
-    <details className="menu-drop" name="log-menu" key={chosen}>
-      <summary aria-label={`${label}: ${options[chosen]}`}>{options[chosen]}</summary>
-      <nav aria-label={label}>
-        {Object.entries(options).map(([key, text]) => (
-          <Link key={key} href={to(key)} aria-current={key === chosen ? "page" : undefined}>
-            {text}
-          </Link>
-        ))}
-      </nav>
-    </details>
-  );
-}
+const SHOWN = 50;
 
 export default async function LogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ period?: string; level?: string; role?: string }>;
+  searchParams: Promise<{ period?: string; level?: string; role?: string; more?: string }>;
 }) {
   if (!(await currentExpert())) redirect("/expert/sign-in");
   const given = await searchParams;
@@ -70,151 +39,121 @@ export default async function LogPage({
   };
   const all = await logStore(await database()).list();
   const rows = filterLog(all, filter);
-  const week = filterLog(all, { period: "7d" });
-  const today = filterLog(all, { period: "today" });
-  const sentToExpert = all.filter((r) => r.level !== "automatic");
-  const days = byDay(all, 14);
+  const shown = given.more ? rows.length : SHOWN;
+  const days = byDay(all, 14).reverse();
   const most = Math.max(1, ...days.map((d) => d.count));
-  const link = (change: Partial<typeof filter>) => href({ ...filter, ...change });
   const exportHref = (format: "csv" | "json") =>
     `/expert/log/export?${new URLSearchParams({ format, ...filter })}`;
+  const clear = new URLSearchParams(Object.entries(filter).filter(([, v]) => v !== "all"));
+  clear.set("more", "1");
 
   return (
-    <div className="expert">
-      <h1>Assessment log</h1>
-      <p className="muted">
-        Every assessment a visitor finished, whether or not it went to an expert. The same result
-        shown again counts once and raises “seen”.
-      </p>
-
-      <ul className="tiles" aria-label="Summary">
-        <li>
-          <Link href={link({ period: "all" })}>
-            <strong>{all.length}</strong>
-            <span>Assessments in total</span>
-          </Link>
-        </li>
-        <li>
-          <Link href={link({ period: "today" })}>
-            <strong>{today.length}</strong>
-            <span>Today</span>
-          </Link>
-        </li>
-        <li>
-          <Link href={link({ period: "7d" })}>
-            <strong>{week.length}</strong>
-            <span>Last 7 days</span>
-          </Link>
-        </li>
-        <li>
-          <Link href={link({ level: "expert" })}>
-            <strong>{sentToExpert.length}</strong>
-            <span>Expert check recommended</span>
-          </Link>
-        </li>
-      </ul>
-
-      <details className="card">
-        <summary className="plain">
-          <h2>Last 14 days</h2>
-        </summary>
-        <table className="bars">
-          <caption className="sr-only">Assessments per day, newest first</caption>
-          <tbody>
-            {days.map((d) => (
-              <tr key={d.day}>
-                <th scope="row">{d.day}</th>
-                <td>
-                  <span
-                    className={d.count ? "bar" : "bar zero"}
-                    style={{ width: `${(d.count / most) * 100}%` }}
-                  />
-                </td>
-                <td>{d.count}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
-
-      <div className="menu-drops">
-        <Filter
-          label="Period"
-          options={PERIODS}
-          chosen={filter.period}
-          to={(period) => link({ period })}
-        />
-        <Filter
-          label="Result"
-          options={LEVEL_FILTERS}
-          chosen={filter.level}
-          to={(level) => link({ level })}
-        />
-        <Filter label="Role" options={ROLES} chosen={filter.role} to={(role) => link({ role })} />
-        <details className="menu-drop end" name="log-menu">
-          <summary>Download {rows.length}</summary>
-          <div>
-            <a href={exportHref("csv")} download>
-              Spreadsheet (CSV)
+    <>
+      <Top
+        title="Assessment log"
+        lead="Every assessment a visitor finished, whether or not it went to an expert. The same result shown again counts once and raises “seen”. Times are UTC. The log keeps up to 5,000."
+        side={
+          <div className="acts">
+            <a className="btn btn-line btn-small" href={exportHref("csv")} download>
+              Download CSV
             </a>
-            <a href={exportHref("json")} download>
-              Full data (JSON)
+            <a className="btn btn-line btn-small" href={exportHref("json")} download>
+              Download JSON
             </a>
           </div>
-        </details>
+        }
+      />
+      <ol className="chart" aria-label="Finished per day, the last 14 days">
+        {days.map((x, i) => (
+          <li
+            key={x.day}
+            style={{ "--h": x.count / most } as React.CSSProperties}
+            data-today={i === days.length - 1 || undefined}
+          >
+            <span className="sr">{x.day}: </span>
+            {x.count}
+            <i aria-hidden="true" />
+          </li>
+        ))}
+      </ol>
+      <p className="chart-days" aria-hidden="true">
+        <span>{days[0]?.day}</span>
+        <span>Today</span>
+      </p>
+      <div className="filters">
+        <Choose label="Period" name="period" options={PERIODS} value={filter.period} empty="all" />
+        <Choose
+          label="Result"
+          name="level"
+          options={LEVEL_FILTERS}
+          value={filter.level}
+          empty="all"
+        />
+        <Choose label="Role" name="role" options={ROLES} value={filter.role} empty="all" />
       </div>
-
       {rows.length === 0 ? (
-        <p className="empty">No assessments match. Try another filter.</p>
+        <Empty title="No assessments match.">
+          <p>Try another filter.</p>
+          <Link className="btn btn-line" href="/expert/log">
+            Clear filters
+          </Link>
+        </Empty>
       ) : (
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Assessments table">
-          <table className="data stack">
-            <caption className="sr-only">Assessments, {rows.length} shown</caption>
+        <>
+          <table className="dtable">
+            <caption>
+              {rows.length === all.length
+                ? many(all.length, "assessment")
+                : `${rows.length} of ${all.length} assessments`}
+            </caption>
             <thead>
               <tr>
-                <th scope="col">Finished</th>
                 <th scope="col">Tool and company</th>
+                <th scope="col">Finished</th>
                 <th scope="col">Role</th>
+                <th scope="col">Rules</th>
                 <th scope="col">Result</th>
-                <th scope="col">Applies / open / not</th>
-                <th scope="col" className="num">
-                  Seen
-                </th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((r) => (
+              {rows.slice(0, shown).map((r) => (
                 <tr key={r.id}>
-                  <td data-label="Finished" className="nowrap">
-                    {time.format(r.createdAt)}
-                  </td>
                   <th scope="row">
-                    <Link href={`/expert/log/${r.id}`}>
-                      {r.tool} · {r.company}
-                    </Link>
-                    {r.link && <span className="muted">{r.link}</span>}
+                    <Link href={`/expert/log/${r.id}`}>{r.tool}</Link>
+                    <small>{r.company}</small>
                   </th>
-                  <td data-label="Role" className="cap">
-                    {r.role}
+                  <td data-label="Finished">
+                    {moment.format(r.createdAt)}
+                    {r.seen > 1 && <small>Seen {r.seen} times</small>}
+                  </td>
+                  <td data-label="Role">{ROLES[r.role as keyof typeof ROLES] ?? r.role}</td>
+                  <td data-label="Rules">
+                    <Figure
+                      of={{
+                        applies: r.applies,
+                        cannotTell: r.cannotTell,
+                        doesNotApply: r.doesNotApply,
+                      }}
+                    />
                   </td>
                   <td data-label="Result">
                     {r.level === "automatic"
                       ? "No expert needed"
-                      : `Sent: ${LEVEL_LABELS[r.level] ?? r.level}`}
-                  </td>
-                  <td data-label="Applies / open / not" className="nowrap">
-                    {r.applies} / {r.cannotTell} / {r.doesNotApply}
-                  </td>
-                  <td data-label="Seen" className="num">
-                    {r.seen}
+                      : `${LEVEL_LABELS[r.level] ?? r.level} recommended`}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+          {rows.length > shown && (
+            <p className="more">
+              <Link className="btn btn-line" href={`/expert/log?${clear}`}>
+                Show all {rows.length}
+              </Link>
+            </p>
+          )}
+        </>
       )}
-      <p className="muted small">Times are UTC. The log keeps up to 5,000 assessments.</p>
-    </div>
+    </>
   );
 }
