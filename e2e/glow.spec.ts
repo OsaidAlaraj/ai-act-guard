@@ -13,15 +13,31 @@ const countDraws = (page: Page) =>
   });
 const draws = (page: Page) => page.evaluate(() => (window as unknown as { draws: number }).draws);
 
-test("the front page glow moves", async ({ page }) => {
+/** The design draws the moving glow only on a graphics chip; a software renderer gets one still frame. */
+const softwareDrawing = (page: Page) =>
+  page.evaluate(() => {
+    const gl = document.createElement("canvas").getContext("webgl2");
+    const info = gl?.getExtension("WEBGL_debug_renderer_info");
+    const chip = gl && info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    return !gl || /swiftshader|llvmpipe|software|basic render/i.test(chip);
+  });
+
+test("the front page glow moves on a graphics chip, and is one still picture without one", async ({
+  page,
+}) => {
   await countDraws(page);
   await page.goto("/");
   await expect(page.locator(".hero .glow canvas")).toBeAttached();
   await page.waitForTimeout(1000);
   const before = await draws(page);
-  // A machine with no GPU draws slowly, so the glow is judged by whether it keeps drawing over
-  // time, not by a rate: a frozen glow never gets past the count it had.
-  await expect.poll(() => draws(page), { timeout: 15000 }).toBeGreaterThan(before + 2);
+  expect(before).toBeGreaterThan(0);
+  if (await softwareDrawing(page)) {
+    // By design (glow.tsx canMove): no chip, no loop. It was drawn and now stays still.
+    await page.waitForTimeout(1500);
+    expect(await draws(page)).toBe(before);
+  } else {
+    await expect.poll(() => draws(page), { timeout: 15000 }).toBeGreaterThan(before + 10);
+  }
 });
 
 test("for a visitor who asks for less motion the glow is drawn and then stays still", async ({
