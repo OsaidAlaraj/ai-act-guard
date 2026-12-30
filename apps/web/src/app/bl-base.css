@@ -30,6 +30,9 @@
   --lit: #0a0a0a;
   --focus: #0a0a0a;
   /* corners: panel, row or field, small part, dialog */
+  /* the inner padding of a list row, so a row's hover shape has the same air on every side */
+  --row-y: 12px;
+  --row-x: 16px;
   --r: 16px;
   --r-m: 12px;
   --r-s: 8px;
