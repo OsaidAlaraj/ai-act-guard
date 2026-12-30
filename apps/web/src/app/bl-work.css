@@ -1613,6 +1613,11 @@
   gap: 22px;
   font-size: 15px;
 }
+.auth-more a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
 .auth .lead b {
   color: var(--ink);
   overflow-wrap: anywhere;
