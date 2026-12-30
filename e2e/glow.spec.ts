@@ -19,8 +19,9 @@ test("the front page glow moves", async ({ page }) => {
   await expect(page.locator(".hero .glow canvas")).toBeAttached();
   await page.waitForTimeout(1000);
   const before = await draws(page);
-  await page.waitForTimeout(1000);
-  expect(await draws(page)).toBeGreaterThan(before + 10);
+  // A machine with no GPU draws slowly, so the glow is judged by whether it keeps drawing over
+  // time, not by a rate: a frozen glow never gets past the count it had.
+  await expect.poll(() => draws(page), { timeout: 15000 }).toBeGreaterThan(before + 2);
 });
 
 test("for a visitor who asks for less motion the glow is drawn and then stays still", async ({

@@ -42,15 +42,10 @@ const check = (page: Page) => page.getByRole("heading", { name: "Check your answ
 const answersButton = (page: Page) => page.getByRole("button", { name: /^Your answers/ });
 
 async function accessible(page: Page) {
-  // Let entrances finish: mid-fade text fails contrast. Looping animations never do.
-  await page.evaluate(() =>
-    Promise.all(
-      document
-        .getAnimations()
-        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
-        .map((a) => a.finished.catch(() => undefined)),
-    ),
-  );
+  // The audit judges the settled page: with motion off nothing is caught half faded, however
+  // slow the machine is. (The motion itself is tested in motion.spec and glow.spec.)
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.waitForTimeout(100);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations.map((v) => `${v.id}: ${v.nodes[0]?.target}`)).toEqual([]);
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
