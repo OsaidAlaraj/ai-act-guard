@@ -10,3 +10,7 @@ export const tally = (r: { applies: number; cannotTell: number; doesNotApply: nu
 export const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 /** What a request to the server answers: the value, or one plain sentence about what went wrong. */
 export type Reply<T> = { ok: true; value: T } | { ok: false; problem: string };
+const MARK: Record<Verdict, string> = { applies: "a", "cannot-tell": "u", "does-not-apply": "d" };
+/** One letter per rule: a applies, u can't tell yet, d doesn't apply. The ring draws them. */
+export const marksOf = (rules: readonly { verdict: Verdict }[]) =>
+  rules.map((o) => MARK[o.verdict]).join("");

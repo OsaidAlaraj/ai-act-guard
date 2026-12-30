@@ -1,14 +1,27 @@
 "use client";
 
+import Link from "next/link";
+import { Code } from "../../../brightline/lost";
+import { Btn, Wordmark } from "../../../brightline/ui";
+
 /** A console page that could not be loaded: say so plainly and offer another try. */
 export default function ConsoleError({ reset }: { error: Error; reset: () => void }) {
   return (
-    <div className="expert console-state" role="alert">
-      <h1>This page did not load</h1>
-      <p>Something went wrong on our side. Your work in other pages is safe.</p>
-      <button type="button" className="primary" onClick={reset}>
-        Try again
-      </button>
-    </div>
+    <main id="main" tabIndex={-1} className="lost lost-alone">
+      <Wordmark href="/expert" />
+      <div role="alert">
+        <h1>This page did not load</h1>
+        <p className="lead">Something went wrong on our side. Your work in other pages is safe.</p>
+        <div className="acts">
+          <Btn kind="main" onClick={reset}>
+            Try again
+          </Btn>
+          <Link className="btn btn-line" href="/expert">
+            Go to the overview
+          </Link>
+        </div>
+      </div>
+      <Code n={500} />
+    </main>
   );
 }

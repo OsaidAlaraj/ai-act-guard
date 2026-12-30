@@ -14,7 +14,9 @@ const filled = {
   contact: "a@example.test",
 };
 const page = (company: typeof PRIVACY_DEFAULTS.company) =>
-  renderToStaticMarkup(<ReadingPage doc={PRIVACY_DEFAULTS} company={company} />);
+  renderToStaticMarkup(
+    <ReadingPage doc={PRIVACY_DEFAULTS} company={company} frame={HOME_DEFAULTS} page="privacy" />,
+  );
 
 describe("the company behind the service", () => {
   it("is shown from the saved page, each part that was filled", () => {
