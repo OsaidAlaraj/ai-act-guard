@@ -1,21 +1,18 @@
-import Link from "next/link";
 import { helpStore } from "@aag/db";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-
-import { AccountShell } from "../../AccountShell";
-import { CallButton, ReplyForm } from "../../../../components/help/HelpForms";
+import { moment } from "../../../../brightline/dates";
+import { Solid } from "../../../../brightline/icons";
 import { HELP_COPY, STATUS_LABEL, STATUS_SAYS } from "../../../../lib/help";
 import { currentCustomer } from "../../../../server/account";
 import { database } from "../../../../server/expert";
-
-import "../../../keel-question.css";
-import "../../../keel-account.css";
-import "../../../keel-help.css";
+import { AccountShell } from "../../AccountShell";
+import { DeleteFile, HelpReply, Withdraw } from "../HelpActions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Help request", robots: { index: false } };
 
-const when = (date: Date) => date.toISOString().slice(0, 16).replace("T", " ");
+const STAGES = ["new", "accepted", "in-progress", "delivered"] as const;
 
 export default async function HelpCasePage({ params }: { params: Promise<{ id: string }> }) {
   const customer = await currentCustomer();
@@ -28,90 +25,94 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
   const messages = (await store.messagesForCustomer(customer.id, id)) ?? [];
   const files = await store.filesForCustomer(customer.id, id);
   const status = found.status as keyof typeof STATUS_LABEL;
+  const at = STAGES.indexOf(status);
   const base = `/api/help/${id}`;
 
   return (
-    <AccountShell email={customer.email} plain={false}>
-      <section className="keel-saved">
-        <p>
-          <Link href="/account/help">Back to your help requests</Link>
-        </p>
-        <h1>
-          Help request: {found.tool}
-          {found.company ? ` at ${found.company}` : ""}
-        </h1>
-        <p className="keel-muted">
-          {found.documentType}
-          <br />
-          Asked {when(found.createdAt)} UTC
-        </p>
-        <p className="keel-help-status">Status: {STATUS_LABEL[status]}</p>
-        <p>{STATUS_SAYS[status]}</p>
-        {found.note && <p className="keel-muted">Your note: {found.note}</p>}
-        <p className="keel-muted">{HELP_COPY.thread}</p>
-
-        <h2>Messages</h2>
-        {messages.length === 0 ? (
-          <p className="keel-muted">No messages yet.</p>
-        ) : (
-          <ol className="keel-help-thread">
-            {messages.map((m) => (
-              <li key={m.id} className="keel-help-msg">
-                <h3>
-                  {m.author === "customer" ? "You" : "Expert on our team"} · {when(m.createdAt)} UTC
-                </h3>
-                <p>{m.body}</p>
-              </li>
-            ))}
-          </ol>
-        )}
-
-        <h2>Files</h2>
-        {files.length === 0 ? (
-          <p className="keel-muted">
-            {found.filesRemovedAt ? HELP_COPY.filesRemoved : "No files."}
-          </p>
-        ) : (
-          <ul className="keel-help-files">
-            {files.map((f) => (
-              <li key={f.id}>
-                <a href={`${base}/files/${f.id}`}>{f.name}</a>
-                <span className="keel-muted">
-                  {f.uploadedBy === "customer" ? "from you" : "from the expert"}
-                </span>
-                {f.uploadedBy === "customer" && (
-                  <CallButton
-                    url={`${base}/files/${f.id}`}
-                    method="DELETE"
-                    secondary
-                    label={`Delete ${f.name}`}
-                  >
-                    Delete
-                  </CallButton>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {status !== "delivered" && (
-          <ReplyForm
-            targets={{ messages: `${base}/messages`, files: `${base}/files` }}
-            label={HELP_COPY.yourMessage}
-            button={HELP_COPY.sendMessage}
-          />
-        )}
-
-        <div className="keel-saved-foot">
-          <details>
-            <summary>{HELP_COPY.withdraw}</summary>
-            <p>{HELP_COPY.withdrawNote}</p>
-            <CallButton url={base} method="DELETE" secondary after="/account/help">
-              Yes, withdraw it
-            </CallButton>
-          </details>
+    <AccountShell
+      email={customer.email}
+      title={`Help request: ${found.tool}${found.company ? ` at ${found.company}` : ""}`}
+      lead={`${found.documentType}. Asked ${moment(found.createdAt)}.`}
+      side={<Link href="/account/help">All requests</Link>}
+    >
+      <div className="thread">
+        <ol className="stages" aria-label="Status">
+          {STAGES.map((s, i) => (
+            <li
+              key={s}
+              data-state={i < at ? "done" : i === at ? "now" : "next"}
+              aria-current={i === at ? "step" : undefined}
+            >
+              {STATUS_LABEL[s]}
+            </li>
+          ))}
+        </ol>
+        <p className="status-line">Status: {STATUS_LABEL[status]}</p>
+        <p className="lead">{STATUS_SAYS[status]}</p>
+        <div className="thread-in">
+          <section aria-labelledby="talk">
+            <h2 id="talk">Messages</h2>
+            <p className="hint">{HELP_COPY.thread}</p>
+            <ol className="talk">
+              {found.note && (
+                <li data-mine>
+                  <p className="talk-t">{found.note}</p>
+                  <p className="hint">Your note, {moment(found.createdAt)}</p>
+                </li>
+              )}
+              {messages.map((m) => (
+                <li key={m.id} data-mine={m.author === "customer" || undefined}>
+                  <p className="talk-t">{m.body}</p>
+                  <p className="hint">
+                    {m.author === "customer" ? "You" : "Expert on our team"}, {moment(m.createdAt)}
+                  </p>
+                </li>
+              ))}
+            </ol>
+            {!found.note && messages.length === 0 && <p>No messages yet.</p>}
+            {status !== "delivered" ? (
+              <HelpReply messages={`${base}/messages`} files={`${base}/files`} />
+            ) : (
+              <p className="hint">
+                This request is delivered, so it takes no more messages. You can start another from
+                the report.
+              </p>
+            )}
+          </section>
+          <aside>
+            <section aria-labelledby="files">
+              <h2 id="files">Files</h2>
+              {files.length === 0 ? (
+                <p>{found.filesRemovedAt ? HELP_COPY.filesRemoved : "No files."}</p>
+              ) : (
+                <ul className="files">
+                  {files.map((f) => (
+                    <li key={f.id}>
+                      <Solid name="doc" />
+                      <span className="file-n">
+                        <b title={f.name}>
+                          <a href={`${base}/files/${f.id}`}>{f.name}</a>
+                        </b>
+                        <small>
+                          {f.uploadedBy === "customer" ? "From you" : "From the expert"}
+                        </small>
+                      </span>
+                      {f.uploadedBy === "customer" && (
+                        <DeleteFile url={`${base}/files/${f.id}`} name={f.name} />
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+            <section className="withdraw" aria-labelledby="withdraw-h">
+              <h2 id="withdraw-h">Withdraw</h2>
+              <p className="hint">{HELP_COPY.withdrawNote}</p>
+              <Withdraw url={base} />
+            </section>
+          </aside>
         </div>
-      </section>
+      </div>
     </AccountShell>
   );
 }

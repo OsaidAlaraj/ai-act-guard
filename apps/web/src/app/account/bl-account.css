@@ -1,0 +1,96 @@
+/* The customer account: only what the shared Brightline files do not already say. */
+.side-foot .place,
+.side-phone .hint {
+  overflow-wrap: anywhere; /* a long address wraps instead of leaving the sidebar (F-42) */
+  word-break: break-word;
+}
+.auth .stack {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+}
+.auth form.stack > .btn-quiet {
+  justify-self: start;
+}
+.mailbox:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.auth form.stack .field {
+  width: 100%;
+}
+.auth-notice {
+  width: 100%;
+}
+.mini-links {
+  display: flex;
+  gap: 8px 24px;
+  flex-wrap: wrap;
+}
+.mini-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+.status-line {
+  font-weight: 500;
+}
+.acts form {
+  display: contents;
+}
+.talk-form {
+  display: grid;
+  gap: 14px;
+  max-width: 760px;
+}
+.files .file-n small {
+  overflow-wrap: anywhere;
+}
+.settings .tick-box {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.alert-card {
+  background: var(--tint);
+  border-radius: var(--r-m);
+  padding: 14px 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+}
+.alert-card h3 {
+  font-size: 16px;
+}
+.wrap {
+  overflow-wrap: anywhere;
+}
+.settings > section > form {
+  max-width: 62ch;
+}
+.glance {
+  margin-bottom: 18px;
+  color: var(--soft);
+}
+.glance b {
+  color: var(--ink);
+}
+.tool-form-note {
+  grid-column: 1 / -1;
+}
+.tool .acts {
+  justify-content: end;
+}
+.tool-mark details li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 4px 0;
+}
+.loose-note {
+  margin-top: 28px;
+}
+.tools {
+  display: grid;
+}

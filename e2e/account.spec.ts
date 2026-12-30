@@ -65,7 +65,9 @@ test("a saved report appears only after the emailed link is opened, and can be d
 
   // Typing an address is not enough: nothing is shown until the link is opened.
   await page.goto("/account");
-  await expect(page.getByRole("heading", { name: "Your saved reports" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Your reports, your tools, one link." }),
+  ).toBeVisible();
   await expect(page.getByText("Support Assistant at Northstar Support Ltd")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Send me a link" })).toBeVisible();
 
@@ -97,9 +99,17 @@ test("a saved report appears only after the emailed link is opened, and can be d
 
   await page.goto("/account");
   await page.getByRole("button", { name: /^Delete Support Assistant/ }).click();
+  // It asks first: Cancel keeps the report.
+  await page.locator("dialog[open]").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.getByText("Support Assistant at Northstar Support Ltd")).toBeVisible();
+  await page.getByRole("button", { name: /^Delete Support Assistant/ }).click();
+  await page.locator("dialog[open]").getByRole("button", { name: "Delete report" }).click();
   await expect(page.getByText("You have no saved reports yet.")).toBeVisible();
   await page.goto("/account/settings");
-  await page.getByText("Delete my account", { exact: true }).click();
-  await page.getByRole("button", { name: "Yes, delete my account" }).click();
+  await page.getByRole("button", { name: "Delete my account" }).click();
+  await page
+    .locator("dialog[open]")
+    .getByRole("button", { name: "Yes, delete my account" })
+    .click();
   await expect(page.getByText("Your account and its reports are deleted.")).toBeVisible();
 });

@@ -43,17 +43,13 @@ export default async function TrackerPage({ params }: { params: Promise<{ id: st
   const name = `${report.tool}${report.company ? ` at ${report.company}` : ""}`;
 
   return (
-    <AccountShell email={customer.email} plain={false}>
+    <AccountShell
+      email={customer.email}
+      title="To-do tracker"
+      lead={`${name}. Indicative assessment, not legal advice. AI-generated. Notes are only for you.`}
+      side={<Link href="/account">All saved reports</Link>}
+    >
       <section className="keel-saved keel-tracker">
-        <p>
-          <Link href="/account" className="keel-back">
-            ← Your saved reports
-          </Link>
-        </p>
-        <h1>To-do tracker</h1>
-        <p className="keel-muted">
-          {name}. Indicative assessment, not legal advice. AI-generated. Notes are only for you.
-        </p>
         <Tracker
           reportId={report.id}
           today={today()}

@@ -29,8 +29,8 @@ async function signInAs(page: Page, email: string) {
   await page.goto(link);
   await page.getByRole("button", { name: "Open my saved reports" }).click();
   // On a phone the address sits behind the menu, so it is in the page without being on screen.
-  await expect(page.getByRole("heading", { name: "Your saved reports" })).toBeVisible();
-  await expect(page.getByText("Indicative assessments, not legal advice")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Saved reports", level: 1 })).toBeVisible();
+  await expect(page.getByText("Indicative assessments, not legal advice").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Send me a link" })).toHaveCount(0);
 }
 
@@ -105,7 +105,7 @@ test("two tools in one overview, a re-check is history, remove keeps the report,
   await page.goto("/account/tools");
   const glance = page.getByRole("group", { name: "Your tools at a glance" });
   await expect(glance).toContainText("2 tools");
-  const cards = page.locator("li.keel-tool");
+  const cards = page.locator("li.tool");
   await expect(cards).toHaveCount(2);
   for (const name of ["Screener", "Ranker"]) {
     const card = cards.filter({ has: page.getByRole("heading", { name, exact: true }) });
@@ -125,7 +125,7 @@ test("two tools in one overview, a re-check is history, remove keeps the report,
   });
   await expect(screener).toContainText("2 checks");
   await screener.getByText("History of Screener").click();
-  await expect(screener.locator(".keel-tool-history li")).toHaveCount(2);
+  await expect(screener.locator(".tool-mark details li")).toHaveCount(2);
 
   // Two tools may share a name: the report goes to the one the check was started for, not the
   // oldest of that name.
@@ -145,7 +145,7 @@ test("two tools in one overview, a re-check is history, remove keeps the report,
     "Summarises meeting notes for our staff.",
   );
   await page.goto("/account/tools");
-  await expect(page.locator("li.keel-tool").filter({ hasText: "Notes helper" })).toContainText(
+  await expect(page.locator("li.tool").filter({ hasText: "Notes helper" })).toContainText(
     "Not checked yet",
   );
   await clean(page);
@@ -219,7 +219,7 @@ test("the tools page fits a phone and works by keyboard", async ({ page }) => {
   expect(wide).toBe(false);
   await clean(page);
   // The link text is plain text, never a link.
-  await expect(page.locator(".keel-tool-source a")).toHaveCount(0);
+  await expect(page.locator(".tool-src a")).toHaveCount(0);
   // The remove dialog opens with the keyboard, closes with Escape and gives focus back.
   const remove = page.getByRole("button", { name: /^Remove A tool/ });
   await remove.focus();

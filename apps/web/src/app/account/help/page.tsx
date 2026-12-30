@@ -1,9 +1,9 @@
 import { helpStore } from "@aag/db";
-import { Inbox } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Card } from "../../../components/ui/card";
-import { HELP_COPY, STATUS_LABEL } from "../../../lib/help";
+import { day } from "../../../brightline/dates";
+import { Empty } from "../../../brightline/ui";
+import { HELP_COPY, STATUS_LABEL, STATUS_SAYS } from "../../../lib/help";
 import { currentCustomer } from "../../../server/account";
 import { database } from "../../../server/expert";
 import { mailMode } from "../../../server/mail";
@@ -12,13 +12,15 @@ import { AccountShell } from "../AccountShell";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your help requests", robots: { index: false } };
 
+type Status = keyof typeof STATUS_LABEL;
+
 export default async function HelpRequestsPage() {
   const customer = mailMode() === "closed" ? undefined : await currentCustomer();
   if (!customer) redirect("/account");
   const help = helpStore(await database());
   await help.purgeExpiredFiles();
   const found = await help.forCustomer(customer.id);
-  // Whether the last word was ours: a reply is easy to miss when the e-mail leaves it out.
+  // Whether the last word was ours: a reply is easy to miss when the e-mail leaves it out (F-41).
   const cases = await Promise.all(
     found.map(async (c) => ({
       ...c,
@@ -27,38 +29,47 @@ export default async function HelpRequestsPage() {
   );
 
   return (
-    <AccountShell email={customer.email}>
-      <h1 className="text-[2rem] leading-tight">Your help requests</h1>
+    <AccountShell
+      email={customer.email}
+      title="Help requests"
+      lead={cases.length ? HELP_COPY.thread : undefined}
+    >
       {cases.length === 0 ? (
-        <Card className="items-center gap-3 border-0 bg-muted px-6 py-10 text-center">
-          <Inbox aria-hidden="true" className="size-6 text-muted-foreground" />
-          <p className="max-w-prose text-sm text-muted-foreground">{HELP_COPY.empty}</p>
-        </Card>
+        <Empty title="No requests">
+          <p>{HELP_COPY.empty}</p>
+          <Link className="btn btn-main" href="/account">
+            See your reports
+          </Link>
+        </Empty>
       ) : (
-        <ul className="rise flex flex-col gap-3">
-          {cases.map((c) => (
-            <li key={c.id}>
-              <Card className="flex-row flex-wrap items-center justify-between gap-3 px-5 py-4 transition-colors duration-200 hover:border-foreground/25">
+        <ol className="asks">
+          {cases.map((c) => {
+            const status = c.status as Status;
+            const ours = c.last && c.last.author !== "customer";
+            return (
+              <li key={c.id}>
                 <Link
-                  className="font-medium underline-offset-4 hover:underline"
                   href={`/account/help/${c.id}`}
+                  data-live={status !== "delivered" || undefined}
                 >
-                  {c.tool}
-                  {c.company ? ` at ${c.company}` : ""}: {c.documentType}
+                  <span className="asks-s">{STATUS_LABEL[status]}</span>
+                  <span>
+                    <b>
+                      {c.tool}
+                      {c.company ? ` at ${c.company}` : ""}: {c.documentType}
+                    </b>
+                    <small>
+                      {ours && c.last ? (
+                        <strong>Reply from us on {day(c.last.createdAt)}. </strong>
+                      ) : null}
+                      Asked {day(c.createdAt)}. {ours ? "" : STATUS_SAYS[status]}
+                    </small>
+                  </span>
                 </Link>
-                <span className="text-sm text-muted-foreground">
-                  {c.last && c.last.author !== "customer" && (
-                    <strong className="font-medium text-foreground">
-                      Reply from us on {c.last.createdAt.toISOString().slice(0, 10)} ·{" "}
-                    </strong>
-                  )}
-                  Status: {STATUS_LABEL[c.status as keyof typeof STATUS_LABEL]} · asked{" "}
-                  {c.createdAt.toISOString().slice(0, 10)}
-                </span>
-              </Card>
-            </li>
-          ))}
-        </ul>
+              </li>
+            );
+          })}
+        </ol>
       )}
     </AccountShell>
   );

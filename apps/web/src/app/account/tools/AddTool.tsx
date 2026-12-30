@@ -1,17 +1,14 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type FormEvent } from "react";
-import { Button } from "../../../components/keel/Button";
+import { useRef, useState, type FormEvent } from "react";
+import { Btn, Field } from "../../../brightline/ui";
 import { problemText } from "../../../lib/inventory";
 import { startToolCheck } from "../../../lib/start-tool-check";
 
 /** Adds a tool to the list and starts the check for it, so the saved result lands under it. */
 export function AddTool({ full }: { full: boolean }) {
   const router = useRouter();
-  const name = useId();
-  const source = useId();
-  const note = useId();
   const nameField = useRef<HTMLInputElement>(null);
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
@@ -58,50 +55,36 @@ export function AddTool({ full }: { full: boolean }) {
   }
 
   return (
-    <form className="keel-account-card keel-tool-add" onSubmit={submit} aria-label="Add a tool">
-      <h2>Add a tool</h2>
+    <section className="tool-add" aria-labelledby="add-tool-h">
+      <h2 id="add-tool-h">Add a tool</h2>
       {full ? (
         <p>Your list is full. Remove a tool before adding another.</p>
       ) : (
-        <>
-          <div className="keel-field">
-            <label htmlFor={name}>Tool name</label>
-            <input
-              ref={nameField}
-              id={name}
-              name="name"
-              required
-              maxLength={80}
-              autoComplete="off"
-              aria-invalid={problem ? true : undefined}
-              aria-describedby={problem ? note : undefined}
-            />
-          </div>
-          <div className="keel-field">
-            <label htmlFor={source}>Link or short description</label>
-            <input
-              id={source}
-              name="source"
-              maxLength={500}
-              autoComplete="off"
-              placeholder="https://… or what the tool does"
-            />
-          </div>
-          {problem && (
-            <p id={note} className="error" role="alert">
-              {problem}
-            </p>
-          )}
-          <div className="keel-account-row">
-            <Button variant="primary" type="submit" aria-disabled={busy} aria-busy={busy}>
-              Add and check this tool
-            </Button>
-          </div>
-          <p className="keel-muted">
+        <form className="tool-form" onSubmit={submit} aria-labelledby="add-tool-h">
+          <Field
+            label="Tool name"
+            name="name"
+            required
+            maxLength={80}
+            autoComplete="off"
+            inputRef={nameField}
+            fault={problem}
+          />
+          <Field
+            label="Link or short description"
+            name="source"
+            maxLength={500}
+            autoComplete="off"
+            placeholder="https://… or what the tool does"
+          />
+          <Btn kind="main" type="submit" busy={busy}>
+            Add and check this tool
+          </Btn>
+          <p className="hint tool-form-note">
             The check opens with this tool filled in. When you save the report it joins the tool.
           </p>
-        </>
+        </form>
       )}
-    </form>
+    </section>
   );
 }

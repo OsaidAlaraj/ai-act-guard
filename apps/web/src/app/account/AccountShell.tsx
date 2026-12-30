@@ -1,56 +1,64 @@
 "use client";
-
+// The signed-in customer's pages: the Brightline sidebar with the account at its foot, the page beside it.
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { AppShell } from "../../components/app/AppShell";
-import { Button } from "../../components/ui/button";
+import { Shell, type Place } from "../../brightline/shell";
+import "./bl-account.css";
 
-const PLACES = [
-  { href: "/account", label: "Saved reports", icon: "doc" },
-  { href: "/account/help", label: "Help requests", icon: "inbox" },
+const PLACES: readonly Omit<Place, "current">[] = [
+  { href: "/account", label: "Saved reports", icon: "report" },
   { href: "/account/tools", label: "Your tools", icon: "wrench" },
+  { href: "/account/help", label: "Help requests", icon: "inbox" },
   { href: "/account/settings", label: "Settings", icon: "settings" },
-] as const;
+];
 
-/** A page under a place keeps that place lit; "Saved reports" is only itself. */
+/** A page under a place keeps that place lit; "Saved reports" also holds a report's to-do tracker. */
 const isCurrent = (href: string, path: string) =>
-  path === href || (href !== "/account" && path.startsWith(`${href}/`));
+  path === href ||
+  (href === "/account" ? path.startsWith("/account/report/") : path.startsWith(`${href}/`));
 
-/** The signed-in customer's pages: the same frame as the expert console. */
+/** Signing out is a plain form post, so the server ends the session and sends the person back. */
+function signOut() {
+  const form = document.createElement("form");
+  form.method = "post";
+  form.action = "/api/account/sign-out";
+  document.body.append(form);
+  form.submit();
+}
+
 export function AccountShell({
   email,
-  plain = true,
+  title,
+  lead,
+  side,
   children,
 }: {
   email: string;
-  /** Off for a page built before the shadcn pieces: it keeps its own spacing and gets the skin. */
-  plain?: boolean;
-  children: ReactNode;
+  title: ReactNode;
+  lead?: ReactNode;
+  side?: ReactNode;
+  children?: ReactNode;
 }) {
   const path = usePathname();
   return (
-    <AppShell
+    <Shell
       area="Your account"
       places={PLACES.map((p) => ({ ...p, current: isCurrent(p.href, path) }))}
+      who={email}
+      onOut={signOut}
+      title={title}
+      lead={lead}
+      side={side}
       foot={
         <>
-          <p className="text-xs wrap-anywhere text-muted-foreground">Signed in as {email}</p>
-          <form action="/api/account/sign-out" method="post">
-            <Button type="submit" variant="outline" size="sm">
-              Sign out
-            </Button>
-          </form>
+          <Link href="/privacy">Privacy policy</Link>
+          <Link href="/terms">Terms</Link>
+          <span>Indicative assessments, not legal advice.</span>
         </>
       }
     >
-      <main
-        id="main"
-        className={
-          plain ? "shad-page rise flex w-full max-w-6xl flex-col gap-4" : "skin w-full max-w-4xl"
-        }
-      >
-        {children}
-      </main>
-    </AppShell>
+      {children}
+    </Shell>
   );
 }

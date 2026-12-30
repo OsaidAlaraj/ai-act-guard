@@ -106,7 +106,7 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
   // The case shows in the dashboard as New, with the file the customer attached.
   await page.goto("/account/help");
   await page
-    .getByRole("link", { name: /^Order Helper at / })
+    .getByRole("link", { name: /Order Helper at / })
     .first()
     .click();
   await expect(page.getByText("Status: New")).toBeVisible();
@@ -117,7 +117,7 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
   await page.getByLabel("Your message").fill(evil);
   await page.getByRole("button", { name: "Send message" }).click();
   // Wait for the message in the thread: the typed text already sits inside the form's text box.
-  await expect(page.locator(".keel-help-msg").getByText(evil)).toBeVisible();
+  await expect(page.locator(".talk li").getByText(evil)).toBeVisible();
   expect(await page.evaluate(() => (window as { pwned?: number }).pwned)).toBeUndefined();
 
   // The expert, in another browser, accepts and replies with a file. The customer's address stays private.
@@ -136,7 +136,7 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
   await expert.getByRole("button", { name: "Send reply" }).click();
   // The mail goes out before the request answers, so the reply in the thread means it was sent.
   await expect(
-    expert.locator(".keel-help-msg").getByText("Please send the vendor's data processing terms."),
+    expert.locator(".talk li").getByText("Please send the vendor's data processing terms."),
   ).toBeVisible();
 
   // The customer got the reply email: its own subject, a link to the dashboard, none of the words.
@@ -190,7 +190,7 @@ test("another customer, a stranger and a customer cookie on expert routes see no
   ).toBeVisible();
   await ownerPage.goto("/account/help");
   await ownerPage
-    .getByRole("link", { name: /^Order Helper at / })
+    .getByRole("link", { name: /Order Helper at / })
     .first()
     .click();
   const caseUrl = ownerPage.url();
@@ -239,5 +239,5 @@ test("a refused file does not cost the request, and says why", async ({ page }) 
   await expect(page.getByText("Your request was sent")).toBeVisible();
   await expect(page.getByText(/The file was not added.*PDF or Word/)).toBeVisible();
   await page.goto("/account/help");
-  await expect(page.getByRole("link", { name: /^Order Helper at / })).toHaveCount(1);
+  await expect(page.getByRole("link", { name: /Order Helper at / })).toHaveCount(1);
 });

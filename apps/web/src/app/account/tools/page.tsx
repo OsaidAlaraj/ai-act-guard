@@ -1,10 +1,10 @@
 import { customerStore, MAX_TOOLS_PER_CUSTOMER } from "@aag/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-
-import { VerdictDisc } from "../../../components/keel/VerdictDisc";
-import { tallyText } from "../../../components/keel/verdict";
-import { groupTools, STATES, stateWord, summarise } from "../../../lib/inventory";
+import { day } from "../../../brightline/dates";
+import { Empty, Figure } from "../../../brightline/ui";
+import { many } from "../../../brightline/words";
+import { groupTools, stateWord, summarise } from "../../../lib/inventory";
 import { currentCustomer } from "../../../server/account";
 import { database } from "../../../server/expert";
 import { mailMode } from "../../../server/mail";
@@ -13,14 +13,10 @@ import { SavedActions } from "../SavedActions";
 import { AddTool } from "./AddTool";
 import { ToolActions } from "./ToolActions";
 
-import "../../keel-question.css";
-import "../../keel-account.css";
-
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Your tools", robots: { index: false } };
 
-const day = (date: Date) => date.toISOString().slice(0, 10);
-const checks = (n: number) => `${n} ${n === 1 ? "check" : "checks"}`;
+const checks = (n: number) => many(n, "check");
 
 export default async function ToolsPage() {
   const customer = mailMode() === "closed" ? undefined : await currentCustomer();
@@ -33,123 +29,89 @@ export default async function ToolsPage() {
   ]);
   const { entries, loose } = groupTools(tools, reports);
   const summary = summarise(entries);
-
-  const addForm = <AddTool full={tools.length >= MAX_TOOLS_PER_CUSTOMER} />;
+  const notChecked = summary.byState["not-checked"];
 
   return (
-    <AccountShell email={customer.email} plain={false}>
-      <section className="keel-saved keel-tools">
-        <h1 id="tools-title" tabIndex={-1}>
-          Your tools
-        </h1>
-        <p className="keel-muted">Indicative assessments, not legal advice. AI-generated.</p>
-        <p className="keel-tools-nav">
-          <Link href="/account">All saved reports</Link>
+    <AccountShell
+      email={customer.email}
+      title="Your tools"
+      lead={
+        <>
+          List every AI tool your firm uses, then check them one by one. Indicative assessments, not
+          legal advice. AI-generated.
+        </>
+      }
+    >
+      {summary.tools > 0 && (
+        <p className="glance" role="group" aria-label="Your tools at a glance">
+          <b>{many(summary.tools, "tool")}</b>. {summary.needAction} of them{" "}
+          {summary.needAction === 1 ? "has" : "have"} rules that apply, {notChecked} not checked
+          yet.
         </p>
-
-        {summary.tools > 0 && (
-          <div
-            className="keel-account-card keel-tools-summary"
-            role="group"
-            aria-label="Your tools at a glance"
-          >
-            <p>
-              <b>{summary.tools}</b> {summary.tools === 1 ? "tool" : "tools"}
-              {summary.needAction > 0 ? (
-                <>
-                  {" · "}
-                  <b>{summary.needAction}</b> {summary.needAction === 1 ? "needs" : "need"} action
-                </>
-              ) : (
-                " · none need action"
-              )}
-            </p>
-            <ul className="keel-tools-counts">
-              {STATES.map((state) => (
-                <li key={state}>
-                  <b>{summary.byState[state]}</b> {stateWord(state)}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {entries.length === 0 && addForm}
-
-        {entries.length === 0 ? (
+      )}
+      <AddTool full={tools.length >= MAX_TOOLS_PER_CUSTOMER} />
+      {entries.length === 0 ? (
+        <Empty title="No tools yet" icon="wrench">
           <p>
             You have no tools on your list yet. Add the AI tools your company uses, one at a time,
             and check each one.
           </p>
-        ) : (
-          <ul className="keel-saved-list">
-            {entries.map((entry) => (
-              <li key={entry.tool.id} className="keel-saved-item keel-tool">
-                <div className="keel-tool-main">
-                  <h2>{entry.tool.name}</h2>
-                  {entry.tool.source && <p className="keel-tool-source">{entry.tool.source}</p>}
-                  {entry.latest && entry.counts && entry.state !== "not-checked" ? (
-                    <>
-                      <p className="keel-tool-state">
-                        <VerdictDisc verdict={entry.state} />
-                        {entry.needsAction && <b className="keel-tool-action">Needs action</b>}
-                      </p>
-                      <p>
-                        {tallyText(entry.counts)} · last checked {day(entry.latest.createdAt)} ·{" "}
-                        {checks(entry.history.length)}
-                      </p>
-                    </>
-                  ) : (
-                    <p className="keel-tool-state">Not checked yet</p>
-                  )}
-                  {entry.history.length > 0 && (
-                    <details className="keel-tool-history">
-                      <summary>History of {entry.tool.name}</summary>
-                      <ol>
-                        {entry.history.map((r) => (
-                          <li key={r.id}>
-                            <span>
-                              {day(r.createdAt)} ·{" "}
-                              {tallyText({
-                                applies: r.applies,
-                                "cannot-tell": r.cannotTell,
-                                "does-not-apply": r.doesNotApply,
-                              })}
-                            </span>
-                            <span className="keel-saved-actions">
-                              <SavedActions
-                                input={r.input}
-                                name={`${entry.tool.name}, ${day(r.createdAt)}`}
-                              />
-                            </span>
-                          </li>
-                        ))}
-                      </ol>
-                    </details>
-                  )}
-                </div>
-                <div className="keel-saved-actions keel-tool-actions">
-                  <ToolActions
-                    tool={{ id: entry.tool.id, name: entry.tool.name, source: entry.tool.source }}
-                    company={entry.latest?.company ?? ""}
-                    checked={entry.history.length > 0}
-                    kept={entry.history.length}
-                  />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {entries.length > 0 && addForm}
-
-        {loose.length > 0 && (
-          <p className="keel-muted keel-tools-loose">
-            {loose.length} saved {loose.length === 1 ? "report is" : "reports are"} not in a tool.{" "}
-            <Link href="/account">See them with your saved reports</Link>.
-          </p>
-        )}
-      </section>
+        </Empty>
+      ) : (
+        <ol className="tools">
+          {entries.map((entry) => (
+            <li key={entry.tool.id} className="tool">
+              {entry.latest ? <Figure of={entry.latest} /> : <p className="figure" />}
+              <div>
+                <h2>{entry.tool.name}</h2>
+                {entry.tool.source && <p className="tool-src">{entry.tool.source}</p>}
+              </div>
+              <div className="tool-mark">
+                {entry.latest && entry.state !== "not-checked" ? (
+                  <p>
+                    {stateWord(entry.state)}
+                    {entry.needsAction && <b> · Needs action</b>}. Last checked{" "}
+                    {day(entry.latest.createdAt)}, {checks(entry.history.length)}.
+                  </p>
+                ) : (
+                  <p>Not checked yet</p>
+                )}
+                {entry.history.length > 0 && (
+                  <details>
+                    <summary>History of {entry.tool.name}</summary>
+                    <ul>
+                      {entry.history.map((r) => (
+                        <li key={r.id}>
+                          {day(r.createdAt)}: {r.applies} apply, {r.cannotTell} can’t tell yet,{" "}
+                          {r.doesNotApply} don’t apply{" "}
+                          <SavedActions
+                            small
+                            refresh={false}
+                            input={r.input}
+                            name={`${entry.tool.name}, ${day(r.createdAt)}`}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+              <ToolActions
+                tool={{ id: entry.tool.id, name: entry.tool.name, source: entry.tool.source }}
+                company={entry.latest?.company ?? ""}
+                checked={entry.history.length > 0}
+                kept={entry.history.length}
+              />
+            </li>
+          ))}
+        </ol>
+      )}
+      {loose.length > 0 && (
+        <p className="hint loose-note">
+          {loose.length} saved {loose.length === 1 ? "report is" : "reports are"} not in a tool.{" "}
+          <Link href="/account">See them with your saved reports</Link>.
+        </p>
+      )}
     </AccountShell>
   );
 }

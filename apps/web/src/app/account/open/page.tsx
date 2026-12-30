@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { AuthWindow } from "../../../components/app/AuthWindow";
-import "../../keel-question.css";
-import "../../keel-account.css";
+import { AccountAuth } from "../AccountAuth";
+import { LINK_MINUTES, SESSION_DAYS } from "../../../lib/account-constants";
 
 export const metadata = { title: "Open your reports", robots: { index: false } };
 
@@ -12,28 +11,32 @@ export default async function OpenPage({
   searchParams: Promise<{ token?: string }>;
 }) {
   const { token } = await searchParams;
+  if (!token) {
+    return (
+      <AccountAuth
+        title="This link is not complete."
+        lead="Open it again from the email, or ask for a new one."
+      >
+        <Link className="btn btn-main" href="/account">
+          Ask for a new link
+        </Link>
+      </AccountAuth>
+    );
+  }
   return (
-    <AuthWindow where="Open your reports">
-      <section className="keel-saved">
-        <h1>Open your reports</h1>
-        {token ? (
-          <>
-            <p>
-              This signs you in and shows your saved reports. The link in your email works once.
-            </p>
-            <form action="/api/account/open" method="post">
-              <input type="hidden" name="token" value={token} />
-              <button type="submit" className="keel-btn keel-btn--primary">
-                Open my saved reports
-              </button>
-            </form>
-          </>
-        ) : (
-          <p>
-            Use the link in your sign-in email, or <Link href="/account">ask for a new one</Link>.
-          </p>
-        )}
-      </section>
-    </AuthWindow>
+    <AccountAuth
+      title="Open your reports"
+      lead={`This signs you in on this device for ${SESSION_DAYS} days and shows your saved reports. The link in your email works once, within ${LINK_MINUTES} minutes. If it has been used or has run out, you can ask for a new one.`}
+    >
+      <form action="/api/account/open" method="post">
+        <input type="hidden" name="token" value={token} />
+        <button type="submit" className="btn btn-main">
+          Open my saved reports
+        </button>
+      </form>
+      <p className="mini-links">
+        <Link href="/account">Ask for a new link</Link>
+      </p>
+    </AccountAuth>
   );
 }
