@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import { Geist, Inter, JetBrains_Mono } from "next/font/google";
+import { Geist } from "next/font/google";
 import type { ReactNode } from "react";
-import "./globals.css";
-import "./keel.css";
+import "./bl-base.css";
+import "./bl-public.css";
+import "./bl-check.css";
+import "./bl-work.css";
+import { Asker, Toasts } from "../brightline/ui";
 
-// The Keel look (T-044): Inter for text, JetBrains Mono for small labels.
-const keelSans = Inter({ subsets: ["latin"], variable: "--font-keel-sans" });
-const keelMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-keel-mono" });
-
-// The dashboard look agreed in Figma.
+// Geist, the one typeface of the Brightline design.
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
 
 const base = process.env.NEXT_PUBLIC_SITE_URL ?? process.env.VERCEL_PROJECT_PRODUCTION_URL;
@@ -44,12 +43,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${keelSans.variable} ${keelMono.variable} ${geist.variable}`}>
+    <html lang="en" className={geist.variable}>
       <body>
-        <a href="#main" className="skip-link">
+        <a href="#main" className="skip">
           Skip to content
         </a>
         {children}
+        <Asker />
+        <Toasts />
       </body>
     </html>
   );

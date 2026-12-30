@@ -2,7 +2,7 @@
 // editor, so the public pages show what is saved there and claim nothing until then.
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import { homeSamples } from "../server/home-samples";
+import { homeSite } from "../server/home-site";
 import { HOME_DEFAULTS, PRIVACY_DEFAULTS } from "./defaults";
 import { checkDoc, overlay } from "./doc";
 import { Home } from "./Home";
@@ -47,8 +47,6 @@ describe("the price", () => {
     );
     const saved = { ...HOME_DEFAULTS, pricing: { ...HOME_DEFAULTS.pricing, plans } };
     const doc = overlay(HOME_DEFAULTS, saved);
-    expect(renderToStaticMarkup(<Home doc={doc} samples={homeSamples()} />)).toContain(
-      "From 111 (test)",
-    );
+    expect(renderToStaticMarkup(<Home doc={doc} site={homeSite()} />)).toContain("From 111 (test)");
   });
 });

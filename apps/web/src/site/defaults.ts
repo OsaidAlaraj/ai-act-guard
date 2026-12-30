@@ -19,7 +19,7 @@ export const HOME_DEFAULTS = {
       link("FAQ", "#faq"),
       link("Contact", "#contact"),
     ],
-    signIn: link("Expert sign in", "/expert/sign-in"),
+    signIn: link("Sign in", "/account"),
     cta: link("Check your tool", "/check"),
   },
   hero: {
@@ -68,10 +68,6 @@ export const HOME_DEFAULTS = {
         title: `${ESCALATION_RULES.length} rules for when a person should check`,
         text: "A written rulebook decides when a case needs an expert. Talking to one is paid.",
       },
-      {
-        title: "A verdict and a source per rule",
-        text: "Applies, Doesn’t apply or Can’t tell yet, with the reason and the provision behind it. No score.",
-      },
     ],
   },
   how: {
@@ -115,6 +111,51 @@ export const HOME_DEFAULTS = {
     ],
     note: "",
     noteLink: link("Not sure which one you are? Ask us", "#contact"),
+    /** Examples of tools people can check, drifting past on the front page. Examples, not customers. */
+    strip: [
+      "ChatGPT",
+      "Intercom",
+      "HubSpot",
+      "Zendesk",
+      "Notion AI",
+      "Copilot",
+      "Gemini",
+      "Grammarly",
+    ],
+  },
+  gets: {
+    show: true,
+    title: "What you get.",
+    text: "A verdict and a source for every rule, and what to do next.",
+    cards: [
+      { title: "A verdict per rule", text: "Applies, Doesn’t apply or Can’t tell yet. No score." },
+      { title: "Your deadlines", text: "The dates that matter for this tool." },
+      { title: "Questions for your vendor", text: "What to ask before you rely on the tool." },
+    ],
+  },
+  stories: {
+    show: true,
+    title: "The people behind it.",
+    people: [
+      {
+        name: "Osaid Alaraj",
+        role: "Software engineer",
+        quote:
+          "Builds the product, from the first question to the final report. A backend engineer who works in Java, Spring Boot and Python, has built partner APIs and data pipelines, and likes explaining the technical side in plain words.",
+        figure: "Behind the code",
+        figureText: "MSc",
+        image: "",
+      },
+      {
+        name: "Mike Nimród",
+        role: "Lead IT & data protection lawyer",
+        quote:
+          "Leads the legal side. An IT and data protection lawyer who works across the AI Act, GDPR and Data Act, lectures and researches on AI regulation, and turns dense law into clear decisions.",
+        figure: "Behind the law",
+        figureText: "PhD",
+        image: "",
+      },
+    ],
   },
   sample: {
     show: true,
@@ -161,18 +202,21 @@ export const HOME_DEFAULTS = {
         name: "The check",
         price: "Free",
         text: "Your role, a verdict per rule with its source, a to-do list and the PDF report.",
+        features: ["Your role", "A verdict and source per rule", "To-do list", "PDF report"],
         button: link("Check your tool", "/check"),
       },
       {
         name: "Talking to an expert or a lawyer",
         price: "Paid",
         text: "An expert or a lawyer looks at your case with you. Write to us first: we tell you the price and who it is, and nothing starts until you agree.",
+        features: ["A person reads your case", "Help on any to-do", "Price agreed before we start"],
         button: link("Ask for a consultation", "#contact"),
       },
       {
         name: "Enterprise",
         price: "Ask for a quote",
         text: "For larger firms with many AI tools. Tell us what you need and we send a quote.",
+        features: ["All your tools in one place", "Onboarding for your team"],
         button: link("Ask for a quote", "#contact"),
       },
     ],

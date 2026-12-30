@@ -1,449 +1,435 @@
+// The front page. Every number and name on it comes from the rules engine; every word and picture
+// from the admin's content.
 import Link from "next/link";
 import { Fragment, type CSSProperties, type ReactNode } from "react";
-import type { StepVerdict } from "@aag/engine";
-import { Icon } from "../components/keel/icons";
-import { Tally } from "../components/keel/Tally";
-import { VerdictMark } from "../components/keel/VerdictDisc";
-import { VERDICT_WORD } from "../components/keel/verdict";
-import { ContactForm } from "./ContactForm";
-import { HowTabs } from "./HowTabs";
-import { Counter, Marquee, LiveGlow, Menu } from "./Motion";
-import { SectionLink } from "./SectionLink";
-import type { HomeSamples } from "../server/home-samples";
+import { Page } from "../brightline/frames";
+import { Glow } from "../brightline/glow";
+import { Icon, type IconName } from "../brightline/icons";
+import { ToolLogo } from "../brightline/logos";
+import { BigLogo, Dial, Logo } from "../brightline/ring";
+import { Says } from "../brightline/ui";
+import { long } from "../brightline/dates";
+import type { HomeSite } from "../server/home-site";
 import type { HomeDoc } from "./defaults";
-import "./home.css";
-import { Glow } from "../components/glow/Glow";
+import { Contact, Count, How, Marks } from "./home-parts";
 
-const Pic = ({ src, className }: { src: string; className: string }) =>
-  // eslint-disable-next-line @next/next/no-img-element -- an uploaded picture, served as it is
-  src ? <img src={src} alt="" className={className} /> : null;
-
-/** A link to another page, or to a section of this one. */
+const far = (href: string) => href.replace(/^#/, "/#");
+/** A link to another page, or to a section of the front page from any page. */
 const To = ({
   href,
   className,
   children,
-}: {
-  href: string;
-  className?: string | undefined;
-  children: ReactNode;
-}) => {
-  if (href.startsWith("#"))
-    return (
-      <SectionLink href={href} className={className}>
-        {children}
-      </SectionLink>
-    );
-  return href.startsWith("/") ? (
-    <Link href={href} className={className} replace={href.startsWith("/#")}>
+  ...rest
+}: { href: string; className?: string; children: ReactNode } & Record<string, unknown>) =>
+  /^(\/|#)/.test(href) ? (
+    <Link href={far(href)} className={className} {...rest}>
       {children}
     </Link>
   ) : (
-    <a href={href} className={className}>
+    <a href={href} className={className} {...rest}>
       {children}
     </a>
   );
-};
 
-const verdictOf = (word: string): StepVerdict =>
-  word === VERDICT_WORD.applies
-    ? "applies"
-    : word === VERDICT_WORD["cannot-tell"]
-      ? "cannot-tell"
-      : "does-not-apply";
-
-/**
- * The headline, word by word, with "the AI tool" marked when the title contains it. Each word
- * carries its place in the line, which the stylesheet turns into a delay.
- */
-function Headline({ title }: { title: string }) {
-  const mark = "the AI tool";
-  const at = title.indexOf(mark);
-  const parts = at < 0 ? [title] : [title.slice(0, at), mark, title.slice(at + mark.length)];
-  let place = 0;
-  const words = (text: string) =>
-    text.split(/(\s+)/).map((word, i) =>
-      word.trim() ? (
-        <span key={i} className="kh-word" style={{ "--i": place++ } as CSSProperties}>
-          {word}
-        </span>
-      ) : (
-        word
-      ),
-    );
+/** The logo, the question and one button, in the middle, like the closing panel. */
+function Hero({ doc }: { doc: HomeDoc }) {
+  const { hero, nav } = doc;
   return (
-    <>
-      {parts.map((part, i) =>
-        part === mark ? <em key={i}>{words(part)}</em> : <Fragment key={i}>{words(part)}</Fragment>,
-      )}
-    </>
+    <section className="hero stage" aria-labelledby="hero-title">
+      <Glow intro />
+      <div className="hero-in">
+        <BigLogo />
+        <h1 id="hero-title">
+          {hero.title.split(" ").map((w, i) => (
+            <Fragment key={i}>
+              {i > 0 && " "}
+              <span style={{ "--i": i } as CSSProperties}>{w}</span>
+            </Fragment>
+          ))}
+        </h1>
+        <To className="btn btn-main hero-go" href={nav.cta.href}>
+          {nav.cta.label}
+        </To>
+      </div>
+    </section>
   );
 }
-
-/** "6 legal checks" is a figure and what it counts. */
-const figureOf = (title: string) => /^(\d+)\s+(.+)$/.exec(title);
-
-/** The front page: one page, every word and picture from the admin's content. */
-export function Home({ doc, samples }: { doc: HomeDoc; samples: HomeSamples }) {
-  const {
-    brand,
-    nav,
-    hero,
-    facts,
-    how,
-    customers,
-    sample,
-    partners,
-    pricing,
-    faq,
-    contact,
-    footer,
-  } = doc;
-  const Brand = () => (
-    <p className="kh-brand">
-      <Link href="/" replace className="kh-brand-link" aria-label={`${brand.name}, front page`}>
-        {brand.logo ? <Pic src={brand.logo} className="kh-logo" /> : <span className="keel-mark" />}
-        {brand.name}
-      </Link>
-    </p>
-  );
-  const rows = hero.sampleRows.map((row) => ({ ...row, v: verdictOf(row.verdict) }));
-  const figures = facts.items.flatMap((f) => {
-    const found = figureOf(f.title);
-    return found ? [{ ...f, value: Number(found[1]), label: found[2]! }] : [];
-  });
-  const sayings = facts.items.filter((f) => !figureOf(f.title));
-  const tools = [...new Set(customers.groups.flatMap((g) => g.tags))];
+function Tools({ doc }: { doc: HomeDoc }) {
+  const { customers } = doc,
+    row = (copy: boolean) => (
+      <ul aria-hidden={copy || undefined}>
+        {customers.strip.map((t) => (
+          <li key={t}>
+            <ToolLogo name={t} />
+            {t}
+          </li>
+        ))}
+      </ul>
+    );
   return (
-    <div className="kh">
-      <header className="kh-nav">
-        <div className="kh-in">
-          <Brand />
-          <nav aria-label="Sections" className="kh-links">
-            {nav.links.map((l) => (
-              <To key={l.label} href={l.href}>
-                {l.label}
-              </To>
-            ))}
-          </nav>
-          <To href={nav.signIn.href} className="kh-signin">
-            {nav.signIn.label}
-          </To>
-          <To href={nav.cta.href} className="kh-btn kh-btn--ink kh-cta">
-            {nav.cta.label}
-          </To>
-          <Menu>
-            <nav aria-label="Sections (menu)">
-              {/* The header has no room for it on a phone. */}
-              <To href={nav.signIn.href}>{nav.signIn.label}</To>
-              {nav.links.map((l) => (
-                <To key={l.label} href={l.href}>
-                  {l.label}
-                </To>
-              ))}
-            </nav>
-          </Menu>
+    <section className="strip" aria-label="Examples of tools you can check">
+      <p>Works for any AI tool. Examples, not customers:</p>
+      <div
+        className="strip-window"
+        tabIndex={0}
+        role="group"
+        aria-label="Moving list, rest here to hold it"
+      >
+        <div className="strip-track">
+          {row(false)}
+          {row(true)}
         </div>
+      </div>
+    </section>
+  );
+}
+/** The sentence brightens word by word as it is scrolled into view. */
+function Facts({ doc }: { doc: HomeDoc }) {
+  const { facts, footer } = doc,
+    text = footer.text.split(" ");
+  return (
+    <section className="facts" aria-label="How it decides">
+      <p className="say">
+        {text.map((w, i) => (
+          <span key={i} style={{ "--i": i } as CSSProperties}>
+            {w}{" "}
+          </span>
+        ))}
+      </p>
+      <dl>
+        {facts.items.map((f) => {
+          const m = /^(\d+)\s+(.*)$/.exec(f.title);
+          return (
+            <div key={f.title}>
+              <dt>
+                {m ? (
+                  <>
+                    <b>
+                      <Count to={Number(m[1])} />
+                    </b>{" "}
+                    {m[2]}
+                  </>
+                ) : (
+                  f.title
+                )}
+              </dt>
+              <dd>{f.text}</dd>
+            </div>
+          );
+        })}
+      </dl>
+    </section>
+  );
+}
+/** One rule followed from the page's own words to the law, then its dates and what to ask. */
+function Gets({ doc, site }: { doc: HomeDoc; site: HomeSite }) {
+  const { gets } = doc,
+    s = site.story,
+    [one, two, three] = gets.cards;
+  return (
+    <section className="gets panel" aria-labelledby="gets-title">
+      <header className="center">
+        <h2 id="gets-title">{gets.title}</h2>
+        <p>{gets.text}</p>
       </header>
-
-      <main id="main">
-        {hero.show && (
-          <section className="kh-hero" aria-labelledby="hero-title">
-            <LiveGlow />
-            <span className="kh-hero-mark" aria-hidden="true">
-              {brand.logo ? <Pic src={brand.logo} className="kh-logo" /> : <span />}
-            </span>
-            <h1 id="hero-title">
-              <Headline title={hero.title} />
-            </h1>
-            <p className="kh-lede">{hero.text}</p>
-            <p className="kh-actions">
-              <To href={hero.primary.href} className="kh-btn kh-btn--light">
-                {hero.primary.label}
-              </To>
-              <To href={hero.secondary.href} className="kh-btn kh-btn--glass">
-                {hero.secondary.label}
-              </To>
-            </p>
-            <p className="kh-fine">
-              {hero.describeLead} <To href={hero.describe.href}>{hero.describe.label}</To>.{" "}
-              {hero.note}
-            </p>
-          </section>
-        )}
-
-        {tools.length > 0 && customers.show && <Marquee label="Tools people check" items={tools} />}
-
-        <p className="kh-statement kh-rise">{footer.text}</p>
-
-        {facts.show && (
-          <section className="kh-in kh-facts" aria-label="At a glance">
-            <ul hidden={figures.length === 0}>
-              {figures.map((f) => (
-                <li key={f.title} className="kh-rise">
-                  <strong>
-                    <Counter value={f.value} />
-                  </strong>
-                  <b>{f.label}</b>
-                  <span>{f.text}</span>
-                </li>
-              ))}
-            </ul>
-            {sayings.map((f) => (
-              <p key={f.title} className="kh-saying kh-rise">
-                <strong>{f.title}.</strong> {f.text}
+      <div className="gets-in">
+        {one && (
+          <article className="proof">
+            <div>
+              <h3>{one.title}</h3>
+              <p>{one.text}</p>
+            </div>
+            <div className="proof-card">
+              <p className="proof-t">
+                <b>{s.title}</b>
+                <Says verdict="applies" />
               </p>
-            ))}
-          </section>
-        )}
-
-        {how.show && (
-          <section id="how" className="kh-in kh-sec" aria-labelledby="how-h">
-            <HowTabs
-              steps={how.steps}
-              sample={samples.story}
-              head={
-                <header className="kh-head">
-                  <h2 id="how-h" className="kh-h2">
-                    {how.title}
-                  </h2>
-                  {how.text && <p className="kh-sub">{how.text}</p>}
-                </header>
-              }
-            />
-          </section>
-        )}
-
-        {customers.show && (
-          <section id="customers" className="kh-in kh-sec" aria-labelledby="customers-h">
-            <header className="kh-head kh-head--mid kh-rise">
-              <h2 id="customers-h" className="kh-h2">
-                {customers.title}
-              </h2>
-              {customers.text && <p className="kh-sub">{customers.text}</p>}
-            </header>
-            <div className="kh-two">
-              {customers.groups.map((g) => (
-                <article key={g.label} className="kh-duo kh-rise">
-                  <div className="kh-duo-top">
-                    <Pic src={g.image} className="kh-card-img" />
-                    <h3>{g.label}</h3>
-                    <ul className="kh-tags">
-                      {g.tags.map((t) => (
-                        <li key={t}>{t}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="kh-duo-foot">
-                    <p className="kh-strong">{g.title}</p>
-                    <p className="kh-muted">{g.text}</p>
-                  </div>
-                </article>
-              ))}
+              <blockquote>
+                “{s.quote}”<small>What the page says</small>
+              </blockquote>
+              <i className="proof-link" aria-hidden="true">
+                <Icon name="arrow" />
+              </i>
+              <p className="proof-law">
+                {(s.source.excerpt ?? "").replace(/^2\. /, "")}
+                <small>
+                  {s.source.label}, from {s.from ? long(s.from) : "the date it applies"}
+                </small>
+              </p>
             </div>
-            <p className="kh-note">
-              <To href={customers.noteLink.href}>{customers.noteLink.label}</To>
-            </p>
-            {customers.note && <p className="kh-muted kh-center">{customers.note}</p>}
-          </section>
+          </article>
         )}
-
-        {sample.show && (
-          <section id="sample" className="kh-in kh-sec" aria-labelledby="sample-h">
-            <div className="kh-split">
-              <header className="kh-head kh-rise">
-                <h2 id="sample-h" className="kh-h2">
-                  {sample.title}
-                </h2>
-                {sample.text && <p className="kh-sub">{sample.text}</p>}
-                <p className="kh-gap">
-                  <a href={sample.button.href} className="kh-btn kh-btn--ink" download>
-                    <Icon name="download" />
-                    {sample.button.label}
-                  </a>
-                </p>
-              </header>
-              {sample.image ? (
-                <Pic src={sample.image} className="kh-sample-img" />
-              ) : (
-                <div className="kh-frame kh-frame--sample">
-                  <Glow />
-                  <div className="kh-win" role="group" aria-label={hero.sampleLabel}>
-                    <p className="kh-win-bar">
-                      <span className="kh-chip">{hero.sampleLabel}</span>
-                      <b>{hero.sampleTitle}</b>
-                    </p>
-                    <div className="kh-sample">
-                      <p className="kh-muted">
-                        Indicative assessment, not legal advice. AI-generated.
-                      </p>
-                      <Tally verdicts={samples.heroVerdicts} />
-                      <ul className="kh-rules">
-                        {rows.map((row, i) => (
-                          <li
-                            key={row.label}
-                            className="kh-rule"
-                            data-selected={i === 0 ? "true" : undefined}
-                          >
-                            <VerdictMark verdict={row.v} />
-                            <div>
-                              <b>{row.label}</b>
-                              <small>{row.why}</small>
-                            </div>
-                            <span className="kh-vword">{VERDICT_WORD[row.v]}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
-        )}
-
-        {partners.show && (
-          <section id="partners" className="kh-dark" aria-labelledby="partners-h">
-            <div className="kh-in">
-              <header className="kh-head kh-head--mid kh-rise">
-                <h2 id="partners-h" className="kh-h2">
-                  {partners.title}
-                </h2>
-                {partners.text && <p className="kh-sub">{partners.text}</p>}
-              </header>
-              <ul className="kh-bento">
-                {partners.cards.map((c) => (
-                  <li key={c.title} className="kh-rise">
-                    <Pic src={c.image} className="kh-card-img" />
-                    <h3>{c.title}</h3>
-                    <p>{c.text}</p>
+        <div className="gets-side">
+          {two && (
+            <article>
+              <h3>{two.title}</h3>
+              <p>{two.text}</p>
+              <ol className="dates">
+                {s.tasks.slice(0, 2).map((t) => (
+                  <li key={t.title}>
+                    <b>{t.due ? t.due.replace("By ", "") : t.lane}</b>
+                    <span>{t.title}</span>
                   </li>
                 ))}
-                <li className="kh-rise">
-                  <h3>{partners.expert.title}</h3>
-                  <p>{partners.expert.text}</p>
-                  <p className="kh-gap">
-                    <To href={partners.expert.button.href} className="kh-btn kh-btn--glass">
-                      {partners.expert.button.label}
-                    </To>
-                  </p>
-                </li>
-              </ul>
-              <p className="kh-center kh-gap">
-                <To href={partners.talk.href} className="kh-btn kh-btn--light">
-                  {partners.talk.label}
-                </To>
+              </ol>
+            </article>
+          )}
+          {three && (
+            <article>
+              <h3>{three.title}</h3>
+              <p>{three.text}</p>
+              <p className="asked">
+                <Icon name="chat" />
+                {s.vendor[0]}
+              </p>
+            </article>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+function Sample({ doc, site }: { doc: HomeDoc; site: HomeSite }) {
+  const { sample, brand } = doc,
+    s = site.story,
+    third = site.hero[2]!;
+  return (
+    <section className="sample tint" id="sample" aria-labelledby="sample-title">
+      <div className="sample-say">
+        <h2 id="sample-title">{sample.title}</h2>
+        <p>{sample.text}</p>
+        <a className="btn btn-main" href={sample.button.href} download>
+          <Icon name="download" />
+          {sample.button.label}
+        </a>
+      </div>
+      <div className="papers" aria-hidden="true">
+        <i />
+        <i />
+        <div className="paper">
+          <p className="paper-top">
+            <Logo />
+            {brand.name}
+          </p>
+          <Dial marks={third.marks}>
+            <b>{third.applies}</b>
+            <span>of {s.total}</span>
+          </Dial>
+          <p className="paper-h">{third.headline}</p>
+          <small>Sample data, names invented</small>
+        </div>
+      </div>
+    </section>
+  );
+}
+function Roles({ doc, site }: { doc: HomeDoc; site: HomeSite }) {
+  const { customers } = doc,
+    pair = [site.hero[0]!, site.hero[1]!];
+  return (
+    <section className="roles" id="customers" aria-labelledby="roles-title">
+      <header className="center">
+        <h2 id="roles-title">{customers.title}</h2>
+        <p>{customers.text}</p>
+      </header>
+      <div>
+        {customers.groups.map((g, i) => {
+          const p = pair[i % 2]!;
+          return (
+            <article key={g.label}>
+              <p className="kind">{g.label}</p>
+              <p className="roles-n">
+                <b>{p.applies}</b> of {site.story.total} rules apply
+              </p>
+              <Marks marks={p.marks} titles={site.titles} />
+              <div>
+                <h3>{g.title}</h3>
+                <p>{g.text}</p>
+                {p.cannotTell > 0 && (
+                  <p className="hint">{p.cannotTell} more depend on missing facts.</p>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+      <p className="center hint">The same CV screener, seen from both sides.</p>
+      <p className="center">
+        {customers.note} <To href={customers.noteLink.href}>{customers.noteLink.label}</To>
+      </p>
+    </section>
+  );
+}
+const FACES = ["/people/osaid.jpg", "/people/mike.jpg"];
+function People({ doc }: { doc: HomeDoc }) {
+  const { stories } = doc;
+  return (
+    <section className="people panel" aria-labelledby="people-title">
+      <header className="center">
+        <h2 id="people-title">{stories.title}</h2>
+      </header>
+      <div>
+        {stories.people.map((p, i) => (
+          <article key={p.name}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- an uploaded picture, served as it is */}
+            <img
+              src={p.image || FACES[i % 2]}
+              alt={p.name}
+              width="640"
+              height="720"
+              loading="lazy"
+            />
+            <div>
+              <h3>
+                {p.figure.split(" ").slice(0, -1).join(" ")} <em>{p.figure.split(" ").at(-1)}</em>
+              </h3>
+              <p>{p.quote}</p>
+              <p className="who">
+                <b>{p.name}</b> <small>{p.figureText}</small>
+                <span>{p.role}</span>
               </p>
             </div>
-          </section>
-        )}
-
-        {pricing.show && (
-          <section id="pricing" className="kh-in kh-sec" aria-labelledby="pricing-h">
-            <header className="kh-head kh-head--mid kh-rise">
-              <h2 id="pricing-h" className="kh-h2">
-                {pricing.title}
-              </h2>
-              {pricing.text && <p className="kh-sub">{pricing.text}</p>}
-            </header>
-            <ul className="kh-three">
-              {pricing.plans.map((p, i) => (
-                <li
-                  key={p.name}
-                  className="kh-plan kh-rise"
-                  data-main={i === 0 ? "true" : undefined}
-                >
-                  {i === 0 && <Glow />}
-                  <h3>{p.name}</h3>
-                  <p className="kh-price">{p.price}</p>
-                  <p className="kh-plan-text">{p.text}</p>
-                  <To
-                    href={p.button.href}
-                    className={`kh-btn ${i === 0 ? "kh-btn--light" : "kh-btn--white"}`}
-                  >
-                    {p.button.label}
-                  </To>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+const PARTNER: IconName[] = ["scale", "spark", "users"];
+function Partners({ doc }: { doc: HomeDoc }) {
+  const { partners } = doc,
+    { expert } = partners;
+  return (
+    <section className="partners" id="partners" aria-labelledby="partners-title">
+      <header>
+        <h2 id="partners-title">{partners.title}</h2>
+        <p>{partners.text}</p>
+        <To className="btn btn-main" href={partners.button.href} data-kind="A law firm">
+          {partners.button.label}
+        </To>
+      </header>
+      <div>
+        <dl>
+          {partners.cards.map((c, i) => (
+            <div key={c.title}>
+              <dt>
+                <Icon name={PARTNER[i % 3]!} />
+                {c.title}
+              </dt>
+              <dd>{c.text}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="partners-in">
+          <span>
+            <b>{expert.title}</b> {expert.text}
+          </span>
+          <To className="btn btn-line btn-small" href={expert.button.href}>
+            {expert.button.label}
+          </To>
+        </p>
+      </div>
+    </section>
+  );
+}
+function Pricing({ doc }: { doc: HomeDoc }) {
+  const { pricing } = doc,
+    kinds = [
+      undefined,
+      "A firm asking for a paid consultation",
+      "A large company asking for a quote",
+    ];
+  return (
+    <section className="pricing tint" id="pricing" aria-labelledby="pricing-title">
+      <header className="center">
+        <h2 id="pricing-title">{pricing.title}</h2>
+        {pricing.text && <p>{pricing.text}</p>}
+      </header>
+      <div>
+        {pricing.plans.map((p, i) => (
+          <article key={p.name} className={i === 1 ? "plan plan-dark" : "plan"}>
+            {i === 1 && <Glow />}
+            <h3>{p.name}</h3>
+            <p className="price">{p.price}</p>
+            <p>{p.text}</p>
+            <ul>
+              {p.features.map((f) => (
+                <li key={f}>
+                  <Icon name="check" />
+                  {f}
                 </li>
               ))}
             </ul>
-          </section>
-        )}
-
-        {faq.show && (
-          <section id="faq" className="kh-in kh-sec" aria-labelledby="faq-h">
-            <div className="kh-faq">
-              <header className="kh-head kh-rise">
-                <h2 id="faq-h" className="kh-h2">
-                  {faq.title}
-                </h2>
-              </header>
-              <div className="kh-qa">
-                {faq.items.map((item, i) => (
-                  <details key={item.question} name="faq" open={i === 0}>
-                    <summary>
-                      <h3>{item.question}</h3>
-                    </summary>
-                    <p className="kh-muted">{item.answer}</p>
-                  </details>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {contact.show && (
-          <section id="contact" className="kh-in kh-sec" aria-labelledby="contact-h">
-            <div className="kh-contact">
-              <div>
-                <header className="kh-head">
-                  <h2 id="contact-h" className="kh-h2">
-                    {contact.title}
-                  </h2>
-                  {contact.text && <p className="kh-sub">{contact.text}</p>}
-                </header>
-                <p className="kh-mail">{contact.email}</p>
-                <p className="kh-muted">{contact.place}</p>
-              </div>
-              <ContactForm words={contact} />
-            </div>
-          </section>
-        )}
-      </main>
-
-      <footer className="kh-foot">
-        <div className="kh-cta-panel">
-          <Glow />
-          <p className="kh-cta-title">{nav.cta.label}</p>
-          <p>{hero.note}</p>
-          <To href={nav.cta.href} className="kh-btn kh-btn--light">
-            {hero.primary.label}
-          </To>
-        </div>
-        <div className="kh-in">
-          <div className="kh-foot-grid">
-            <div>
-              <Brand />
-              <p>{footer.text}</p>
-            </div>
-            {footer.columns.map((col) => (
-              <nav key={col.title} aria-label={col.title}>
-                <h2>{col.title}</h2>
-                {col.links.map((l) => (
-                  <To key={l.label} href={l.href}>
-                    {l.label}
-                  </To>
-                ))}
-              </nav>
-            ))}
-          </div>
-          {/* A drawing of the name, not words to read: the footer's brand line already says it. */}
-          <div className="kh-wordmark" aria-hidden="true" data-name={brand.name} />
-          <p className="kh-foot-line">
-            <span>{footer.line}</span>
-            <span>{footer.side}</span>
-          </p>
-        </div>
-      </footer>
-    </div>
+            <To
+              className={`btn ${i === 1 ? "btn-main" : "btn-line"}`}
+              href={p.button.href}
+              data-kind={kinds[i]}
+            >
+              {p.button.label}
+            </To>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+function Faq({ doc }: { doc: HomeDoc }) {
+  const { faq } = doc;
+  return (
+    <section className="faq" id="faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">{faq.title}</h2>
+      <div>
+        {faq.items.map((q) => (
+          <details key={q.question} name="faq">
+            <summary>{q.question}</summary>
+            <p>{q.answer}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  );
+}
+function ContactSection({ doc }: { doc: HomeDoc }) {
+  const { contact } = doc;
+  return (
+    <section className="contact tint" id="contact" aria-labelledby="contact-title">
+      <header>
+        <h2 id="contact-title">{contact.title}</h2>
+        <p>{contact.text}</p>
+        <a href={`mailto:${contact.email}`}>{contact.email}</a>
+      </header>
+      <Contact words={contact} />
+    </section>
+  );
+}
+function Close({ doc }: { doc: HomeDoc }) {
+  const { nav, hero } = doc;
+  return (
+    <section className="close" aria-labelledby="close-title">
+      <Glow />
+      <BigLogo />
+      <h2 id="close-title">{nav.cta.label}</h2>
+      <To className="btn btn-main" href={nav.cta.href}>
+        {hero.primary.label}
+      </To>
+    </section>
+  );
+}
+export function Home({ doc, site }: { doc: HomeDoc; site: HomeSite }) {
+  return (
+    <Page frame={doc} className="home" news>
+      {doc.hero.show && <Hero doc={doc} />}
+      {doc.customers.show && <Tools doc={doc} />}
+      {doc.facts.show && <Facts doc={doc} />}
+      {doc.how.show && <How how={doc.how} story={site.story} />}
+      {doc.gets.show && <Gets doc={doc} site={site} />}
+      {doc.sample.show && <Sample doc={doc} site={site} />}
+      {doc.customers.show && <Roles doc={doc} site={site} />}
+      {doc.stories.show && <People doc={doc} />}
+      {doc.partners.show && <Partners doc={doc} />}
+      {doc.pricing.show && <Pricing doc={doc} />}
+      {doc.faq.show && <Faq doc={doc} />}
+      {doc.contact.show && <ContactSection doc={doc} />}
+      <Close doc={doc} />
+    </Page>
   );
 }
