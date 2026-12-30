@@ -1,24 +1,29 @@
 import Link from "next/link";
-import { Shell } from "../site/Shell";
+import { Page } from "../brightline/frames";
+import { loadPage } from "../server/site-content";
+import { Code } from "../site/Lost";
 
 export const metadata = { title: "Page not found" };
 
-export default function NotFound() {
+export default async function NotFound() {
+  const home = await loadPage("home");
   return (
-    <Shell
-      name="Keel"
-      cta={{ label: "Check your tool", href: "/check" }}
-      line="Indicative assessment, not legal advice."
-    >
-      <main id="main" className="kh-doc kh-doc--lost">
-        <h1>This page does not exist</h1>
-        <p className="kh-muted">The address may be wrong, or the page has moved.</p>
-        <p className="kh-actions">
-          <Link href="/check" className="kh-btn kh-btn--ink">
-            Check your tool
-          </Link>
-        </p>
-      </main>
-    </Shell>
+    <Page frame={home}>
+      <section className="lost">
+        <div>
+          <h1>This page does not exist</h1>
+          <p className="lead">The address may be wrong, or the page has moved.</p>
+          <div className="acts">
+            <Link className="btn btn-main" href="/check">
+              Check your tool
+            </Link>
+            <Link className="btn btn-line" href="/">
+              Go to the front page
+            </Link>
+          </div>
+        </div>
+        <Code n={404} />
+      </section>
+    </Page>
   );
 }

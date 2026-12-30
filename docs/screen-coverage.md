@@ -12,6 +12,7 @@ it does not judge how strong the ring is. Hover and pressed looks were not check
 | `privacy/page.tsx` | checked, nothing to fix | 375, 768, 1440 | focus. Static page |
 | `terms/page.tsx` | checked, nothing to fix | 375, 768, 1440 | focus. Static page |
 | `not-found.tsx` | polished | 375, 768, 1440 | focus. Fixed: cream strip under the foot |
+| `changelog/page.tsx` | checked, nothing to fix | 375, 1440 | focus. Static text; no data, empty or error state |
 | `keel/page.tsx` | checked, nothing to fix | 375, 768, 1440 | focus. Parts page |
 | `error.tsx` | checked, nothing to fix | 375, 768, 1440 | Added in T-065. Not driven: no page fails on demand |
 | `check/page.tsx` | polished | 375, 768, 1440 | focus (start, question, result); validation (start); error (bad input). Loading (reading a link) not looked at |

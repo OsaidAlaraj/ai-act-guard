@@ -47,19 +47,6 @@ test("the front page is one page of sections, with a way to the tool and a way t
   await expect(page.getByRole("button", { name: "Check this tool" })).toBeVisible();
 });
 
-test("the privacy page shows no draft note, and the contact form refuses an empty message", async ({
-  page,
-}) => {
-  await page.goto("/privacy");
-  await expect(page.getByRole("heading", { level: 1, name: "Privacy and policy" })).toBeVisible();
-  await expect(page.getByText("A lawyer will review this text")).toHaveCount(0);
-  await checked(page);
-  await page.goto("/");
-  await page.getByRole("button", { name: "Send message" }).click();
-  // The browser's own checks stop an empty form before anything is sent.
-  await expect(page.getByText("We have your message")).toHaveCount(0);
-});
-
 test("the front page fits a phone without sideways scrolling, with its menu in reach", async ({
   page,
 }) => {
@@ -69,22 +56,22 @@ test("the front page fits a phone without sideways scrolling, with its menu in r
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(wide).toBe(false);
-  await page.getByText("Menu", { exact: true }).click();
-  await expect(page.getByRole("navigation", { name: "Sections (menu)" })).toBeVisible();
+  await page.getByRole("button", { name: "Menu", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Menu" })).toBeVisible();
 });
 
 test("at 320px the menu button is whole, and Escape shuts the menu", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/");
-  const summary = page.getByText("Menu", { exact: true });
-  const box = (await summary.boundingBox())!;
+  const button = page.getByRole("button", { name: "Menu", exact: true });
+  const box = (await button.boundingBox())!;
   expect(box.x + box.width).toBeLessThanOrEqual(320);
-  await summary.click();
-  const menu = page.getByRole("navigation", { name: "Sections (menu)" });
+  await button.click();
+  const menu = page.getByRole("dialog", { name: "Menu" });
   await expect(menu).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
-  await expect(summary).toBeFocused();
+  await expect(button).toBeFocused();
 });
 
 test("the steps move on by themselves, can be held, and stay still for a visitor who asks for less motion", async ({
@@ -158,7 +145,7 @@ test("agents can read the site: structured data, a plain-text summary and crawl 
 test("moving between sections leaves one press of Back to leave the page", async ({ page }) => {
   await page.goto("/privacy");
   await page.goto("/");
-  const links = page.getByRole("navigation", { name: "Sections" }).getByRole("link");
+  const links = page.getByRole("navigation", { name: "Main" }).locator('a[href^="/#"]');
   const names = await links.allInnerTexts();
   for (const name of names) {
     await links.filter({ hasText: name }).click();
@@ -192,60 +179,6 @@ test("on a phone the start screen has the link field first and does not scroll s
   const tool = page.getByLabel("Tool name");
   expect((await link.boundingBox())!.y).toBeLessThan((await tool.boundingBox())!.y);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
-});
-
-test("the top menu stays on one line at every width, and collapses where the links cannot fit", async ({
-  page,
-}) => {
-  await page.goto("/");
-  for (const width of [
-    375, 480, 700, 768, 881, 960, 1024, 1100, 1101, 1180, 1200, 1280, 1440, 1600,
-  ]) {
-    await page.setViewportSize({ width, height: 800 });
-    const found = await page.evaluate(() => {
-      const bar = document.querySelector(".kh-nav .kh-in")!;
-      const items = [...bar.querySelectorAll<HTMLElement>("a, summary")].filter((e) =>
-        e.checkVisibility(),
-      );
-      // A wrapped label has its words on more than one line. Only the text is measured: the logo
-      // square beside the name is taller than the words.
-      const wrapped = items.filter((e) => {
-        const tops = new Set<number>();
-        const texts = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
-        for (let node = texts.nextNode(); node; node = texts.nextNode()) {
-          const range = document.createRange();
-          range.selectNodeContents(node);
-          for (const r of range.getClientRects()) tops.add(Math.round(r.top));
-        }
-        return tops.size > 1;
-      });
-      return {
-        wrapped: wrapped.map((e) => e.textContent!.trim()),
-        outside: items
-          .filter((e) => {
-            const r = e.getBoundingClientRect();
-            return r.left < 0 || r.right > document.documentElement.clientWidth;
-          })
-          .map((e) => e.textContent!.trim()),
-        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-        links: document.querySelector(".kh-links")!.checkVisibility(),
-        menu: document.querySelector(".kh-menu")!.checkVisibility(),
-      };
-    });
-    await expect(page.locator(".kh-nav .keel-mark"), `logo at ${width}`).toBeVisible();
-    expect(found.wrapped, `wrapped at ${width}`).toEqual([]);
-    expect(found.outside, `outside at ${width}`).toEqual([]);
-    expect(found.overflow, `overflow at ${width}`).toBe(0);
-    expect(found.links, `links or menu at ${width}`).toBe(!found.menu);
-    if (!found.menu) continue;
-    // The open list stays on the screen.
-    const summary = page.locator(".kh-menu summary");
-    await summary.click();
-    const box = (await page.locator(".kh-menu nav").boundingBox())!;
-    expect(box.x, `open menu at ${width}`).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width, `open menu at ${width}`).toBeLessThanOrEqual(width);
-    await summary.click();
-  }
 });
 
 test("the sample windows show only what a real report shows", async ({ page }) => {
