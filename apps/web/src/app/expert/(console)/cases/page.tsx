@@ -1,36 +1,25 @@
 import { caseStore } from "@aag/db";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { VerdictMark } from "../../../../components/keel/VerdictDisc";
-import { buttonClass } from "../../../../components/keel/Button";
+import { Choose } from "../../../../brightline/choose";
+import { Top } from "../../../../brightline/shell";
+import { Empty } from "../../../../brightline/ui";
+import { many } from "../../../../brightline/words";
 import { currentExpert, database } from "../../../../server/expert";
-import { caseVerdicts, headline, stepOf } from "../../case-standing";
+import { caseVerdicts, stepOf } from "../../case-standing";
 import { inState } from "../../case-state";
 import { DeskRow } from "../../DeskRow";
-import { moment } from "../../Queue";
+import { moment } from "../../format";
 
 export const metadata = { title: "Cases" };
 
-const SHOW = { all: "All", waiting: "Waiting", answered: "Answered" } as const;
+const SHOW = { waiting: "Waiting", answered: "Answered", all: "All" } as const;
 type Show = keyof typeof SHOW;
 const LEVELS = {
-  all: "Any level",
+  all: "Anyone",
   lawyer: "Lawyer",
-  "compliance-expert": "Compliance expert",
+  "compliance-expert": "AI Act expert",
 } as const;
-
-const href = (show: string, level: string) => {
-  const query = new URLSearchParams();
-  if (show !== "all") query.set("show", show);
-  if (level !== "all") query.set("level", level);
-  return `/expert/cases${query.size ? `?${query}` : ""}`;
-};
-
-/** The one big sentence of the screen: what is waiting, in words. */
-function sentence(waiting: number) {
-  if (waiting === 0) return "No cases are waiting for you.";
-  return waiting === 1 ? "One case is waiting for you." : `${waiting} cases are waiting for you.`;
-}
 
 export default async function CasesPage({
   searchParams,
@@ -39,7 +28,8 @@ export default async function CasesPage({
 }) {
   if (!(await currentExpert())) redirect("/expert/sign-in");
   const given = await searchParams;
-  const show: Show = given.show && Object.hasOwn(SHOW, given.show) ? (given.show as Show) : "all";
+  const show: Show =
+    given.show && Object.hasOwn(SHOW, given.show) ? (given.show as Show) : "waiting";
   const level = given.level && Object.hasOwn(LEVELS, given.level) ? given.level : "all";
   const store = caseStore(await database());
   const all = await inState(store);
@@ -51,108 +41,75 @@ export default async function CasesPage({
   };
   const waitingAll = all.filter((c) => !c.done).length;
   const rows = byLevel.filter((c) => show === "all" || (show === "waiting") === !c.done);
-
-  const group = (title: string, id: string, list: typeof rows) =>
-    list.length > 0 && (
-      <section aria-labelledby={id} key={id}>
-        <h2 id={id} className="keel-label desk-group">
-          {title} · {list.length}
-        </h2>
-        <ul className="desk-rows">
-          {list.map((c) => {
-            const found = caseVerdicts(c.input);
-            return (
-              <DeskRow
-                key={c.id}
-                id={c.id}
-                tool={c.tool}
-                company={c.company}
-                role={c.role}
-                level={c.level}
-                highStakes={c.highStakes}
-                date={`${moment.format(c.createdAt)} UTC`}
-                reason={c.reasons[0] ?? ""}
-                verdict={found && headline(found)}
-                counts={found}
-                step={stepOf(c)}
-                people={c.authors}
-                note={
-                  c.contact
-                    ? `Asks for a reply: ${c.contact}`
-                    : c.changed
-                      ? c.changed.includes(" · ")
-                        ? `${c.changed.split(" · ").length} answers changed`
-                        : `Changed: ${c.changed}`
-                      : undefined
-                }
-              />
-            );
-          })}
-        </ul>
-      </section>
-    );
+  // Lawyer cases first, then those who asked for a reply, then the oldest.
+  const order = (a: (typeof rows)[number], b: (typeof rows)[number]) =>
+    show === "waiting"
+      ? Number(b.level === "lawyer") - Number(a.level === "lawyer") ||
+        Number(!!b.contact) - Number(!!a.contact) ||
+        a.createdAt.getTime() - b.createdAt.getTime()
+      : b.createdAt.getTime() - a.createdAt.getTime();
 
   return (
-    <div className="expert desk">
-      <h1 className="keel-headline desk-headline">
-        {level === "all" && show !== "answered" ? sentence(waitingAll) : "Cases"}
-      </h1>
-      <p className="desk-sub">
-        Results sent to an expert. Lawyer cases come first, then the newest. The bar shows how far
-        each case has come.
-      </p>
-
-      <nav className="desk-tabs" aria-label="Show">
-        {(Object.keys(SHOW) as Show[]).map((key) => (
-          <Link
-            key={key}
-            className="keel-tab"
-            href={href(key, level)}
-            aria-current={key === show ? "page" : undefined}
-          >
-            {SHOW[key]}
-            <small>{counts[key]}</small>
-          </Link>
-        ))}
-      </nav>
-      <nav className="desk-levels" aria-label="Review level">
-        {Object.entries(LEVELS).map(([key, label]) => (
-          <Link key={key} href={href(show, key)} aria-current={key === level ? "page" : undefined}>
-            {label}
-          </Link>
-        ))}
-      </nav>
-
+    <>
+      <Top
+        title="Cases"
+        lead={`${many(waitingAll, "case")} waiting, ${all.length - waitingAll} answered.`}
+      />
+      <div className="filters">
+        <Choose
+          label="Show"
+          icon="filter"
+          name="show"
+          options={Object.fromEntries(
+            (Object.keys(SHOW) as Show[]).map((k) => [k, `${SHOW[k]} ${counts[k]}`]),
+          )}
+          value={show}
+          empty="waiting"
+        />
+        <Choose
+          label="Reviewer"
+          icon="user"
+          name="level"
+          options={LEVELS}
+          value={level}
+          empty="all"
+        />
+      </div>
       {rows.length === 0 ? (
-        show !== "answered" && level === "all" && counts.waiting === 0 ? (
-          <div className="desk-empty">
-            <VerdictMark verdict="applies" />
-            <h2>Your desk is clear.</h2>
-            <p>
-              New cases show up here when a company sends a result for review. Cases you have
-              answered stay under “Answered”.
-            </p>
-            <Link className={buttonClass("secondary")} href="/expert/cases?show=answered">
+        show === "waiting" && level === "all" ? (
+          <Empty title="Your desk is clear.">
+            <p>New cases appear here when a customer sends a result to an expert.</p>
+            <Link className="btn btn-line" href="/expert/cases?show=answered">
               See answered cases
             </Link>
-          </div>
+          </Empty>
         ) : (
-          <p className="desk-none">No cases match. Try another filter.</p>
+          <Empty title="No cases match.">
+            <p>Try another filter.</p>
+            <Link className="btn btn-line" href="/expert/cases">
+              Clear filters
+            </Link>
+          </Empty>
         )
       ) : (
-        <>
-          {group(
-            "Needs your review",
-            "needs",
-            rows.filter((c) => !c.done),
-          )}
-          {group(
-            "Answered",
-            "answered",
-            rows.filter((c) => c.done),
-          )}
-        </>
+        <ul className="crows">
+          {[...rows].sort(order).map((c) => (
+            <DeskRow
+              key={c.id}
+              id={c.id}
+              tool={c.tool}
+              company={c.company}
+              level={c.level}
+              date={`${moment.format(c.createdAt)} UTC`}
+              reason={c.reasons[0] ?? ""}
+              counts={caseVerdicts(c.input)}
+              step={stepOf(c)}
+              asks={c.contact ?? undefined}
+              changed={c.changed ?? undefined}
+            />
+          ))}
+        </ul>
       )}
-    </div>
+    </>
   );
 }

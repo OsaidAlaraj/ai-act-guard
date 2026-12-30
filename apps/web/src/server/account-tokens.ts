@@ -1,4 +1,5 @@
 // Tokens for sign-in links and sessions. Only hashes are stored.
+import { PRODUCT_NAME } from "../lib/brand";
 import { createHash, randomBytes } from "node:crypto";
 import { LINK_MINUTES, SESSION_DAYS } from "../lib/account-constants";
 
@@ -28,15 +29,15 @@ export const linkFor = (token: string, env?: Record<string, string | undefined>)
 
 export const linkMail = (to: string, link: string) => ({
   to,
-  subject: "Your Keel sign-in link",
+  subject: `Your ${PRODUCT_NAME} sign-in link`,
   text: [
-    "Open this link to see your saved Keel reports:",
+    `Open this link to see your saved ${PRODUCT_NAME} reports:`,
     "",
     link,
     "",
     `It works once and stops working after ${LINK_MINUTES} minutes.`,
     "If you did not ask for it, you can ignore this email.",
     "",
-    "Keel gives an indicative assessment, not legal advice.",
+    `${PRODUCT_NAME} gives an indicative assessment, not legal advice.`,
   ].join("\n"),
 });

@@ -1,5 +1,7 @@
 // The report's dates as a calendar file (RFC 5545), made in the browser from the report's own
 // "Your deadlines" section, so it cannot hold a date the report does not show.
+import { PRODUCT_NAME } from "./brand";
+import { exportName } from "./file-name";
 import type { ReportSection } from "@aag/engine";
 
 const NOTICE = "Indicative assessment, not legal advice. AI-generated.";
@@ -31,6 +33,12 @@ function fold(line: string): string {
 
 const compact = (date: Date): string => date.toISOString().slice(0, 10).replaceAll("-", "");
 
+/** The line in the diary: what changes that day, cut short, and for which tool. */
+function title(line: string, tool: string): string {
+  const what = line.length > 80 ? `${line.slice(0, line.lastIndexOf(" ", 80))}…` : line;
+  return `${what || "EU AI Act date"} (${tool})`;
+}
+
 /** Keeps a tool's events apart from another tool's, and the same on a second download. */
 function mark(text: string): string {
   let h = 0x811c9dc5;
@@ -49,6 +57,9 @@ export function calendarFile(
     if (block.type !== "item") continue;
     byDate.set(block.heading, [...(byDate.get(block.heading) ?? []), ...block.lines]);
   }
+  // A date already passed is not something to put in a diary.
+  const today = now.toISOString().slice(0, 10);
+  for (const date of [...byDate.keys()]) if (date < today) byDate.delete(date);
   if (byDate.size === 0) return undefined;
   const version = sections
     .find((s) => s.id === "smallprint")
@@ -62,11 +73,11 @@ export function calendarFile(
     end.setUTCDate(end.getUTCDate() + 1);
     return [
       "BEGIN:VEVENT",
-      `UID:${compact(start)}-${mark(tool)}@ai-act-report`,
+      `UID:${compact(start)}-${mark(tool)}@keel`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(start)}`,
       `DTEND;VALUE=DATE:${compact(end)}`,
-      `SUMMARY:${escapeText(`EU AI Act date: ${tool}`)}`,
+      `SUMMARY:${escapeText(title(lines[0] ?? "", tool))}`,
       `DESCRIPTION:${escapeText([NOTICE, ...lines, ...caveat].join("\n"))}`,
       "TRANSP:TRANSPARENT",
       "END:VEVENT",
@@ -75,7 +86,7 @@ export function calendarFile(
   const calendar = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//AI Act Guard//Report dates//EN",
+    `PRODID:-//${PRODUCT_NAME}//Report dates//EN`,
     ...events,
     "END:VCALENDAR",
   ];
@@ -83,11 +94,11 @@ export function calendarFile(
 }
 
 /** Hands the file to the browser. */
-export function saveCalendar(file: string) {
+export function saveCalendar(file: string, tool: string) {
   const url = URL.createObjectURL(new Blob([file], { type: "text/calendar;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url;
-  link.download = "ai-act-dates.ics";
+  link.download = exportName(tool, "dates", "ics");
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1_000);
 }

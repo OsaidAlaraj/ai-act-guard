@@ -6,22 +6,22 @@ lawyer has reviewed it. Each question is one the product could not settle from t
 the product currently shows the **reading it uses** and marks the point for a lawyer. Please mark
 A, B or "other", with a line why. Provision ids are those of the product's knowledge base.
 
-| # | Question | Provisions |
-| - | -------- | ---------- |
-| 1 | Start date of Arts 43, 47, 48, 49, 72, 73, 86 | `AIA-Art113`, `AIA-Art43`, `AIA-Art47`, `AIA-Art48`, `AIA-Art49`, `AIA-Art72`, `AIA-Art73`, `AIA-Art86` |
-| 2 | Fine ceiling for duties Art 99(3) to (5) does not list | `AIA-Art99`, `AIA-Art16`, `AIA-Art72`, `AIA-Art73`, `AIA-Art27`, `AIA-Art86` |
-| 3 | Who must do the fundamental rights impact assessment (Art 27) | `AIA-Art27`, `AIA-Art49` |
-| 4 | Cut-off for tools already on the market, product route | `AIA-Art111-2`, `AIA-Art113` |
-| 5 | Systemic risk below 10^25 operations | `AIA-Art51`, `AIA-Art55` |
-| 6 | Art 6(3) exceptions and Annex III point 1 (biometrics) | `AIA-Art6-3`, `AIA-AnnexIII-1` |
-| 7 | Registration of point 2 systems "at national level" | `AIA-Art49`, `AIA-AnnexIII-2` |
-| 8 | Annex I Section A and Section B, Art 2(2) and 2(13) | `AIA-Art2`, `AIA-AnnexI`, `AIA-Art43`, `AIA-Art6-1` |
-| 9 | A tool in Annex III that is also a regulated product | `AIA-Art43`, `AIA-Art6-1`, `AIA-Art6-2` |
-| 10 | The Art 2 exclusions: how narrowly to read "exclusively" and "sole purpose" | `AIA-Art2` |
-| 11 | Open-source tools and Art 4 (AI literacy) | `AIA-Art2`, `AIA-Art4`, `AIA-Art53` |
-| 12 | "Safety component" after Art 6(1a) to (1c) | `AIA-Art6-1`, `AIA-AnnexI` |
-| 13 | Small mid-cap fines and Art 101 | `AIA-Art99`, `AIA-Art101`, `AIA-Art3-14a`, `AIA-Art3-14b` |
-| 14 | Serious incident "Art 3(49)(b)" and the two-day report | `AIA-Art73` |
+| #   | Question                                                                    | Provisions                                                                                              |
+| --- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| 1   | Start date of Arts 43, 47, 48, 49, 72, 73, 86                               | `AIA-Art113`, `AIA-Art43`, `AIA-Art47`, `AIA-Art48`, `AIA-Art49`, `AIA-Art72`, `AIA-Art73`, `AIA-Art86` |
+| 2   | Fine ceiling for duties Art 99(3) to (5) does not list                      | `AIA-Art99`, `AIA-Art16`, `AIA-Art72`, `AIA-Art73`, `AIA-Art27`, `AIA-Art86`                            |
+| 3   | Who must do the fundamental rights impact assessment (Art 27)               | `AIA-Art27`, `AIA-Art49`                                                                                |
+| 4   | Cut-off for tools already on the market, product route                      | `AIA-Art111-2`, `AIA-Art113`                                                                            |
+| 5   | Systemic risk below 10^25 operations                                        | `AIA-Art51`, `AIA-Art55`                                                                                |
+| 6   | Art 6(3) exceptions and Annex III point 1 (biometrics)                      | `AIA-Art6-3`, `AIA-AnnexIII-1`                                                                          |
+| 7   | Registration of point 2 systems "at national level"                         | `AIA-Art49`, `AIA-AnnexIII-2`                                                                           |
+| 8   | Annex I Section A and Section B, Art 2(2) and 2(13)                         | `AIA-Art2`, `AIA-AnnexI`, `AIA-Art43`, `AIA-Art6-1`                                                     |
+| 9   | A tool in Annex III that is also a regulated product                        | `AIA-Art43`, `AIA-Art6-1`, `AIA-Art6-2`                                                                 |
+| 10  | The Art 2 exclusions: how narrowly to read "exclusively" and "sole purpose" | `AIA-Art2`                                                                                              |
+| 11  | Open-source tools and Art 4 (AI literacy)                                   | `AIA-Art2`, `AIA-Art4`, `AIA-Art53`                                                                     |
+| 12  | "Safety component" after Art 6(1a) to (1c)                                  | `AIA-Art6-1`, `AIA-AnnexI`                                                                              |
+| 13  | Small mid-cap fines and Art 101                                             | `AIA-Art99`, `AIA-Art101`, `AIA-Art3-14a`, `AIA-Art3-14b`                                               |
+| 14  | Serious incident "Art 3(49)(b)" and the two-day report                      | `AIA-Art73`                                                                                             |
 
 ## 1. Start date of Arts 43, 47, 48, 49, 72, 73, 86
 

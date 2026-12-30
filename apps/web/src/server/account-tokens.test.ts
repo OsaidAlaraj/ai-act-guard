@@ -33,8 +33,8 @@ describe("emailOf", () => {
 describe("the link", () => {
   it("points where the site owner says, never at a request's host", () => {
     expect(siteUrl({ AAG_SITE_URL: "https://keel.example/" })).toBe("https://keel.example");
-    expect(siteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "keel-eu.vercel.app" })).toBe(
-      "https://keel-eu.vercel.app",
+    expect(siteUrl({ VERCEL_PROJECT_PRODUCTION_URL: "brightline-eu.vercel.app" })).toBe(
+      "https://brightline-eu.vercel.app",
     );
     expect(linkFor("a b", { AAG_SITE_URL: "https://k.test" })).toBe(
       "https://k.test/account/open?token=a%20b",

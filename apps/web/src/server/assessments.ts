@@ -1,6 +1,7 @@
 // Turns a finished result into a log row. Verdicts are worked out here again from the answers.
 import { createHash } from "node:crypto";
 import type { NewAssessment } from "@aag/db";
+import { countedRules } from "../components/report/model";
 import { restore, view } from "../lib/flow";
 import { checkId, HIGH_STAKES, inputOf } from "./cases";
 
@@ -11,7 +12,9 @@ export function assessmentFrom(saved: string): NewAssessment | undefined {
   if (current.kind !== "result") return undefined;
   const { review, role, obligations } = current.result;
   const input = inputOf(flow);
-  const count = (verdict: string) => obligations.filter((o) => o.verdict === verdict).length;
+  // The same rules the customer's report counts.
+  const rules = countedRules(current.result);
+  const count = (verdict: string) => rules.filter((o) => o.verdict === verdict).length;
   return {
     id:
       checkId(saved)?.replaceAll("-", "") ??

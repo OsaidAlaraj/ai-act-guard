@@ -8,7 +8,7 @@ export const ROLE_LABELS = {
 
 export const REVIEW_LABELS = {
   automatic: "No expert needed",
-  "compliance-expert": "Compliance expert",
+  "compliance-expert": "AI Act expert",
   lawyer: "Lawyer",
 } as const;
 
@@ -17,7 +17,7 @@ export const VERDICT_LABELS = { applies: "Applies", "cannot-tell": "Can’t tell
 /** The review level a case was sent at. */
 export const LEVEL_LABELS: Readonly<Record<string, string>> = {
   lawyer: "Lawyer",
-  "compliance-expert": "Compliance expert",
+  "compliance-expert": "AI Act expert",
   automatic: "No expert needed",
 };
 

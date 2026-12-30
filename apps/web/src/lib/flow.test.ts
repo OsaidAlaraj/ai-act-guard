@@ -5,7 +5,6 @@ import {
   answer,
   edit,
   goBack,
-  estimateRemaining,
   finishReading,
   restore,
   ruleTitle,
@@ -123,11 +122,6 @@ describe("question flow", () => {
     }
   });
 
-  it("estimates the remaining questions, reaching zero at the end", () => {
-    expect(estimateRemaining(start.answers)).toBeGreaterThan(0);
-    expect(estimateRemaining(play(H7.facts).flow.answers)).toBe(0);
-  });
-
   it("has a title for every rule, and facts for the card come from the engine", () => {
     for (const rule of FULL_RULES) expect(ruleTitle(rule.id), rule.id).toBeTruthy();
     for (const rule of FULL_RULES) expect(ruleTitle(rule.id), rule.id).not.toBe(rule.id);
@@ -205,7 +199,7 @@ describe("suggestions from a page", () => {
       "We can\u2019t read pages right now. Answer the questions instead; you still get a full report.",
     );
     expect(note("failed")).toBe(
-      "We couldn\u2019t read it just now. Try again, or answer the questions instead.",
+      "We could not read it just now. Try again, or answer the questions instead.",
     );
     expect(finishReading(reading, { status: "ok", hints: [], steered: true }).note).toBe(
       "We took no suggestions from this page. Answer the questions instead.",

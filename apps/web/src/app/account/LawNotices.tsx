@@ -1,26 +1,22 @@
+import Link from "next/link";
+import { Btn, Tick } from "../../brightline/ui";
 import { LAW_CONSENT } from "../../server/law-notices";
 
-/** The opt-in for law-change emails: unticked until the customer ticks it. */
+/** The opt-in for law-change emails: off until the customer switches it on. */
 export function LawNotices({ on }: { on: boolean }) {
   return (
-    <section aria-labelledby="law-notices">
-      <h2 id="law-notices">Email notices</h2>
-      <form
-        action="/api/account/law-notices"
-        method="post"
-        className="keel-account-card keel-account-form"
-      >
-        <p>
-          <label>
-            <input type="checkbox" name="notices" defaultChecked={on} /> {LAW_CONSENT.label}
-          </label>
+    <section>
+      <h2>Email notices</h2>
+      <form action="/api/account/law-notices" method="post">
+        <Tick name="notices" defaultChecked={on} label={LAW_CONSENT.label} />
+        <p className="hint">
+          {LAW_CONSENT.note} See the <Link href="/privacy">privacy page</Link>.
         </p>
-        <p className="keel-muted">
-          {LAW_CONSENT.note} See the <a href="/privacy">privacy page</a>.
-        </p>
-        <button type="submit" className="keel-btn keel-btn--secondary">
-          Save choice
-        </button>
+        <div className="acts">
+          <Btn small type="submit">
+            Save choice
+          </Btn>
+        </div>
       </form>
     </section>
   );

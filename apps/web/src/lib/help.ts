@@ -1,5 +1,6 @@
 // Help cases: the words the customer sees. Draft text, for lawyer review (T-047, O5). Nothing here
 // names a lawyer, a price or a promise; the person who replies is "an expert on our team".
+import { PRODUCT_NAME } from "./brand";
 import type { HelpStatus } from "@aag/db";
 
 /** Days a file stays available after Delivered. The store holds the same number (tested). */
@@ -45,8 +46,7 @@ export const HELP_COPY = {
     "To follow a request you need an account. Save this report to your account, then open it from your dashboard and choose “Get help”.",
   tooMany:
     "You have as many open requests as we can hold. You can start another when one is delivered or withdrawn.",
-  terms:
-    "This is a request only. Sending it does not order anything, form a contract or make you a client of Keel or of any lawyer. A person from our expert team may reply, ask a question or decline, and we promise no reply time, so do not wait for us if you have a deadline. Keel's report is an indicative assessment, not legal advice. Replies here are general information, not legal advice; before you act, ask a lawyer you have engaged yourself. Our experts can see your company and tool name, a copy of this report, your messages and your files. During the prototype, use invented details only.",
+  terms: `This is a request only. Sending it does not order anything, form a contract or make you a client of ${PRODUCT_NAME} or of any lawyer. A person from our expert team may reply, ask a question or decline, and we promise no reply time, so do not wait for us if you have a deadline. ${PRODUCT_NAME}'s report is an indicative assessment, not legal advice. Replies here are general information, not legal advice; before you act, ask a lawyer you have engaged yourself. Our experts can see your company and tool name, a copy of this report, your messages and your files. During the prototype, use invented details only.`,
   thread:
     "Replies are written by a person on our expert team. General information, not legal advice.",
   yourMessage: "Your message",

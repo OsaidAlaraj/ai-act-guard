@@ -1,4 +1,5 @@
 // Tells the site's owner that a contact message arrived. Nothing the visitor typed is in the mail.
+import { PRODUCT_NAME } from "../lib/brand";
 import { noticeStore, type Db } from "@aag/db";
 import { mayMailToday } from "./account-guard";
 import { emailOf, siteUrl } from "./account-tokens";
@@ -9,7 +10,7 @@ type Env = Record<string, string | undefined>;
 
 export const contactNoticeMail = (to: string, site: string): Mail => ({
   to,
-  subject: "New message on Keel",
+  subject: `New message on ${PRODUCT_NAME}`,
   text: [
     "A new message arrived through the contact form. Read it in the console:",
     "",

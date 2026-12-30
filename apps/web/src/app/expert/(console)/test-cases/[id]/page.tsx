@@ -1,5 +1,7 @@
 import { testCaseStore } from "@aag/db";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { Top } from "../../../../../brightline/shell";
 import { currentExpert, database } from "../../../../../server/expert";
 import { fieldsFromCase } from "../../../test-case-form";
 import { TestCaseForm } from "../TestCaseForm";
@@ -20,14 +22,20 @@ export default async function TestCasePage({
   if (!isNew && !found) notFound();
   const { saved } = await searchParams;
   return (
-    <div className="expert">
-      <h1>{found ? found.data.title : "New test case"}</h1>
-      {saved && <p role="status">Saved.</p>}
+    <>
+      <Top
+        title={found ? found.data.title : "New test case"}
+        lead="Invented companies only."
+        side={<Link href="/expert/test-cases">All test cases</Link>}
+      />
+      <p role="status" className="hint">
+        {saved ? "Saved." : ""}
+      </p>
       <TestCaseForm
         key={id}
         id={found?.id ?? ""}
         fields={found ? fieldsFromCase(found.data) : {}}
       />
-    </div>
+    </>
   );
 }

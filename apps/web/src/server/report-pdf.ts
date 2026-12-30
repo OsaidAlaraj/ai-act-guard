@@ -1,4 +1,5 @@
 // The report as a PDF: the same sections as on screen, laid out for paper.
+import { PRODUCT_NAME } from "../lib/brand";
 import type { Block, GuideLine, ReportSection } from "@aag/engine";
 import { ANSWER_LABEL, ANSWER_MEANING, PROVISIONS_2026_11 } from "@aag/engine";
 import {
@@ -268,7 +269,7 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
           { width: 18, height: 18, viewBox: "0 0 24 24" },
           h(Rect, { x: 1, y: 1, width: 22, height: 22, rx: 7, ry: 7, fill: "#ffffff" }),
         ),
-        h(Text, { style: styles.coverBrandName }, "Keel"),
+        h(Text, { style: styles.coverBrandName }, `${PRODUCT_NAME}`),
       ),
       h(
         View,
@@ -288,8 +289,8 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
         { style: styles.coverCounts },
         ...[
           [nApply, "apply"],
-          [nOpen, "still open"],
-          [nNo, "do not apply"],
+          [nOpen, "can’t tell yet"],
+          [nNo, "don’t apply"],
         ].map(([n, label]) =>
           h(
             View,
@@ -348,7 +349,7 @@ export function reportPdf(tool: string, raw: readonly ReportSection[]): Promise<
       h(
         Text,
         { style: styles.summaryLine },
-        `Rules: ${nApply} apply · ${nOpen} open · ${nNo} do not apply`,
+        `Rules: ${nApply} apply · ${nOpen} can’t tell yet · ${nNo} don’t apply`,
       ),
     ),
     title(titleOf("next"), "DO THIS NEXT"),

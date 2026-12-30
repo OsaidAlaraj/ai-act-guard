@@ -4,29 +4,24 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import sitemap from "../app/sitemap";
 import { HOME_DEFAULTS, PAGE_KEYS, PAGES } from "../site/defaults";
 import { llmsText } from "../site/seo";
-import { Entry } from "./Entry";
-import { Sheet } from "./Question";
-import { ExpertAsk } from "./ResultProgress";
+import { Check, Entry } from "./CheckFlow";
+import { Person } from "./ResultScreen";
 
 const nothing = () => undefined;
 
 describe("notices", () => {
   afterEach(() => vi.unstubAllEnvs());
 
-  it("says under every question that this is not legal advice", () => {
-    const markup = renderToStaticMarkup(
-      <Sheet title="A question?" ready onSubmit={nothing} onBack={nothing}>
-        <span />
-      </Sheet>,
-    );
-    expect(markup).toContain("Not legal advice.");
+  it("says on every screen of the check that this is not legal advice", () => {
+    expect(renderToStaticMarkup(<Check />)).toContain("not legal advice.");
   });
 
   it("tells the customer how their details are used before they start", () => {
     const markup = renderToStaticMarkup(
       <Entry
+        flow={{ tool: "", company: "", link: "", description: "", answers: {}, order: [] } as never}
+        file={undefined}
         onStart={nothing}
-        initial={{ tool: "", company: "", link: "", description: "", file: undefined }}
         returned={false}
         ready
       />,
@@ -39,9 +34,30 @@ describe("notices", () => {
   it("says before the customer asks that talking to an expert is paid", () => {
     const result = { review: { level: "automatic", fired: [] } } as never;
     const markup = renderToStaticMarkup(
-      <ExpertAsk result={result} sent="sent" onAskExpert={() => Promise.resolve(true)} />,
+      <Person
+        result={result}
+        sent="idle"
+        asked={undefined}
+        onSend={nothing}
+        onAsk={() => Promise.resolve(true)}
+      />,
     );
-    expect(markup).toContain("Talking to an expert or a lawyer is paid.");
+    expect(markup).toContain("Paid. You get the price first.");
+  });
+
+  it("asks before a flagged result goes to an expert", () => {
+    const result = { review: { level: "lawyer", fired: [] } } as never;
+    const markup = renderToStaticMarkup(
+      <Person
+        result={result}
+        sent="idle"
+        asked={undefined}
+        onSend={nothing}
+        onAsk={() => Promise.resolve(true)}
+      />,
+    );
+    expect(markup).toContain("An expert reads your case. Nobody contacts you.");
+    expect(markup).toContain("Send it to be checked");
   });
 
   it("lists every editable page where visitors and search engines look", () => {

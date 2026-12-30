@@ -1,6 +1,7 @@
+import { PRODUCT_NAME } from "../lib/brand";
 import { ImageResponse } from "next/og";
 
-export const alt = "Keel: which EU AI Act rules apply to your AI tool";
+export const alt = `${PRODUCT_NAME}: which EU AI Act rules apply to your AI tool`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -28,7 +29,7 @@ export default function PreviewImage() {
             background: "#b8481f",
           }}
         />
-        <div style={{ fontSize: 170, letterSpacing: -4 }}>Keel</div>
+        <div style={{ fontSize: 170, letterSpacing: -4 }}>{PRODUCT_NAME}</div>
       </div>
       <div style={{ marginTop: 48, fontSize: 44, color: "#d9d9e2" }}>
         Which EU AI Act rules apply to your AI tool

@@ -248,14 +248,14 @@ describe("fetchPage", () => {
     expect(read.ok && read.text).toContain("M\u00fcller Pr\u00fcfsoftware");
   });
 
-  it("names itself Keel to the sites it reads", async () => {
+  it("names itself Brightline to the sites it reads", async () => {
     let agent = "";
     const origin = await serve((request, response) => {
       agent = String(request.headers["user-agent"]);
       html(ARTICLE)(request, response);
     });
     await fetchPage(origin, { testOrigin: origin });
-    expect(agent).toBe("Keel/0.1 (reads up to four pages on request)");
+    expect(agent).toBe("Brightline/0.1 (reads up to four pages on request)");
   });
 
   it("keeps the test exception off addresses reached from elsewhere", async () => {

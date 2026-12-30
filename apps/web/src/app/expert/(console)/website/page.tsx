@@ -1,6 +1,7 @@
 import { siteStore } from "@aag/db";
 import { redirect } from "next/navigation";
-import Link from "next/link";
+import { Choose } from "../../../../brightline/choose";
+import { Top } from "../../../../brightline/shell";
 import { currentAdmin, currentExpert, database } from "../../../../server/expert";
 import { loadPage } from "../../../../server/site-content";
 import { PAGE_KEYS, PAGE_TITLES, PAGES, type PageKey } from "../../../../site/defaults";
@@ -21,23 +22,14 @@ export default async function WebsitePage({
   const doc = await loadPage(key);
   const edits = await siteStore(await database()).edits(100);
   return (
-    <div className="expert">
-      <h1>Website</h1>
-      <p className="muted">
-        Every word and picture on the public pages. Change what you like and press Save: the page
-        changes at once. Wording this product never uses is refused when you save.
-      </p>
-      <nav className="filters" aria-label="Page">
-        {PAGE_KEYS.map((k) => (
-          <Link
-            key={k}
-            href={`/expert/website?page=${k}`}
-            aria-current={k === key ? "page" : undefined}
-          >
-            {PAGE_TITLES[k]}
-          </Link>
-        ))}
-      </nav>
+    <>
+      <Top
+        title="Website"
+        lead="Every word and picture on the public pages. Pick a section, change it, publish. Wording this product never uses is refused when you save."
+      />
+      <div className="filters">
+        <Choose label="Page" name="page" options={PAGE_TITLES} value={key} empty="home" />
+      </div>
       {/* A new key per page, so switching starts the editor from that page's own words. */}
       <ContentEditor
         key={key}
@@ -47,6 +39,6 @@ export default async function WebsitePage({
         viewHref={key === "home" ? "/" : `/${key}`}
       />
       <EditHistory edits={edits} />
-    </div>
+    </>
   );
 }

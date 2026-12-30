@@ -122,13 +122,13 @@ describe("the reply email", () => {
   it("holds a link to the dashboard and nothing the expert or customer wrote", () => {
     const mail = helpReplyMail("ada@example.test", "https://k.test");
     expect(mail.to).toBe("ada@example.test");
-    expect(mail.subject).toBe("New reply to your Keel help request");
+    expect(mail.subject).toBe("New reply to your Brightline help request");
     expect(mail.text).toContain("https://k.test/account");
     expect(mail.text).toMatch(/not legal advice/i);
     expect(mail.text).toMatch(/does not make you a client/i);
     expect(mail.text).not.toContain("token");
     // The sign-in mail has another subject, so a test can tell the two apart.
-    expect(mail.subject).not.toBe("Your Keel sign-in link");
+    expect(mail.subject).not.toBe("Your Brightline sign-in link");
   });
 });
 

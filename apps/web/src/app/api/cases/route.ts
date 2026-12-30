@@ -22,7 +22,11 @@ function emailIn(body: string): string | null | undefined {
   return text.length <= 200 && EMAIL.test(text) ? text : null;
 }
 
-/** Puts an assessment that needs an expert into the queue. */
+/** Only the person opens a case: the send button, or asking for an expert with their email. */
+const sentByThePerson = (body: string, email: string | undefined) =>
+  email !== undefined || (JSON.parse(body) as { send?: unknown }).send === true;
+
+/** Puts an assessment that needs an expert into the queue, once the person sends it. */
 export async function POST(request: Request) {
   const site = request.headers.get("sec-fetch-site");
   const json = request.headers.get("content-type")?.startsWith("application/json");
@@ -36,8 +40,10 @@ export async function POST(request: Request) {
   if (!allowLookup(callerKey(request))) return new Response(null, { status: 429 });
   const store = caseStore(await database());
   const held = await store.get(entry.id);
-  // A result that needs no expert only brings a case that is already there up to date.
-  if (!held && entry.level === "automatic") return new Response(null, { status: 400 });
+  // Unsent, or needing no expert: a request only brings a case that is already there up to date.
+  if (!held && (entry.level === "automatic" || !sentByThePerson(body, email))) {
+    return new Response(null, { status: 400 });
+  }
   if (email && !allowContact(callerKey(request))) return new Response(null, { status: 429 });
   if (!held) {
     // A case already held costs nothing, so a reload does not use up the hour's allowance.

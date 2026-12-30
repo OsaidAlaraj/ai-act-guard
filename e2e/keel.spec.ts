@@ -1,7 +1,7 @@
-// The shared Keel parts (T-044), on the built app: the parts page and the result screen.
+// The shared Brightline parts, on the built app: the specimen page at /keel.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { findBannedWording } from "../packages/engine/src/index";
+import { FULL_SCENARIOS, findBannedWording, runFull } from "../packages/engine/src/index";
 
 test("the parts page shows every part, with no axe violations and no banned wording", async ({
   page,
@@ -9,11 +9,16 @@ test("the parts page shows every part, with no axe violations and no banned word
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/keel");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Sections" })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Rules by verdict" })).toContainText("apply");
-  // One disc per rule in the tally equals the rows listed below it (derived, not a literal 14).
-  const rows = await page.locator(".keel-panel li .keel-verdict").count();
-  await expect(page.locator(".keel-tally-discs .keel-disc")).toHaveCount(rows);
+  // Each section the page names is on screen (derived from the page, so a new part is covered too).
+  const sections = page.locator("main h2");
+  expect(await sections.count()).toBeGreaterThan(5);
+  for (const heading of await sections.all()) await expect(heading).toBeVisible();
+  // One ring line per rule the engine decides (derived from the engine, not typed here).
+  // The scope question is a sentence on the result, not a line of the ring.
+  const rules = runFull(FULL_SCENARIOS[0]!.facts).result.obligations.filter(
+    (o) => o.ruleId !== "2-scope",
+  ).length;
+  await expect(page.locator("svg.ring").first().locator("g.line")).toHaveCount(rules);
   const tabs = page.getByRole("tab");
   await tabs.first().focus();
   await page.keyboard.press("ArrowRight");

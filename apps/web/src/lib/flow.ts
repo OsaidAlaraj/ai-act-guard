@@ -191,7 +191,9 @@ const NOTES: Readonly<Record<string, string>> = {
   busy: "Too many pages are being read right now.",
   "too-many": "You have started many readings in a short time. Try again in a few minutes.",
   steered: "We took no suggestions from this page. Answer the questions instead.",
-  failed: "We couldn’t read it just now. Try again, or answer the questions instead.",
+  timeout:
+    "Reading took too long, so we stopped. Answer the questions instead; you still get a full report.",
+  failed: "We could not read it just now. Try again, or answer the questions instead.",
 };
 
 const noteFor = (status = "") => (Object.hasOwn(NOTES, status) ? NOTES[status]! : NOTES.failed!);
@@ -295,23 +297,6 @@ export function reviewLevelOf(saved: string): ReviewLevel | undefined {
   } catch {
     return undefined;
   }
-}
-
-/**
- * Roughly how many screens are left, assuming "no" where it is offered, except at the start,
- * where "no" ends the questions at once. Never a score.
- */
-export function estimateRemaining(answers: Answers): number {
-  let assumed = { ...answers };
-  const left = new Set<string>();
-  for (let next = nextFullStep(assumed); next.kind === "question"; next = nextFullStep(assumed)) {
-    const { id, options } = next.fact;
-    const likely = next.fact.step === "start" ? "yes" : "no";
-    const value = options.find((o) => o.value === likely)?.value ?? options[0]!.value;
-    assumed = { ...assumed, [id]: value };
-    left.add(screenOf(id));
-  }
-  return left.size;
 }
 
 /** The sections a person sees, in the order of the legal test. */

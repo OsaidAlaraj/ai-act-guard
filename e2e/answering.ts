@@ -1,10 +1,13 @@
 // Answers one screen of the flow the way a scripted customer would.
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { FULL_FACTS, type Answers } from "../packages/engine/src/index";
 import { SCREENING_FACTS, screenOf, toTicks } from "../apps/web/src/lib/screening";
 
-export const sheet = (page: Page) => page.locator("form.sheet");
+export const sheet = (page: Page) => page.locator("form.ask");
 export const title = (page: Page) => sheet(page).getByRole("heading", { level: 1 });
+/** Presses the label of an option: the real input sits under its drawn mark. */
+export const tick = (scope: Page | Locator, selector: string) =>
+  scope.locator(`label:has(${selector})`).click();
 export const BANNED_SCREEN = "Does your tool do any of these?";
 
 /** Fills the start screen (link first, then the two names) and presses "Check this tool". */
@@ -15,11 +18,29 @@ export async function begin(
   link = "",
 ) {
   // Typing before the page is ready is lost when it takes over the form.
-  await expect(page.getByRole("button", { name: "Check this tool" })).toBeEnabled();
-  if (link) await page.getByLabel("Link to the tool page").fill(link);
-  await page.getByLabel("Tool name").fill(tool);
-  await page.getByLabel("Company name").fill(company);
-  await page.getByRole("button", { name: "Check this tool" }).click();
+  const go = page.getByRole("button", { name: "Check this tool" });
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Which AI tool do you use?" }),
+  ).toBeVisible();
+  if (link) {
+    await page.locator("details.extra > summary").click();
+    await page.getByLabel("Link to the tool page").fill(link);
+  }
+  // Text typed before the page takes over the form is lost, so type until it stays.
+  for (const [label, text] of [
+    ["Tool name", tool],
+    ["Company name", company],
+  ] as const) {
+    await expect(async () => {
+      await page.getByLabel(label).fill(text);
+      await expect(page.getByLabel(label)).toHaveValue(text, { timeout: 500 });
+    }).toPass();
+  }
+  // A tool that arrives pre-filled (from the tools list) has the box ticked already.
+  if (!(await page.locator("input[name=agreed]").isChecked()))
+    await tick(page, "input[name=agreed]");
+  await expect(go).toBeEnabled();
+  await go.click();
 }
 
 /** Returns the questions the screen settled. */
@@ -29,13 +50,13 @@ export async function answerOne(page: Page, facts: Answers): Promise<string[]> {
   let settled: string[];
   if (text === BANNED_SCREEN) {
     const ticks = toTicks(facts);
-    for (const row of ticks.rows) await form.locator(`input[value="${row}"]`).check();
-    for (const id of ticks.unsure) await form.locator(`input[value="${id}.unsure"]`).check();
-    if (!ticks.rows.length && !ticks.unsure.length) await form.locator("input[name=none]").check();
+    for (const row of ticks.rows) await tick(form, `input[value="${row}"]`);
+    for (const id of ticks.unsure) await tick(form, `input[value="${id}.unsure"]`);
+    if (!ticks.rows.length && !ticks.unsure.length) await tick(form, "input[name=none]");
     settled = SCREENING_FACTS.map((f) => f.id);
   } else {
     const fact = FULL_FACTS.find((f) => f.question === text)!;
-    await form.locator(`input[value="${facts[fact.id]}"]`).check();
+    await tick(form, `input[value="${facts[fact.id]}"]`);
     settled = [fact.id];
   }
   await form.getByRole("button", { name: "Continue" }).click();

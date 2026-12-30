@@ -22,12 +22,12 @@ Two forces shape the architecture:
 
 A **pnpm workspace** with a **hexagonal (ports-and-adapters) core**:
 
-| Package | Role | May import |
-|---|---|---|
-| `packages/engine` | The core: legal-test step order, question selection, verdict rules, escalation rulebook, reasoning memo, test-case runner logic. Defines **ports** (`ModelPort`, `LegalKnowledgePort`, and later storage/fetch ports). | Nothing outside itself (plain TypeScript, standard library) |
-| `packages/gateway` | Adapter: implements `ModelPort` with the Vercel AI SDK (Anthropic, OpenAI, Mistral). | `@aag/engine`, `ai`, `@ai-sdk/*` |
-| `packages/db` | Adapter: Drizzle ORM schema, migrations, port implementations backed by PostgreSQL (Neon in dev, PGlite in tests). | `@aag/engine`, `drizzle-orm` |
-| `apps/web` | Next.js 16 app: screens, route handlers, expert sign-in (Better Auth), PDF (react-pdf); wires adapters into the engine. | all of the above |
+| Package            | Role                                                                                                                                                                                                                   | May import                                                  |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `packages/engine`  | The core: legal-test step order, question selection, verdict rules, escalation rulebook, reasoning memo, test-case runner logic. Defines **ports** (`ModelPort`, `LegalKnowledgePort`, and later storage/fetch ports). | Nothing outside itself (plain TypeScript, standard library) |
+| `packages/gateway` | Adapter: implements `ModelPort` with the Vercel AI SDK (Anthropic, OpenAI, Mistral).                                                                                                                                   | `@aag/engine`, `ai`, `@ai-sdk/*`                            |
+| `packages/db`      | Adapter: Drizzle ORM schema, migrations, port implementations backed by PostgreSQL (Neon in dev, PGlite in tests).                                                                                                     | `@aag/engine`, `drizzle-orm`                                |
+| `apps/web`         | Next.js 16 app: screens, route handlers, expert sign-in (Better Auth), PDF (react-pdf); wires adapters into the engine.                                                                                                | all of the above                                            |
 
 **The enforced boundary** (factor 7), checked by dependency-cruiser in `pnpm verify`
 (`.dependency-cruiser.cjs`):
@@ -54,12 +54,12 @@ Frankfurt (fra1); database: Neon, Frankfurt.
 
 Present. Four surfaces, each with a benchmark and threshold run outside the fast gate (adr-002):
 
-| Surface | Measure | Threshold |
-|---|---|---|
-| Question flow | time from confirmed answer to next question visible (p95) | ≤ 4 s |
-| Model spend | cost of one full assessment per model, including the 3 stability runs | ≤ €0.40 |
-| Report | PDF generation time | ≤ 5 s |
-| Pages | Lighthouse performance score, start and report pages | ≥ 90 |
+| Surface       | Measure                                                               | Threshold |
+| ------------- | --------------------------------------------------------------------- | --------- |
+| Question flow | time from confirmed answer to next question visible (p95)             | ≤ 4 s     |
+| Model spend   | cost of one full assessment per model, including the 3 stability runs | ≤ €0.40   |
+| Report        | PDF generation time                                                   | ≤ 5 s     |
+| Pages         | Lighthouse performance score, start and report pages                  | ≥ 90      |
 
 ## Consequences
 

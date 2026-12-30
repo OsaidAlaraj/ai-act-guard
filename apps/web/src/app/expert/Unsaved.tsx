@@ -53,7 +53,7 @@ export function SavedNote() {
     setSaved(!pending && sent.current);
   }, [pending]);
   return (
-    <span role="status" className="muted small">
+    <span role="status" className="hint">
       {pending ? "Saving…" : saved ? "Saved." : ""}
     </span>
   );

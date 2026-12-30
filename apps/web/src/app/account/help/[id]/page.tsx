@@ -1,19 +1,18 @@
+import Link from "next/link";
 import { helpStore } from "@aag/db";
 import { notFound, redirect } from "next/navigation";
-import { FlowWindow } from "../../../../components/FlowWindow";
-import { CallButton, ReplyForm } from "../../../../components/help/HelpForms";
-import { HELP_COPY, STATUS_LABEL, STATUS_SAYS } from "../../../../lib/help";
+
+import { AccountShell } from "../../AccountShell";
+import { Thread, type Stage } from "../../../../components/help/Thread";
+import { Withdraw } from "../../../../components/help/Withdraw";
+import { HELP_COPY, STATUS_LABEL } from "../../../../lib/help";
 import { currentCustomer } from "../../../../server/account";
 import { database } from "../../../../server/expert";
-
-import "../../../keel-question.css";
-import "../../../keel-account.css";
-import "../../../keel-help.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Help request", robots: { index: false } };
 
-const when = (date: Date) => date.toISOString().slice(0, 16).replace("T", " ");
+const when = (date: Date) => `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
 
 export default async function HelpCasePage({ params }: { params: Promise<{ id: string }> }) {
   const customer = await currentCustomer();
@@ -25,89 +24,56 @@ export default async function HelpCasePage({ params }: { params: Promise<{ id: s
   if (!found) notFound();
   const messages = (await store.messagesForCustomer(customer.id, id)) ?? [];
   const files = await store.filesForCustomer(customer.id, id);
-  const status = found.status as keyof typeof STATUS_LABEL;
+  const status = found.status as Stage & keyof typeof STATUS_LABEL;
   const base = `/api/help/${id}`;
 
   return (
-    <FlowWindow where="Your reports">
-      <section className="keel-saved">
-        <p>
-          <a href="/account">Back to your saved reports</a>
-        </p>
-        <h1>
-          {found.tool}
-          {found.company ? ` at ${found.company}` : ""}
-        </h1>
-        <p className="keel-muted">
-          {found.documentType} · asked {when(found.createdAt)} UTC
-        </p>
-        <p className="keel-help-status">Status: {STATUS_LABEL[status]}</p>
-        <p>{STATUS_SAYS[status]}</p>
-        {found.note && <p className="keel-muted">Your note: {found.note}</p>}
-        <p className="keel-muted">{HELP_COPY.thread}</p>
-
-        <h2>Messages</h2>
-        {messages.length === 0 ? (
-          <p className="keel-muted">No messages yet.</p>
-        ) : (
-          <ol className="keel-help-thread">
-            {messages.map((m) => (
-              <li key={m.id} className="keel-help-msg">
-                <h3>
-                  {m.author === "customer" ? "You" : "Expert on our team"} · {when(m.createdAt)} UTC
-                </h3>
-                <p>{m.body}</p>
-              </li>
-            ))}
-          </ol>
-        )}
-
-        <h2>Files</h2>
-        {files.length === 0 ? (
-          <p className="keel-muted">
-            {found.filesRemovedAt ? HELP_COPY.filesRemoved : "No files."}
-          </p>
-        ) : (
-          <ul className="keel-help-files">
-            {files.map((f) => (
-              <li key={f.id}>
-                <a href={`${base}/files/${f.id}`}>{f.name}</a>
-                <span className="keel-muted">
-                  {f.uploadedBy === "customer" ? "from you" : "from the expert"}
-                </span>
-                {f.uploadedBy === "customer" && (
-                  <CallButton
-                    url={`${base}/files/${f.id}`}
-                    method="DELETE"
-                    secondary
-                    label={`Delete ${f.name}`}
-                  >
-                    Delete
-                  </CallButton>
-                )}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {status !== "delivered" && (
-          <ReplyForm
-            targets={{ messages: `${base}/messages`, files: `${base}/files` }}
-            label={HELP_COPY.yourMessage}
-            button={HELP_COPY.sendMessage}
-          />
-        )}
-
-        <div className="keel-saved-foot">
-          <details>
-            <summary>{HELP_COPY.withdraw}</summary>
-            <p>{HELP_COPY.withdrawNote}</p>
-            <CallButton url={base} method="DELETE" secondary after="/account">
-              Yes, withdraw it
-            </CallButton>
-          </details>
-        </div>
-      </section>
-    </FlowWindow>
+    <AccountShell
+      email={customer.email}
+      title={found.documentType}
+      lead={`${found.tool}${found.company ? ` at ${found.company}` : ""}, sent ${when(found.createdAt)}`}
+      side={<Link href="/account/help">All requests</Link>}
+    >
+      <Thread
+        side="customer"
+        status={status}
+        messages={[
+          ...(found.note
+            ? [
+                {
+                  id: "note",
+                  mine: true,
+                  who: "You",
+                  when: when(found.createdAt),
+                  body: found.note,
+                },
+              ]
+            : []),
+          ...messages.map((m) => ({
+            id: m.id,
+            mine: m.author === "customer",
+            who: m.author === "customer" ? "You" : "Expert on our team",
+            when: when(m.createdAt),
+            body: m.body,
+          })),
+        ]}
+        files={files.map((f) => ({
+          id: f.id,
+          name: f.name,
+          mine: f.uploadedBy === "customer",
+          from: f.uploadedBy === "customer" ? "From you" : "From the expert",
+        }))}
+        filesRemoved={Boolean(found.filesRemovedAt) && files.length === 0}
+        routes={{ messages: `${base}/messages`, files: `${base}/files` }}
+        canWrite={status !== "delivered"}
+        closedNote="This request is delivered, so it takes no more messages. You can start another from the report."
+      >
+        <section className="withdraw">
+          <h2>Withdraw</h2>
+          <p className="hint">{HELP_COPY.withdrawNote}</p>
+          <Withdraw url={base} after="/account/help" />
+        </section>
+      </Thread>
+    </AccountShell>
   );
 }

@@ -37,7 +37,7 @@ describe("telling the customer about a reply", () => {
       }),
     ).toBe("quiet");
     expect(sent.map((m) => [m.to, m.subject])).toEqual([
-      ["ada@example.test", "New reply to your Keel help request"],
+      ["ada@example.test", "New reply to your Brightline help request"],
     ]);
   });
 

@@ -2,13 +2,15 @@
 // (apps/web/src/app/expert/(console)/website); what they save is laid over these, so a field added
 // here later still shows up. Keys that end in "image" or "logo" hold a picture ("" for none).
 
+import { PRODUCT_NAME } from "../lib/brand";
+import { ESCALATION_RULES } from "@aag/engine";
 import { LINK_MINUTES, SESSION_DAYS } from "../lib/account-constants";
 import { HELP_FILE_DAYS, HELP_PRIVACY } from "../lib/help";
 
 const link = (label: string, href: string) => ({ label, href });
 
 export const HOME_DEFAULTS = {
-  brand: { name: "Keel", logo: "" },
+  brand: { name: `${PRODUCT_NAME}`, logo: "" },
   nav: {
     links: [
       link("How it works", "#how"),
@@ -18,7 +20,7 @@ export const HOME_DEFAULTS = {
       link("FAQ", "#faq"),
       link("Contact", "#contact"),
     ],
-    signIn: link("Expert sign in", "/expert/sign-in"),
+    signIn: link("Sign in", "/account"),
     cta: link("Check your tool", "/check"),
   },
   hero: {
@@ -64,12 +66,8 @@ export const HOME_DEFAULTS = {
         text: "AI reads your page three times. Where the readings disagree, we suggest nothing.",
       },
       {
-        title: "12 rules for when a person should check",
+        title: `${ESCALATION_RULES.length} rules for when a person should check`,
         text: "A written rulebook decides when a case needs an expert. Talking to one is paid.",
-      },
-      {
-        title: "A verdict and a source per rule",
-        text: "Applies, Doesn’t apply or Can’t tell yet, with the reason and the provision behind it. No score.",
       },
     ],
   },
@@ -100,7 +98,7 @@ export const HOME_DEFAULTS = {
       {
         label: "Deployers",
         title: "You use an AI tool someone else built",
-        text: "Small and mid-sized EU firms. No compliance team needed.",
+        text: "Small and mid-sized EU firms. No legal team needed.",
         image: "",
         tags: ["Support chatbot", "CV screening", "AI writing tool", "Meeting notes"],
       },
@@ -114,6 +112,51 @@ export const HOME_DEFAULTS = {
     ],
     note: "",
     noteLink: link("Not sure which one you are? Ask us", "#contact"),
+    /** Examples of tools people can check, drifting past on the front page. Examples, not customers. */
+    strip: [
+      "ChatGPT",
+      "Intercom",
+      "HubSpot",
+      "Zendesk",
+      "Notion AI",
+      "Copilot",
+      "Gemini",
+      "Grammarly",
+    ],
+  },
+  gets: {
+    show: true,
+    title: "What you get.",
+    text: "A verdict and a source for every rule, and what to do next.",
+    cards: [
+      { title: "A verdict per rule", text: "Applies, Doesn’t apply or Can’t tell yet. No score." },
+      { title: "Your deadlines", text: "The dates that matter for this tool." },
+      { title: "Questions for your vendor", text: "What to ask before you rely on the tool." },
+    ],
+  },
+  stories: {
+    show: true,
+    title: "The people behind it.",
+    people: [
+      {
+        name: "Osaid Alaraj",
+        role: "Software engineer",
+        quote:
+          "Builds the product, from the first question to the final report. A backend engineer who works in Java, Spring Boot and Python, has built partner APIs and data pipelines, and likes explaining the technical side in plain words.",
+        figure: "Behind the code",
+        figureText: "MSc",
+        image: "",
+      },
+      {
+        name: "Mike Nimród",
+        role: "Lead IT & data protection lawyer",
+        quote:
+          "Leads the legal side. An IT and data protection lawyer who works across the AI Act, GDPR and Data Act, lectures and researches on AI regulation, and turns dense law into clear decisions.",
+        figure: "Behind the law",
+        figureText: "PhD",
+        image: "",
+      },
+    ],
   },
   sample: {
     show: true,
@@ -125,7 +168,7 @@ export const HOME_DEFAULTS = {
   partners: {
     show: true,
     title: "From report to lawyer.",
-    text: "Twelve written rules flag the cases that need an expert. A partner gets the whole file with its sources, and our experts write the answers we test against.",
+    text: `${ESCALATION_RULES.length} written rules flag the cases that need an expert. A partner gets the whole file with its sources, and our experts write the answers we test against.`,
     cards: [
       {
         title: "Law firms",
@@ -133,7 +176,7 @@ export const HOME_DEFAULTS = {
         image: "",
       },
       {
-        title: "Compliance advisers",
+        title: "AI Act advisers",
         text: "Open an engagement with a report that has its sources attached.",
         image: "",
       },
@@ -160,18 +203,21 @@ export const HOME_DEFAULTS = {
         name: "The check",
         price: "Free",
         text: "Your role, a verdict per rule with its source, a to-do list and the PDF report.",
+        features: ["Your role", "A verdict and source per rule", "To-do list", "PDF report"],
         button: link("Check your tool", "/check"),
       },
       {
         name: "Talking to an expert or a lawyer",
         price: "Paid",
         text: "An expert or a lawyer looks at your case with you. Write to us first: we tell you the price and who it is, and nothing starts until you agree.",
+        features: ["A person reads your case", "Help on any to-do", "Price agreed before we start"],
         button: link("Ask for a consultation", "#contact"),
       },
       {
         name: "Enterprise",
         price: "Ask for a quote",
         text: "For larger firms with many AI tools. Tell us what you need and we send a quote.",
+        features: ["All your tools in one place", "Onboarding for your team"],
         button: link("Ask for a quote", "#contact"),
       },
     ],
@@ -182,13 +228,12 @@ export const HOME_DEFAULTS = {
     items: [
       {
         question: "Does it replace a lawyer?",
-        answer:
-          "No. It is an indicative first answer, not legal advice. Twelve written rules decide when an expert or a lawyer should check, and you can ask for an expert any time, as a paid service.",
+        answer: `No. It is an indicative first answer, not legal advice. ${ESCALATION_RULES.length} written rules decide when an expert or a lawyer should check, and you can ask for an expert any time, as a paid service.`,
       },
       {
         question: "What happens to my answers?",
         answer:
-          "Your browser holds them while you answer. When a result is shown, we keep a copy that our experts can read.",
+          "Your browser holds them while you answer. When a result is shown, we keep a copy that our experts can read, unless you untick that on the page before.",
       },
       {
         question: "How do you decide which rules apply?",
@@ -202,7 +247,7 @@ export const HOME_DEFAULTS = {
       {
         question: "When does an expert look at my case?",
         answer:
-          "When the stakes are high or facts are missing, your case goes to our experts\u2019 queue and we recommend you talk to one. Talking to an expert or a lawyer is paid.",
+          "When the stakes are high or facts are missing, we recommend an expert check. Your case goes to our experts\u2019 queue only if you send it. Talking to an expert or a lawyer is paid.",
       },
       {
         question: "Can I check a tool before launch?",
@@ -225,7 +270,7 @@ export const HOME_DEFAULTS = {
       "A firm asking for a paid consultation",
       "A large company asking for a quote",
       "A law firm",
-      "A compliance adviser",
+      "An AI Act adviser",
       "Something else",
     ],
     messageLabel: "Message",
@@ -235,7 +280,7 @@ export const HOME_DEFAULTS = {
     thanks: "Thank you. We have your message and will reply within two working days.",
   },
   footer: {
-    text: "Keel shows which EU AI Act rules apply to one AI tool, with reasons and sources.",
+    text: `${PRODUCT_NAME} shows which EU AI Act rules apply to one AI tool, with reasons and sources.`,
     columns: [
       {
         title: "Product",
@@ -266,18 +311,19 @@ export const HOME_DEFAULTS = {
 
 export const PRIVACY_DEFAULTS = {
   title: "Privacy and policy",
-  updated: "Last updated 26 December 2026",
+  updated: "Last updated 29 December 2026",
   status: "",
-  intro:
-    "Keel helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.",
+  intro: `${PRODUCT_NAME} helps a firm see which EU AI Act rules apply to one AI tool. This page says what we keep and why. It describes the prototype as it works today.`,
+  // Filled by the owner in the website editor; shown on the privacy and terms pages once named.
+  company: { name: "", address: "", contact: "" },
   sections: [
     {
       heading: "Who is responsible",
-      text: "The company that runs Keel decides how your data is used.",
+      text: `The company that runs ${PRODUCT_NAME} decides how your data is used.`,
     },
     {
       heading: "What we keep",
-      text: "- When a result is shown: the company and tool names you typed, the link, your answers, the verdicts, why a review was suggested, and short sentences quoted from the page, file or description you gave. Our experts can read them. We also keep the date and how often the result was shown.\n- If a result needs an expert\u2019s check, it goes into their queue. If you ask for an expert, we keep your email address with that case, with the experts\u2019 notes and any AI-written summary.\n- Messages sent through the contact form: your name, email, what you say you are and your message.\n- If you ask for help on a to-do: your request, a copy of the report as it was, your messages and files, and our experts\u2019 replies and files (see \u201cHelp requests\u201d below).\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: name, email, a password stored as a hash, sign-in sessions with IP address and browser type, and a record of who changed a public page or added a picture, and when.\n- To stop abuse we count requests by IP address in the server\u2019s memory.",
+      text: "- When a result is shown, unless you untick the box before it: the company and tool names you typed, the link, your answers, the verdicts, why a review was suggested, and short sentences quoted from the page, file or description you gave. Our experts can read them. We also keep the date and how often the result was shown.\n- If you send a result to an expert, it goes into their queue, and later changes to your answers follow it. If you ask for an expert, we keep your email address with that case, with the experts\u2019 notes and any AI-written summary.\n- Messages sent through the contact form: your name, email, what you say you are and your message.\n- If you ask for help on a to-do: your request, a copy of the report as it was, your messages and files, and our experts\u2019 replies and files (see \u201cHelp requests\u201d below).\n- If you save a report: your email address and the reports you save, so you can open them again from your account. Nothing is shown until you open the sign-in link we send to that address.\n- For our own staff: name, email, a password stored as a hash, sign-in sessions with IP address and browser type, and a record of who changed a public page or added a picture, and when.\n- To stop abuse we count requests by IP address in the server\u2019s memory.",
     },
     {
       heading: "In your browser",
@@ -290,6 +336,10 @@ export const PRIVACY_DEFAULTS = {
     {
       heading: "Automated processing",
       text: "AI suggests answers and you confirm them. Fixed rules then produce the result. It is indicative, not legal advice.",
+    },
+    {
+      heading: "Why we use it",
+      text: "To run the check, to keep records that improve the tool and stop abuse, and to answer messages.",
     },
     {
       heading: "Who receives it and where",
@@ -326,7 +376,7 @@ export const TERMS_DEFAULTS = {
   title: "Terms of use",
   updated: "Last updated 25 December 2026",
   status: "",
-  intro: "These terms cover the prototype of Keel as it works today.",
+  intro: `These terms cover the prototype of ${PRODUCT_NAME} as it works today.`,
   sections: [
     {
       heading: "What the service does",
@@ -341,6 +391,10 @@ export const TERMS_DEFAULTS = {
       text: "During the prototype, use invented company names and public pages only. Do not enter personal data or anything confidential, and do not add a file you have no right to share.",
     },
     {
+      heading: "Copies for our experts",
+      text: "When a result is shown, we keep a copy that our experts can read, unless you untick that on the page before. It goes into their queue only if you send it.",
+    },
+    {
       heading: "Availability",
       text: "This is a prototype. It may change, be unavailable or stop, and saved records may be removed.",
     },
@@ -350,7 +404,7 @@ export const TERMS_DEFAULTS = {
     },
     {
       heading: "Contact",
-      text: "Questions about these terms go to the contact address on the front page.",
+      text: "Questions about these terms go through the contact form on the front page.",
     },
   ],
 };

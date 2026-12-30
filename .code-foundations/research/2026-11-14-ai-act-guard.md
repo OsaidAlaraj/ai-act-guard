@@ -173,6 +173,8 @@ Escalation follows a versioned rulebook, owned and signed off by the Professor. 
 
 **3. Review levels:** automatic (clear, low-risk; report goes out marked preliminary) → compliance expert (missing evidence, unclear answers) → lawyer. In the prototype, "goes out" means the report is downloadable, and an escalated assessment also appears in the dashboard.
 
+**Changed by the owner, 2026-12-29:** nothing goes into the experts' queue until the person sends it. The review level and its reasons are worked out and shown as before, and a finished check is written to the log unless the person unticks the box on the check-your-answers screen (ticked by default).
+
 **4. Lawyer escalation rules:** Mike's list (any Art. 5 indicator; biometrics or emotion recognition; provider of a high-risk system; public-sector or essential-services deployer; multiple jurisdictions or sector law; user asks) plus:
 - **Disagreement:** each assessment's verdict step runs **3 times** at fixed settings. If the runs disagree, the case is escalated, and in Stage B any disagreement counts against "same input, same result".
 - **High stakes overrides confidence:** any "possibly prohibited" or "possibly high-risk" result goes to a lawyer even when the AI is confident.

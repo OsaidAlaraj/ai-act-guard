@@ -27,7 +27,7 @@ describe("the owner's notice of a contact message", () => {
     expect(sent).toHaveLength(2);
     expect(sent[0]).toEqual({
       to: "owner@example.test",
-      subject: "New message on Keel",
+      subject: "New message on Brightline",
       text: [
         "A new message arrived through the contact form. Read it in the console:",
         "",

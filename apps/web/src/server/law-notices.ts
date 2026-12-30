@@ -1,5 +1,6 @@
 // Emails a customer who asked for it when a change in our legal content touches a saved report
 // (T-058). Run by a scheduled request after each deploy's content; safe to run any number of times.
+import { PRODUCT_NAME } from "../lib/brand";
 import { customerStore, noticeStore, type Db } from "@aag/db";
 import { evaluateFullRules, snapshotOf, type Answers, type Lookup } from "@aag/engine";
 import { createHash, randomUUID } from "node:crypto";
@@ -16,7 +17,7 @@ type Env = Record<string, string | undefined>;
  */
 export const LAW_CONSENT = {
   version: "draft-2026-12-26",
-  label: "Email me when a change in Keel’s legal content touches one of my saved reports.",
+  label: `Email me when a change in ${PRODUCT_NAME}’s legal content touches one of my saved reports.`,
   note: "We use your email address for this notice only if you tick the box. You can turn it off here or with the link in any notice.",
 } as const;
 
@@ -63,9 +64,9 @@ export async function optIn(db: Db, customerId: string, lookup?: Lookup) {
 export function lawNoticeMail(to: string, count: number, site: string, token: string): Mail {
   return {
     to,
-    subject: "A change in Keel’s legal content touches a saved report",
+    subject: `A change in ${PRODUCT_NAME}’s legal content touches a saved report`,
     text: [
-      `Keel’s legal content has changed in a way that touches ${count} of your saved reports.`,
+      `${PRODUCT_NAME}’s legal content has changed in a way that touches ${count} of your saved reports.`,
       "Open your account to see what changed and to check again:",
       "",
       `${site}/account`,
@@ -74,7 +75,7 @@ export function lawNoticeMail(to: string, count: number, site: string, token: st
       "",
       `${site}/account/unsubscribe?token=${encodeURIComponent(token)}`,
       "",
-      "Keel gives an indicative assessment, not legal advice.",
+      `${PRODUCT_NAME} gives an indicative assessment, not legal advice.`,
     ].join("\n"),
   };
 }

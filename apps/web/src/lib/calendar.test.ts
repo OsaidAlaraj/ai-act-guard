@@ -5,6 +5,8 @@ import { restore } from "./flow";
 import { reportSections } from "./report-input";
 
 const NOW = new Date("2026-12-26T10:11:12.345Z");
+/** Before every date of the timeline, so all of them are written. */
+const BEFORE = new Date("2025-01-01T00:00:00.000Z");
 const sectionsFor = (id: string, tool = "CV Screener") => {
   const { facts } = FULL_SCENARIOS.find((s) => s.id === id)!;
   const run = runFull(facts);
@@ -27,7 +29,7 @@ describe("the calendar file", () => {
         ...new Set(
           timeline.flatMap((b) => (b.type === "item" ? [b.heading.replaceAll("-", "")] : [])),
         ),
-      ];
+      ].filter((date) => date >= "20261226");
       const ics = calendarFile(sections, "CV Screener", NOW);
       if (!shown.length) {
         expect(ics, id).toBeUndefined();
@@ -45,13 +47,13 @@ describe("the calendar file", () => {
   });
 
   it("is laid out as RFC 5545 asks: CRLF, required lines, 75 octets at most", () => {
-    const ics = calendarFile(sectionsFor("H1"), "Prüfer ".repeat(20), NOW)!;
+    const ics = calendarFile(sectionsFor("H1"), "Prüfer ".repeat(20), BEFORE)!;
     expect(ics.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:")).toBe(true);
     expect(ics.endsWith("END:VEVENT\r\nEND:VCALENDAR\r\n")).toBe(true);
     expect(ics.replace(/\r\n/g, "")).not.toMatch(/[\r\n]/);
     for (const line of ics.split("\r\n")) expect(bytes(line), line).toBeLessThanOrEqual(75);
     const text = unfold(ics);
-    expect(text).toContain("DTSTAMP:20261226T101112Z\r\n");
+    expect(text).toContain("DTSTAMP:20250101T000000Z\r\n");
     const uids = [...text.matchAll(/^UID:(.+)\r$/gm)].map((m) => m[1]);
     expect(new Set(uids).size).toBe(uids.length);
     expect(uids.length).toBeGreaterThan(0);

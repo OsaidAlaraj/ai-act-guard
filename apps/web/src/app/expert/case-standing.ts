@@ -1,4 +1,5 @@
 import type { StepVerdict } from "@aag/engine";
+import { countedRules } from "../../components/report/model";
 import { restore, view } from "../../lib/flow";
 import { REFERENCE_PARTS } from "./parts";
 
@@ -10,7 +11,7 @@ export function caseVerdicts(input: string): Readonly<Record<StepVerdict, number
   const current = view(restore(input));
   if (current.kind !== "result") return undefined;
   const counts = { applies: 0, "cannot-tell": 0, "does-not-apply": 0 };
-  for (const o of current.result.obligations) counts[o.verdict] += 1;
+  for (const o of countedRules(current.result)) counts[o.verdict] += 1;
   return counts;
 }
 

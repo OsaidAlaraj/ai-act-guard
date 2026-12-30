@@ -1,22 +1,29 @@
-import { Logo } from "../components/Logo";
 import Link from "next/link";
+import { Code } from "../brightline/lost";
+import { Page } from "../brightline/frames";
+import { loadPage } from "../server/site-content";
 
-export default function NotFound() {
+export const metadata = { title: "Page not found" };
+
+export default async function NotFound() {
+  const home = await loadPage("home");
   return (
-    <main className="page">
-      <p className="brand">
-        <Link href="/" className="brand-home" aria-label="Keel, front page">
-          <Logo />
-          Keel
-        </Link>
-      </p>
-      <div className="lost">
-        <h1>This page does not exist</h1>
-        <p className="muted">The address may be wrong, or the case is no longer there.</p>
-        <p>
-          <Link href="/check">Check an AI tool</Link> · <Link href="/">Back to the front page</Link>
-        </p>
-      </div>
-    </main>
+    <Page frame={home}>
+      <section className="lost">
+        <div>
+          <h1>This page does not exist</h1>
+          <p className="lead">The address may be wrong, or the page has moved.</p>
+          <div className="acts">
+            <Link className="btn btn-main" href="/check">
+              Check your tool
+            </Link>
+            <Link className="btn btn-line" href="/">
+              Go to the front page
+            </Link>
+          </div>
+        </div>
+        <Code n={404} />
+      </section>
+    </Page>
   );
 }

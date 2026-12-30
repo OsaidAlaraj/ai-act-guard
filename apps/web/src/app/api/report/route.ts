@@ -1,3 +1,4 @@
+import { exportName } from "../../../lib/file-name";
 import { parseChecklistAnswers } from "@aag/engine";
 import { restore, view } from "../../../lib/flow";
 import { reportSections } from "../../../lib/report-input";
@@ -39,7 +40,7 @@ export async function POST(request: Request) {
   return new Response(new Uint8Array(pdf), {
     headers: {
       "content-type": "application/pdf",
-      "content-disposition": 'attachment; filename="ai-act-report.pdf"',
+      "content-disposition": `attachment; filename="${exportName(flow.tool, "report", "pdf")}"`,
     },
   });
 }

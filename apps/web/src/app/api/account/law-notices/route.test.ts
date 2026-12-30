@@ -36,11 +36,13 @@ describe("the choice about law-change notices", () => {
     expect(await consent()).toBe(false);
 
     open();
-    expect((await post(POST, "notices=on")).headers.get("location")).toBe("/account?notices=on");
+    expect((await post(POST, "notices=on")).headers.get("location")).toBe(
+      "/account/settings?notices=on",
+    );
     expect(await consent()).toBe(true);
     // An unticked box is no; saying no works even when sending is switched off.
     vi.stubEnv("CRON_SECRET", "");
-    expect((await post(POST, "")).headers.get("location")).toBe("/account?notices=off");
+    expect((await post(POST, "")).headers.get("location")).toBe("/account/settings?notices=off");
     expect(await consent()).toBe(false);
   });
 

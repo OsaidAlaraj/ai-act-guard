@@ -1,13 +1,19 @@
 "use client";
 
 import { FULL_FACTS, FULL_RULES, LEGAL_TEST_STEPS } from "@aag/engine";
-import { useActionState, useState } from "react";
+import { useActionState, useId, useState } from "react";
+import { Btn, Fault, Tabs } from "../../../../brightline/ui";
 import { ruleTitle, STEP_NAMES } from "../../../../lib/flow";
 import { saveTestCase } from "../../actions";
 import type { Fields } from "../../test-case-form";
 import { REVIEW_LABELS, ROLE_LABELS, VERDICT_LABELS } from "../../labels";
 
-const TABS = ["The tool", "Customer answers", "Reference answer"] as const;
+const TABS = [
+  ["tool", "The tool"],
+  ["answers", "Customer answers"],
+  ["reference", "Reference answer"],
+] as const;
+type Tab = (typeof TABS)[number][0];
 
 /** A select whose empty choice means "not given". */
 function Choice({
@@ -21,10 +27,11 @@ function Choice({
   fields: Fields;
   options: Readonly<Record<string, string>>;
 }) {
+  const id = useId();
   return (
-    <label className="field">
-      {label}
-      <select name={name} defaultValue={fields[name] ?? ""}>
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} name={name} defaultValue={fields[name] ?? ""}>
         <option value="">Not given</option>
         {Object.entries(options).map(([value, text]) => (
           <option key={value} value={value}>
@@ -32,7 +39,7 @@ function Choice({
           </option>
         ))}
       </select>
-    </label>
+    </div>
   );
 }
 
@@ -44,53 +51,73 @@ export function TestCaseForm({ id, fields }: { id: string; fields: Fields }) {
   });
   const held = state.fields;
   // Every part stays in the form and is sent together; the tabs only choose which one shows.
-  const [tab, setTab] = useState(0);
+  const [tab, setTab] = useState<Tab>("tool");
   const filled = (prefix: string, ids: readonly string[]) =>
     ids.some((each) => held[`${prefix}${each}`]);
   const text = (name: string, label: string, limit: number, rows = 3) => (
-    <label className="field">
-      {label}
-      <textarea name={name} maxLength={limit} rows={rows} defaultValue={held[name] ?? ""} />
-    </label>
+    <div className="field">
+      <label htmlFor={`tc-${name}`}>{label}</label>
+      <textarea
+        id={`tc-${name}`}
+        name={name}
+        maxLength={limit}
+        rows={rows}
+        defaultValue={held[name] ?? ""}
+      />
+    </div>
   );
 
   return (
     // A new key re-fills the form with what was typed: React empties it after each submit.
     <form
+      className="tcase"
       action={action}
       key={state.attempt}
       // The only required field is on the first tab, so that is where a missing one is shown.
-      onInvalidCapture={() => setTab(0)}
+      onInvalidCapture={() => setTab("tool")}
     >
       <input type="hidden" name="case" value={id} />
-      <div className="tc-tabs" role="group" aria-label="Parts of the test case">
-        {TABS.map((name, i) => (
-          <button key={name} type="button" aria-pressed={tab === i} onClick={() => setTab(i)}>
-            <span aria-hidden="true">{i + 1}</span>
-            {name}
-          </button>
-        ))}
-      </div>
-      <section className="card tc-panel" hidden={tab !== 0}>
-        <h2>The tool</h2>
-        <label className="field">
-          Title
-          <input name="title" required maxLength={200} defaultValue={held.title ?? ""} />
-        </label>
-        <p className="muted small">Give a link, a description or a document.</p>
-        <label className="field">
-          Link to a public product page
-          <input name="link" type="url" maxLength={2000} defaultValue={held.link ?? ""} />
-        </label>
+      <Tabs label="Test case" tabs={TABS} value={tab} onChange={setTab} />
+      <section
+        className="stack"
+        id="panel-tool"
+        role="tabpanel"
+        aria-labelledby="tab-tool"
+        hidden={tab !== "tool"}
+      >
+        <div className="field">
+          <label htmlFor="tc-title">Title</label>
+          <input
+            id="tc-title"
+            name="title"
+            required
+            maxLength={200}
+            defaultValue={held.title ?? ""}
+          />
+        </div>
+        <p className="hint">Give a link, a description or a document.</p>
+        <div className="field">
+          <label htmlFor="tc-link">Link to a public product page</label>
+          <input
+            id="tc-link"
+            name="link"
+            type="url"
+            maxLength={2000}
+            defaultValue={held.link ?? ""}
+          />
+        </div>
         {text("description", "Invented description", 8000)}
         {text("document", "Text of an invented document", 8000)}
       </section>
 
-      <section className="card tc-panel" hidden={tab !== 1}>
-        <h2>Scripted customer</h2>
-        <p className="muted small">
-          What the invented company would answer. Leave blank what it would never be asked.
-        </p>
+      <section
+        className="stack"
+        id="panel-answers"
+        role="tabpanel"
+        aria-labelledby="tab-answers"
+        hidden={tab !== "answers"}
+      >
+        <p>What the invented company would answer. Leave blank what it would never be asked.</p>
         {LEGAL_TEST_STEPS.map((step) => {
           const facts = FULL_FACTS.filter((f) => f.step === step);
           if (!facts.length) return null;
@@ -112,12 +139,17 @@ export function TestCaseForm({ id, fields }: { id: string; fields: Fields }) {
         })}
       </section>
 
-      <section className="card tc-panel" hidden={tab !== 2}>
-        <h2>Reference answer</h2>
-        <p className="muted small">What you expect. Only what you fill in is compared.</p>
+      <section
+        className="stack"
+        id="panel-reference"
+        role="tabpanel"
+        aria-labelledby="tab-reference"
+        hidden={tab !== "reference"}
+      >
+        <p>What you expect. Only what you fill in is compared.</p>
         <Choice name="role" label="Expected role" fields={held} options={ROLE_LABELS} />
         <Choice name="review" label="Expected review level" fields={held} options={REVIEW_LABELS} />
-        <p className="muted small">
+        <p>
           Mark every rule you expect to apply or stay open. If you mark any, the unmarked ones are
           expected not to apply.
         </p>
@@ -144,25 +176,16 @@ export function TestCaseForm({ id, fields }: { id: string; fields: Fields }) {
         {text("notes", "Notes", 8000)}
       </section>
 
-      {state.problem && (
-        <p className="error" role="alert">
-          {state.problem}
-        </p>
-      )}
-      <div className="tc-foot">
-        {tab > 0 && (
-          <button type="button" className="secondary" onClick={() => setTab(tab - 1)}>
-            ← {TABS[tab - 1]}
-          </button>
-        )}
-        {tab < TABS.length - 1 && (
-          <button type="button" className="secondary" onClick={() => setTab(tab + 1)}>
-            {TABS[tab + 1]} →
-          </button>
-        )}
-        <button type="submit" className="primary" disabled={pending}>
+      <Fault>{state.problem}</Fault>
+      <div className="acts">
+        <Btn kind="main" type="submit" busy={pending}>
           Save test case
-        </button>
+        </Btn>
+        {TABS.findIndex(([t]) => t === tab) < TABS.length - 1 && (
+          <Btn onClick={() => setTab(TABS[TABS.findIndex(([t]) => t === tab) + 1]![0])}>
+            Next: {TABS[TABS.findIndex(([t]) => t === tab) + 1]![1]}
+          </Btn>
+        )}
       </div>
     </form>
   );

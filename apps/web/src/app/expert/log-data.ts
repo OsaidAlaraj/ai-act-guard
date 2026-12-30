@@ -6,7 +6,7 @@ export type LogRow = Awaited<ReturnType<ReturnType<typeof logStore>["list"]>>[nu
 export const PERIODS = { all: "All time", "7d": "Last 7 days", today: "Today" } as const;
 export const LEVEL_FILTERS = {
   all: "Any result",
-  expert: "Sent to an expert",
+  expert: "Expert check recommended",
   automatic: "No expert needed",
 } as const;
 

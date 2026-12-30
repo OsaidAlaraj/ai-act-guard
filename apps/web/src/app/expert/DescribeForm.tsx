@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { Btn, Fault } from "../../brightline/ui";
 import { writeDescription } from "./actions";
 
 /** Asks for the AI description, and says while it works and when it could not. */
@@ -9,14 +10,10 @@ export function DescribeForm({ id }: { id: string }) {
   return (
     <form action={action}>
       <input type="hidden" name="case" value={id} />
-      <button type="submit" className="secondary" disabled={busy}>
+      <Btn small icon="spark" type="submit" busy={busy}>
         {busy ? "Working…" : "Write one with AI"}
-      </button>
-      {state.problem && !busy && (
-        <p className="error" role="alert">
-          {state.problem}
-        </p>
-      )}
+      </Btn>
+      {!busy && <Fault>{state.problem}</Fault>}
     </form>
   );
 }

@@ -138,7 +138,7 @@ function sourceLine(c: SourceChange, lookup: Lookup): SourceLine {
 function reviewLine(input: string): { lawyerLine?: string } {
   const level = reviewLevelOf(input);
   if (level === undefined || level === "automatic") return {};
-  const who = level === "lawyer" ? "a lawyer" : "a compliance expert";
+  const who = level === "lawyer" ? "a lawyer" : "an AI Act expert";
   return { lawyerLine: `Our review rules suggest ${who} should look at this report.` };
 }
 

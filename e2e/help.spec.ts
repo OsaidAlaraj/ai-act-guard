@@ -9,7 +9,9 @@ const PASSWORD = "test-password-123";
 const INVITE = "test-invite-code";
 // Stays automatic, so the check does not also open a case in the old expert queue.
 const QUIET = FULL_SCENARIOS.find((s) => runFull(s.facts).result.review.level === "automatic")!;
-const LINK = /http:\/\/localhost:3100\/account\/open\?token=\S+/;
+const PORT = process.env.E2E_PORT ?? "3100";
+const LINK = /http:\/\/localhost:\d+\/account\/open\?token=\S+/;
+const ORIGIN = `http://localhost:${PORT}`;
 
 test.describe.configure({ mode: "serial" });
 
@@ -24,7 +26,7 @@ async function openLink(page: Page, email: string) {
   const link = LINK.exec(((await mail.json()) as { text: string }).text)![0];
   await page.goto(link);
   await page.getByRole("button", { name: "Open my saved reports" }).click();
-  await expect(page.getByText(`Signed in as ${email}`)).toBeVisible();
+  await expect(page.getByText(`Signed in as ${email}`)).toBeAttached();
 }
 
 async function toReport(page: Page) {
@@ -41,11 +43,9 @@ async function customerAtTodo(page: Page, email: string) {
   await page.getByRole("button", { name: "Save to my account" }).click();
   await page.getByLabel("Your email, to open your reports later").fill(email);
   await page.getByRole("button", { name: "Save to my account" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "We sent a sign-in link" }),
-  ).toBeVisible();
+  await expect(page.locator(".keep").filter({ hasText: "We sent a sign-in link" })).toBeVisible();
   await openLink(page, email);
-  await page.getByRole("button", { name: /^Open Order Helper/ }).click();
+  await page.getByRole("button", { name: /^Open the report about Order Helper/ }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/rules apply to/);
   await page.getByRole("tab", { name: /To do/ }).click();
 }
@@ -54,7 +54,7 @@ async function expertPage(browser: Browser): Promise<Page> {
   const context = await browser.newContext();
   // Created once by whichever spec runs first; later calls are refused and that is fine.
   await context.request.post("/api/auth/sign-up/email", {
-    headers: { "x-invite-code": INVITE, origin: "http://localhost:3100" },
+    headers: { "x-invite-code": INVITE, origin: ORIGIN },
     data: { email: EXPERT, password: PASSWORD, name: EXPERT },
   });
   const page = await context.newPage();
@@ -72,7 +72,7 @@ const pdf = (text: string) => ({
   buffer: Buffer.from(`%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n% ${text}\n%%EOF`),
 });
 
-const REPLY_SUBJECT = "New reply to your Keel help request";
+const REPLY_SUBJECT = "New reply to your Brightline help request";
 
 test("a customer asks for help on a to-do; the expert replies; the customer is told", async ({
   page,
@@ -84,15 +84,15 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
 
   // The choices are this report's own to-dos plus "Something else". The screen groups them by
   // lane, so the order is compared as a set; the order itself is checked in help-request.test.ts.
-  const todo = page.locator(".keel-task").first();
-  const todoTitle = (await todo.locator("b").innerText()).trim();
-  await todo.getByRole("button", { name: "Get help" }).click();
+  const todo = page.locator(".todo-b").first();
+  const todoTitle = (await todo.locator("h3").innerText()).trim();
+  await todo.getByRole("button", { name: /^Get help/ }).click();
   const choices = page.getByRole("combobox", { name: "What do you need help with?" });
   const options = (await choices.locator("option").allInnerTexts()).map((t) => t.trim());
-  const titles = (await page.locator(".keel-task b").allInnerTexts()).map((t) => t.trim());
+  const titles = (await page.locator(".todo-b h3").allInnerTexts()).map((t) => t.trim());
   expect([...options].sort()).toEqual([...titles, "Something else"].sort());
   expect(options.at(-1)).toBe("Something else");
-  await expect(choices).toHaveValue(todoTitle);
+  await expect(choices.locator("option:checked")).toHaveText(todoTitle);
   // The terms are shown, the person is called an expert, and nothing is for sale.
   const dialog = page.getByRole("dialog", { name: "Get help" });
   await expect(dialog).toContainText("request only");
@@ -104,20 +104,21 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
   await expect(page.getByRole("status").filter({ hasText: "Your request was sent" })).toBeVisible();
 
   // The case shows in the dashboard as New, with the file the customer attached.
-  await page.goto("/account");
+  await page.goto("/account/help");
   await page
-    .getByRole("link", { name: /^Order Helper at / })
+    .getByRole("link", { name: /Order Helper at/ })
     .first()
     .click();
-  await expect(page.getByText("Status: New")).toBeVisible();
-  await expect(page.getByText("vendor-terms.pdf")).toBeVisible();
+  const stage = (who: Page) => who.locator(".stages [aria-current=step]");
+  await expect(stage(page)).toHaveText("New");
+  await expect(page.getByText("vendor-terms.pdf").first()).toBeVisible();
   const caseUrl = page.url();
   // Text is text, never markup.
   const evil = '<img src=x onerror="window.pwned=1"> hello';
   await page.getByLabel("Your message").fill(evil);
   await page.getByRole("button", { name: "Send message" }).click();
   // Wait for the message in the thread: the typed text already sits inside the form's text box.
-  await expect(page.locator(".keel-help-msg").getByText(evil)).toBeVisible();
+  await expect(page.locator(".talk-t").getByText(evil)).toBeVisible();
   expect(await page.evaluate(() => (window as { pwned?: number }).pwned)).toBeUndefined();
 
   // The expert, in another browser, accepts and replies with a file. The customer's address stays private.
@@ -127,23 +128,24 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
     .getByRole("link", { name: /Harbor Mill Foods/ })
     .first()
     .click();
-  await expect(expert.getByText("Status: New")).toBeVisible();
+  await expect(stage(expert)).toHaveText("New");
   await expect(expert.locator("body")).not.toContainText(email);
   await expert.getByRole("button", { name: "Accept this request" }).click();
-  await expect(expert.getByText("Status: Accepted")).toBeVisible();
+  await expect(stage(expert)).toHaveText("Accepted");
+  await expert.getByLabel("Add a file").setInputFiles(pdf("draft"));
+  await expect(expert.getByText("vendor-terms.pdf").first()).toBeVisible();
   await expert.getByLabel("Your reply").fill("Please send the vendor's data processing terms.");
-  await expert.getByLabel("Attach a file (optional)").setInputFiles(pdf("draft"));
   await expert.getByRole("button", { name: "Send reply" }).click();
   // The mail goes out before the request answers, so the reply in the thread means it was sent.
   await expect(
-    expert.locator(".keel-help-msg").getByText("Please send the vendor's data processing terms."),
+    expert.locator(".talk-t").getByText("Please send the vendor's data processing terms."),
   ).toBeVisible();
 
   // The customer got the reply email: its own subject, a link to the dashboard, none of the words.
   const mail = await page.request.get(`/api/account/test-mail?to=${encodeURIComponent(email)}`);
   const sent = (await mail.json()) as { subject: string; text: string };
   expect(sent.subject).toBe(REPLY_SUBJECT);
-  expect(sent.text).toContain("http://localhost:3100/account");
+  expect(sent.text).toContain(`${ORIGIN}/account`);
   expect(sent.text).not.toContain("token=");
   expect(sent.text).not.toContain("data processing");
   expect(findBannedWording(sent.text)).toEqual([]);
@@ -162,15 +164,14 @@ test("a customer asks for help on a to-do; the expert replies; the customer is t
   expect(download.headers()["x-content-type-options"]).toBe("nosniff");
   expect(download.headers()["content-security-policy"]).toBe("sandbox");
 
-  const moved = (name: string, then: string) =>
-    expert
-      .getByRole("button", { name })
-      .click()
-      .then(() => expect(expert.getByText(then)).toBeVisible());
-  await moved("Mark in progress", "Status: In progress");
-  await moved("Mark delivered", "Status: Delivered");
+  await expert.getByRole("button", { name: "Mark in progress" }).click();
+  await expect(stage(expert)).toHaveText("In progress");
+  // Delivering asks first: the customer can send no more.
+  await expert.getByRole("button", { name: "Mark delivered" }).click();
+  await expert.getByRole("dialog").getByRole("button", { name: "Mark delivered" }).click();
+  await expect(stage(expert)).toHaveText("Delivered");
   await page.reload();
-  await expect(page.getByText("Status: Delivered")).toBeVisible();
+  await expect(stage(page)).toHaveText("Delivered");
   await expect(page.getByText(/does not mean/)).toBeVisible();
   expect(findBannedWording(await page.locator("body").innerText())).toEqual([]);
 });
@@ -182,15 +183,19 @@ test("another customer, a stranger and a customer cookie on expert routes see no
   test.slow();
   const ownerPage = await (await browser.newContext()).newPage();
   await customerAtTodo(ownerPage, `owner-${Date.now()}@example.test`);
-  await ownerPage.locator(".keel-task").first().getByRole("button", { name: "Get help" }).click();
+  await ownerPage
+    .locator(".todo-b")
+    .first()
+    .getByRole("button", { name: /^Get help/ })
+    .click();
   await ownerPage.getByLabel("Attach a file (optional)").setInputFiles(pdf("secret"));
   await ownerPage.getByRole("button", { name: "Send request" }).click();
   await expect(
     ownerPage.getByRole("status").filter({ hasText: "Your request was sent" }),
   ).toBeVisible();
-  await ownerPage.goto("/account");
+  await ownerPage.goto("/account/help");
   await ownerPage
-    .getByRole("link", { name: /^Order Helper at / })
+    .getByRole("link", { name: /Order Helper at/ })
     .first()
     .click();
   const caseUrl = ownerPage.url();
@@ -205,8 +210,7 @@ test("another customer, a stranger and a customer cookie on expert routes see no
   const theirPage = await page.request.get(caseUrl);
   const html = await theirPage.text();
   expect(html).not.toContain("vendor-terms.pdf");
-  expect(html).not.toContain("Status: New");
-  expect(html).not.toContain("Harbor Mill Foods: ");
+  expect(html).not.toContain("Order Helper at Harbor Mill Foods");
   expect((await page.request.get(`/api/help/${id}/messages`)).status()).toBe(404);
   // Their file, with its real address, from another customer's session.
   expect((await page.request.get(fileHref!)).status()).toBe(404);
@@ -220,7 +224,7 @@ test("another customer, a stranger and a customer cookie on expert routes see no
   // A customer cannot use the expert routes, whatever the case id.
   const asCustomer = await ownerPage.request.post(`/api/expert-help/${id}/status`, {
     data: { status: "accepted" },
-    headers: { origin: "http://localhost:3100" },
+    headers: { origin: ORIGIN },
   });
   expect(asCustomer.status()).toBe(401);
   expect((await ownerPage.request.get("/expert/help", { maxRedirects: 0 })).status()).toBe(307);
@@ -228,7 +232,11 @@ test("another customer, a stranger and a customer cookie on expert routes see no
 
 test("a refused file does not cost the request, and says why", async ({ page }) => {
   await customerAtTodo(page, `files-${Date.now()}@example.test`);
-  await page.locator(".keel-task").first().getByRole("button", { name: "Get help" }).click();
+  await page
+    .locator(".todo-b")
+    .first()
+    .getByRole("button", { name: /^Get help/ })
+    .click();
   await page.getByLabel("Attach a file (optional)").setInputFiles({
     name: "program.pdf",
     mimeType: "application/pdf",
@@ -238,6 +246,6 @@ test("a refused file does not cost the request, and says why", async ({ page }) 
   // The request is a request only and was sent; the file was not added, and the page says so.
   await expect(page.getByText("Your request was sent")).toBeVisible();
   await expect(page.getByText(/The file was not added.*PDF or Word/)).toBeVisible();
-  await page.goto("/account");
-  await expect(page.getByRole("link", { name: /^Order Helper at / })).toHaveCount(1);
+  await page.goto("/account/help");
+  await expect(page.getByRole("link", { name: /Order Helper at/ })).toHaveCount(1);
 });

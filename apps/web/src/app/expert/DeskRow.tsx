@@ -1,90 +1,95 @@
 import type { StepVerdict } from "@aag/engine";
 import Link from "next/link";
-import { VerdictMark } from "../../components/keel/VerdictDisc";
-import { VERDICT_WORD } from "../../components/keel/verdict";
-import { buttonClass } from "../../components/keel/Button";
-import { AvatarStack } from "./Avatar";
+import { Figure } from "../../brightline/ui";
 import { CASE_STEPS } from "./case-standing";
 import { expertReason, LEVEL_LABELS } from "./labels";
 
-/** What a verdict means for the person who reads the desk, in words. */
-function meaning(counts: Readonly<Record<StepVerdict, number>> | undefined, reason: string) {
-  if (!counts) return expertReason(reason);
-  const open = counts["cannot-tell"];
-  if (open > 0) return `${open} ${open === 1 ? "rule needs" : "rules need"} your judgment`;
-  const applies = counts.applies;
-  if (applies > 0) return `${applies} ${applies === 1 ? "rule applies" : "rules apply"}`;
-  return "No rule applies";
+const STEP_WORD = ["", "Received", "Described", "Answer started", "Answer complete", "Answered"];
+
+/** How far an expert has come with a case, as five ticks and a word. */
+export function Steps({ step }: { step: number }) {
+  return (
+    <span className="steps5">
+      <span aria-hidden="true">
+        {Array.from({ length: CASE_STEPS }, (_, i) => (
+          <i key={i} data-on={i < step || undefined} data-now={i === step - 1 || undefined} />
+        ))}
+      </span>
+      <span>
+        {STEP_WORD[step]}
+        <span className="sr">
+          , step {step} of {CASE_STEPS}
+        </span>
+      </span>
+    </span>
+  );
 }
 
-/** One case on the desk: disc and verdict word, who, how far it has come, who worked on it. */
+/** One case on the desk: how many rules apply, who, why it was sent, how far it has come. */
 export function DeskRow({
   id,
   tool,
   company,
-  role,
   level,
-  highStakes,
   date,
   reason,
-  verdict,
   counts,
   step,
-  people,
-  note,
+  asks,
+  changed,
 }: {
   id: string;
   tool: string;
   company: string;
-  role: string;
   level: string;
-  highStakes: boolean;
   date: string;
   reason: string;
-  verdict: StepVerdict | undefined;
   counts: Readonly<Record<StepVerdict, number>> | undefined;
   step: number;
-  people: readonly string[];
-  /** A line the customer left or a change they made: shown under the meaning. */
-  note?: string | undefined;
+  /** The address of a customer who asked for a reply. */
+  asks?: string | undefined;
+  /** What the customer changed since sending it. */
+  changed?: string | undefined;
 }) {
   return (
-    <li className="desk-row">
-      <span className="desk-row-disc">
-        {verdict ? <VerdictMark verdict={verdict} /> : <span className="desk-row-nodisc" />}
-      </span>
-      <Link className="desk-row-title" href={`/expert/${id}`}>
-        <b>{tool}</b>
-        <small>{company}</small>
-      </Link>
-      <span className="desk-row-meta">
-        {[role.charAt(0).toUpperCase() + role.slice(1), LEVEL_LABELS[level] ?? level, date].join(
-          " · ",
+    <li className="crow">
+      <Link href={`/expert/${id}`}>
+        {counts ? (
+          <Figure
+            of={{
+              applies: counts.applies,
+              cannotTell: counts["cannot-tell"],
+              doesNotApply: counts["does-not-apply"],
+            }}
+          />
+        ) : (
+          <p className="figure" />
         )}
-        {highStakes && <strong className="desk-high"> · High stakes</strong>}
-      </span>
-      <span className="desk-row-verdict">
-        {verdict ? <b>{VERDICT_WORD[verdict]}</b> : <b>Not shown</b>}
-        <small>{meaning(counts, reason)}</small>
-        {note && <small>{note}</small>}
-      </span>
-      <span className="desk-row-step">
-        <span className="desk-steps" role="img" aria-label={`Step ${step} of ${CASE_STEPS}`}>
-          {Array.from({ length: CASE_STEPS }, (_, i) => (
-            <i key={i} data-on={i < step || undefined} />
-          ))}
+        <span className="crow-n">
+          <b>{tool}</b>
+          <small>
+            {company}, {date}
+          </small>
         </span>
-        <small>
-          Step {step} of {CASE_STEPS}
-        </small>
-      </span>
-      <span className="desk-row-go">
-        <AvatarStack emails={people} />
-        <Link className={buttonClass("secondary")} href={`/expert/${id}`}>
-          Open case
-          <span className="sr-only"> {tool}</span>
-        </Link>
-      </span>
+        <p>
+          {(asks || changed) && (
+            <span className="crow-t">
+              {asks && <em>Asks for a reply: {asks}</em>}
+              {changed && (
+                <em>
+                  {changed.includes(" · ")
+                    ? `${changed.split(" · ").length} answers changed`
+                    : `Changed: ${changed}`}
+                </em>
+              )}
+            </span>
+          )}
+          <span>
+            <b>{LEVEL_LABELS[level] ?? level}:</b> {expertReason(reason || "No reason given.")}
+          </span>
+        </p>
+        <Steps step={step} />
+      </Link>
     </li>
   );
 }
