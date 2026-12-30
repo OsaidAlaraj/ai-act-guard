@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { AuthWindow } from "../../../components/app/AuthWindow";
-import "../../keel-question.css";
-import "../../keel-account.css";
+import { Auth } from "../../../brightline/auth";
+import { Btn } from "../../../brightline/ui";
 
 export const metadata = { title: "Open your reports", robots: { index: false } };
 
@@ -13,27 +12,30 @@ export default async function OpenPage({
 }) {
   const { token } = await searchParams;
   return (
-    <AuthWindow where="Open your reports">
-      <section className="keel-saved">
-        <h1>Open your reports</h1>
-        {token ? (
-          <>
-            <p>
-              This signs you in and shows your saved reports. The link in your email works once.
-            </p>
-            <form action="/api/account/open" method="post">
-              <input type="hidden" name="token" value={token} />
-              <button type="submit" className="keel-btn keel-btn--primary">
-                Open my saved reports
-              </button>
-            </form>
-          </>
-        ) : (
-          <p>
-            Use the link in your sign-in email, or <Link href="/account">ask for a new one</Link>.
+    <Auth who="customer" pick={false}>
+      {token ? (
+        <>
+          <h1>Open your reports</h1>
+          <p className="lead">
+            This signs you in on this device and shows your saved reports. The link in your email
+            works once.
           </p>
-        )}
-      </section>
-    </AuthWindow>
+          <form action="/api/account/open" method="post">
+            <input type="hidden" name="token" value={token} />
+            <Btn kind="main" type="submit">
+              Open my saved reports
+            </Btn>
+          </form>
+        </>
+      ) : (
+        <>
+          <h1>This link is not complete.</h1>
+          <p className="lead">Use the link in your sign-in email, or ask for a new one.</p>
+          <Link className="btn btn-main" href="/account">
+            Ask for a new link
+          </Link>
+        </>
+      )}
+    </Auth>
   );
 }

@@ -1,9 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type FormEvent } from "react";
-import { Button } from "../../../components/keel/Button";
-import { Modal } from "../../../components/Modal";
+import { useState, type FormEvent } from "react";
+import { Btn, Dialog, Fault, Field, IconBtn } from "../../../brightline/ui";
 import { problemText } from "../../../lib/inventory";
 import { startToolCheck } from "../../../lib/start-tool-check";
 
@@ -22,9 +21,6 @@ export function ToolActions({ tool, company, checked, kept }: Props) {
   const [dialog, setDialog] = useState<"none" | "rename" | "remove">("none");
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const name = useId();
-  const source = useId();
-  const note = useId();
 
   async function call(init: RequestInit) {
     setBusy(true);
@@ -69,108 +65,89 @@ export function ToolActions({ tool, company, checked, kept }: Props) {
     if (!(await call({ method: "DELETE" }))) return;
     setDialog("none");
     router.refresh();
-    // The card is gone: focus goes to the page title, which says what the list now holds.
-    setTimeout(() => document.getElementById("tools-title")?.focus(), 100);
   }
 
-  const first = useRef<HTMLInputElement>(null);
   return (
     <>
-      <Button
-        variant="primary"
-        aria-label={`${checked ? "Check again" : "Check this tool"}, ${tool.name}`}
+      <Btn
+        small
+        kind={checked ? "line" : "main"}
         onClick={() => {
           if (startToolCheck(tool, company)) router.push("/check");
         }}
       >
-        {checked ? "Check again" : "Check this tool"}
-      </Button>
-      <Button
-        variant="secondary"
-        aria-label={`Rename ${tool.name}`}
+        {checked ? "Check again" : "Check it"}
+        <span className="sr">: {tool.name}</span>
+      </Btn>
+      <IconBtn
+        icon="pencil"
+        tip="Rename"
+        about={` ${tool.name}`}
         onClick={() => {
           setProblem(undefined);
           setDialog("rename");
         }}
-      >
-        Rename
-      </Button>
-      <Button
-        variant="secondary"
-        aria-label={`Remove ${tool.name}`}
+      />
+      <IconBtn
+        icon="trash"
+        tip="Remove"
+        about={` ${tool.name}`}
         onClick={() => {
           setProblem(undefined);
           setDialog("remove");
         }}
-      >
-        Remove
-      </Button>
+      />
 
-      <Modal open={dialog === "rename"} title="Rename tool" onClose={() => setDialog("none")}>
-        <form className="keel-account-form keel-dialog-form" onSubmit={rename}>
-          <div className="keel-field">
-            <label htmlFor={name}>Tool name</label>
-            <input
-              ref={first}
-              id={name}
-              name="name"
-              required
-              maxLength={80}
-              defaultValue={tool.name}
-              autoComplete="off"
-              autoFocus
-              aria-describedby={problem ? note : undefined}
-            />
-          </div>
-          <div className="keel-field">
-            <label htmlFor={source}>Link or short description</label>
-            <input
-              id={source}
-              name="source"
-              maxLength={500}
-              defaultValue={tool.source}
-              autoComplete="off"
-            />
-          </div>
-          {problem && (
-            <p id={note} className="error" role="alert">
-              {problem}
-            </p>
-          )}
-          <div className="keel-account-row">
-            <Button variant="primary" type="submit" aria-disabled={busy}>
+      <Dialog
+        open={dialog === "rename"}
+        title={`Rename ${tool.name}`}
+        onClose={() => setDialog("none")}
+      >
+        <form className="stack" onSubmit={rename} noValidate>
+          <Field
+            label="Tool name"
+            name="name"
+            required
+            maxLength={80}
+            defaultValue={tool.name}
+            autoComplete="off"
+          />
+          <Field
+            label="Link or short description"
+            name="source"
+            maxLength={500}
+            defaultValue={tool.source}
+            autoComplete="off"
+          />
+          <Fault>{problem}</Fault>
+          <div className="acts">
+            <Btn kind="main" type="submit" busy={busy}>
               Save
-            </Button>
-            <Button variant="secondary" onClick={() => setDialog("none")}>
-              Cancel
-            </Button>
+            </Btn>
+            <Btn onClick={() => setDialog("none")}>Cancel</Btn>
           </div>
         </form>
-      </Modal>
+      </Dialog>
 
-      <Modal open={dialog === "remove"} title="Remove this tool?" onClose={() => setDialog("none")}>
-        <div className="keel-dialog-form">
-          <p>
-            <b>{tool.name}</b> comes off your list.{" "}
-            {kept > 0
-              ? `Its ${kept} saved ${kept === 1 ? "report stays" : "reports stay"} in your saved reports; delete them there if you want them gone.`
-              : "It has no saved reports."}
-          </p>
-          {problem && (
-            <p className="error" role="alert">
-              {problem}
-            </p>
-          )}
-          <div className="keel-account-row">
-            <Button variant="primary" onClick={() => void remove()} aria-disabled={busy} autoFocus>
-              Remove tool
-            </Button>
-            <Button variant="secondary" onClick={() => setDialog("none")}>
-              Keep it
-            </Button>
-          </div>
+      <Dialog
+        open={dialog === "remove"}
+        title="Remove this tool?"
+        onClose={() => setDialog("none")}
+      >
+        <p>
+          <b>{tool.name}</b> comes off your list.{" "}
+          {kept > 0
+            ? `Its ${kept} saved ${kept === 1 ? "report stays" : "reports stay"} in your saved reports; delete them there if you want them gone.`
+            : "It has no saved reports."}
+        </p>
+        <Fault>{problem}</Fault>
+        <div className="acts">
+          <Btn kind="stop" busy={busy} onClick={() => void remove()}>
+            Remove tool
+          </Btn>
+          <Btn onClick={() => setDialog("none")}>Keep it</Btn>
         </div>
-      </Modal>
+      </Dialog>
     </>
   );
 }
