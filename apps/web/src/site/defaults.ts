@@ -3,6 +3,7 @@
 // here later still shows up. Keys that end in "image" or "logo" hold a picture ("" for none).
 
 import { PRODUCT_NAME } from "../lib/brand";
+import { NORMAL_SIZES } from "./text-size";
 import { ESCALATION_RULES } from "@aag/engine";
 import { LINK_MINUTES, SESSION_DAYS } from "../lib/account-constants";
 import { HELP_FILE_DAYS, HELP_PRIVACY } from "../lib/help";
@@ -23,6 +24,8 @@ export const HOME_DEFAULTS = {
     signIn: link("Sign in", "/account"),
     cta: link("Check your tool", "/check"),
   },
+  /** How large each sizable text is shown: small, normal or large (see text-size.ts). */
+  sizes: NORMAL_SIZES,
   hero: {
     show: true,
     title: "Which EU AI Act rules apply to the AI tool you use?",

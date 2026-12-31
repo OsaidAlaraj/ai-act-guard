@@ -1241,3 +1241,13 @@ html[data-busy] body::before {
   max-height: 60dvh;
   overflow-y: auto;
 }
+.size-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 14px;
+}
+.size-pick select {
+  min-height: 36px;
+}

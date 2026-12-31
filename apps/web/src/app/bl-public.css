@@ -2198,3 +2198,10 @@ body:has(.hero) .bar:not([data-small]) .bar-go {
 .roles article:first-child .roles-row span b {
   color: #0a0a0a;
 }
+/* Text size the admin chose in the CMS: one step down or up, still fluid with the page */
+.t-small {
+  zoom: 0.88;
+}
+.t-large {
+  zoom: 1.18;
+}

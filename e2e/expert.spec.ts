@@ -389,6 +389,14 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await expect(page.getByText("Published. The page is live.").first()).toBeVisible();
   await visitor.goto("/");
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("A headline the admin wrote");
+  await expect(visitor.getByRole("heading", { level: 1 })).not.toHaveClass(/t-(large|small)/);
+
+  // The admin makes that heading Large: the public heading gets the fixed class, and nothing else changes.
+  await page.getByLabel("Text size on the page").selectOption("large");
+  await publish();
+  await expect(page.getByText("Published. The page is live.").first()).toBeVisible();
+  await visitor.goto("/");
+  await expect(visitor.getByRole("heading", { level: 1 })).toHaveClass(/t-large/);
 
   // Wording the product never uses is refused, and the page stays as it was.
   await page.locator("#f-hero-text").fill("Your tool will be certified and compliant.");
@@ -429,6 +437,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
     "Which EU AI Act rules apply to the AI tool you use?",
   );
   await expect(visitor.locator(".bar img.wordmark-img")).toHaveCount(0);
+  await expect(visitor.getByRole("heading", { level: 1 })).not.toHaveClass(/t-large/);
 
   // And the version before that can be brought back, then dropped again.
   await page.getByRole("button", { name: "Undo last publish" }).click();

@@ -5,6 +5,7 @@ import { Btn, Fault, Tick, ask, toast } from "../../brightline/ui";
 import { fieldIdOf } from "./field-id";
 import { resetPage, savePage, undoPublish, uploadImage } from "./admin-actions";
 import { useLeaveWarning } from "./Unsaved";
+import { normalSize, SIZE_CHOICES } from "../../site/text-size";
 
 type Node = string | boolean | Node[] | { [key: string]: Node };
 type Path = readonly (string | number)[];
@@ -89,6 +90,8 @@ export function ContentEditor({
     setMessage("");
   };
   const shapeAt = (path: Path) => at(shape, path);
+  // The text sizes live in one map beside the page; the control sits next to each text it sizes.
+  const sizes = ((doc as { sizes?: Record<string, string> }).sizes ?? {}) as Record<string, string>;
 
   /** Takes the person to the field a refusal is about, and marks it until it is edited. */
   const mark = (problem: string) => {
@@ -181,6 +184,7 @@ export function ContentEditor({
       // Every text is a box that grows with its words and takes a new line on Enter. Only a link
       // address is a single line by nature, so it stays an input.
       const lines = ONE_LINE.has(key);
+      const sized = path.join(".") in sizes ? path.join(".") : undefined;
       return (
         <div key={id} className="field">
           <label htmlFor={id}>{label}</label>
@@ -198,6 +202,22 @@ export function ContentEditor({
               long={LONG_KEYS.has(key) || value.length > 90 || value.includes("\n")}
               onChange={(v) => change(path, v)}
             />
+          )}
+          {sized && (
+            <div className="size-pick">
+              <label htmlFor={`${id}-size`}>Text size on the page</label>
+              <select
+                id={`${id}-size`}
+                value={normalSize(sizes[sized])}
+                onChange={(e) => change(["sizes", sized], e.target.value)}
+              >
+                {SIZE_CHOICES.map((c) => (
+                  <option key={c} value={c}>
+                    {c === "small" ? "Small" : c === "large" ? "Large" : "Normal"}
+                  </option>
+                ))}
+              </select>
+            </div>
           )}
         </div>
       );
@@ -285,7 +305,10 @@ export function ContentEditor({
     );
   }
 
-  const top = typeof doc === "object" && !Array.isArray(doc) ? Object.entries(doc) : [];
+  const top =
+    typeof doc === "object" && !Array.isArray(doc)
+      ? Object.entries(doc).filter(([k]) => k !== "sizes")
+      : [];
   const shown = top.find(([k]) => k === part) ?? top[0];
   const was = typeof initial === "object" && !Array.isArray(initial) ? initial : {};
   return (
