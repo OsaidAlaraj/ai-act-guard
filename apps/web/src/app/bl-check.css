@@ -1778,12 +1778,12 @@
   background: none;
 }
 .check:not(.check-result) .cbar {
-  color: #fff;
-  --soft: var(--night-text);
-  --edge: rgb(255 255 255 / 0.5);
-  --tint-2: rgb(255 255 255 / 0.14);
-  --focus: #fff;
-  --accent: var(--bright);
+  color: #17171a;
+  --soft: #4a4a52;
+  --edge: rgb(23 23 26 / 0.4);
+  --tint-2: rgb(23 23 26 / 0.07);
+  --focus: #17171a;
+  --accent: var(--accent-text);
   border: 0;
   padding-inline: 8px;
 }
@@ -1810,7 +1810,9 @@
   font-style: normal;
   color: var(--accent-text);
 }
-.check:not(.check-result) .cbar-tool em,
+.check:not(.check-result) .cbar-tool em {
+  color: var(--accent-text);
+}
 .answer-for em {
   color: var(--bright);
 }
@@ -1873,12 +1875,28 @@
 .rules-list .group .families summary {
   font-weight: 400;
 }
-/* the header around the check: one even tint, mostly solid, so its words stay clear while the silk moves behind it; no shading, no blur, no outline */
+/* the header around the check: white frosted glass, the same pill as the home page bar but light.
+   0.78 white over the brightest silk (orange) keeps dark text above 4.5:1; see the report. */
 .check:not(.check-result) .cbar {
   margin-bottom: 8px;
   padding-inline: 18px 8px;
   border-radius: var(--r);
-  background: rgb(34 34 37 / 0.92);
+  background: rgb(255 255 255 / 0.78);
+  backdrop-filter: blur(16px) saturate(1.3);
+  border: 1px solid rgb(255 255 255 / 0.6);
+  box-shadow: 0 16px 40px -14px rgb(0 0 0 / 0.35);
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .check:not(.check-result) .cbar {
+    background: rgb(255 255 255 / 0.95);
+  }
+}
+@media (min-width: 701px) {
+  .check:not(.check-result) .cbar {
+    min-height: 54px;
+    border-radius: 99px;
+    padding-block: 0;
+  }
 }
 @media (max-width: 700px) {
   .check:not(.check-result) .cbar {
