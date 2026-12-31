@@ -48,8 +48,16 @@ export function Bar({
         <div className="bar-end">
           {who ? (
             links.map((l) => (
-              <Link key={l.href} className="bar-sign" href={l.href}>
-                <Icon name="user" />
+              <Link
+                key={l.href}
+                className="bar-sign"
+                href={l.href}
+                // In the small floating pill the signed-in links are icons; the name stays for everyone.
+                data-icon={l.label !== nav.signIn.label || undefined}
+                title={l.label}
+                aria-label={l.label}
+              >
+                <Icon name={l.label === "Expert console" ? "scale" : "user"} />
                 <span>{l.label}</span>
               </Link>
             ))
