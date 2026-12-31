@@ -80,6 +80,14 @@
 .cbar > div > :is(a, button):hover {
   background: var(--tint-2);
 }
+/* keeps the place of the account link until the session answer is in */
+.cbar > div > .who-hold {
+  padding: 7px 14px;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  visibility: hidden;
+}
 .cfoot {
   padding: 14px 24px;
   font-size: 14px;
@@ -1778,8 +1786,8 @@
   background: none;
 }
 .check:not(.check-result) .cbar {
-  color: #17171a;
-  --soft: #3a3a42;
+  color: #101012;
+  --soft: #2a2a32;
   --edge: rgb(23 23 26 / 0.4);
   --tint-2: rgb(23 23 26 / 0.07);
   --focus: #17171a;
@@ -1876,12 +1884,12 @@
   font-weight: 400;
 }
 /* the header around the check: light grey frosted glass, the same pill as the home page bar.
-   rgb(228 228 232) at 0.78: over black, ink 8.4:1 and secondary text 5.3:1; over orange 12.1 and 7.6. */
+   rgb(228 228 232) at 0.66: see the commit message for the measured contrast. */
 .check:not(.check-result) .cbar {
   margin-bottom: 8px;
   padding-inline: 18px 8px;
   border-radius: var(--r);
-  background: rgb(228 228 232 / 0.78);
+  background: rgb(228 228 232 / 0.66);
   backdrop-filter: blur(16px) saturate(1.3);
   border: 1px solid rgb(255 255 255 / 0.5);
   box-shadow: 0 16px 40px -14px rgb(0 0 0 / 0.35);

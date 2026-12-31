@@ -134,6 +134,9 @@ test("the header on the front page shows 'Your account' once signed in, and 'Sig
   const header = page.getByRole("banner");
   await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect(header.getByRole("link", { name: "Your account" })).toHaveCount(0);
+  // The check page has its own frame but the same answer: signed out, it says Sign in.
+  await page.goto("/check");
+  await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
   await page.goto("/account");
   await expect(async () => {
     await page.getByLabel("Email").fill(email);
@@ -148,7 +151,7 @@ test("the header on the front page shows 'Your account' once signed in, and 'Sig
   await page.goto(link);
   await page.getByRole("button", { name: "Open my saved reports" }).click();
   await expect(page.getByText("You have no saved reports yet.")).toBeVisible();
-  for (const path of ["/", "/changelog", "/privacy"]) {
+  for (const path of ["/", "/changelog", "/privacy", "/check"]) {
     await page.goto(path);
     await expect(header.getByRole("link", { name: "Your account" })).toBeVisible();
     await expect(header.getByRole("link", { name: "Sign in" })).toHaveCount(0);
