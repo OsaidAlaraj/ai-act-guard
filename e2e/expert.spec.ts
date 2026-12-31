@@ -347,7 +347,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await visitor.getByLabel("Email", { exact: true }).fill("ada@example.test");
   await visitor.getByLabel("Message").fill("We would like to be a pilot firm.");
   await visitor.getByRole("button", { name: "Send message" }).click();
-  await expect(visitor.getByText("We have your message")).toBeVisible();
+  await expect(visitor.getByText("Message received")).toBeVisible();
 
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
@@ -434,7 +434,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await page.getByRole("dialog").getByRole("button", { name: "Reset page" }).click();
   await visitor.goto("/");
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText(
-    "Which EU AI Act rules apply to the AI tool you use?",
+    "Know exactly which EU AI Act rules apply to your AI tools.",
   );
   await expect(visitor.locator(".bar img.wordmark-img")).toHaveCount(0);
   await expect(visitor.getByRole("heading", { level: 1 })).not.toHaveClass(/t-large/);
@@ -455,7 +455,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
       await visitor.goto("/");
       return visitor.getByRole("heading", { level: 1 }).innerText();
     })
-    .toBe("Which EU AI Act rules apply to the AI tool you use?");
+    .toBe("Know exactly which EU AI Act rules apply to your AI tools.");
 
   // The admin adds a lawyer, who signs up with the one-time code and sees fewer pages.
   await menu.getByRole("link", { name: "Team and system" }).click();

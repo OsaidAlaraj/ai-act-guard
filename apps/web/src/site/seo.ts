@@ -18,7 +18,7 @@ export function structuredData(doc: HomeDoc, base?: string) {
   const app = {
     "@type": "WebApplication",
     name: doc.brand.name,
-    description: doc.hero.text,
+    description: doc.brand.description,
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     inLanguage: "en",
@@ -51,7 +51,7 @@ export function llmsText(doc: HomeDoc, base?: string): string {
   const lines = [
     `# ${doc.brand.name}`,
     "",
-    `> ${doc.hero.title} ${doc.hero.text}`,
+    `> ${doc.brand.tagline} ${doc.brand.positioning}`,
     "",
     "## What it does",
     ...doc.how.steps.map((step, i) => `${i + 1}. ${step.title}. ${step.text}`),

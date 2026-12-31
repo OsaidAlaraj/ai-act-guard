@@ -162,6 +162,14 @@ function Gets({ doc, site }: { doc: HomeDoc; site: HomeSite }) {
             </div>
           </article>
         )}
+        <div className="gets-more">
+          {gets.more.map((m) => (
+            <article key={m.title}>
+              <h3>{m.title}</h3>
+              <p>{m.text}</p>
+            </article>
+          ))}
+        </div>
         <div className="gets-side">
           {two && (
             <article>
@@ -199,6 +207,7 @@ function Sample({ doc, site }: { doc: HomeDoc; site: HomeSite }) {
   return (
     <section className="sample tint" id="sample" aria-labelledby="sample-title">
       <div className="sample-say">
+        {doc.sample.eyebrow && <p className="eyebrow">{doc.sample.eyebrow}</p>}
         <h2 id="sample-title" className={sizeClass(doc.sizes, "sample.title")}>
           {sample.title}
         </h2>
@@ -259,6 +268,10 @@ function Roles({ doc, site }: { doc: HomeDoc; site: HomeSite }) {
           );
         })}
       </div>
+      <div className="center roles-compare">
+        <h3>{customers.compare.title}</h3>
+        <p>{customers.compare.text}</p>
+      </div>
       <p className="center hint">The same CV screener, seen from both sides.</p>
       <p className="center">
         {customers.note} <To href={customers.noteLink.href}>{customers.noteLink.label}</To>
@@ -272,7 +285,9 @@ function People({ doc }: { doc: HomeDoc }) {
   return (
     <section className="people panel" aria-labelledby="people-title">
       <header className="center">
+        {stories.eyebrow && <p className="eyebrow">{stories.eyebrow}</p>}
         <h2 id="people-title">{stories.title}</h2>
+        {stories.text && <p>{stories.text}</p>}
       </header>
       <div>
         {stories.people.map((p, i) => (
@@ -302,17 +317,20 @@ function People({ doc }: { doc: HomeDoc }) {
   );
 }
 const PARTNER: IconName[] = ["scale", "spark", "users"];
+/** What the contact form says a message is about, for a button that leads to it. */
+const KINDS = ["A law firm or legal adviser", "An AI Act adviser", "An association"];
 function Partners({ doc }: { doc: HomeDoc }) {
   const { partners } = doc,
     { expert } = partners;
   return (
     <section className="partners" id="partners" aria-labelledby="partners-title">
       <header>
+        {partners.eyebrow && <p className="eyebrow">{partners.eyebrow}</p>}
         <h2 id="partners-title" className={sizeClass(doc.sizes, "partners.title")}>
           {partners.title}
         </h2>
         <p className={sizeClass(doc.sizes, "partners.text")}>{partners.text}</p>
-        <To className="btn btn-main" href={partners.button.href} data-kind="A law firm">
+        <To className="btn btn-main" href={partners.button.href} data-kind={KINDS[0]}>
           {partners.button.label}
         </To>
       </header>
@@ -322,9 +340,14 @@ function Partners({ doc }: { doc: HomeDoc }) {
             <div key={c.title}>
               <dt>
                 <Icon name={PARTNER[i % 3]!} />
-                {c.title}
+                {c.label}
               </dt>
-              <dd>{c.text}</dd>
+              <dd>
+                <b>{c.title}</b> {c.text}{" "}
+                <To className="partner-more" href={c.button.href} data-kind={KINDS[i]}>
+                  {c.button.label}
+                </To>
+              </dd>
             </div>
           ))}
         </dl>
@@ -350,6 +373,7 @@ function Pricing({ doc }: { doc: HomeDoc }) {
   return (
     <section className="pricing tint" id="pricing" aria-labelledby="pricing-title">
       <header className="center">
+        {pricing.eyebrow && <p className="eyebrow">{pricing.eyebrow}</p>}
         <h2 id="pricing-title" className={sizeClass(doc.sizes, "pricing.title")}>
           {pricing.title}
         </h2>
@@ -370,6 +394,7 @@ function Pricing({ doc }: { doc: HomeDoc }) {
                 </li>
               ))}
             </ul>
+            {p.note && <p className="plan-note">{p.note}</p>}
             <To
               className={`btn ${i === 1 ? "btn-main" : "btn-line"}`}
               href={p.button.href}
@@ -390,6 +415,7 @@ function Faq({ doc }: { doc: HomeDoc }) {
       <h2 id="faq-title" className={sizeClass(doc.sizes, "faq.title")}>
         {faq.title}
       </h2>
+      {faq.text && <p className="faq-lead">{faq.text}</p>}
       <div>
         {faq.items.map((q) => (
           <details key={q.question} name="faq">
@@ -406,10 +432,12 @@ function ContactSection({ doc }: { doc: HomeDoc }) {
   return (
     <section className="contact tint" id="contact" aria-labelledby="contact-title">
       <header>
+        {contact.eyebrow && <p className="eyebrow">{contact.eyebrow}</p>}
         <h2 id="contact-title" className={sizeClass(doc.sizes, "contact.title")}>
           {contact.title}
         </h2>
         <p className={sizeClass(doc.sizes, "contact.text")}>{contact.text}</p>
+        {contact.statement && <p>{contact.statement}</p>}
         <a href={`mailto:${contact.email}`}>{contact.email}</a>
       </header>
       <Contact words={contact} />

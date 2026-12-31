@@ -36,14 +36,13 @@ export function Foot({ brand, footer }: Pick<Frame, "brand" | "footer">) {
                 {l.label}
               </Link>
             ))}
-            {c.title === "Company" && <Link href="/changelog">What is new</Link>}
           </nav>
         ))}
       </div>
       <div className="foot-word" aria-hidden="true" data-a={a} data-b={b} />
       <div className="foot-end">
         <span>{footer.line}</span>
-        <span>Indicative assessment, not legal advice.</span>
+        <span>{footer.closing}</span>
         <span>{footer.side}</span>
       </div>
     </footer>
@@ -67,7 +66,7 @@ export const Page = ({
       <aside aria-label="News">
         <Link className="news-bar" href="/changelog">
           <span>
-            <b>New</b> Expert checks are sent only when you choose
+            <b>{frame.brand.announcementTag}</b> {frame.brand.announcement}
           </span>
           <Icon name="arrow" />
         </Link>

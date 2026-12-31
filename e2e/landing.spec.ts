@@ -20,7 +20,7 @@ test("the privacy page shows no draft note, and the contact form refuses an empt
   await page.goto("/");
   await page.getByRole("button", { name: "Send message" }).click();
   // The browser's own checks stop an empty form before anything is sent.
-  await expect(page.getByText("We have your message")).toHaveCount(0);
+  await expect(page.getByText("Message received")).toHaveCount(0);
 });
 
 test("the front page is one page of sections, with a way to the tool and a way to sign in", async ({
@@ -30,7 +30,7 @@ test("the front page is one page of sections, with a way to the tool and a way t
   await expect(
     page.getByRole("heading", {
       level: 1,
-      name: "Which EU AI Act rules apply to the AI tool you use?",
+      name: "Know exactly which EU AI Act rules apply to your AI tools.",
     }),
   ).toBeVisible();
   const bar = page.getByRole("navigation", { name: "Main", exact: true });

@@ -2205,3 +2205,40 @@ body:has(.hero) .bar:not([data-small]) .bar-go {
 .t-large {
   zoom: 1.18;
 }
+/* Words added by the 2026-12-31 copy: a quiet line above a section title, and a few small blocks */
+.eyebrow {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--soft);
+}
+.gets-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 22px;
+  margin-top: 22px;
+  grid-column: 1 / -1;
+}
+.gets-more h3 {
+  margin: 0 0 6px;
+}
+.roles-compare {
+  display: grid;
+  gap: 8px;
+  max-width: 62ch;
+  margin: 34px auto 0;
+}
+.roles-compare h3 {
+  margin: 0;
+}
+.partner-more {
+  white-space: nowrap;
+  font-weight: 500;
+}
+.plan-note {
+  font-weight: 500;
+}
+.faq-lead {
+  margin: 0 0 24px;
+  color: var(--soft);
+}

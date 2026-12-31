@@ -201,6 +201,13 @@ export function How({ how, story: s }: { how: HomeDoc["how"]; story: HomeSite["s
           </div>
         </div>
       </div>
+      {how.button && (
+        <p className="center">
+          <a className="btn btn-main" href={how.button.href}>
+            {how.button.label}
+          </a>
+        </p>
+      )}
       <p className="hint center">
         {s.tool} is an invented CV screener. The numbers come from the rules the check uses.
       </p>
@@ -240,9 +247,14 @@ export function Contact({ words: contact }: { words: HomeDoc["contact"] }) {
     setProblem("");
     const first = Object.keys(wrong)[0];
     if (first) {
+      setProblem(contact.validation);
       form.current!.querySelector<HTMLElement>(`[name=${first}]`)!.focus();
       return;
     }
+    // The optional website goes with the message, as plain text (the form has no field for it on the server).
+    const url = (f.url ?? "").trim();
+    if (url) f.message = `${f.message!.trim()}\n\nWebsite: ${url}`;
+    delete f.url;
     const reply = await run(async () => {
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -255,8 +267,8 @@ export function Contact({ words: contact }: { words: HomeDoc["contact"] }) {
           ? "You have written a few times already. Try again later."
           : response?.status === 400
             ? ((await response.json().catch(() => ({}))) as { problem?: string }).problem ||
-              "Please check what you wrote."
-            : "The message could not be sent. Try again in a moment.";
+              contact.validation
+            : contact.error;
       return { ok: false as const, problem };
     });
     if (reply?.ok)
@@ -292,9 +304,10 @@ export function Contact({ words: contact }: { words: HomeDoc["contact"] }) {
     </div>
   ) : (
     <form ref={form} onSubmit={(e) => void submit(e)} noValidate>
-      <p className="hint">All fields are required.</p>
+      <p className="hint">All fields are required except the website.</p>
       <Field
         label={contact.nameLabel}
+        placeholder={contact.namePlaceholder}
         name="name"
         maxLength={120}
         autoComplete="name"
@@ -303,6 +316,7 @@ export function Contact({ words: contact }: { words: HomeDoc["contact"] }) {
       />
       <Field
         label={contact.emailLabel}
+        placeholder={contact.emailPlaceholder}
         name="email"
         type="email"
         maxLength={200}
@@ -324,12 +338,22 @@ export function Contact({ words: contact }: { words: HomeDoc["contact"] }) {
       </Field>
       <Field
         label={contact.messageLabel}
+        placeholder={contact.messagePlaceholder}
         name="message"
         as="textarea"
         rows={5}
         maxLength={3000}
         required
         fault={faults.message}
+        wide
+      />
+      <Field
+        label={`${contact.websiteLabel} (optional)`}
+        placeholder={contact.websitePlaceholder}
+        name="url"
+        type="url"
+        maxLength={200}
+        autoComplete="url"
         wide
       />
       <label className="trap" aria-hidden="true">

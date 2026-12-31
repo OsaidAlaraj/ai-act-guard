@@ -51,8 +51,8 @@ export function Bar({
                 {l.label}
               </Link>
             ))}
-          <Link href="/changelog" aria-current={at === "/changelog" ? "page" : undefined}>
-            What is new
+          <Link href={nav.news.href} aria-current={at === "/changelog" ? "page" : undefined}>
+            {nav.news.label}
           </Link>
         </nav>
         <div className="bar-end">
@@ -92,7 +92,7 @@ export function Bar({
               {l.label}
             </Link>
           ))}
-          <Link href="/changelog">What is new</Link>
+          <Link href={nav.news.href}>{nav.news.label}</Link>
           <Link href={nav.signIn.href}>{account}</Link>
           {who.expert && <Link href="/expert">Expert console</Link>}
           <Link className="btn btn-main" href={nav.cta.href}>

@@ -11,7 +11,18 @@ import { HELP_FILE_DAYS, HELP_PRIVACY } from "../lib/help";
 const link = (label: string, href: string) => ({ label, href });
 
 export const HOME_DEFAULTS = {
-  brand: { name: `${PRODUCT_NAME}`, logo: "" },
+  brand: {
+    name: `${PRODUCT_NAME}`,
+    logo: "",
+    tagline: "EU AI Act clarity for the AI you use and build.",
+    positioning:
+      "Brightline turns the complexity of the EU AI Act into clear, tool-specific assessments, helping businesses understand their obligations and take the right next steps.",
+    description:
+      "Understand which EU AI Act rules apply to your AI tools, why they matter and what your organisation needs to do next.",
+    /** The bar above the header: a short tag and one sentence, linking to the changelog. */
+    announcementTag: "New",
+    announcement: "Expert reviews are initiated only when you choose.",
+  },
   nav: {
     links: [
       link("How it works", "#how"),
@@ -21,6 +32,7 @@ export const HOME_DEFAULTS = {
       link("FAQ", "#faq"),
       link("Contact", "#contact"),
     ],
+    news: link("What\u2019s new", "/changelog"),
     signIn: link("Sign in", "/account"),
     cta: link("Check your tool", "/check"),
   },
@@ -28,7 +40,7 @@ export const HOME_DEFAULTS = {
   sizes: NORMAL_SIZES,
   hero: {
     show: true,
-    title: "Which EU AI Act rules apply to the AI tool you use?",
+    title: "Know exactly which EU AI Act rules apply to your AI tools.",
     text: "Paste a link to the tool. Answer a few plain questions. Get the rules that apply, the page text that shows why, and a to-do list for your team.",
     primary: link("Check this tool", "/check"),
     secondary: link("See a sample report", "#sample"),
@@ -61,60 +73,65 @@ export const HOME_DEFAULTS = {
     show: true,
     items: [
       {
-        title: "6 legal checks",
-        text: "Banned uses, your role, high-risk, exemptions, transparency, AI literacy. Fixed steps decide, not a model’s opinion.",
+        title: "6 Focused legal checks",
+        text: "From prohibited AI practices and your role to high-risk classification, exemptions, transparency and AI literacy. A structured legal framework determines the assessment, not an AI model\u2019s opinion.",
       },
       {
-        title: "3 readings, cross-checked",
-        text: "AI reads your page three times. Where the readings disagree, we suggest nothing.",
+        title: "3 Independent readings, cross-checked",
+        text: "AI reads your product information three times. If the readings disagree, Brightline withholds a suggestion rather than presenting uncertainty as a conclusion.",
       },
       {
-        title: `${ESCALATION_RULES.length} rules for when a person should check`,
-        text: "A written rulebook decides when a case needs an expert. Talking to one is paid.",
+        title: `${ESCALATION_RULES.length} Expert escalation rules`,
+        text: "A defined rulebook identifies situations that may require human expertise. You decide whether to take the next step. Expert consultations are paid.",
       },
     ],
   },
   how: {
     show: true,
-    title: "From a link to a report you can forward.",
-    text: "One question at a time, never a chat. We only ask what can change a verdict.",
+    title: "Your AI tool in. A clear regulatory picture out.",
+    text: "Understanding your responsibilities shouldn\u2019t require hours of legal research. Brightline takes you through a focused assessment, asking only the questions that can change the outcome.",
     steps: [
       {
-        title: "Paste a link",
-        text: "Or describe a product that has not launched yet. Pages in any language are read.",
+        title: "Start with your AI tool",
+        text: "Enter its website or describe a product you\u2019re preparing to launch. Brightline reviews the available product information, regardless of the page\u2019s language.",
       },
       {
-        title: "Confirm short answers",
-        text: "We suggest answers from the page, with the quote behind each. You confirm every one.",
+        title: "Verify the information",
+        text: "Get suggested answers based on the product information, with the supporting quotations right in front of you. Review and confirm every answer before it enters your assessment.",
       },
       {
         title: "Get your report",
-        text: "A verdict per rule with its source, your deadlines, a to-do list and questions for your vendor. One PDF to forward.",
+        text: "See which rules apply, why they apply and what comes next. Your report brings together legal references, relevant deadlines, practical actions and questions to ask your vendor.",
       },
     ],
+    button: link("Check your tool", "/check"),
   },
   customers: {
     show: true,
-    title: "Built for the firms the Act reaches.",
-    text: "Your role decides which rules apply to you, so the first check settles it.",
+    title: "Whether you use AI or build it, know where you stand.",
+    text: "The EU AI Act creates different responsibilities depending on your role. Brightline helps you understand the rules relevant to your organisation, starting with the distinction that matters most.",
     groups: [
       {
         label: "Deployers",
-        title: "You use an AI tool someone else built",
-        text: "Small and mid-sized EU firms. No legal team needed.",
+        title: "You use AI. Make sure you understand your responsibilities.",
+        text: "Using AI developed by someone else doesn\u2019t mean you can overlook your obligations. Brightline helps small and mid-sized businesses assess the AI tools they rely on, understand their responsibilities and identify what requires attention, without needing an in-house legal team to get started.",
         image: "",
         tags: ["Support chatbot", "CV screening", "AI writing tool", "Meeting notes"],
       },
       {
         label: "Providers",
-        title: "You build an AI product for the EU",
-        text: "Launched or not. Add documents on how it works and who buys it.",
+        title: "You build AI. Understand your regulatory responsibilities.",
+        text: "Developing an AI product for the EU market comes with responsibilities that need to be understood from the beginning. Assess your product before or after launch. Provide information about its intended purpose, how it works and who will use it to build a clearer picture of the applicable requirements.",
         image: "",
         tags: ["AI start-ups", "Product teams", "Pre-launch"],
       },
     ],
+    compare: {
+      title: "One AI system. Two roles. Two different sets of responsibilities.",
+      text: "The organisation that develops an AI system and the organisation that uses it don\u2019t necessarily face the same obligations. See how the distinction changes the assessment.",
+    },
     note: "",
-    noteLink: link("Not sure which one you are? Ask us", "#contact"),
+    noteLink: link("Not sure which role applies to you? Talk to us.", "#contact"),
     /** Examples of tools people can check, drifting past on the front page. Examples, not customers. */
     strip: [
       "ChatGPT",
@@ -129,24 +146,45 @@ export const HOME_DEFAULTS = {
   },
   gets: {
     show: true,
-    title: "What you get.",
-    text: "A verdict and a source for every rule, and what to do next.",
+    title: "Everything you need to understand your position and move forward.",
+    text: "An assessment should give you more than a conclusion. It should show you the reasoning, the obligations and the actions that follow.",
     cards: [
-      { title: "A verdict per rule", text: "Applies, Doesn’t apply or Can’t tell yet. No score." },
-      { title: "Your deadlines", text: "The dates that matter for this tool." },
-      { title: "Questions for your vendor", text: "What to ask before you rely on the tool." },
+      {
+        title: "A verdict for every rule",
+        text: "Know whether each provision applies, doesn\u2019t apply or needs further information. Every finding comes with its reasoning and legal source, so you can understand how the assessment was reached.",
+      },
+      {
+        title: "Your relevant deadlines",
+        text: "Know which dates matter for your AI tool. Understand when relevant obligations apply and what deserves your attention.",
+      },
+      {
+        title: "Questions for your vendor",
+        text: "Know what to ask before relying on an AI tool. Get focused questions that help you obtain the information and documentation your organisation needs.",
+      },
+    ],
+    more: [
+      {
+        title: "A practical action list",
+        text: "Turn regulatory findings into clear next steps. Understand what you should address, what information is missing and where further review may be needed.",
+      },
+      {
+        title: "One report. Everything in context.",
+        text: "Your findings, sources, deadlines and next steps, organised into a single PDF you can keep, share and use as a starting point for further discussions.",
+      },
     ],
   },
   stories: {
     show: true,
-    title: "The people behind it.",
+    eyebrow: "The people behind Brightline.",
+    title: "Technology builds the tools. Legal expertise makes sense of the rules.",
+    text: "Brightline brings software engineering and legal expertise together around one challenge: making the EU AI Act understandable and actionable for the organisations it affects.",
     people: [
       {
         name: "Osaid Alaraj",
         role: "Software engineer",
         quote:
-          "Builds the product, from the first question to the final report. A backend engineer who works in Java, Spring Boot and Python, has built partner APIs and data pipelines, and likes explaining the technical side in plain words.",
-        figure: "Behind the code",
+          "Builds Brightline from the first assessment question to the final report. A software engineer with experience in Java, Spring Boot and Python, including partner APIs and data pipelines. Focused on turning complex technical systems into products that are reliable, practical and easy to understand.",
+        figure: "Behind the engineering.",
         figureText: "MSc",
         image: "",
       },
@@ -154,8 +192,8 @@ export const HOME_DEFAULTS = {
         name: "Mike Nimród",
         role: "Lead IT & data protection lawyer",
         quote:
-          "Leads the legal side. An IT and data protection lawyer who works across the AI Act, GDPR and Data Act, lectures and researches on AI regulation, and turns dense law into clear decisions.",
-        figure: "Behind the law",
+          "Leads the legal side of Brightline. An IT and data protection lawyer working across the EU AI Act, GDPR and Data Act. Through legal practice, teaching and research, he focuses on making complex regulatory requirements understandable and applicable.",
+        figure: "Behind the legal framework.",
         figureText: "PhD",
         image: "",
       },
@@ -163,127 +201,169 @@ export const HOME_DEFAULTS = {
   },
   sample: {
     show: true,
-    title: "See a finished report.",
-    text: "Every rule with its verdict, reason, source and task, the deadlines that apply, and what would change the answer.",
+    eyebrow: "Transparency you can see.",
+    title: "See the reasoning behind every finding.",
+    text: "A regulatory assessment is only as useful as the reasoning behind it. Explore how Brightline connects individual findings to legal sources, explains its conclusions and turns them into practical next steps.",
     button: link("Download the sample PDF", "/sample-report.pdf"),
     image: "",
   },
   partners: {
     show: true,
-    title: "From report to lawyer.",
-    text: `${ESCALATION_RULES.length} written rules flag the cases that need an expert. A partner gets the whole file with its sources, and our experts write the answers we test against.`,
+    eyebrow: "Professional expertise. A stronger starting point.",
+    title: "Bring clarity to more businesses navigating the EU AI Act.",
+    text: "Brightline connects structured AI Act assessments with professional expertise. We work with legal professionals, specialist advisers and industry organisations to help businesses move from uncertainty towards informed decisions.",
     cards: [
       {
-        title: "Law firms",
-        text: "Review escalated cases. Give clients a clear starting point.",
+        label: "Law firms",
+        title: "Give clients a better starting point for legal review.",
+        text: "Receive structured assessments with relevant findings and supporting legal sources already organised. Spend less time establishing the initial context and more time addressing the legal questions that matter.",
+        button: link("Become a partner", "#contact"),
         image: "",
       },
       {
-        title: "AI Act advisers",
-        text: "Open an engagement with a report that has its sources attached.",
+        label: "AI Act advisers",
+        title: "Turn initial assessments into meaningful engagements.",
+        text: "Start with a clearer picture of the client\u2019s AI tool, relevant findings and outstanding questions. Give your expertise a structured foundation and your clients a more informed starting point.",
+        button: link("Become a partner", "#contact"),
         image: "",
       },
       {
-        title: "Associations",
-        text: "Give members a plain first check for their AI tools.",
+        label: "Associations",
+        title: "Help your members understand their AI responsibilities.",
+        text: "Give your network access to a practical starting point for assessing the AI tools they use or develop. Make regulatory awareness more accessible to the businesses you represent.",
+        button: link("Explore a partnership", "#contact"),
         image: "",
       },
     ],
     button: link("Become a partner", "#contact"),
     talk: link("Partner with us", "#contact"),
     expert: {
-      title: "Are you one of our experts?",
-      text: "Sign in to the case queue, reference answers and test cases.",
+      title: "Part of the Brightline expert network?",
+      text: "Access the case queue, reference answers and test scenarios through your expert account.",
       button: link("Expert sign in", "/expert/sign-in"),
     },
   },
   pricing: {
     show: true,
-    title: "What it costs.",
-    text: "The check is free. Any contact with an expert or a lawyer is paid.",
+    eyebrow: "Clear pricing. No unexpected commitments.",
+    title: "Start with understanding. Bring in expertise when it matters.",
+    text: "Get your initial assessment without paying for a consultation. When a situation requires professional attention, you decide whether to proceed, with the price agreed upfront.",
     plans: [
       {
         name: "The check",
         price: "Free",
-        text: "Your role, a verdict per rule with its source, a to-do list and the PDF report.",
-        features: ["Your role", "A verdict and source per rule", "To-do list", "PDF report"],
+        text: "A structured assessment to help you understand which EU AI Act rules may apply to one AI tool and what your organisation should consider next.",
+        features: [
+          "Your role and assessment",
+          "A verdict for every rule",
+          "Supporting legal sources and reasoning",
+          "Relevant deadlines",
+          "A practical to-do list",
+          "Downloadable PDF report",
+        ],
+        note: "",
         button: link("Check your tool", "/check"),
       },
       {
-        name: "Talking to an expert or a lawyer",
+        name: "Expert or legal consultation",
         price: "Paid",
-        text: "An expert or a lawyer looks at your case with you. Write to us first: we tell you the price and who it is, and nothing starts until you agree.",
-        features: ["A person reads your case", "Help on any to-do", "Price agreed before we start"],
+        text: "Some questions deserve an expert answer. Get a professional review of your case and guidance on the issues that require closer attention.",
+        features: [
+          "An expert or lawyer reviews your case",
+          "Guidance on your outstanding actions",
+          "Help addressing questions from your assessment",
+          "Expert identity and price communicated in advance",
+        ],
+        note: "No surprises. Nothing starts until you agree.",
         button: link("Ask for a consultation", "#contact"),
       },
       {
         name: "Enterprise",
         price: "Ask for a quote",
-        text: "For larger firms with many AI tools. Tell us what you need and we send a quote.",
-        features: ["All your tools in one place", "Onboarding for your team"],
-        button: link("Ask for a quote", "#contact"),
+        text: "For organisations managing multiple AI tools that need a broader and more coordinated assessment process.",
+        features: [
+          "All your AI tools in one place",
+          "Onboarding for your team",
+          "An approach tailored to your organisation",
+        ],
+        note: "",
+        button: link("Request a quote", "#contact"),
       },
     ],
   },
   faq: {
     show: true,
-    title: "Quick answers.",
+    title: "Everything you need to know before getting started.",
+    text: "Straight answers about the assessment, the methodology and what happens after you receive your report.",
     items: [
       {
-        question: "Does it replace a lawyer?",
-        answer: `No. It is an indicative first answer, not legal advice. ${ESCALATION_RULES.length} written rules decide when an expert or a lawyer should check, and you can ask for an expert any time, as a paid service.`,
+        question: "Does Brightline replace a lawyer?",
+        answer:
+          "No. Brightline provides an indicative assessment to help you understand which EU AI Act provisions may apply to an AI tool and why. It is not legal advice and does not replace professional legal judgement. When your case requires closer examination, you can request a separate paid consultation with an expert or lawyer.",
       },
       {
         question: "What happens to my answers?",
         answer:
-          "Your browser holds them while you answer. When a result is shown, we keep a copy that our experts can read, unless you untick that on the page before.",
+          "Your answers are used to prepare your assessment and report. For details about how information is processed, stored and retained, please consult our Privacy Policy.",
       },
       {
         question: "How do you decide which rules apply?",
         answer:
-          "Six fixed legal checks decide, in order. AI only suggests answers, reading your page three times, and you confirm each one.",
+          "Brightline combines information from your AI tool\u2019s product page with your confirmed answers. AI reads the available information three times, while structured legal decision rules determine the assessment. You can review the supporting quotations behind suggested answers and confirm each one. Where readings disagree, Brightline does not provide a suggestion.",
       },
       {
-        question: "Which AI Act dates do you use?",
-        answer: "The post-Omnibus timeline: Article 50 from 2 Aug 2026, Annex III from 2 Dec 2027.",
+        question: "Which EU AI Act dates do you use?",
+        answer:
+          "Different provisions of the EU AI Act have different application dates. Brightline considers the relevant timetable when preparing your assessment and identifies the deadlines associated with your findings.",
       },
       {
         question: "When does an expert look at my case?",
-        answer:
-          "When the stakes are high or facts are missing, we recommend an expert check. Your case goes to our experts\u2019 queue only if you send it. Talking to an expert or a lawyer is paid.",
+        answer: `Brightline uses ${ESCALATION_RULES.length} written escalation rules to identify situations that may require human review. Your case is not referred automatically. You choose whether to request an expert consultation, and the price is communicated before anything begins.`,
       },
       {
-        question: "Can I check a tool before launch?",
-        answer: "Yes. Describe the product and add documents if you have them.",
+        question: "Can I check an AI tool before it launches?",
+        answer:
+          "Yes. You can describe a product that hasn\u2019t launched yet and provide additional documents explaining its intended purpose, functionality and expected users. You don\u2019t need to wait until launch to start understanding its potential regulatory responsibilities.",
       },
     ],
   },
   contact: {
     show: true,
-    title: "Talk to us.",
-    text: "Ask about a pilot, a partnership or anything else. We reply within two working days.",
+    eyebrow: "Let\u2019s start a conversation.",
+    title: "Have a question? Let\u2019s get to the point.",
+    text: "Whether you\u2019re considering a pilot, exploring a partnership, interested in expert collaboration or simply want to understand how Brightline works, we\u2019d like to hear from you.",
+    statement:
+      "Tell us what you\u2019re looking for. Our team aims to respond within two working days.",
     email: "hello@example.test",
     place: "Based in the EU",
     nameLabel: "Your name",
+    namePlaceholder: "Enter your name",
     emailLabel: "Email",
+    emailPlaceholder: "Your work email address",
     kindLabel: "I am",
     kinds: [
       "A firm that uses AI",
-      "An AI provider",
+      "An organisation developing AI",
       "A firm asking for a paid consultation",
       "A large company asking for a quote",
-      "A law firm",
+      "A law firm or legal adviser",
       "An AI Act adviser",
-      "Something else",
+      "An association",
+      "Other",
     ],
     messageLabel: "Message",
+    messagePlaceholder: "Tell us what you\u2019d like to discuss.",
+    websiteLabel: "Website",
+    websitePlaceholder: "https://yourwebsite.com",
     button: "Send message",
     privacy:
-      "We keep your message so we can reply. Please do not send personal data you do not need to.",
-    thanks: "Thank you. We have your message and will reply within two working days.",
+      "We\u2019ll use your message to respond to your enquiry. Please don\u2019t include personal or sensitive information that isn\u2019t necessary.",
+    thanks: "Message received. Thank you for getting in touch. We\u2019ll be in contact soon.",
+    error: "We couldn\u2019t send your message. Please try again.",
+    validation: "Please complete all required fields.",
   },
   footer: {
-    text: `${PRODUCT_NAME} shows which EU AI Act rules apply to one AI tool, with reasons and sources.`,
+    text: "Understand your AI Act responsibilities. Know why the rules apply. Take the next step with confidence.",
     columns: [
       {
         title: "Product",
@@ -300,15 +380,21 @@ export const HOME_DEFAULTS = {
           link("Customers", "#customers"),
           link("Partners", "#partners"),
           link("Contact", "#contact"),
+          link("What\u2019s new", "/changelog"),
         ],
       },
       {
         title: "Legal",
-        links: [link("Privacy and policy", "/privacy"), link("Terms of use", "/terms")],
+        links: [
+          link("Privacy and policy", "/privacy"),
+          link("Terms of use", "/terms"),
+          link("Legal disclaimer", "/terms"),
+        ],
       },
     ],
     line: "Indicative assessment, not legal advice.",
-    side: "Prototype · invented data only",
+    side: "Prototype \u00b7 Invented data only",
+    closing: `${PRODUCT_NAME} \u2014 Clarity for every AI tool.`,
   },
 };
 

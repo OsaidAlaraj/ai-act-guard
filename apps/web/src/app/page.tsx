@@ -7,14 +7,14 @@ import { loadPage } from "../server/site-content";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
-  const { hero, brand } = await loadPage("home");
-  const title = `${brand.name}: which EU AI Act rules apply to your AI tool`;
+  const { brand } = await loadPage("home");
+  const title = `${brand.name}: ${brand.tagline}`;
   return {
     title: { absolute: title },
-    description: hero.text,
+    description: brand.description,
     alternates: { canonical: "/" },
-    openGraph: { title, description: hero.text, type: "website", url: "/" },
-    twitter: { card: "summary", title, description: hero.text },
+    openGraph: { title, description: brand.description, type: "website", url: "/" },
+    twitter: { card: "summary", title, description: brand.description },
   };
 }
 
