@@ -29,6 +29,7 @@ export const linkFor = (token: string, env?: Record<string, string | undefined>)
 
 export const linkMail = (to: string, link: string) => ({
   to,
+  action: "Open my account",
   subject: `Your ${PRODUCT_NAME} sign-in link`,
   text: [
     `Open this link to see your saved ${PRODUCT_NAME} reports:`,

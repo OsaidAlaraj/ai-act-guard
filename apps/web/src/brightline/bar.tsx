@@ -17,7 +17,22 @@ export function Bar({
   at?: string | undefined;
 }) {
   const [open, setOpen] = useState(false),
-    [small, setSmall] = useState(false);
+    [small, setSmall] = useState(false),
+    [who, setWho] = useState({ customer: false, expert: false });
+  // The pages are static, so the header asks after it loads who is signed in here.
+  useEffect(() => {
+    let gone = false;
+    fetch("/api/session", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : undefined))
+      .then((v: { customer?: boolean; expert?: boolean } | undefined) => {
+        if (!gone && v) setWho({ customer: !!v.customer, expert: !!v.expert });
+      })
+      .catch(() => undefined);
+    return () => {
+      gone = true;
+    };
+  }, []);
+  const account = who.customer ? "Your account" : nav.signIn.label;
   useEffect(() => {
     const read = () => setSmall((was) => scrollY > (was ? 40 : 140));
     read();
@@ -43,8 +58,14 @@ export function Bar({
         <div className="bar-end">
           <Link className="bar-sign" href={nav.signIn.href}>
             <Icon name="user" />
-            <span>{nav.signIn.label}</span>
+            <span>{account}</span>
           </Link>
+          {who.expert && (
+            <Link className="bar-sign" href="/expert">
+              <Icon name="user" />
+              <span>Expert console</span>
+            </Link>
+          )}
           <Link className="btn btn-main btn-small bar-go" href={nav.cta.href}>
             {nav.cta.label}
           </Link>
@@ -72,7 +93,8 @@ export function Bar({
             </Link>
           ))}
           <Link href="/changelog">What is new</Link>
-          <Link href={nav.signIn.href}>{nav.signIn.label}</Link>
+          <Link href={nav.signIn.href}>{account}</Link>
+          {who.expert && <Link href="/expert">Expert console</Link>}
           <Link className="btn btn-main" href={nav.cta.href}>
             {nav.cta.label}
           </Link>

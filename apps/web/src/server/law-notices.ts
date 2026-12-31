@@ -64,6 +64,7 @@ export async function optIn(db: Db, customerId: string, lookup?: Lookup) {
 export function lawNoticeMail(to: string, count: number, site: string, token: string): Mail {
   return {
     to,
+    action: "Open my account",
     subject: `A change in ${PRODUCT_NAME}’s legal content touches a saved report`,
     text: [
       `${PRODUCT_NAME}’s legal content has changed in a way that touches ${count} of your saved reports.`,

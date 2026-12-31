@@ -2,11 +2,16 @@
 // the mail in memory for the e2e run; otherwise accounts stay closed.
 import { PRODUCT_NAME } from "../lib/brand";
 import { siteUrl } from "./account-tokens";
+import { mailHtml } from "./mail-html";
 
 export interface Mail {
   to: string;
   subject: string;
   text: string;
+  /** The button's words in the HTML version, for the first line that is only a link. */
+  action?: string | undefined;
+  /** Set when the mail is sent: the HTML made from `text`. */
+  html?: string | undefined;
 }
 
 export type MailMode = "brevo" | "test" | "closed";
@@ -41,8 +46,14 @@ export async function sendMail(
   send: typeof fetch = fetch,
 ): Promise<boolean> {
   const mode = mailMode(env);
+  const html = mailHtml({
+    subject: mail.subject,
+    text: mail.text,
+    action: mail.action,
+    site: siteUrl(env),
+  });
   if (mode === "test") {
-    (globals.aagTestMail ??= new Map()).set(mail.to.toLowerCase(), mail);
+    (globals.aagTestMail ??= new Map()).set(mail.to.toLowerCase(), { ...mail, html });
     return true;
   }
   if (mode !== "brevo") return false;
@@ -54,6 +65,7 @@ export async function sendMail(
         sender: { email: env.BREVO_SENDER_EMAIL, name: `${PRODUCT_NAME}` },
         to: [{ email: mail.to }],
         subject: mail.subject,
+        htmlContent: html,
         textContent: mail.text,
       }),
       signal: AbortSignal.timeout(10_000),
