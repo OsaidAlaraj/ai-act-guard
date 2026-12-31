@@ -1230,3 +1230,14 @@ html[data-busy] body::before {
 :is(body, #app) > p.sr {
   top: 0;
 }
+/* Words an editor wrote with a new line (the CMS) show it. Plain text only, never HTML. */
+:is(p, h1, h2, h3, h4, li, dd, dt, summary, blockquote) {
+  white-space: pre-line;
+}
+.field textarea.grow {
+  resize: both;
+  max-width: 100%;
+  min-height: 46px;
+  max-height: 60dvh;
+  overflow-y: auto;
+}

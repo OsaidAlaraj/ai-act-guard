@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, useTransition } from "react";
+import { useId, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { Btn, Fault, Tick, ask, toast } from "../../brightline/ui";
 import { fieldIdOf } from "./field-id";
 import { resetPage, savePage, undoPublish, uploadImage } from "./admin-actions";
@@ -10,6 +10,8 @@ type Node = string | boolean | Node[] | { [key: string]: Node };
 type Path = readonly (string | number)[];
 
 const IMAGE_KEY = /(image|logo)$/i;
+/** Keys whose value is one line by nature: a newline in a link address is wrong. */
+const ONE_LINE = new Set(["href"]);
 /** Words people write at length get a larger box. */
 const LONG_KEYS = new Set([
   "text",
@@ -176,27 +178,25 @@ export function ContentEditor({
           <ImageField key={id} label={label} value={value} onChange={(v) => change(path, v)} />
         );
       }
-      const long = LONG_KEYS.has(key) || value.length > 90 || value.includes("\n");
+      // Every text is a box that grows with its words and takes a new line on Enter. Only a link
+      // address is a single line by nature, so it stays an input.
+      const lines = ONE_LINE.has(key);
       return (
         <div key={id} className="field">
           <label htmlFor={id}>{label}</label>
-          {long ? (
-            <textarea
-              id={id}
-              rows={Math.min(
-                12,
-                Math.max(3, Math.ceil(value.length / 80) + value.split("\n").length - 1),
-              )}
-              maxLength={4000}
-              value={value}
-              onChange={(e) => change(path, e.target.value)}
-            />
-          ) : (
+          {lines ? (
             <input
               id={id}
               maxLength={4000}
               value={value}
               onChange={(e) => change(path, e.target.value)}
+            />
+          ) : (
+            <GrowBox
+              id={id}
+              value={value}
+              long={LONG_KEYS.has(key) || value.length > 90 || value.includes("\n")}
+              onChange={(v) => change(path, v)}
             />
           )}
         </div>
@@ -391,5 +391,37 @@ function ImageField({
       )}
       <Fault>{problem}</Fault>
     </div>
+  );
+}
+
+/** A text box that starts one or two rows high and grows as words are typed; the editor can also drag its corner (it re-fits at the next keystroke). */
+function GrowBox({
+  id,
+  value,
+  long,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  long: boolean;
+  onChange: (value: string) => void;
+}) {
+  const box = useRef<HTMLTextAreaElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 2}px`;
+  }, [value]);
+  return (
+    <textarea
+      ref={box}
+      id={id}
+      className="grow"
+      rows={long ? 2 : 1}
+      maxLength={4000}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
   );
 }
