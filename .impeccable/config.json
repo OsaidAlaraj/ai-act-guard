@@ -20,6 +20,12 @@
         ],
         "createdAt": "2026-11-14T04:10:30.628Z",
         "reason": "assistant: airmail chevron border is the literal signature of the Tracked Post direction sketch"
+      },
+      {
+        "rule": "overused-font",
+        "value": "helvetica",
+        "createdAt": "2026-12-31T02:51:24.210Z",
+        "reason": "Assistant decision: mail clients cannot load web fonts, so a system stack (Helvetica, Arial) is the only safe choice in the HTML mail template"
       }
     ]
   }

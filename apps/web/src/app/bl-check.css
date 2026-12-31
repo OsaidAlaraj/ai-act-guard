@@ -1873,12 +1873,12 @@
 .rules-list .group .families summary {
   font-weight: 400;
 }
-/* the header around the check: one even tint, half see-through, so it lies flat and the blades move behind it; no shading, no blur, no outline */
+/* the header around the check: one even tint, mostly solid, so its words stay clear while the silk moves behind it; no shading, no blur, no outline */
 .check:not(.check-result) .cbar {
   margin-bottom: 8px;
   padding-inline: 18px 8px;
   border-radius: var(--r);
-  background: rgb(255 255 255 / 0.1);
+  background: rgb(34 34 37 / 0.92);
 }
 @media (max-width: 700px) {
   .check:not(.check-result) .cbar {
@@ -1959,4 +1959,26 @@
 }
 .all-answers li p {
   margin: 0 0 4px;
+}
+/* On a desktop the check fits the screen: the header and the footer stay, and only the middle scrolls.
+   (The result is a long report and keeps scrolling as a page. A phone keeps scrolling as a page too.) */
+@media (min-width: 1024px) {
+  .check:not(.check-result) {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .check:not(.check-result) .window {
+    min-height: 0;
+  }
+  .check:not(.check-result) .window > main,
+  .check:not(.check-result) .cbar + main {
+    min-height: 0;
+    overflow-x: clip;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scroll-padding-block: 24px 96px;
+  }
+  .check:not(.check-result) .window > :is(.cbar, .rail, .cfoot) {
+    flex: none;
+  }
 }

@@ -86,3 +86,37 @@ describe("the shipped pages", () => {
     }
   });
 });
+
+describe("text sizes", () => {
+  it("keeps the three names, turns anything else into Normal, and maps a name to a fixed class", async () => {
+    const { sizeClass } = await import("./text-size");
+    const doc = clone(HOME_DEFAULTS) as unknown as { sizes: Record<string, unknown> };
+    doc.sizes["gets.title"] = "large";
+    doc.sizes["faq.title"] = "small";
+    doc.sizes["hero.title"] = "huge; background:red";
+    doc.sizes["contact.text"] = 5;
+    const sizes = checkDoc(HOME_DEFAULTS, doc).doc!.sizes as Record<string, string>;
+    expect([
+      sizes["gets.title"],
+      sizes["faq.title"],
+      sizes["hero.title"],
+      sizes["contact.text"],
+    ]).toEqual(["large", "small", "normal", "normal"]);
+    // A page saved before sizes existed has none: all Normal, and nothing is refused.
+    const old = clone(HOME_DEFAULTS) as Record<string, unknown>;
+    delete old.sizes;
+    expect(Object.values(checkDoc(HOME_DEFAULTS, old).doc!.sizes)).toSatisfy((v: string[]) =>
+      v.every((x) => x === "normal"),
+    );
+    // The class comes from a fixed table: Normal has none (the page is as it was), a stray value too.
+    expect([sizeClass(sizes, "gets.title"), sizeClass(sizes, "faq.title")]).toEqual([
+      "t-large",
+      "t-small",
+    ]);
+    expect([
+      sizeClass(sizes, "hero.title"),
+      sizeClass({ x: "t-large" }, "x"),
+      sizeClass(undefined, "a"),
+    ]).toEqual([undefined, undefined, undefined]);
+  });
+});

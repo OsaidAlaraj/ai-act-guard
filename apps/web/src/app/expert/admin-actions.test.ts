@@ -1,7 +1,7 @@
 import { openLocalDb, siteStore } from "@aag/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TERMS_DEFAULTS } from "../../site/defaults";
-import { resetPage, savePage, undoPublish, uploadImage } from "./admin-actions";
+import { invitePerson, resetPage, savePage, undoPublish, uploadImage } from "./admin-actions";
 
 const session = vi.hoisted(() => ({
   admin: undefined as { email: string; role: "admin" } | undefined,
@@ -62,4 +62,36 @@ describe("public page edit history", () => {
     await expect(uploadImage(png())).rejects.toThrow();
     expect(await history()).toEqual([]);
   });
+});
+
+describe("inviting a person", () => {
+  it("is for admins only: nobody else can issue a code or send the mail", async () => {
+    session.db = await openLocalDb();
+    session.admin = undefined;
+    const form = new FormData();
+    form.set("email", "someone@example.test");
+    form.set("role", "admin");
+    await expect(invitePerson({}, form)).rejects.toThrow("Not signed in as an admin");
+    const { staffStore } = await import("@aag/db");
+    expect(await staffStore(session.db as never).get("someone@example.test")).toBeUndefined();
+  }, 60_000);
+});
+
+describe("a new line typed in the editor", () => {
+  it("survives save, publish and the public overlay, and the page style shows it as a line break", async () => {
+    session.db = await openLocalDb();
+    session.admin = { email: "boss@example.test", role: "admin" };
+    const { HOME_DEFAULTS } = await import("../../site/defaults");
+    const { overlay } = await import("../../site/doc");
+    const doc = structuredClone(HOME_DEFAULTS);
+    doc.hero.title = "First line\nSecond line";
+    expect(await savePage("home", doc)).toEqual({ saved: true });
+    const saved = await siteStore(session.db as never).page("home");
+    const shown = overlay(HOME_DEFAULTS, saved?.doc);
+    expect(shown.hero.title.split("\n")).toEqual(["First line", "Second line"]);
+    // Plain text, never HTML: the page style keeps the break, and a tag stays a tag.
+    const { readFileSync } = await import("node:fs");
+    const css = readFileSync(new URL("../bl-base.css", import.meta.url), "utf8");
+    expect(css).toMatch(/:is\(p, h1[^)]*\)\s*\{\s*white-space: pre-line;/);
+  }, 60_000);
 });

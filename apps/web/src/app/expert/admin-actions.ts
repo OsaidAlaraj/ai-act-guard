@@ -6,6 +6,7 @@ import { checkDoc, imagesIn, overlay } from "../../site/doc";
 import { PAGES, type PageKey } from "../../site/defaults";
 import { pictureType } from "../../site/image";
 import { currentAdmin, database, expertSettings } from "../../server/expert";
+import { sendInvite } from "../../server/invite";
 
 async function admin() {
   const me = await currentAdmin();
@@ -19,13 +20,15 @@ const hostedAdmins = () => expertSettings()?.emails ?? [];
 
 export interface InviteState {
   readonly problem?: string;
-  /** Shown once, to the admin, to pass on. Only a hash of it is kept. */
+  /** Shown once, only when the mail could not be sent. Only a hash of it is kept. */
   readonly code?: string;
+  /** The invitation went out by email. */
+  readonly sent?: boolean;
   readonly email?: string;
   readonly role?: Role;
 }
 
-/** Adds a person (or re-invites them) and issues the one-time code they sign up with. */
+/** Adds a person (or re-invites them) and emails them the one-time code they sign up with. */
 export async function invitePerson(_previous: InviteState, form: FormData): Promise<InviteState> {
   const me = await admin();
   const email = String(form.get("email") ?? "")
@@ -35,10 +38,9 @@ export async function invitePerson(_previous: InviteState, form: FormData): Prom
   if (hostedAdmins().includes(email)) {
     return { problem: "That person is the owner, and already an admin." };
   }
-  const chosen = role(form.get("role"));
-  const code = await staffStore(await database()).add(email, chosen, me.email);
+  const result = await sendInvite(await database(), me.email, email, role(form.get("role")));
   revalidatePath("/expert", "layout");
-  return { code, email, role: chosen };
+  return result;
 }
 
 async function person(form: FormData) {

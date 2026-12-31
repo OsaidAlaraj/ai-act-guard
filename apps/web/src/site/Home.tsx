@@ -12,6 +12,7 @@ import { long } from "../brightline/dates";
 import type { HomeSite } from "../server/home-site";
 import type { HomeDoc } from "./defaults";
 import { Contact, Count, How, Marks } from "./home-parts";
+import { sizeClass } from "./text-size";
 
 const far = (href: string) => href.replace(/^#/, "/#");
 /** A link to another page, or to a section of the front page from any page. */
@@ -39,7 +40,7 @@ function Hero({ doc }: { doc: HomeDoc }) {
       <Glow intro />
       <div className="hero-in">
         <BigLogo />
-        <h1 id="hero-title">
+        <h1 id="hero-title" className={sizeClass(doc.sizes, "hero.title")}>
           {hero.title.split(" ").map((w, i) => (
             <Fragment key={i}>
               {i > 0 && " "}
@@ -129,8 +130,10 @@ function Gets({ doc, site }: { doc: HomeDoc; site: HomeSite }) {
   return (
     <section className="gets panel" aria-labelledby="gets-title">
       <header className="center">
-        <h2 id="gets-title">{gets.title}</h2>
-        <p>{gets.text}</p>
+        <h2 id="gets-title" className={sizeClass(doc.sizes, "gets.title")}>
+          {gets.title}
+        </h2>
+        <p className={sizeClass(doc.sizes, "gets.text")}>{gets.text}</p>
       </header>
       <div className="gets-in">
         {one && (
@@ -196,8 +199,10 @@ function Sample({ doc, site }: { doc: HomeDoc; site: HomeSite }) {
   return (
     <section className="sample tint" id="sample" aria-labelledby="sample-title">
       <div className="sample-say">
-        <h2 id="sample-title">{sample.title}</h2>
-        <p>{sample.text}</p>
+        <h2 id="sample-title" className={sizeClass(doc.sizes, "sample.title")}>
+          {sample.title}
+        </h2>
+        <p className={sizeClass(doc.sizes, "sample.text")}>{sample.text}</p>
         <a className="btn btn-main" href={sample.button.href} download>
           <Icon name="download" />
           {sample.button.label}
@@ -228,8 +233,10 @@ function Roles({ doc, site }: { doc: HomeDoc; site: HomeSite }) {
   return (
     <section className="roles" id="customers" aria-labelledby="roles-title">
       <header className="center">
-        <h2 id="roles-title">{customers.title}</h2>
-        <p>{customers.text}</p>
+        <h2 id="roles-title" className={sizeClass(doc.sizes, "customers.title")}>
+          {customers.title}
+        </h2>
+        <p className={sizeClass(doc.sizes, "customers.text")}>{customers.text}</p>
       </header>
       <div>
         {customers.groups.map((g, i) => {
@@ -301,8 +308,10 @@ function Partners({ doc }: { doc: HomeDoc }) {
   return (
     <section className="partners" id="partners" aria-labelledby="partners-title">
       <header>
-        <h2 id="partners-title">{partners.title}</h2>
-        <p>{partners.text}</p>
+        <h2 id="partners-title" className={sizeClass(doc.sizes, "partners.title")}>
+          {partners.title}
+        </h2>
+        <p className={sizeClass(doc.sizes, "partners.text")}>{partners.text}</p>
         <To className="btn btn-main" href={partners.button.href} data-kind="A law firm">
           {partners.button.label}
         </To>
@@ -341,8 +350,10 @@ function Pricing({ doc }: { doc: HomeDoc }) {
   return (
     <section className="pricing tint" id="pricing" aria-labelledby="pricing-title">
       <header className="center">
-        <h2 id="pricing-title">{pricing.title}</h2>
-        {pricing.text && <p>{pricing.text}</p>}
+        <h2 id="pricing-title" className={sizeClass(doc.sizes, "pricing.title")}>
+          {pricing.title}
+        </h2>
+        {pricing.text && <p className={sizeClass(doc.sizes, "pricing.text")}>{pricing.text}</p>}
       </header>
       <div>
         {pricing.plans.map((p, i) => (
@@ -376,7 +387,9 @@ function Faq({ doc }: { doc: HomeDoc }) {
   const { faq } = doc;
   return (
     <section className="faq" id="faq" aria-labelledby="faq-title">
-      <h2 id="faq-title">{faq.title}</h2>
+      <h2 id="faq-title" className={sizeClass(doc.sizes, "faq.title")}>
+        {faq.title}
+      </h2>
       <div>
         {faq.items.map((q) => (
           <details key={q.question} name="faq">
@@ -393,8 +406,10 @@ function ContactSection({ doc }: { doc: HomeDoc }) {
   return (
     <section className="contact tint" id="contact" aria-labelledby="contact-title">
       <header>
-        <h2 id="contact-title">{contact.title}</h2>
-        <p>{contact.text}</p>
+        <h2 id="contact-title" className={sizeClass(doc.sizes, "contact.title")}>
+          {contact.title}
+        </h2>
+        <p className={sizeClass(doc.sizes, "contact.text")}>{contact.text}</p>
         <a href={`mailto:${contact.email}`}>{contact.email}</a>
       </header>
       <Contact words={contact} />

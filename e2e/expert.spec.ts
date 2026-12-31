@@ -389,6 +389,14 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await expect(page.getByText("Published. The page is live.").first()).toBeVisible();
   await visitor.goto("/");
   await expect(visitor.getByRole("heading", { level: 1 })).toHaveText("A headline the admin wrote");
+  await expect(visitor.getByRole("heading", { level: 1 })).not.toHaveClass(/t-(large|small)/);
+
+  // The admin makes that heading Large: the public heading gets the fixed class, and nothing else changes.
+  await page.getByLabel("Text size on the page").selectOption("large");
+  await publish();
+  await expect(page.getByText("Published. The page is live.").first()).toBeVisible();
+  await visitor.goto("/");
+  await expect(visitor.getByRole("heading", { level: 1 })).toHaveClass(/t-large/);
 
   // Wording the product never uses is refused, and the page stays as it was.
   await page.locator("#f-hero-text").fill("Your tool will be certified and compliant.");
@@ -429,6 +437,7 @@ test("the admin runs the site: messages, every word and picture, and who may sig
     "Which EU AI Act rules apply to the AI tool you use?",
   );
   await expect(visitor.locator(".bar img.wordmark-img")).toHaveCount(0);
+  await expect(visitor.getByRole("heading", { level: 1 })).not.toHaveClass(/t-large/);
 
   // And the version before that can be brought back, then dropped again.
   await page.getByRole("button", { name: "Undo last publish" }).click();
@@ -451,9 +460,15 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   // The admin adds a lawyer, who signs up with the one-time code and sees fewer pages.
   await menu.getByRole("link", { name: "Team and system" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Team and system" })).toBeVisible();
-  await page.locator(".people-add").getByLabel("Add a person: their email").fill(LAWYER);
-  await page.getByRole("button", { name: "Add and make a code" }).click();
-  const code = (await page.locator(".code").innerText()).trim();
+  await page.locator(".people-add").getByLabel("Invite a person: their email").fill(LAWYER);
+  await page.getByRole("button", { name: "Send invite" }).click();
+  // The code goes by email, not onto the screen.
+  await expect(page.getByText(`Invite sent to ${LAWYER}`)).toBeVisible();
+  await expect(page.locator(".code")).toHaveCount(0);
+  const mailed = await page.request.get(`/api/account/test-mail?to=${encodeURIComponent(LAWYER)}`);
+  const mail = (await mailed.json()) as { text: string; html?: string };
+  expect(mail.html).toContain("Open expert sign-in");
+  const code = /one-time code:\n\n(\S+)/.exec(mail.text)![1]!;
   expect(code.length).toBeGreaterThan(15);
 
   const lawyer = await (await browser.newContext()).newPage();
@@ -474,7 +489,30 @@ test("the admin runs the site: messages, every word and picture, and who may sig
   await lawyer.goto("/expert/website");
   await expect(lawyer).toHaveURL(/\/expert$/);
   await lawyer.goto("/expert/team");
-  await expect(lawyer.getByRole("button", { name: "Add and make a code" })).toHaveCount(0);
+  await expect(lawyer.getByRole("button", { name: "Send invite" })).toHaveCount(0);
+
+  // Someone with no code asks for an invite on the sign-in page; only the admin sees it, under its own view.
+  const asker = await (await browser.newContext()).newPage();
+  await asker.goto("/expert/sign-in");
+  await asker.getByRole("button", { name: /First time here/ }).click();
+  await asker.getByText("No code? Request an invite").click();
+  const ask = asker.locator("details.request");
+  await ask.getByLabel("Contact address").fill("hopeful@example.test");
+  await ask.getByLabel("Why do you want to join? (optional)").fill("I review AI contracts.");
+  await ask.getByRole("button", { name: "Request invite" }).click();
+  await expect(
+    asker.getByText("Thanks. If an admin approves, you will get an email with a one-time code."),
+  ).toBeVisible();
+  await page.goto("/expert/messages?show=invites");
+  const row = page.locator("li.msg", { hasText: "hopeful@example.test" });
+  await expect(row).toContainText("I review AI contracts.");
+  await expect(row.getByRole("link", { name: /Send invite/ })).toHaveAttribute(
+    "href",
+    /\/expert\/team\?invite=hopeful%40example\.test/,
+  );
+  await page.goto("/expert/messages");
+  await expect(page.locator("li.msg", { hasText: "hopeful@example.test" })).toHaveCount(0);
+  await page.goto("/expert/team");
 
   // Removing the lawyer ends their access at once.
   await page.reload();

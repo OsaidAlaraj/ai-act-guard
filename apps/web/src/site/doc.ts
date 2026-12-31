@@ -1,6 +1,7 @@
 // A page's saved content, checked against what the page is shaped like. The admin can change any
 // word, but not the shape, so a saved page can never break the page that shows it.
 import { findBannedWording } from "@aag/engine";
+import { normalSize } from "./text-size";
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 
@@ -48,6 +49,12 @@ function conform(shape: unknown, value: unknown, path: string, key = ""): unknow
     if (!Array.isArray(value)) return fail("must be a list");
     if (value.length > MAX_ITEMS) return fail("has too many items");
     return value.map((item, i) => conform(shape[0], item, `${path}[${i + 1}]`, key));
+  }
+  if (shape && typeof shape === "object" && key === "sizes") {
+    // The three sizes are names, never free values: anything else is Normal. A page saved before
+    // sizes existed has none, which is all Normal.
+    const given = value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+    return Object.fromEntries(Object.keys(shape).map((k) => [k, normalSize(given[k])]));
   }
   if (shape && typeof shape === "object") {
     if (!value || typeof value !== "object" || Array.isArray(value)) return fail("is missing");

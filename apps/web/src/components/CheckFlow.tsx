@@ -1287,6 +1287,8 @@ export function Check() {
     if (shown.current !== null && shown.current !== screen) {
       setResumed(false);
       if (scrollY > 60) scrollTo({ top: 0, behavior: "instant" });
+      // On a desktop the middle of the page scrolls by itself, so it goes back to its top too.
+      document.getElementById("main")?.scrollTo({ top: 0, behavior: "instant" });
     }
     shown.current = screen;
   }, [screen, loaded]);

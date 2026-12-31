@@ -125,3 +125,32 @@ test("an address nobody used before gets an account from the sign-in page, and i
   await page.getByRole("button", { name: "Open my saved reports" }).click();
   await expect(page.getByText("You have no saved reports yet.")).toBeVisible();
 });
+
+test("the header on the front page shows 'Your account' once signed in, and 'Sign in' before", async ({
+  page,
+}) => {
+  const email = `header-${Date.now()}@example.test`;
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Your account" })).toHaveCount(0);
+  await page.goto("/account");
+  await expect(async () => {
+    await page.getByLabel("Email").fill(email);
+    await expect(page.getByLabel("Email")).toHaveValue(email);
+  }).toPass();
+  await page.getByRole("button", { name: "Send me a link" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Check your email.");
+  const mail = await page.request.get(`/api/account/test-mail?to=${encodeURIComponent(email)}`);
+  const body = (await mail.json()) as { text: string; html?: string };
+  expect(body.html).toContain("Open my account");
+  const link = /http:\/\/localhost:\d+\/account\/open\?token=\S+/.exec(body.text)![0];
+  await page.goto(link);
+  await page.getByRole("button", { name: "Open my saved reports" }).click();
+  await expect(page.getByText("You have no saved reports yet.")).toBeVisible();
+  for (const path of ["/", "/changelog", "/privacy"]) {
+    await page.goto(path);
+    await expect(header.getByRole("link", { name: "Your account" })).toBeVisible();
+    await expect(header.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  }
+});
