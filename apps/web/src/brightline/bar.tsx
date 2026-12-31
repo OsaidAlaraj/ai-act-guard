@@ -18,21 +18,30 @@ export function Bar({
 }) {
   const [open, setOpen] = useState(false),
     [small, setSmall] = useState(false),
-    [who, setWho] = useState({ customer: false, expert: false });
+    [who, setWho] = useState<{ customer: boolean; expert: boolean }>();
   // The pages are static, so the header asks after it loads who is signed in here.
   useEffect(() => {
     let gone = false;
     fetch("/api/session", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : undefined))
       .then((v: { customer?: boolean; expert?: boolean } | undefined) => {
-        if (!gone && v) setWho({ customer: !!v.customer, expert: !!v.expert });
+        if (!gone) setWho({ customer: !!v?.customer, expert: !!v?.expert });
       })
-      .catch(() => undefined);
+      .catch(() => !gone && setWho({ customer: false, expert: false }));
     return () => {
       gone = true;
     };
   }, []);
-  const account = who.customer ? "Your account" : nav.signIn.label;
+  // Until the answer is in, the slot keeps its place without saying anything, so a signed-in
+  // person never sees "Sign in" flash up. Signed out: "Sign in". An expert has the console in
+  // its place; someone who is both has both.
+  const links: { label: string; href: string }[] = !who
+    ? []
+    : [
+        ...(who.customer ? [{ label: "Your account", href: nav.signIn.href }] : []),
+        ...(who.expert ? [{ label: "Expert console", href: "/expert" }] : []),
+        ...(who.customer || who.expert ? [] : [{ label: nav.signIn.label, href: nav.signIn.href }]),
+      ];
   useEffect(() => {
     const read = () => setSmall((was) => scrollY > (was ? 40 : 140));
     read();
@@ -56,15 +65,18 @@ export function Bar({
           </Link>
         </nav>
         <div className="bar-end">
-          <Link className="bar-sign" href={nav.signIn.href}>
-            <Icon name="user" />
-            <span>{account}</span>
-          </Link>
-          {who.expert && (
-            <Link className="bar-sign" href="/expert">
+          {who ? (
+            links.map((l) => (
+              <Link key={l.href} className="bar-sign" href={l.href}>
+                <Icon name="user" />
+                <span>{l.label}</span>
+              </Link>
+            ))
+          ) : (
+            <span className="bar-sign" aria-hidden="true" style={{ visibility: "hidden" }}>
               <Icon name="user" />
-              <span>Expert console</span>
-            </Link>
+              <span>{nav.signIn.label}</span>
+            </span>
           )}
           <Link className="btn btn-main btn-small bar-go" href={nav.cta.href}>
             {nav.cta.label}
@@ -93,8 +105,11 @@ export function Bar({
             </Link>
           ))}
           <Link href="/changelog">What is new</Link>
-          <Link href={nav.signIn.href}>{account}</Link>
-          {who.expert && <Link href="/expert">Expert console</Link>}
+          {links.map((l) => (
+            <Link key={l.href} href={l.href}>
+              {l.label}
+            </Link>
+          ))}
           <Link className="btn btn-main" href={nav.cta.href}>
             {nav.cta.label}
           </Link>
