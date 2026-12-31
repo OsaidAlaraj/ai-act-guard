@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import type { HomeDoc } from "../site/defaults";
 import { Icon } from "./icons";
 import { Dialog, Wordmark } from "./ui";
+import { useWho, whoLinks } from "./who";
 
 const to = (href: string) => (href.startsWith("#") ? `/${href}` : href);
 export function Bar({
@@ -17,31 +18,11 @@ export function Bar({
   at?: string | undefined;
 }) {
   const [open, setOpen] = useState(false),
-    [small, setSmall] = useState(false),
-    [who, setWho] = useState<{ customer: boolean; expert: boolean }>();
-  // The pages are static, so the header asks after it loads who is signed in here.
-  useEffect(() => {
-    let gone = false;
-    fetch("/api/session", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : undefined))
-      .then((v: { customer?: boolean; expert?: boolean } | undefined) => {
-        if (!gone) setWho({ customer: !!v?.customer, expert: !!v?.expert });
-      })
-      .catch(() => !gone && setWho({ customer: false, expert: false }));
-    return () => {
-      gone = true;
-    };
-  }, []);
+    [small, setSmall] = useState(false);
   // Until the answer is in, the slot keeps its place without saying anything, so a signed-in
-  // person never sees "Sign in" flash up. Signed out: "Sign in". An expert has the console in
-  // its place; someone who is both has both.
-  const links: { label: string; href: string }[] = !who
-    ? []
-    : [
-        ...(who.customer ? [{ label: "Your account", href: nav.signIn.href }] : []),
-        ...(who.expert ? [{ label: "Expert console", href: "/expert" }] : []),
-        ...(who.customer || who.expert ? [] : [{ label: nav.signIn.label, href: nav.signIn.href }]),
-      ];
+  // person never sees "Sign in" flash up (see who.ts).
+  const who = useWho(),
+    links = whoLinks(who, nav.signIn);
   useEffect(() => {
     const read = () => setSmall((was) => scrollY > (was ? 40 : 140));
     read();

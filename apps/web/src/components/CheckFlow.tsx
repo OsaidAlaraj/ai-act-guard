@@ -22,6 +22,7 @@ import {
 import { Glow } from "../brightline/glow";
 import { Icon } from "../brightline/icons";
 import { COUNT, Dial, Ring } from "../brightline/ring";
+import { useWho, whoLinks } from "../brightline/who";
 import { Btn, Dialog, Fault, Field, Mark, Tick, Wordmark, useSlide } from "../brightline/ui";
 import { WORD, many, marksOf, type Verdict } from "../brightline/words";
 import { FAMILIES, shortTitle } from "../brightline/families";
@@ -1200,6 +1201,7 @@ function morph(change: () => void) {
   t.finished.catch(() => {});
 }
 export function Check() {
+  const who = useWho();
   const [flow, setFlow] = useState<Flow>(EMPTY_FLOW),
     [loaded, setLoaded] = useState(false),
     [returned, setReturned] = useState(false),
@@ -1459,7 +1461,17 @@ export function Check() {
                 <StartOver onYes={over} full={at.kind === "result"} />
               </>
             )}
-            <Link href="/account">{at.kind === "entry" ? "Sign in" : "Account"}</Link>
+            {who ? (
+              whoLinks(who).map((l) => (
+                <Link key={l.href} href={l.href}>
+                  {l.label}
+                </Link>
+              ))
+            ) : (
+              <span className="who-hold" aria-hidden="true">
+                Sign in
+              </span>
+            )}
           </div>
         </header>
         {walking && (
