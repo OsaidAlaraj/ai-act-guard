@@ -125,6 +125,12 @@ test("an expert writes a test case and the runner can download it", async ({ pag
   expect((await request.get("/expert/export")).status()).toBe(404);
   await signIn(page);
   await expect(page).toHaveURL(/\/expert$/);
+  // The public header of a signed-in expert shows the console and no "Sign in".
+  await page.goto("/");
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Expert console" })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Sign in" })).toHaveCount(0);
+  await page.goBack();
   await page.getByRole("link", { name: "Test cases", exact: true }).click();
   await accessible(page);
   await page.getByRole("link", { name: "Write a test case" }).click();
