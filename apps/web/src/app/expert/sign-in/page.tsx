@@ -3,6 +3,7 @@
 import { useState, type ChangeEvent } from "react";
 import { Auth } from "../../../brightline/auth";
 import { Btn, Fault, Field, IconBtn } from "../../../brightline/ui";
+import { InviteRequest } from "./InviteRequest";
 
 /** Invited experts only: a first visit also needs the invite code. */
 export default function SignIn() {
@@ -114,6 +115,7 @@ export default function SignIn() {
           </Btn>
         </div>
       </form>
+      {joining && <InviteRequest />}
     </Auth>
   );
 }

@@ -1,7 +1,7 @@
 import { openLocalDb, siteStore } from "@aag/db";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { TERMS_DEFAULTS } from "../../site/defaults";
-import { resetPage, savePage, undoPublish, uploadImage } from "./admin-actions";
+import { invitePerson, resetPage, savePage, undoPublish, uploadImage } from "./admin-actions";
 
 const session = vi.hoisted(() => ({
   admin: undefined as { email: string; role: "admin" } | undefined,
@@ -62,4 +62,17 @@ describe("public page edit history", () => {
     await expect(uploadImage(png())).rejects.toThrow();
     expect(await history()).toEqual([]);
   });
+});
+
+describe("inviting a person", () => {
+  it("is for admins only: nobody else can issue a code or send the mail", async () => {
+    session.db = await openLocalDb();
+    session.admin = undefined;
+    const form = new FormData();
+    form.set("email", "someone@example.test");
+    form.set("role", "admin");
+    await expect(invitePerson({}, form)).rejects.toThrow("Not signed in as an admin");
+    const { staffStore } = await import("@aag/db");
+    expect(await staffStore(session.db as never).get("someone@example.test")).toBeUndefined();
+  }, 60_000);
 });

@@ -14,7 +14,12 @@ export const metadata = { title: "Team and system" };
 
 const DEFAULT_CALL_CAP = 60;
 
-export default async function TeamPage() {
+export default async function TeamPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ invite?: string }>;
+}) {
+  const { invite } = await searchParams;
   const me = await currentExpert();
   if (!me) redirect("/expert/sign-in");
   const db = await database();
@@ -150,7 +155,7 @@ export default async function TeamPage() {
               </tbody>
             </table>
           </div>
-          {isAdmin && <InvitePerson />}
+          {isAdmin && <InvitePerson email={invite && invite.length <= 200 ? invite : undefined} />}
         </section>
 
         <section aria-labelledby="system">

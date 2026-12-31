@@ -2081,3 +2081,42 @@ h2 .n {
 .auth-sent .btn {
   margin-top: 10px;
 }
+/* "No code? Request an invite": a quiet link that opens the form in place */
+.request {
+  margin-top: 22px;
+  font-size: 15px;
+}
+.request > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.request > summary:hover {
+  color: var(--ink);
+}
+.request[open] > summary {
+  margin-bottom: 10px;
+}
+.request-done {
+  margin-top: 22px;
+  color: var(--ink);
+}
+.request form {
+  width: 100%;
+  display: grid;
+  gap: 16px;
+}
+.request .field,
+.request .field input {
+  width: 100%;
+}
+.request {
+  margin-top: 8px;
+}
+.request {
+  width: 100%;
+}

@@ -1,9 +1,11 @@
 import { messageStore } from "@aag/db";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Choose } from "../../../../brightline/choose";
 import { Top } from "../../../../brightline/shell";
 import { Btn, Empty } from "../../../../brightline/ui";
 import { many } from "../../../../brightline/words";
+import { INVITE_KIND } from "../../../../server/invite-request";
 import { currentAdmin, currentExpert, database } from "../../../../server/expert";
 import {
   archiveMessages,
@@ -34,15 +36,26 @@ export default async function MessagesPage({
   if (!(await currentAdmin())) redirect("/expert");
   const { show } = await searchParams;
   const all = await messageStore(await database()).list();
-  const filter = show === "archived" ? "archived" : show === "all" ? "all" : "open";
-  const rows = all.filter((m) =>
+  // Requests for an invite have their own view; the other views are only the contact form.
+  const asks = all.filter((m) => m.kind === INVITE_KIND);
+  const contact = all.filter((m) => m.kind !== INVITE_KIND);
+  const filter =
+    show === "invites"
+      ? "invites"
+      : show === "archived"
+        ? "archived"
+        : show === "all"
+          ? "all"
+          : "open";
+  const rows = (filter === "invites" ? asks : contact).filter((m) =>
     filter === "all"
       ? true
       : filter === "archived"
         ? m.status === "archived"
         : m.status !== "archived",
   );
-  const unread = all.filter((m) => m.status === "new").length;
+  const unread = contact.filter((m) => m.status === "new").length;
+  const waiting = asks.filter((m) => m.status !== "archived").length;
 
   const mark = (id: string, status: string, text: string, who: string) => (
     <form action={setMessageStatus}>
@@ -66,14 +79,23 @@ export default async function MessagesPage({
           label="Show"
           icon="filter"
           name="show"
-          options={{ open: "Inbox", archived: "Archived", all: "All" }}
+          options={{
+            open: "Inbox",
+            invites: `Invite requests${waiting ? ` (${waiting})` : ""}`,
+            archived: "Archived",
+            all: "All",
+          }}
           value={filter}
           empty="open"
         />
       </div>
       {rows.length === 0 ? (
-        <Empty title="No messages here.">
-          <p>The contact form on the front page sends them.</p>
+        <Empty title={filter === "invites" ? "No invite requests." : "No messages here."}>
+          <p>
+            {filter === "invites"
+              ? "People who ask for an invite on the expert sign-in page appear here."
+              : "The contact form on the front page sends them."}
+          </p>
         </Empty>
       ) : (
         <>
@@ -116,8 +138,21 @@ export default async function MessagesPage({
                 </div>
                 <div className="acts">
                   {m.status === "new" && mark(m.id, "read", "Mark as read", `: ${m.name}`)}
+                  {m.kind === INVITE_KIND && m.status !== "archived" && (
+                    <Link
+                      className="btn btn-main btn-small"
+                      href={`/expert/team?invite=${encodeURIComponent(m.email)}#people`}
+                    >
+                      Send invite<span className="sr"> to {m.email}</span>
+                    </Link>
+                  )}
                   {m.status !== "archived"
-                    ? mark(m.id, "archived", "Archive", `the message from ${m.name}`)
+                    ? mark(
+                        m.id,
+                        "archived",
+                        m.kind === INVITE_KIND ? "Dismiss" : "Archive",
+                        `the message from ${m.name}`,
+                      )
                     : mark(m.id, "new", "Move to inbox", `: ${m.name}`)}
                   <form action={deleteMessage}>
                     <input type="hidden" name="id" value={m.id} />
